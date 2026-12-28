@@ -4816,3 +4816,24 @@ proof bytes. Both checkers accepted the result. Median checking
 time over five runs was 10.32 ms. The geometric reason for the
 payments and the colouring argument are in
 [Lean](../../../../lean/fourcolor-classical/compositional/README.md#why-one-pair-of-links-suffices-with-six-large-vertices).
+
+### Signed edge receipts
+
+Run `python3 -B edge_receipts.py MICROMATH CURRICULUM DK OUTPUT`.
+The [four laws](edge_receipts.py) verify the local arithmetic
+of the [six-large-vertex argument](../../../../lean/fourcolor-classical/compositional/README.md#why-all-six-large-vertices-cannot-tie).
+Three check the balance at a pentagon with one large neighbour,
+at other pentagons and at hexagons. The fourth checks a triple of
+successive positions at a large vertex, including what equality
+forces. Readback recomputes both operands directly from the
+signed receipt rule for all 4,096 assignments of the longest
+input and checks padding independence. Omitting the exclusion
+of three consecutive pentagons breaks the first law.
+
+The individual proofs use 126,980, 87,331, 330,968 and 55,908
+instructions before export. The Dedukti join gives 601,202
+instructions, 6,401,444 raw bytes and 4,572,342 bytes with
+Zstandard. Two generations gave identical proof bytes and both
+checkers accepted them. Median time over five checks was 33.39 ms
+in the newer environment. The geometric supply of the exclusions,
+the exchanges, global cancellation and dart induction are in Lean.

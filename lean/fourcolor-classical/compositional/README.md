@@ -251,6 +251,9 @@ now supplies the inputs to the matching problem.
   triangles rules out adjacent end marks.
 * [Why one pair of links suffices with six large vertices](#why-one-pair-of-links-suffices-with-six-large-vertices)
   follows a hexagon's demand across a shared pentagon.
+* [Why all six large vertices cannot tie](#why-all-six-large-vertices-cannot-tie)
+  gives two short transfers and covers six arbitrary large vertices
+  per maximal piece.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -10311,6 +10314,139 @@ The result follows by strict dart descent. For the
 the only possible failure at six has a matching and isolated
 vertices as its large-vertex graph. All six must save exactly forty,
 since a single extra unit would break the global budget.
+
+### Why all six large vertices cannot tie
+
+**Theorem.** A spherical triangulation with at most six vertices of
+degree above six is four-colourable. There is no upper bound on the
+size of the triangulation, the six degrees, or their separation.
+[The induction](../MettapediaFourColor/ShortBoundarySixLarge.lean)
+uses the number of darts. The bound also works
+[inside each maximal piece](../MettapediaFourColor/ShortBoundarySixLargePieces.lean)
+after splitting on separating triangles, with degrees measured
+inside that piece. The pieces may be coloured independently and
+then aligned by permuting colours at their shared triangles.
+
+In a remaining obstruction the first argument forces every large
+vertex to save exactly 40. We will now obtain a second balance
+sheet on the same map. It sums to zero, yet every large vertex
+must end in surplus and every other vertex must at least break even.
+
+#### Why fractional payments disappear
+
+Read the savings around a large vertex. Each entry is 0, 5, 8, 9
+or 10. Call an entry of at least 8 expensive. The previous flank
+argument gives three [local rules](../MettapediaFourColor/StraightPoleExactAt.lean).
+
+* A zero has an expensive neighbour.
+* An eight has two expensive neighbours.
+* A nine has two neighbours worth at least five, including at least
+  one expensive neighbour.
+
+Four consecutive expensive entries cannot fit. They cost at least
+32. If they cost exactly 32, the two outside neighbours must also
+be expensive. Otherwise every entry outside the block costs less
+than eight. The second entry after the block cannot be zero,
+since both its neighbours are outside. Each end of the block
+together with its outside neighbour costs at least ten. Even on
+a seven-cycle these positions are distinct. The cost is at least
+10 + 8 + 8 + 10 + 5 = 41.
+
+An eight would therefore lie between two nines or tens, counting
+mixed pairs as well. This triple costs 26, 27 or 28. An eight or
+nine outside the triple needs another expensive entry outside
+it. Otherwise we would have four consecutive expensive entries.
+Two more cost too much. The remaining entries are multiples of
+five, incompatible with all three totals. With eights gone, the
+number of nines must be a multiple of five, but five nines already
+exceed 40. This [divisibility argument](../MettapediaFourColor/StraightPoleExactFives.lean)
+has no bound on rim length.
+
+In particular, every pentagon touches a large vertex. Otherwise
+each of its neighbours would be a hexagon touching a large vertex
+and paying one or two units toward this bare pentagon. This is
+[impossible at equality](../MettapediaFourColor/StraightPoleViaFortyOne.lean).
+
+#### The transfer across an edge
+
+Use A for a large vertex, X for a hexagon, S for a pentagon
+touching exactly one large vertex, and J for any other pentagon.
+For an edge let m and x count the large vertices and hexagons,
+respectively, among the two common neighbours of its ends.
+[Both ends see the same pair](../MettapediaFourColor/StraightPoleReceiptRim.lean).
+The table gives a signed receipt at the first end. Give the
+second end its negative. Every omitted pair has receipt zero.
+
+| Ends | Receipt at the first end |
+|---|---|
+| A S | 3 if x = 1, otherwise 0 |
+| A J | −x |
+| A X | −m − 2x |
+| S X | 3 for (m,x) = (0,0), 2 for (0,1), 1 for (1,1), otherwise 0 |
+| J X | −2 if m = 2, otherwise 0 |
+
+At a pentagon or hexagon the total is nonnegative. Here is a
+short way to reproduce the finite check. Mark the rim by degrees
+5, 6 and 7+, in cyclic order. A five on this rim forces a large
+rim vertex. The substring 5,7+,5 forces two large rim vertices.
+Exclude three consecutive fives. On a hexagon also exclude
+5,5,6,5 and its reversal. When reading a pentagon from a
+hexagon, use J between two large vertices and S otherwise.
+That gives a lower bound. Sum the receipts, restricting a centre
+S to rims with exactly one large vertex.
+[Lean checks these small rims](../MettapediaFourColor/StraightPoleLeastAt.lean)
+and [proves that the geometric hypotheses imply the restrictions](../MettapediaFourColor/StraightPoleLowRules.lean).
+
+#### A second transfer around a large vertex
+
+Double the receipts on the spokes. Along the rim let every X
+give its immediate neighbours 5 for S, 3 for J, 1 for A and
+zero for X. This leaves the total at the centre unchanged.
+At each rim position add twice its original saving, then subtract
+10, or 20 if that position is A.
+
+The [adjusted entries](../MettapediaFourColor/StraightPoleSecondTransfer.lean)
+are all nonnegative.
+
+* S has at least one X beside it. With one it gets 6 + 5 − 10 = 1.
+  With two it gets 0 + 10 − 10 = 0.
+* J gains one per adjacent X after the adjustment.
+* A gains one per adjacent X.
+* X starts with ten after the adjustment. Each flank costs five
+  for S, three for J or A, and four for X. Equality needs two S.
+
+Consequently, writing B for the signed receipt at the centre,
+d for its degree and t for its number of large neighbours, we have
+
+    2B + 80 − 10(d + t) ≥ 0.
+
+Here d + t is at least eight. An isolated seven would either use
+the earlier single-pentagon repair or face seven hexagons,
+already saving too much. If B were nonpositive, equality would
+hold everywhere. Any X then forces S, X, S, X around the entire
+rim. On a seven-cycle this is impossible, leaving six pentagons
+beside one large neighbour. On an eight-cycle the rim is all
+pentagons or fully alternating. [All three cases repair](../MettapediaFourColor/StraightPoleExtremalRim.lean).
+Thus every large vertex has positive B. The sum of receipts on the
+whole graph is zero, a [contradiction](../MettapediaFourColor/StraightPoleOverForty.lean).
+
+#### What still uses a computer
+
+The three- and four-position rules used above include
+[three new finite openings](../MettapediaFourColor/LocalPortTernaryBends.lean)
+on boundary lengths six and eight. The
+[alternating octagon](../MettapediaFourColor/LocalPortTernaryAlternatingEight.lean)
+uses a twelve-position closure. Lean checks the applicable
+colouring exchanges, the earlier repairs used here, and the
+small arithmetic cases. [Micromath](../../../tools/fourcolor/micromath/embedded/README.md#signed-edge-receipts)
+also checks the new local arithmetic. A hand-checkable derivation
+of all the exchange tests remains open.
+
+The [residual gain](../MettapediaFourColor/StraightPoleSixLargeGain.lean)
+applies directly to the four-port argument. Its
+[remaining implication](../MettapediaFourColor/StraightPoleSevenLargeRemaining.lean)
+requires at least seven large vertices in the dual.
+No classical configuration has been removed from the fallback.
 
 ### When can all the useful choices coexist?
 

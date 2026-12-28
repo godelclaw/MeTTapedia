@@ -91,6 +91,8 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.ShortBoundarySixLargePieces
+import MettapediaFourColor.StraightPoleSevenLargeRemaining
 import MettapediaFourColor.ShortBoundaryForty
 import MettapediaFourColor.StraightPoleFortyRemaining
 import MettapediaFourColor.ShortBoundaryStair
@@ -6535,6 +6537,172 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing forty-unit construction {n}"
   logInfo m!"Straight.Sphere.forty_iff verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Six large vertices at arbitrary separation"
+    [``Straight.Surround.ExactRim.seven,
+     ``Straight.Surround.AroundCost.outer,
+     ``Straight.Surround.AroundCost.inner,
+     ``Straight.Surround.four_costs,
+     ``Straight.Surround.ExactRim.not_four,
+     ``Straight.Surround.cost_next,
+     ``Straight.Surround.ExactRim.high_tail,
+     ``Straight.Surround.ExactRim.tail_multiple,
+     ``Straight.Surround.ExactRim.no_eight,
+     ``Straight.Surround.ExactRim.fives,
+     ``Straight.Surround.at_five,
+     ``Straight.Surround.at_large,
+     ``Straight.Surround.not_five_cost,
+     ``Straight.Surround.rim_spectrum,
+     ``Straight.Surround.flank_if_paid,
+     ``Straight.Surround.cost_arc,
+     ``Straight.Surround.exact_at,
+     ``Straight.Surround.via_forty_one,
+     ``Straight.Surround.touch_at_forty,
+     ``Port.Wheel.Parallel.Ternary.Window.crownFive_works,
+     ``Port.Wheel.Parallel.Ternary.Window.bendFive_works,
+     ``Port.Wheel.Parallel.Ternary.Window.turnBackFive_works,
+     ``Port.Wheel.Parallel.Ternary.alternatingEight_order,
+     ``Port.Wheel.Parallel.Ternary.alternatingEight_test,
+     ``Port.Wheel.Parallel.Ternary.alternatingEight_repair,
+     ``Straight.Surround.proceeds_zero,
+     ``Straight.Surround.around_sum,
+     ``Straight.Surround.places_adj,
+     ``Straight.Surround.places_ne,
+     ``Straight.Surround.two_common,
+     ``Straight.Surround.receipt_rim,
+     ``Straight.Surround.least_at,
+     ``Straight.Surround.five_low_check,
+     ``Straight.Surround.six_low_check,
+     ``Straight.Surround.tier_of,
+     ``Straight.Surround.sole_iff,
+     ``Straight.Surround.top_iff,
+     ``Straight.Surround.large_iff,
+     ``Straight.Surround.joint_iff,
+     ``Straight.Surround.read_tops,
+     ``Straight.Surround.safe_rim,
+     ``Straight.Surround.least_rim,
+     ``Straight.Surround.small_rules,
+     ``Straight.Surround.no_bends,
+     ``Straight.Surround.read_band,
+     ``Straight.Surround.small_checks,
+     ``Straight.Surround.hex_checks,
+     ``Straight.Surround.low_proceeds,
+     ``Straight.Surround.adjust,
+     ``Straight.Surround.adjusted_total,
+     ``Straight.Surround.adjusted_tight,
+     ``Straight.Surround.hex_iff,
+     ``Straight.Surround.sole_flank,
+     ``Straight.Surround.private_flanks,
+     ``Straight.Surround.nominal_exact,
+     ``Straight.Surround.weights,
+     ``Straight.Surround.eight_slots,
+     ``Straight.Surround.fail_alternates,
+     ``Straight.Surround.odd_alternation,
+     ``Straight.Surround.even_alternation,
+     ``Straight.Surround.open_seven,
+     ``Straight.Surround.open_eight,
+     ``Straight.Surround.positive_forty,
+     ``Straight.Surround.exceeds_forty,
+     ``Straight.Surround.seven_or_more,
+     ``Straight.Sphere.six_large_tait,
+     ``Straight.Sphere.six_large_gain,
+     ``FourColor.ShortBoundary.six_reduced,
+     ``FourColor.ShortBoundary.six_large_colourable,
+     ``FourColor.ShortBoundary.six_large_pieces_colourable]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied, ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.budget_tait, ``FourColor.ShortBoundary.forest_original,
+     ``Straight.Sphere.narrow_colour, ``FourColor.ShortBoundary.narrow_original,
+     ``Straight.Sphere.six_profiles,  ``FourColor.ShortBoundary.short_original,
+     ``Straight.Sphere.five_apart_gain, ``Straight.Sphere.five_apart_colour,
+     ``FourColor.ShortBoundary.five_apart_original,
+     ``Straight.Sphere.five_gain, ``FourColor.ShortBoundary.budget_colourable,
+     ``FourColor.ShortBoundary.five_large_colourable, ``FourColor.ShortBoundary.six_with_pair]
+
+run_cmd do
+  checkRepairRoots "Seven-large residual equivalence"
+    [``Straight.Sphere.seven_large_iff, ``Straight.Sphere.onePair_of_seven_large]
+    [``FourColor.Hypermap.MinimalCounterExample.minimal, ``Port.Dual.Moment.Native.impossible,
+     ``Straight.Strip.paint, ``Port.Region.supply, ``single_of_minimal]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``FourColor.ShortBoundary.six_large_colourable]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.six_large_tait,
+      ``Straight.Surround.seven_or_more,
+      ``Straight.Surround.positive_forty,
+      ``Straight.Surround.low_proceeds,
+      ``Straight.Surround.proceeds_zero,
+      ``Straight.Surround.exact_at,
+      ``Straight.Surround.five_low_check,
+      ``Straight.Surround.six_low_check,
+      ``Straight.Surround.adjusted_total,
+      ``Straight.Surround.open_seven,
+      ``Straight.Surround.open_eight,
+      ``Port.Wheel.Parallel.Ternary.alternatingEight_test,
+      ``Port.Wheel.Parallel.Ternary.Window.crownFive_works,
+      ``Port.Wheel.Parallel.Ternary.Window.bendFive_works,
+      ``Port.Wheel.Parallel.Ternary.Window.turnBackFive_works,
+      ``FourColor.ShortBoundary.descent_by_large_count,
+      ``FourColor.ShortBoundary.erasure] do
+    unless seen.contains n do
+      throwError m!"Missing two-stage transfer construction {n}"
+  logInfo m!"FourColor.ShortBoundary.six_large_colourable verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.six_large_gain]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.six_large_tait,
+      ``Straight.Sphere.erase_single,
+      ``Straight.Surround.seven_or_more,
+      ``Straight.Surround.positive_forty,
+      ``Straight.Surround.low_proceeds] do
+    unless seen.contains n do
+      throwError m!"Missing two-stage transfer construction {n}"
+  logInfo m!"Straight.Sphere.six_large_gain verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.seven_large_iff]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.forty_iff,
+      ``Straight.Sphere.six_large_gain] do
+    unless seen.contains n do
+      throwError m!"Missing two-stage transfer construction {n}"
+  logInfo m!"Straight.Sphere.seven_large_iff verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

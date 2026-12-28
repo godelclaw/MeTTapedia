@@ -212,6 +212,10 @@ smaller-map hypothesis.
 gives a complete induction when there are six large vertices and
 one is adjacent to two others. In the remaining six-vertex case
 all six would have to attain the same charge bound exactly.
+[A second transfer](compositional/README.md#why-all-six-large-vertices-cannot-tie)
+eliminates that equality case. Six large vertices per maximal
+piece suffice at any distances and degrees. The proof still needs
+coverage when a piece contains seven or more.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared
