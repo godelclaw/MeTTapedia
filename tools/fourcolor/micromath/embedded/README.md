@@ -4714,3 +4714,24 @@ result. The last five checks took a median 3.50 ms each.
 The [Lean argument](../../../../lean/fourcolor-classical/compositional/README.md#surviving-large-vertices)
 supplies the induced subgraphs, the choices of vertices,
 the induction on darts and the colouring.
+
+### Marked pentagon sides
+
+Run `python3 -B rim_sides.py MICROMATH CURRICULUM DK OUTPUT`.
+The [five Boolean inputs](rim_sides.py) mark the sides of
+a pentagon. When marked sides are disjoint, there are at
+most two marks and the sum of the half-incidence costs is
+at least eight. An endpoint of a mark costs one. An unmarked
+position between two pairs costs four. Other positions cost
+two. Readback checks both operands on all 32 patterns and
+independence from padding. Strengthening eight to nine fails.
+
+The cost and matching proofs use 26,616 and 8,002 instructions
+before export. With the Dedukti join the checked stream uses
+34,629 instructions, 327,609 bytes raw and 232,251 bytes with
+Zstandard. Two generations using the same recipe in the two
+toolchains gave identical bytes. Both Micromath checkers
+accepted the result. Median check time was 2.55 ms over
+five runs in the newer environment. The
+[Lean proof](../../../../lean/fourcolor-classical/compositional/README.md#why-a-bare-pentagon-costs-four)
+supplies the geometry and the summation over the map.

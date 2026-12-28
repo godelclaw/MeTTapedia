@@ -188,6 +188,11 @@ The induction now covers spheres where no three such vertices
 are pairwise nonadjacent. It also covers up to seven, eight or
 nine of them when they have a spanning subgraph of constant
 degree two, three or four, respectively.
+[A pentagon count](compositional/README.md#why-a-bare-pentagon-costs-four)
+gives a separate necessary condition in a minimal obstruction.
+Count degree-seven vertices and pentagons touching either a
+vertex of degree at least eight or one of two adjacent large
+vertices. The sum must reach sixteen.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared

@@ -237,6 +237,9 @@ now supplies the inputs to the matching problem.
   carries their edges through the induction. Two independent
   large vertices suffice as an upper bound. A cycle through
   seven large vertices or a cubic spanning graph on eight also works.
+* [Why a bare pentagon costs four](#why-a-bare-pentagon-costs-four)
+  uses the odd rim to force sixteen sites among degree-seven
+  vertices and certain pentagons.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -9904,6 +9907,89 @@ and induction. [Micromath](../../../tools/fourcolor/micromath/embedded/README.md
 checks the arithmetic. Lean checks the graph maps, termination
 and assembly. The underlying wheel exchange tests still use
 finite computations.
+
+### Why a bare pentagon costs four
+
+Count the degree-seven vertices. Also count each pentagon
+touching a vertex of degree at least eight or a seven with
+a large neighbour. Count such a pentagon only once.
+
+**Theorem.** This sum is at least sixteen if the residual
+problem fails. It is also at least sixteen in a smallest
+uncolourable sphere under the smaller-map hypothesis
+[used in the induction](../MettapediaFourColor/ShortBoundaryPressure.lean).
+In particular, if all large vertices are isolated from one
+another and have degree seven, at least sixteen of them are
+needed. The [residual result](../MettapediaFourColor/StraightPoleSixteenGain.lean)
+uses just the available edge fields for its starts. Here is
+the obstruction argument in the reduced geometry.
+
+#### What the edge totals miss
+
+A bare pentagon p has no neighbour of degree above six.
+Failed wheel repairs imply that its neighbours are all
+hexagons, each touching a large vertex. A single hexagon
+can meet two bare pentagons. So simply dividing the five
+requests by two would charge just 2½ large-to-hexagon
+edges to p. Their cyclic order forces at least four.
+
+Draw the five neighbours of p in a ring. Mark a side if
+its two ends meet the same second bare pentagon. Around
+a shared hexagon z the large neighbour A and the two
+bare pentagons p and q have to alternate with three
+other positions. They cannot touch one another, and
+there are only six places.
+
+    link of z        A   d   p   r   q   *   (back to A)
+    ring around p        d — z === r
+                              marked
+
+Thus z shares one side with the other hexagon r between
+p and q. On its other side it shares a large neighbour
+with d. A marked side cannot have a large common neighbour
+as well. The [marked sides](../MettapediaFourColor/StraightPoleTwinSide.lean)
+are consequently disjoint.
+
+* No marks give five private hexagons and at least five edges.
+* One mark gives two half shares and three private hexagons,
+  hence at least four edges.
+* Two marks give four half shares. The remaining hexagon sees
+  a large vertex across each of its two sides. They are
+  **distinct**. Otherwise the two ring neighbours of that
+  hexagon, p and the common large vertex make a chordless
+  four-cycle. So the remaining hexagon contributes two more
+  edges and again the total is at least four.
+
+A hexagon with two large neighbours can meet at most one
+bare pentagon. The [accounting](../MettapediaFourColor/StraightPoleHexAccount.lean)
+therefore never spends an edge twice, including when several
+pentagons use the same neighbourhood.
+
+#### The global count
+
+Write L for the number of large vertices, D for the sum of
+their degrees, F for all pentagons and T for those touching
+a large vertex. At least T of the D incidences already go to
+pentagons. The previous argument needs another 4(F − T)
+going to hexagons. Euler gives F = D − 6L + 12. Hence
+
+    4(F − T) + T ≤ D
+    16 + (D − 7L) ≤ L + T.
+
+Every vertex of degree at least eight contributes at least one
+to D − 7L, cancelling its appearance on the right. A seven
+with no large neighbour and even one pentagon already admits
+the [single-pentagon repair](../MettapediaFourColor/StraightPoleSolo.lean).
+This leaves precisely the [stated count](../MettapediaFourColor/StraightPolePressure.lean).
+
+**Scope and machine checks.** This is a necessary condition.
+Sixteen counted sites do not supply a successful repair by
+themselves. The number of exposed pentagons can increase in
+a smaller map, so this argument alone gives no induction on
+the class with fewer than sixteen sites. Lean verifies the
+geometry, the earlier wheel repairs, the count and both
+applications. The short case split above is also checked in
+[Micromath](../../../tools/fourcolor/micromath/embedded/README.md#marked-pentagon-sides).
 
 ### When can all the useful choices coexist?
 
