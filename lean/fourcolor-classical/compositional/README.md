@@ -254,6 +254,8 @@ now supplies the inputs to the matching problem.
 * [Why all six large vertices cannot tie](#why-all-six-large-vertices-cannot-tie)
   gives two short transfers and covers six arbitrary large vertices
   per maximal piece.
+* [How to pay for a bare pentagon](#how-to-pay-for-a-bare-pentagon)
+  combines the two balances and reaches seven large vertices per piece.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -10447,6 +10449,105 @@ applies directly to the four-port argument. Its
 [remaining implication](../MettapediaFourColor/StraightPoleSevenLargeRemaining.lean)
 requires at least seven large vertices in the dual.
 No classical configuration has been removed from the fallback.
+
+### How to pay for a bare pentagon
+
+**Theorem.** A spherical triangulation with at most seven vertices
+of degree above six is four-colourable. There is no restriction
+on their degrees or on how they meet. This also applies
+[separately in maximal pieces](../MettapediaFourColor/ShortBoundarySevenLargePieces.lean).
+Here is the new part of the [induction](../MettapediaFourColor/ShortBoundarySevenLarge.lean).
+
+A large vertex a counts the savings at its neighbours. Call the
+sum S(a). The original Euler budget for L large vertices says
+
+    sum S(a) ≤ 60L − 120.
+
+Use the signed receipts from the six-vertex argument below. Call
+the total received B(v), for any vertex v. The sum of B over all
+vertices vanishes. At vertices of degree five and six, B ≥ 0.
+
+Instead of S(a), first count the **nominal** sum N(a). Each
+neighbour contributes zero for a pentagon touching only a, five
+for a pentagon touching another large vertex too, and ten
+otherwise. This can only increase the sum. The difference
+comes from hexagons next to a bare pentagon, one which touches
+no large vertex. We want to prove
+
+    215 ≤ 5N(a) + 4B(a)                       at each large vertex,
+    sum (5N(a) + 4B(a)) ≤ 5 sum S(a)         over all large vertices.
+
+Together they give 600 ≤ 85L. Even seven large vertices would
+fall short by five.
+
+#### The first inequality
+
+Write d for the degree of a and t for the number of large
+neighbours. The second transfer in the next section still gives
+2B + 2N ≥ 10(d + t). It uses the nominal entries even when
+S differs from N. Hence
+
+    5N + 4B ≥ 20(d + t) + N ≥ 20(d + t) + 40.
+
+This [bound works at every degree](../MettapediaFourColor/StraightPoleLargeValue.lean).
+Only d + t ≤ 8 needs attention. A seven with no large neighbour
+has only hexagons on its rim or a known repair. Seven hexagons
+give 7 × 34 = 238. There remain two binary rim tests.
+
+* A seven with one large neighbour has six other positions. Read
+  them in order after the large neighbour. Below 215 we find four
+  successive fives, a previous corner repair or one of the
+  [new bends](../MettapediaFourColor/LocalPortTernaryOpenBend.lean)
+  556565, 555656 and their reversals.
+* An eight with no large neighbour has eight binary positions.
+  Below 215 there are pentagons at a rotation of one of
+  {0,1,4}, {0,1,5}, {0,2,4,6} or {0,1,3,6}. The last case
+  uses the [offset octagon](../MettapediaFourColor/LocalPortTernaryOffsetEight.lean).
+
+For these [tests](../MettapediaFourColor/StraightPoleRimQuote.lean)
+one may undercount a pentagon as touching only a whenever its
+flanks permit that. Such a pentagon must have a hexagonal flank
+and no large flank. With one or two hexagonal flanks this counts
+12 or 0, compared with 21 or 17 if it touches a second large
+vertex.
+
+#### Why the sums still work
+
+Consider a hexagon y next to a bare pentagon b. A large neighbour
+a of y has counted ten at y. At worst this exceeds the actual
+saving by two, or by one if y touches two or more large vertices.
+We must cover five times that difference on **each** edge ay.
+
+* Every pentagonal neighbour of y other than b touches at least two
+  large vertices. Indeed, the opposite-tip rule puts it next to a
+  and the flank rule then forces another large neighbour. Thus y
+  makes no net payment to any small neighbour.
+* The two common neighbours of a and y each contribute one to
+  the receipt at y if large, two if hexagonal and zero if
+  pentagonal. A pentagonal flank forces the other to be hexagonal
+  and y to touch a second large vertex. A large flank is itself
+  a second large vertex.
+
+With only one large neighbour y therefore receives four on ay.
+Four times four covers ten. Otherwise y receives at least two
+on each such edge and four times two covers five. The
+[refund](../MettapediaFourColor/StraightPoleRefund.lean) is paid
+from distinct receipts. All other small vertices still break even.
+Summing and [cancelling the two ends of each edge](../MettapediaFourColor/StraightPoleWeighted.lean)
+gives the second inequality.
+
+#### Verification boundary
+
+Lean proves the geometry, the bounds, the actual colouring repairs
+and the induction. The binary tests (64 and 256 assignments) and
+the boundary exchanges for the new openings on ten and twelve
+boundary positions still use computation. [Micromath](../../../tools/fourcolor/micromath/embedded/README.md#weighted-rim-tests)
+also checks the binary tests. The proof of
+[seven-large gain](../MettapediaFourColor/StraightPoleSevenLargeGain.lean)
+works in the four-port setting. The
+[remaining implication](../MettapediaFourColor/StraightPoleEightLargeRemaining.lean)
+concerns eight or more large vertices. No new classical certificate
+removal is claimed.
 
 ### When can all the useful choices coexist?
 

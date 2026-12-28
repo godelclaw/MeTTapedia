@@ -216,6 +216,10 @@ all six would have to attain the same charge bound exactly.
 eliminates that equality case. Six large vertices per maximal
 piece suffice at any distances and degrees. The proof still needs
 coverage when a piece contains seven or more.
+[A weighted transfer](compositional/README.md#how-to-pay-for-a-bare-pentagon)
+now covers seven such vertices per piece. It charges the cost of a
+bare pentagon on specific incident edges. The remaining case requires
+at least eight large vertices in a single piece.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared

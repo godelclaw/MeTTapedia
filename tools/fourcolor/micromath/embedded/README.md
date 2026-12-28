@@ -4837,3 +4837,23 @@ Zstandard. Two generations gave identical proof bytes and both
 checkers accepted them. Median time over five checks was 33.39 ms
 in the newer environment. The geometric supply of the exclusions,
 the exchanges, global cancellation and dart induction are in Lean.
+
+### Weighted rim tests
+
+Run `python3 -B rim_quote.py MICROMATH CURRICULUM DK OUTPUT`.
+The [two laws](rim_quote.py) test when a sum of local three-site
+prices falls below 215. At a seven one position is large and
+contributes 50. At an eight no position is large. The proof
+builds the threshold from the individual prices. Readback uses
+the earlier signed receipts and compares both operands for
+every bit assignment, including the unused bits. Dropping the
+new bend repairs breaks the seven-position law.
+
+The separate proofs use 69,780 and 310,953 instructions before
+export. The Dedukti join yields 380,744 instructions, 3,969,716
+raw bytes and 2,937,835 bytes with Zstandard. Two generations
+gave identical proof bytes, accepted by both checkers. Median
+time was 21.83 ms over five checks with the newer environment.
+[Lean](../../../../lean/fourcolor-classical/compositional/README.md#how-to-pay-for-a-bare-pentagon)
+supplies the geometry and verifies the exchanges, the refund at
+hexagons and the global inequality.
