@@ -299,6 +299,9 @@ allows unbounded overlap at pentagons on independent large rims under the hexago
 [Thirty units per heptagon](compositional/README.md#thirty-units-per-heptagon)
 gives an Euler test for native gain, including the case of at most 32
 pentagons in pentagon triangles when every pentagon touches only fives and sevens.
+[Three pentagons](compositional/README.md#six-sites-around-three-pentagons)
+give a six-site language for every nonfinishing exterior class and
+a proof of the contact edges forced by changing a single component.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared

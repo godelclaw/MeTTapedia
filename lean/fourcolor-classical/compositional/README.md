@@ -307,6 +307,8 @@ now supplies the inputs to the matching problem.
   removes the bound on double middles when large vertices are independent.
 * [Thirty units per heptagon](#thirty-units-per-heptagon)
   allows unboundedly many touching heptagons when the pentagon test passes.
+* [Six sites around three pentagons](#six-sites-around-three-pentagons)
+  forces all 27 normalized words and six actual contacts if repair fails.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -12531,6 +12533,155 @@ checks the capacity and the two readings of the split.
 The earlier finite wheel and wing repairs still enter through
 the geometric premises. The [remaining universal problem](../MettapediaFourColor/StraightPoleLeafRemaining.lean)
 includes the reverse weak inequality and all previous restrictions.
+
+### Six sites around three pentagons
+
+In the dual triangulation take **any triangle of degree-five
+vertices**. Remove the three centres. Each saw the other two
+centres and a triple of the remaining six boundary sites.
+
+    corner 0 --- 1 --- corner 2
+          /                    \
+         5                      3
+          \                    /
+              ---- corner 4 ---
+
+The triples are 012, 234 and 450. [Locate the triangle](../MettapediaFourColor/StraightPoleTriangleDart.lean)
+and [read all six distinct sites](../MettapediaFourColor/StraightPoleTriangleRim.lean)
+in the actual rotation. Keep the entire exterior, including any chords.
+
+Start with any proper exterior colouring. Either whole Kempe
+switches let us fill the triangle or **the boundary image of this
+one class is exactly the following language**. The rule tests a
+single proper rim word. An opposite pair has indices three apart.
+
+* All corners equal. The intervening sites agree, so the rim alternates.
+* Two corner colours. Either the intervening sites agree, or the
+  corner with the unrepeated colour agrees with its opposite.
+* Three corner colours. At least two opposite pairs agree.
+
+Every such word can be requested with its actual colour names.
+Different requests can take different routes from the same start.
+The [exact image theorem](../MettapediaFourColor/LocalPortThreeFivesClass.lean)
+and the [filling alternative](../MettapediaFourColor/StraightPoleTriangleClass.lean)
+keep one joint exterior field throughout each route.
+
+#### Hand proof of the language
+
+List the colours missing from each of the three triples. We need
+one distinct representative from each list. With equal corners all
+lists have size two, and only the alternating rim fails. With
+distinct corners every list is a singleton. The only possible
+repeated entry is the fourth colour, forced when the intervening
+site agrees with its opposite corner. For corners A,A,B the two
+arcs between A and B have singleton lists. If the two intervening
+colours on those arcs agree, the singletons coincide. Otherwise
+they use both spare colours and the remaining list must contain B.
+Thus the only extra failures beyond the stated language have A,A,B,
+equal intervening colours C on the two mixed arcs and the other
+spare colour D between the A's.
+
+Up to renaming and symmetries preserving the set of corners these
+failures give seven shapes. There are 33 words with sites 0 and 5
+fixed to 0 and 1. Six are the extra shape X.
+
+    X 012321      A 010101      B 010121       C 020121
+    D 020321      E 021031      F 021021
+
+Partition the colours into {0,s} and its complement. Choose gap i
+after site i where the pair changes. The disk gives another change
+j such that each two-colour component stays on one side of the
+cut. On the interval after the smaller gap up to and including the
+larger, we may interchange either pair or both by whole components.
+Renaming colours globally is also allowed.
+
+Here are all replies needed. Each row gives the source, s, i, then
+the possible j's. A minus gives one obtainable word that would
+already fill, or be X after X has been excluded. A plus gives an
+obtainable word to use next. One checks an entry by interchanging
+the pairs as above and renaming to restore the endpoint colours.
+For example at A with s = 2 a reply j = 1 lets us change just site
+1 from 1 to 3, which fills. At j = 5, exchanging 0 and 2 on sites
+1 through 5 gives 012121, a copy of B.
+
+    X 2 0    1-032321 2-010321 3-010321 4-010301 5-010301
+    A 2 0    1-030101 2-030101 3-030301 4-030301 5+012121
+    B 2 4    0-030321 1-010321 2-010301 3+010101 5-030321
+    B 3 0    1+020121 2-013121 5-013121
+    C 3 0    1+010121 2-013121 5-023121
+    C 2 2    3+020321 4-020101 5-020101
+    D 2 2    3+020121 4-020101 5-020301
+    D 3 0    1-010321 3-010321 5+023021
+    E 2 5    1-021231 2-021231 3+023031
+    C 1 1    0-030121 3+021021 4-020131
+    F 1 0    1+031021 3-030121 4+020121
+
+Consequently X cannot persist. In a class that cannot fill,
+the rows force the following transitions.
+
+    A <--> B <--> C <--> D <--> E
+                  |
+                  v
+                  F ----> C or E
+
+Every shape reaches A. Since A is invariant under every corner
+symmetry, one may then read the same argument with any corner
+chosen first and either orientation. Thus every copy of every
+surviving shape is obtainable. No symmetry of the exterior graph
+is required.
+
+#### What a second switch must change
+
+Choose the alternating reading 010101 in that class. Work with
+unused colours a,b in either order. The three 1's are
+[connected in the pair 1,b](../MettapediaFourColor/LocalPortThreeFivesSplit.lean).
+Otherwise a switch at one of them spoils alternation with all
+corners still equal. By separation the three 0's are in different
+0,a components. This holds with a and b interchanged too.
+
+Switch the 0,a component of corner i. The other two corners
+[must now be connected](../MettapediaFourColor/LocalPortThreeFivesJoin.lean)
+in 0,b. Otherwise a switch at one of them gives three different
+corners with all intervening sites equal. Trace this new path from
+corner j to its first changed vertex. That vertex now has colour 0
+and previously had colour a. The preceding vertex has colour b and
+is still connected to j in the **original** 0,b component. So the
+original field contains an [actual edge](../MettapediaFourColor/LocalPortThreeFivesContact.lean)
+from the 0,a component of i to the 0,b component of j.
+
+For fixed a,b, the six ordered pairs of different corners require
+[six distinct edges at once](../MettapediaFourColor/LocalPortThreeFivesNetwork.lean).
+Their end colours determine the direction and each end identifies
+its own corner. Components for different colour pairs can overlap.
+This argument gives no disjoint branch sets for a graph minor.
+
+In the [native residual setting](../MettapediaFourColor/StraightPoleTriangleGain.lean)
+failure forces this interaction at every pentagon triangle.
+When pentagons touch only fives and sevens, at least **33 distinct
+pentagons** must support it, by the heptagon bound. That counts
+vertices, not disjoint patches. Colourings for different holes
+need not coincide. [The remaining selection problem](../MettapediaFourColor/StraightPoleNetworkRemaining.lean)
+still includes the possibility that all the required interactions
+exist, and maps without a pentagon triangle.
+
+**The contacts really can coexist.** A [replay on 67 vertices](../../../tools/fourcolor/constructive/triangle_contacts.py)
+builds a sphere with these three pentagons and six heptagons on
+their rim. It checks every cycle of length at most five, both
+orders of the two unused colours, and all six contacts in the
+starting exterior. No single switch fills the hole. Changing a
+lone vertex at the far pole from 2 to 0 leaves the rim unchanged
+but separates sites 1 and 3 in the pair 1,2. Interchanging 1 and
+2 in the new component at site 1 gives 020101. Now 1,2,3 fill the
+three centres. Thus the contacts in **one** field cannot certify
+permanent failure. This is a program check of one example.
+
+**Computer checks.** Lean checks the six-site [sweep](../MettapediaFourColor/LocalPortThreeFivesChoice.lean)
+and [pattern conversion](../MettapediaFourColor/LocalPortThreeFivesPattern.lean)
+in the kernel. [Micromath](../../../tools/fourcolor/micromath/embedded/README.md#three-pentagons)
+checks the finite support argument. Lean separately proves the
+disk cuts, actual switches, shared paths, reconstruction and native
+gain. The hand proof above addresses the new six-site calculation.
+It does not replace the earlier computer checks in the native application.
 
 ### When can all the useful choices coexist?
 

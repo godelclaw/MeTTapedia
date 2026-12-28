@@ -5355,3 +5355,28 @@ Both checkers accepted the stream and rejected the change from 30
 to 29. The migrated median over five checks was 22.35 ms.
 [Lean](../../../../lean/fourcolor-classical/compositional/README.md#thirty-units-per-heptagon)
 supplies the witnesses, the geometric agreement and the global sum.
+
+### Three pentagons
+
+Run `python3 -B three_fives.py MICROMATH CURRICULUM DK OUTPUT`.
+The [support law](three_fives.py) uses one bit for each of the
+17 proper nonfilling rims modulo colour renaming. A nonempty
+support must answer every change of colour pair by a compatible
+second change. For the selected interval it must admit **all**
+three exchanges, switching either pair or both. The two conclusions
+force every member of the six-site language and exclude every
+other member of the input domain. Fourteen patterns survive,
+giving 27 words when only the first and last names are fixed.
+
+Readback separately tries all interior lists, scans clockwise
+intervals using transpositions and checks every closure condition
+and both conclusions on all bit assignments including padding.
+Dropping closure admits a counterexample. Both stock and independent
+checkers accepted the joined stream and rejected the altered goal.
+The two checked lowerings produced identical proofs with 31,897
+instructions, 299,402 bytes and 217,307 bytes under zstd level 3.
+Five stock checks gave median times of 2.27 and 2.42 ms. These
+are measurements of the two finite implications. The [geometric
+application and hand proof](../../../../lean/fourcolor-classical/compositional/README.md#six-sites-around-three-pentagons)
+explain the role of actual components and why six distinct contact
+edges become necessary.
