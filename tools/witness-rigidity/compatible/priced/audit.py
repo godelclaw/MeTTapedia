@@ -202,6 +202,7 @@ ADDITIONS = {
     "SwitchMenuAudit.lean": 22,
     "SwitchFaceAudit.lean": 48,
     "GateBudgetAudit.lean": 88,
+    "DisjunctionCostAudit.lean": 44,
 }
 
 

@@ -76,3 +76,50 @@ lake env python3 -B ../../tools/witness-rigidity/compatible/priced/audit.py
 ```
 
 From this directory run `python3 -B check.py`. The control enumerates three-bit programs with up to four binary instructions and one NOT, omitting duplicate signals and symmetric operand orders. Across 485,206 prefixes it checks 3,629,658 surviving nonconstant outputs and finds 2,040 failures when the output condition is dropped. It also checks the three ternary rules and recovers four as the smallest binary cost of three-bit majority in this budget.
+
+## Disjunctions with no additive loss
+
+Let $f$ be any Boolean function on $m$ essential bits, with $f(0)=0$ and $f$ nonconstant. Suppose a circuit with $q$ NOT gates and $s$ binary gates computes the OR of $2^q$ disjoint copies. There is a monotone circuit computing one copy with at most
+
+$$
+s-(2^q-1)m
+$$
+
+binary gates. For more copies, fix the surplus to zero and charge the savings by the restriction bound above. For $b\ge 2^q$ copies this gives $s-(b-1)m$. The bound is exact for every $m\ge1$ with $f$ the AND of its inputs, by the binary tree lower bound. If a seed has dummy bits, fix them to zero and use the number of essential bits for $m$.
+
+[Darío Gabriel Cruz, TR26-361](https://eccc.weizmann.ac.il/report/2026/361/) obtains $s+\max(q-1,0)$. We use his first-negation dichotomy. The extra savings follow by treating the overridden bit as an independent input and tracking two outputs at once. The result also applies to heterogeneous branches with a common lower bound on excess.
+
+### Why there is enough budget for the final OR
+
+Split the copies into halves with outputs $B(x),C(y)$. Consider the input $g$ to the first NOT. There are two possibilities.
+
+1. For some rejecting $x$, $g(x,0)=1$. Keeping that $x$ and varying $y$ freezes the NOT by monotonicity and leaves exactly $C$. Restriction pays for all fixed essential inputs.
+2. On the section $y=0$ we have $g(x,0)\le B(x)$. If $g$ is constant there, restrict directly. If it equals $B$, keep just its prefix. Otherwise the restricted test $p$ is nonconstant and is a strict lower bound on $B$.
+
+In the last case let $a$ be the original input. Replace the first NOT output with an independent bit $b$ and demand **both** $g(a)$ and the new final output $W(a,b)$. At $b=\neg g(a)$ the latter is the original answer. On the section force $b=1$ and write $H(x)=W((x,0),1)$. Then
+
+$$
+B=p\lor H .
+$$
+
+Indeed $p=1$ certifies acceptance and $p=0$ means that the forced value was correct. Also $H$ varies, since $p<B$ somewhere and $B$ has a rejection. Thus neither demanded output freezes.
+
+Every determining input set for the pair must include all originally essential bits. To see this, compare two inputs agreeing on its original coordinates with the same arbitrary value of $b$. They agree on $g$, so they can be compared again at their common honest bit. If $H\ne B$, the independent bit must also be present since changing it alone changes $W$ somewhere. This bit freezes on the section and pays exactly for the corrective OR. If $H=B$ no correction is needed. The two-output inequality yields the full excess bound for the surviving half. Iterate until one copy remains.
+
+This argument needs a hard restriction above each rejecting test point. It may depend on that point. The test itself must now tolerate one fewer NOT. The [formal statement](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/DisjunctionCostRise.lean) allows arbitrary observation spaces and arbitrary restrictions satisfying the price and order hypotheses.
+
+### Sharpness of the copy requirement
+
+For $f(a,b)=a\land\neg b$, the OR of $d$ copies has a circuit with at most $q$ NOTs exactly when $d<2^q$, with unrestricted binary cost. On an increasing chain flip the first and then the second bit of each pair. The output drops $d$ times. Conversely, use the number of second bits already set as the phase. On comparable inputs with equal phase all second bits agree, so the output is monotone. The [phase theorem](../choice) gives both implications. At $d=2^q-1$ the original seed still has no monotone circuit. This sharpness statement uses a nonmonotone seed.
+
+### Additional checks
+
+The proof chain is `detach` → `recover` and `needed_count` → `charge` → `restore` → `rise_at` → `pair_hard` → `extract`. The two-way interface is `phases_iff`. The sharp example is `pulse_iff`. All are in `DisjunctionCost`.
+
+```sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.DisjunctionCostSharp
+lake env python3 -B ../../tools/witness-rigidity/replay.py DisjunctionCostAudit
+lake env python3 -B ../../tools/witness-rigidity/compatible/priced/audit.py
+```
+
+Run `python3 -B intervene.py` in this directory. The script tests every nonconstant monotone three-bit test and every four-bit response to the three inputs and the exposed bit. Of 123,392 cases with a strict certificate and varying output, 91,416 need a correction. For 846 cases the forced-bit experiment with both settings still misses an essential original input if the test is omitted from the demand. The script also checks the maximum number of drops up to nine pairs.
