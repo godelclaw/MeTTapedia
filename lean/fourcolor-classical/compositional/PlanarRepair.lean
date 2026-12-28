@@ -94,6 +94,7 @@ import MettapediaFourColor.StraightLocked
 import MettapediaFourColor.StraightPolePersistRemaining
 import MettapediaFourColor.StraightOppositeMass
 import MettapediaFourColor.StraightJunctionResidual
+import MettapediaFourColor.StraightPentagonResidual
 import MettapediaFourColor.LocalPortFlankLast
 import MettapediaFourColor.StraightPoleOverlapRemaining
 import MettapediaFourColor.StraightPoleContourRemaining
@@ -11300,6 +11301,109 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing junction construction {n}"
   logInfo m!"Straight.Sphere.junction_degree_gain verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Isolated pentagons, pairs and triangles"
+    [``Port.Wheel.Parallel.Plate.Pick.solve,
+     ``Port.Wheel.Parallel.Plate.possible,
+     ``Port.Wheel.Parallel.Junction.OuterTips.repair,
+     ``Port.Wheel.Parallel.Junction.InnerTips.repair,
+     ``Port.Wheel.Parallel.Junction.OuterTips.supply,
+     ``Port.Wheel.Parallel.Junction.InnerTips.supply,
+     ``Port.Wheel.Parallel.Junction.Octagon.singleTip,
+     ``Port.Wheel.Parallel.Junction.Tips.back,
+     ``Port.Wheel.Parallel.Junction.across_pair,
+     ``Port.Wheel.Parallel.Junction.seven_cap,
+     ``Port.Wheel.Parallel.Junction.bonus_cap,
+     ``Port.Wheel.Parallel.Junction.Octagon.eight_cap,
+     ``Port.Wheel.Parallel.Junction.Octagon.one_tip,
+     ``Port.Wheel.Parallel.Junction.above_total,
+     ``Port.Wheel.Parallel.Junction.double_refusal,
+     ``Port.Wheel.Parallel.Junction.three_high,
+     ``Port.Wheel.Parallel.Junction.isolated_funded,
+     ``Port.Wheel.Parallel.Junction.pair_funded,
+     ``Port.Wheel.Parallel.Junction.clean_pays,
+     ``Port.Wheel.Parallel.Junction.capacity,
+     ``Port.Wheel.Parallel.Junction.shortfall,
+     ``Port.Wheel.Parallel.Junction.outstanding_bound,
+     ``Port.Wheel.Parallel.Junction.find_opportunity,
+     ``Straight.Sphere.tips_tait, ``Straight.Sphere.opportunity_tait,
+     ``Straight.Sphere.pentagon_shortfall, ``Straight.Sphere.pentagon_gain]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.lower_ten]
+
+run_cmd do
+  checkRepairRoots "Persistence after the pentagon count"
+    [``Straight.Sphere.persist_of_pentagons]
+    [``FourColor.Hypermap.MinimalCounterExample.minimal, ``Port.Dual.Moment.Native.impossible,
+     ``Straight.Strip.paint, ``Port.Region.supply, ``single_of_minimal]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.persist_of_pentagons]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.lower_ten,
+      ``Straight.Sphere.opening_loads,
+      ``Straight.Sphere.persist_of_junctions,
+      ``Straight.Sphere.opportunity_tait,
+      ``Straight.Sphere.tips_tait,
+      ``Straight.Sphere.wings_of_erase,
+      ``Straight.Sphere.exterior_at,
+      ``Port.Wheel.Parallel.Plate.Pick.solve,
+      ``Port.Wheel.Parallel.Junction.OuterTips.repair,
+      ``Port.Wheel.Parallel.Junction.InnerTips.repair,
+      ``Port.Wheel.Parallel.Junction.Octagon.repair,
+      ``Port.Wheel.Parallel.Plate.back_disk,
+      ``Port.Wheel.Parallel.Junction.double_refusal,
+      ``Port.Wheel.Parallel.Junction.Octagon.one_tip,
+      ``Port.Wheel.Parallel.Junction.bonus_cap,
+      ``Port.Wheel.Parallel.Junction.clean_pays,
+      ``Port.Wheel.Parallel.Junction.shortfall] do
+    unless seen.contains n do
+      throwError m!"Missing junction construction {n}"
+  logInfo m!"Straight.Sphere.persist_of_pentagons verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.pentagon_gain]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.erase_single,
+      ``Straight.Sphere.opportunity_tait,
+      ``Straight.Sphere.tips_tait,
+      ``Straight.Sphere.wings_of_erase,
+      ``Straight.Sphere.exterior_at,
+      ``Port.Wheel.Parallel.Plate.Pick.solve,
+      ``Port.Wheel.Parallel.Junction.OuterTips.repair,
+      ``Port.Wheel.Parallel.Junction.InnerTips.repair,
+      ``Port.Wheel.Parallel.Junction.Octagon.repair,
+      ``Port.Wheel.Parallel.Plate.back_disk,
+      ``Port.Wheel.Parallel.Junction.double_refusal,
+      ``Port.Wheel.Parallel.Junction.Octagon.one_tip,
+      ``Port.Wheel.Parallel.Junction.bonus_cap,
+      ``Port.Wheel.Parallel.Junction.clean_pays,
+      ``Port.Wheel.Parallel.Junction.shortfall] do
+    unless seen.contains n do
+      throwError m!"Missing junction construction {n}"
+  logInfo m!"Straight.Sphere.pentagon_gain verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

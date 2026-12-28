@@ -14085,6 +14085,74 @@ improvement from the resulting full colouring. The
 still includes spheres with many unmarked pentagons. This argument
 does not remove a certificate from the classical assembly.
 
+### How two refusals pay for each other
+
+The [stronger supply theorem](../MettapediaFourColor/LocalPortJunctionShortfall.lean)
+counts a smaller set. Let N count pentagons that touch a six or
+have two pentagonal neighbours two positions apart. Count each
+pentagon once, even if it satisfies both tests. In the same
+embedded geometry a repair is forced unless
+
+```
+3 N ≥ 36 + 2 sum over vertices of max(degree − 9, 0).
+```
+
+This covers the case of isolated fives, pairs and triangles in any
+combination, with no six touching a five. Sixes elsewhere are
+unrestricted. The repair uses an actual colouring with a low vertex
+erased, supplied by a single-conflict field in the persistence problem.
+The graph inequality itself uses no such field.
+
+Here is the extra argument. Give each isolated five or member of a
+pair one unit at each high neighbour. At seven and eight the only
+issue is a crowded rim.
+
+* **Seven.** Three runs are still needed to exceed capacity. With a
+  pair and two singletons, a double receipt at either singleton
+  forces [opposite wings](../MettapediaFourColor/LocalPortJunctionSeven.lean).
+  With three singletons, two double receipts suffice for the
+  [two placements of the extra tips](../MettapediaFourColor/LocalPortJunctionTips.lean).
+  The third singleton needs no prescribed continuation.
+* **Eight.** The two pairs and singleton are still forced. If the
+  singleton sends only one, all four ends must send two. This
+  forces sevens on either side of the singleton. A single pentagonal
+  tip beside either seven suffices for the [same repair](../MettapediaFourColor/LocalPortJunctionEight.lean).
+  If neither tip exists, the singleton is isolated. The eight is
+  allowed to refuse its unit in precisely the prescribed neighbourhood.
+* **Larger vertices.** The three-position bound still applies.
+
+A member of a pair with four high neighbours therefore pays four.
+For an isolated pentagon with five high neighbours, look at any
+three consecutive neighbours. An eight can refuse only between
+sevens. The only possible way to take less than two units is for
+both ends to refuse. Here the two full neighbourhoods interact.
+
+```
+        8     7     8       on the pentagon
+         \    |    /
+          pentagon
+
+  pentagon 8 5 x y 5 8      cyclically around the common seven
+```
+
+Each refusal forces an [arm](../MettapediaFourColor/LocalPortJunctionArms.lean).
+Together they give the displayed row with x and y different from
+five. The other two fives touch an eight, so neither is eligible for
+a second unit there. The common seven has room for **two** from the
+original pentagon. This [bonus](../MettapediaFourColor/LocalPortJunctionBonus.lean)
+depends only on its own row. Thus every three consecutive neighbours
+take at least two. The five triples take at least ten, counting each
+receipt three times. The integer total is at least four.
+
+The [degree count](../MettapediaFourColor/LocalPortJunctionFunded.lean)
+and [strict matching gain](../MettapediaFourColor/StraightPentagonGain.lean)
+are uniform. The finite corner checks, the run classifications and the
+two new boundary calculations at widths eleven and twelve remain
+computer-assisted. The argument does not establish that the class
+is closed under erasure. The [open implication](../MettapediaFourColor/StraightPentagonResidual.lean)
+requires a further improvement when the inequality holds and no
+repair has yet been supplied.
+
 ### Selecting one opening before seeing any colours
 
 Fix which vertices are isolated for exterior switches. In a class
