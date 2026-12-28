@@ -13,6 +13,7 @@ from audit import combined as priced, verify
 
 ADDITIONS = {
     "ProbeProjectionAudit.lean": 62,
+    "LabelCoverAudit.lean": 35,
 }
 
 

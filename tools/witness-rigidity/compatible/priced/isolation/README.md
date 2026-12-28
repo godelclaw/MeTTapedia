@@ -57,3 +57,52 @@ audit=../../tools/witness-rigidity/compatible/priced/isolation/audit.py
 lake build $(python3 -B "$audit" --targets)
 lake env python3 -B "$audit"
 ```
+
+## Simultaneous affine coverage after a deletion
+
+Let $Y$ be a Boolean cube of dimension $N$. Fix any $K$ subsets $S_j$ of $Y$, possibly empty, and a finite abelian group of $q\ge2$ labels. There is one map
+
+$$
+g(y)=b+\sum_{i:y_i=1}a_i
+$$
+
+such that **all but at most $Kq(q-1)$ points** $d$ satisfy the following condition simultaneously for this map.
+
+$$
+\forall j,\quad d\in S_j\ \Longrightarrow\ g(S_j\setminus\{d\})=\text{the whole group}.
+$$
+
+In particular $Kq(q-1)<2^N$ suffices for a joint choice of $g,d$. The subsets precede the choice. The test only concerns subsets containing $d$. It does not impose surjectivity on arbitrary small subsets. For binary labels the threshold is sharp, even allowing all functions as maps. At $2^N=2K$, partition the cube into pairs. Deleting any point leaves a singleton in its pair.
+
+### Proof
+
+Take coefficients uniformly and independently, including the offset. Evaluation at one point or at two distinct points is a surjective homomorphism in the coefficients. To prescribe two outputs use just the offset and one coordinate on which the points differ. Translation identifies the fibers, including over groups of composite order.
+
+Fix a label and a set of $m$ remaining points. For the number $X$ of hits, put $t=q-1$ and $a=m+t$. Then $qE X=m$ and $q^2E X^2\le ma$, using only pairwise upper bounds for the same label. The inequality
+
+$$
+a^2[ X=0 ]+2aqX\le a^2+q^2 X^2
+$$
+
+gives $a\Pr[X=0]\le t$. Apply this separately to the $s$ deletions from a nonempty set of size $s$. Since $a=s-1+t\ge s$, their total failure probability for this label is at most $t$. Sum over the requests and average over the maps. The same proof allows any prescribed subset of candidate deletions, with the same absolute loss bound, and any collection of $J$ individual set-label requests, with loss at most $Jt$.
+
+[Alon, Dietzfelbinger, Miltersen, Petrank and Tardos](https://theory.stanford.edu/~trevisan/cs174/linearhash.pdf) study coverage of a fixed set under random linear maps. The point here is counting deletions across a precommitted family. The second-moment technique is classical. A good threshold for coverage of one set with constant probability need not give the needed sum over deletions.
+
+### Formal dependencies and checks
+
+[LabelMoments](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelMoments.lean) gives the two integer moment bounds.
+[LabelDeletion](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelDeletion.lean) sums the miss estimate over a set.
+[LabelRequests](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelRequests.lean) averages over a family of requests.
+[LabelAffine](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelAffine.lean) supplies the regularity assumptions.
+[LabelReserve](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelReserve.lean) gives the joint choice and
+[LabelSharp](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelSharp.lean) the binary boundary.
+
+From the Lean project run
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.LabelSharp
+lake env python3 -B ../../tools/witness-rigidity/replay.py LabelCoverAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/labels.py
+~~~
+
+The independent control enumerates all subsets of the eight-point cube, every coefficient tuple and every target label for the cyclic groups of order two, three and four and the Klein four group. This gives 594,688 set-map-label tests. Over the 32,896 unordered pairs of binary filters with repetition, the largest minimum number of failed deletions is four. Keeping only uniform single-point marginals permits random constant maps, which fail on the full cube.

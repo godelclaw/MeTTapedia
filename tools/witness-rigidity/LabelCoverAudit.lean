@@ -1,0 +1,37 @@
+import Mettapedia.Combinatorics.WitnessRigidity.LabelSharp
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.tick_true
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.tick_false
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.tick_and
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.tick_mono
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.no_hits
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.Regular.first
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.Regular.joint
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.Regular.row
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.Regular.second
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.pointwise
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.cancel_square
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.miss_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.deletion_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.tick_sum
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.tick_exists
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.fails_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.single_loss
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.total_loss
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.many
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.exists_cover
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.uniform
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.label_add
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.label_const
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.label_single
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.label_pair
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.label_joint
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.regular
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.complete_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.reserve
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.affine_reserve
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.affine_complete
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.obstruction
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.partition_obstruction
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.binary_boundary
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.revealed
