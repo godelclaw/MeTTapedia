@@ -229,6 +229,9 @@ vertices.
 also handles a shared pentagon and a second pentagon across one
 edge. It covers both orientations and every assignment of five or
 six to five free neighbours.
+[Eight large vertices](compositional/README.md#why-eight-large-vertices-suffice)
+now suffice, with no bound on their degrees. In the only equality
+case one seven supplies the pentagon needed to repair its neighbour.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared

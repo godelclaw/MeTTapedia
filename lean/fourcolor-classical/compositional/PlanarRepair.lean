@@ -91,6 +91,8 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.ShortBoundaryEightLargePieces
+import MettapediaFourColor.StraightPoleNineLargeRemaining
 import MettapediaFourColor.StraightPoleWithoutTip
 import MettapediaFourColor.StraightPoleWithoutRich
 import MettapediaFourColor.ShortBoundarySevenLargePieces
@@ -7043,6 +7045,153 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing rim restriction construction {n}"
   logInfo m!"Straight.Sphere.without_shared_tip_iff verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Eight large vertices by a second-neighbour test"
+    [``Port.Wheel.Parallel.Ternary.longSide_order,
+     ``Port.Wheel.Parallel.Ternary.shortSide_order,
+     ``Port.Wheel.Parallel.Ternary.longSide_via,
+     ``Port.Wheel.Parallel.Ternary.shortSide_via,
+     ``Port.Wheel.Parallel.Ternary.shortMirror_order,
+     ``Port.Wheel.Parallel.Ternary.longSide_back,
+     ``Port.Wheel.Parallel.Ternary.shortMirror_via,
+     ``Straight.Surround.present_five,
+     ``Straight.Surround.outside_five,
+     ``Straight.Surround.sole_supplies,
+     ``Straight.Sphere.small_move_tait,
+     ``Straight.Sphere.sole_turn_tait,
+     ``Straight.Sphere.sole_turn_gain,
+     ``Port.Wheel.Parallel.Ternary.check_exposed,
+     ``Port.Wheel.Parallel.Ternary.twoGaps_open,
+     ``Port.Wheel.Parallel.Ternary.eightGaps_open,
+     ``Straight.Surround.not_private,
+     ``Straight.Surround.sharp_quote,
+     ``Straight.Surround.seven_cost,
+     ``Port.Wheel.Parallel.Ternary.everyOtherEight_order,
+     ``Port.Wheel.Parallel.Ternary.everyOtherEight_test,
+     ``Port.Wheel.Parallel.Ternary.everyOtherEight_repair,
+     ``Port.Wheel.Parallel.Ternary.distantEight_order,
+     ``Port.Wheel.Parallel.Ternary.distantEight_test,
+     ``Port.Wheel.Parallel.Ternary.distantEight_repair,
+     ``Port.Wheel.Parallel.Ternary.everyOtherNine_order,
+     ``Port.Wheel.Parallel.Ternary.everyOtherNine_test,
+     ``Port.Wheel.Parallel.Ternary.everyOtherNine_repair,
+     ``Port.Wheel.Parallel.Ternary.sevenTie_order,
+     ``Port.Wheel.Parallel.Ternary.sevenTie_left,
+     ``Straight.Surround.eight_cost,
+     ``Straight.Surround.exposed_eight_cost,
+     ``Straight.Surround.nine_cost,
+     ``Straight.Surround.tag_tier,
+     ``Straight.Surround.seven_alone,
+     ``Straight.Surround.seven_tight,
+     ``Straight.Surround.eight_alone,
+     ``Straight.Surround.eight_marked,
+     ``Straight.Surround.nine_alone,
+     ``Straight.Surround.cheap_staggered,
+     ``Straight.Surround.sharp_floor,
+     ``Straight.Surround.all_staggered,
+     ``Straight.Surround.stagger_two,
+     ``Straight.Surround.stagger_outside,
+     ``Straight.Surround.stagger_profile,
+     ``Straight.Surround.stagger_move,
+     ``Straight.Sphere.eight_large_tait,
+     ``Straight.Sphere.eight_large_gain,
+     ``FourColor.ShortBoundary.eight_reduced,
+     ``FourColor.ShortBoundary.eight_large_colourable,
+     ``FourColor.ShortBoundary.eight_large_pieces_colourable]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied, ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.budget_tait, ``FourColor.ShortBoundary.forest_original,
+     ``Straight.Sphere.narrow_colour, ``FourColor.ShortBoundary.narrow_original,
+     ``Straight.Sphere.six_profiles,  ``FourColor.ShortBoundary.short_original,
+     ``Straight.Sphere.five_apart_gain, ``Straight.Sphere.five_apart_colour,
+     ``FourColor.ShortBoundary.five_apart_original,
+     ``Straight.Sphere.seven_large_gain, ``FourColor.ShortBoundary.seven_large_colourable]
+
+run_cmd do
+  checkRepairRoots "Nine-large residual equivalence"
+    [``Straight.Sphere.nine_large_iff, ``Straight.Sphere.onePair_of_nine_large]
+    [``FourColor.Hypermap.MinimalCounterExample.minimal, ``Port.Dual.Moment.Native.impossible,
+     ``Straight.Strip.paint, ``Port.Region.supply, ``single_of_minimal]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``FourColor.ShortBoundary.eight_large_colourable]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.eight_large_tait,
+      ``Straight.Surround.all_staggered,
+      ``Straight.Surround.cheap_staggered,
+      ``Straight.Surround.sharp_quote,
+      ``Straight.Surround.not_private,
+      ``Straight.Surround.seven_cost,
+      ``Straight.Surround.eight_cost,
+      ``Straight.Surround.exposed_eight_cost,
+      ``Straight.Surround.nine_cost,
+      ``Straight.Surround.stagger_move,
+      ``Straight.Surround.stagger_outside,
+      ``Straight.Surround.sole_supplies,
+      ``Straight.Surround.weighted_ceiling,
+      ``Port.Wheel.Parallel.Ternary.sevenTie_left,
+      ``Port.Wheel.Parallel.Ternary.shortMirror_via,
+      ``Port.Wheel.Parallel.Ternary.everyOtherNine_test,
+      ``Port.Wheel.Layout.short_colour,
+      ``FourColor.ShortBoundary.descent_by_large_count,
+      ``FourColor.ShortBoundary.erasure] do
+    unless seen.contains n do
+      throwError m!"Missing tight link construction {n}"
+  logInfo m!"FourColor.ShortBoundary.eight_large_colourable verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.eight_large_gain]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.erase_single,
+      ``Straight.Sphere.eight_large_tait,
+      ``Straight.Sphere.small_move_tait,
+      ``Straight.Sphere.short_move_tait] do
+    unless seen.contains n do
+      throwError m!"Missing tight link construction {n}"
+  logInfo m!"Straight.Sphere.eight_large_gain verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.nine_large_iff]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.eight_large_iff,
+      ``Straight.Sphere.eight_large_gain] do
+    unless seen.contains n do
+      throwError m!"Missing tight link construction {n}"
+  logInfo m!"Straight.Sphere.nine_large_iff verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

@@ -4906,3 +4906,29 @@ The linked proof has 22,125 instructions, 209,215 raw bytes and
 139,169 bytes with Zstandard. Two generations gave identical proof
 bytes, accepted by both checkers. Five checks gave a median 1.77 ms
 in the newer environment.
+
+### Four tight link tests
+
+Run `python3 -B tight_link.py MICROMATH CURRICULUM DK OUTPUT`.
+The [four implications](tight_link.py) classify low costs on a
+seven with an exposed large neighbour, an eight with and without
+one and an isolated nine. Two bits per free position on the seven
+encode 5, 6 or large. A set pentagon bit overrides the other bit.
+The exposed position costs 50. A pentagon two steps from another
+pentagon on the seven pays the shared rate. That last rule depends
+on a [geometric reduction in Lean](../../../../lean/fourcolor-classical/compositional/README.md#why-eight-large-vertices-suffice).
+
+The challenge states that a cost at most 225 implies one of
+the specified patterns. It includes the lower bound of 225 on
+the exceptional seven. Readback checks both operands from cyclic
+neighbour counts on all 4,096 settings of the first twelve bits
+and verifies repetition over the unused bits. Omitting the
+exceptional link breaks the seven-position implication.
+
+The component proofs use 286,301, 136,719, 348,309 and 345,128
+instructions before export. The Dedukti join gives 1,116,472
+instructions, 14,968,578 raw bytes and 7,892,771 Zstandard bytes.
+Two runs gave the same proof bytes. The median of five checks
+was 69.62 ms with the staged lowerer. Both checkers accepted the
+combined proof. Link geometry, the exchanges and induction are
+in Lean. These figures measure just the four finite implications.

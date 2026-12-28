@@ -260,6 +260,8 @@ now supplies the inputs to the matching problem.
   uses a degree test at adjacent sevens and one shared restoration colour.
 * [Why one calculation covers both orientations and shorter rims](#why-one-calculation-covers-both-orientations-and-shorter-rims)
   proves a second adjacent-sevens rule with only two specified pentagons.
+* [Why eight large vertices suffice](#why-eight-large-vertices-suffice)
+  reads a second pentagon across a shared edge when all costs tie.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -10691,6 +10693,97 @@ checks when the forbidden colours permit this transfer for every
 continuation. Lean proves which edges survive, the full exchanges
 and the [residual equivalence](../MettapediaFourColor/StraightPoleWithoutTip.lean).
 The remaining class need not supply these triangles.
+
+### Why eight large vertices suffice
+
+**Theorem.** Every finite connected simple spherical triangulation
+with at most eight vertices of degree above six is four-colourable.
+The [proof](../MettapediaFourColor/ShortBoundaryEightLarge.lean)
+also works [piece by piece](../MettapediaFourColor/ShortBoundaryEightLargePieces.lean)
+after splitting on separating triangles, measuring degrees in each piece.
+
+#### Look two steps away
+
+Take a vertex A of degree seven. Suppose p,y,t are consecutive
+in its link and both p and t have degree five. If A is the only
+large neighbour of p, use **p as the centre**. A and y are
+consecutive in its link. The other vertex across their edge
+is t, a pentagon. This is the missing fact for the moving
+boundary construction above.
+
+    p(5) ------- y(5 or 6)
+      \        / \
+       \      /   \
+        A(7) ----- t(5)
+
+Read p's link starting with y,A. Bound each of the other three
+degrees by six. Two [exchanges](../MettapediaFourColor/LocalPortTernarySole.lean)
+handle y of degree five and six. Reflection and shortening
+supply all orders and smaller choices. The [geometric proof](../MettapediaFourColor/StraightPoleSoleSupply.lean)
+and the [return to a complete colouring](../MettapediaFourColor/StraightPoleSoleGain.lean)
+use the very same t.
+
+#### Count and use the equality case
+
+Use N and B from the seven-vertex argument above. For a large
+vertex A put V(A) = 5N(A) + 4B(A). If no reduction succeeds, then
+
+    V(A) ≥ 20(degree(A) + number of large neighbours) + 40
+    sum V(A) ≤ 300L − 600                                  (L large vertices).
+
+We improve the lower bound to **225**. Only degree plus number
+of large neighbours at most nine needs a closer look. Read
+the link using 5, 6 and H for degrees five, six and at least seven.
+Let x and h count the sixes and Hs immediately flanking a position.
+
+| Position | Contribution to the lower bound |
+|---|---:|
+| H | 50 |
+| 6 | 50 − 8x − 4h |
+| 5 known to touch another large vertex | 25 − 4x |
+| other 5 | 12 if x = 1, otherwise 0 |
+
+A pentagon next to H touches another large vertex. With no
+flanking six it must also do so by the earlier flank argument.
+At a seven we can [add the two-step test](../MettapediaFourColor/StraightPoleLinkCharge.lean)
+just proved. A seven with no large neighbour already has a
+repair or seven hexagons giving 238.
+
+Here are the **computer steps**. With one H fixed at a seven,
+check [six ternary positions](../MettapediaFourColor/StraightPoleSevenCost.lean).
+At an eight check [seven or eight binary positions](../MettapediaFourColor/StraightPoleEightCost.lean)
+according as it has one large neighbour or none. At a nine
+check [nine binary positions](../MettapediaFourColor/StraightPoleNineCost.lean)
+with no large neighbour. The tests refer to actual repairs
+including the [new open links](../MettapediaFourColor/LocalPortTernaryEightGaps.lean)
+and closed links up to a [fourteen-place rim](../MettapediaFourColor/LocalPortTernaryEveryOtherNine.lean).
+The finite rim sweeps are also computer checks.
+[Micromath](../../../tools/fourcolor/micromath/embedded/README.md#four-tight-link-tests)
+checks the four cost implications.
+
+The only way to have V(A) ≤ 225 and escape those repairs is
+the following order up to rotation, at cost exactly 225.
+
+    5 H 5 5 H 5 5
+
+The sum bound gives 225L ≤ 300L − 600, hence L ≥ 8.
+If L = 8, [everyone ties](../MettapediaFourColor/StraightPoleEquality.lean).
+Call the first H in the display B and the initial pentagon p.
+Look at the triangle A,B,p from B. In B's link one sees A,p,t
+or the reverse, where t is the other vertex across Bp.
+The two large neighbours of B are three steps apart by the
+shorter arc, so t, two steps from A, [must have degree five](../MettapediaFourColor/StraightPoleStaggerLink.lean).
+This supplies the last [eleven-place move](../MettapediaFourColor/LocalPortTernarySevenTie.lean)
+at A. Here one tight link supplies the missing geometric information
+at the other.
+
+The [native step](../MettapediaFourColor/StraightPoleEightLargeGain.lean)
+uses the smaller-map input at low edges. The triangulation
+theorem discharges it by induction on darts. In the signed
+improvement problem the existing single-edge witnesses suffice.
+The [remaining implication](../MettapediaFourColor/StraightPoleNineLargeRemaining.lean)
+now requires at least nine large vertices. The counting argument
+does not ensure that two tied links meet in that range.
 
 ### When can all the useful choices coexist?
 
