@@ -188,6 +188,7 @@ ADDITIONS = {
     "BalanceTreeAudit.lean": 62,
     "RootPackingAudit.lean": 71,
     "BalancedCubeAudit.lean": 40,
+    "CrossMassAudit.lean": 29,
 }
 
 
