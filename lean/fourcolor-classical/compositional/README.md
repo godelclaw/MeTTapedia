@@ -14153,6 +14153,89 @@ is closed under erasure. The [open implication](../MettapediaFourColor/StraightP
 requires a further improvement when the inequality holds and no
 repair has yet been supplied.
 
+### Twenty branches or a repair
+
+Work in the internally six-connected cubic sphere of the persistence
+problem. Read degrees in its triangulation. Suppose that every five
+sees only fives and sevens. Call a five a **branch** if at least
+three of its neighbours are fives. With the one-edge defect fields,
+**at most nineteen branches suffice for a strict improvement**.
+There is no bound on the number of unbranched triangles or chains of
+pentagons. Vertices away from the pentagons can have arbitrary degree.
+
+The new step uses the way a colouring enters a hole. Consider the
+following seven and three singletons in its rim.
+
+```
+      a   p   c   d   u   g   q     cyclic order
+      7   5   *   *   5   7   5
+      ^               |   ^   |
+      |               +---+   |
+      +-----------------------+
+```
+
+An arrow from a five to a seven means they share a pentagonal
+neighbour. Suppose u points at g and q points at a. Erase q. The
+given field still colours seven of the eight cells in the
+[chart](../MettapediaFourColor/LocalPortJunctionForwardTips.lean).
+Consequently the word on the twelve boundary sites must extend to
+those seven cells **together**. Five passes of the exchange rule
+suffice on this entry domain. The [entry theorem](../MettapediaFourColor/LocalPortPlateErased.lean)
+reads the complete field and returns a route of actual component
+switches and a full colouring. Colours can change even on cells used
+to justify entry. Testing every proper boundary word would discard
+the information that those seven cells were coloured.
+
+Here is how this gives a global count.
+
+1. Give each pentagon ten units. Send two to each neighbouring
+   seven, plus one per pentagon they have in common. This pays ten
+   except that each adjacent pair of fives on the rim costs two.
+   The earlier reductions exclude three consecutive fives around a
+   five, so there is at most one pair. If none of the three fives
+   in that triangle branches, pay the missing two to the middle
+   of the three sevens.
+2. On a seven, the initial charges from a pair or triple of fives
+   are six or ten. A singleton costs two, or four with the bonus.
+   Through a one-vertex gap between runs, [send](../MettapediaFourColor/StraightPoleHingeCrossing.lean)
+   two for one nonsingleton end and three for two. Deduct one just
+   once if a sending end carries the triangle mark. A gap receiving
+   a transfer has singletons on both sides by the wing exclusions.
+3. [Every seven retains at most ten](../MettapediaFourColor/StraightPoleHingeSeven.lean).
+   The delicate case has three singletons, charged six before
+   bonuses. A bonus forces an arrow across each incident gap. Two
+   successive arrows give the chart above or its mirror. Two outer
+   arrows pointing inwards give the earlier outer chart. Thus a gap
+   receiving three leaves the other gap empty. With a bonus the two
+   gaps together receive at most two, and two bonuses are impossible.
+   A triple facing a pair with a further shared pentagon gives a
+   [nine-site repair](../MettapediaFourColor/LocalPortJunctionTripod.lean).
+4. The transfers cancel in the sum. Euler leaves a deficit of at
+   least 120. A branch and its two possible triangle neighbours can
+   account for at most six. Taking the union, even with overlaps,
+   gives the [lower bound of twenty](../MettapediaFourColor/StraightPoleHingeBranches.lean).
+
+The [general inequality](../MettapediaFourColor/StraightHingeGain.lean)
+also handles mixed neighbourhoods. Each five pays two directly to an
+eight, three to a nine and four to each higher neighbour. At an eight
+a transfer needs a five beside it, so two consecutive positions take
+at most five. Let B count branches and U be the sum of positive
+shortfalls from ten at fives touching a six or a vertex above seven.
+In any surviving obstruction,
+
+```
+6 B + U ≥ 120 + 3 (number of nines) + 6 sum of max(degree − 10, 0).
+```
+
+The [remaining implication](../MettapediaFourColor/StraightHingeResidual.lean)
+still requires an escape when this inequality holds. The proof uses
+a low vertex erasure supplied by the single-conflict fields. It gives
+no induction that keeps all pentagons surrounded by fives and sevens.
+The new boundary calculations at widths nine and twelve, the chart
+incidences and the small cyclic classifications are computer checked.
+The complete classical proof retains its existing coverage and repair
+counts.
+
 ### Selecting one opening before seeing any colours
 
 Fix which vertices are isolated for exterior switches. In a class

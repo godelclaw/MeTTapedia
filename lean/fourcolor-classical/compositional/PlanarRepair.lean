@@ -95,6 +95,7 @@ import MettapediaFourColor.StraightPolePersistRemaining
 import MettapediaFourColor.StraightOppositeMass
 import MettapediaFourColor.StraightJunctionResidual
 import MettapediaFourColor.StraightPentagonResidual
+import MettapediaFourColor.StraightHingeResidual
 import MettapediaFourColor.LocalPortFlankLast
 import MettapediaFourColor.StraightPoleOverlapRemaining
 import MettapediaFourColor.StraightPoleContourRemaining
@@ -11404,6 +11405,116 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing junction construction {n}"
   logInfo m!"Straight.Sphere.pentagon_gain verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Pentagons and heptagons with branching"
+    [``Port.Wheel.Parallel.Plate.Pick.write_mask,
+     ``Port.Wheel.Parallel.Plate.Pick.solve_from,
+     ``Port.Wheel.Parallel.Plate.Chart.enter,
+     ``Port.Wheel.Parallel.Plate.Chart.route_erased,
+     ``Port.Wheel.Parallel.Junction.ForwardTips.repair,
+     ``Port.Wheel.Parallel.Junction.Tripod.repair,
+     ``Straight.Surround.Hinge.forward,
+     ``Straight.Surround.Hinge.facing,
+     ``Straight.Surround.Hinge.fork,
+     ``Straight.Surround.Hinge.tripod,
+     ``Straight.Surround.Hinge.arms,
+     ``Straight.Surround.Hinge.edge_send,
+     ``Straight.Surround.Hinge.no_counter,
+     ``Straight.Surround.Hinge.profiles,
+     ``Straight.Surround.Hinge.three_singles,
+     ``Straight.Surround.Hinge.facing_three,
+     ``Straight.Surround.Hinge.facing_two,
+     ``Straight.Surround.Hinge.three_only,
+     ``Straight.Surround.Hinge.seven_load,
+     ``Straight.Surround.Hinge.eight,
+     ``Straight.Surround.Hinge.capacity,
+     ``Straight.Surround.Hinge.total_at,
+     ``Straight.Surround.Hinge.euler,
+     ``Straight.Surround.Hinge.neighbours,
+     ``Straight.Surround.Hinge.clean_loss,
+     ``Straight.Surround.Hinge.covered_card,
+     ``Straight.Surround.Hinge.branch_bound,
+     ``Straight.Surround.Hinge.twenty,
+     ``Straight.Sphere.hinge_opening,
+     ``Straight.Sphere.hinge_still,
+     ``Straight.Sphere.hinge_balance,
+     ``Straight.Sphere.hinge_tait,
+     ``Straight.Sphere.nineteen_tait,
+     ``Straight.Sphere.hinge_gain,
+     ``Straight.Sphere.nineteen_gain]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.lower_ten]
+
+run_cmd do
+  checkRepairRoots "Persistence after the ten-unit bound"
+    [``Straight.Sphere.persist_of_hinges]
+    [``FourColor.Hypermap.MinimalCounterExample.minimal, ``Port.Dual.Moment.Native.impossible,
+     ``Straight.Strip.paint, ``Port.Region.supply, ``single_of_minimal]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.persist_of_hinges]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.lower_ten,
+      ``Straight.Sphere.persist_of_pentagons,
+      ``Straight.Sphere.hinge_balance,
+      ``Straight.Sphere.hinge_opening,
+      ``Straight.Sphere.guards_of_erase,
+      ``Straight.Sphere.quiet_of_erase,
+      ``Port.Wheel.Parallel.Plate.Pick.solve_from,
+      ``Port.Wheel.Parallel.Plate.Chart.route_erased,
+      ``Port.Wheel.Parallel.Junction.ForwardTips.repair,
+      ``Port.Wheel.Parallel.Junction.Tripod.repair,
+      ``Port.Wheel.Parallel.Plate.back_disk,
+      ``Straight.Surround.Hinge.three_singles,
+      ``Straight.Surround.Hinge.seven_load,
+      ``Straight.Surround.Hinge.covered_card,
+      ``Straight.Surround.Hinge.euler] do
+    unless seen.contains n do
+      throwError m!"Missing heptagon construction {n}"
+  logInfo m!"Straight.Sphere.persist_of_hinges verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.nineteen_gain]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.erase_single,
+      ``Straight.Surround.Hinge.twenty,
+      ``Straight.Sphere.hinge_opening,
+      ``Straight.Sphere.guards_of_erase,
+      ``Straight.Sphere.quiet_of_erase,
+      ``Port.Wheel.Parallel.Plate.Pick.solve_from,
+      ``Port.Wheel.Parallel.Plate.Chart.route_erased,
+      ``Port.Wheel.Parallel.Junction.ForwardTips.repair,
+      ``Port.Wheel.Parallel.Junction.Tripod.repair,
+      ``Port.Wheel.Parallel.Plate.back_disk,
+      ``Straight.Surround.Hinge.three_singles,
+      ``Straight.Surround.Hinge.seven_load,
+      ``Straight.Surround.Hinge.covered_card,
+      ``Straight.Surround.Hinge.euler] do
+    unless seen.contains n do
+      throwError m!"Missing heptagon construction {n}"
+  logInfo m!"Straight.Sphere.nineteen_gain verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"
