@@ -247,6 +247,11 @@ can also be applied separately inside each maximal piece.
 supplies a colouring of the reduced cubic map when every neighbour
 of those pentagons has degree at most seven in the triangulation.
 The two ends use a common exterior field.
+[A count of run ends](compositional/README.md#eight-pentagon-clusters)
+bounds how much each cluster can contribute. When pentagons
+touch only pentagons and heptagons, a remaining obstruction
+needs at least twenty large faces and eight distinct clusters
+of three or four pentagons.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared

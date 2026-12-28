@@ -271,6 +271,9 @@ now supplies the inputs to the matching problem.
 * [Five connected pentagons](#five-connected-pentagons)
   forces a repair by moving two ends of the same chain together,
   unless the cluster touches a vertex of degree at least eight.
+* [Eight pentagon clusters](#eight-pentagon-clusters)
+  and twenty large faces are necessary if pentagons touch
+  only pentagons and heptagons and every repair fails.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -11110,6 +11113,88 @@ arbitrarily large degrees. The [remaining gain problem](../MettapediaFourColor/S
 allows separated small clusters and larger clusters meeting
 faces of size at least eight. It still requires a general supply
 argument.
+
+### Eight pentagon clusters
+
+In the [native reduced geometry](../MettapediaFourColor/StraightPoleEndGain.lean)
+with the existing low-edge erasures, suppose every neighbour of
+a pentagon is a pentagon or a heptagon. Then either there is a
+Tait colouring, or both of the following hold.
+
+* At least twenty faces have size at least seven.
+* At least eight different connected components of pentagons
+  each contain an active pentagon, one touching two or more
+  pentagons. Each such component has three or four vertices by
+  [the cluster bound](#five-connected-pentagons).
+
+The bounds apply in particular when all face sizes are five
+or seven. The general inequalities below apply with no degree cap.
+
+#### Count the ends of runs
+
+Work in the triangulation. Each degree-five vertex p sends a
+vote to each neighbour of degree at least six, except when
+both triangles on their shared edge have a pentagon as their
+third vertex. Around the recipient, a run of pentagons votes
+only at its ends. Among any three consecutive positions at
+most two vote. Summing over all positions, a vertex of degree
+d receives at most floor(2d/3). In particular a heptagon
+receives at most four.
+
+Write F for the number of pentagons and L for the number of
+large vertices (degree at least seven). At a large vertex put
+s = 4(d − 6) minus the votes received. This is nonnegative.
+Euler gives F = 12 + ∑(d − 6) over the large vertices.
+
+Charge each pentagon its loss, the positive part of four minus
+the votes sent. An isolated pentagon sends five and one with
+a single pentagon neighbour sends four. Hence, writing J for
+the number of isolated pentagons, the total sent is
+4F + J minus the total loss. Let X count the votes received
+at degree six plus the losses at active pentagons touching a
+vertex of degree at least eight. The [remaining loss](../MettapediaFourColor/StraightPoleEndBudget.lean)
+is at least 48 + ∑s + J − X. Call the remaining active pentagons
+low. Under the contact hypothesis X is zero.
+
+#### Two ways to pay for the loss
+
+Choose a largest independent set I of low active pentagons.
+Each such pentagon lies in a selected closed neighbourhood.
+The active neighbours of a low centre touch one another by
+the two-end move. There are at most two of them by pruning.
+The resulting [group](../MettapediaFourColor/StraightPoleEndGroup.lean)
+loses at most six. With just two pentagonal neighbours the loss
+is at most two, and at most one if they touch. A branch with
+three loses at most four. Each active neighbour of a low branch
+sits in its triangle and loses at most one, by the seam move.
+Also, two selected vertices [cannot be joined](../MettapediaFourColor/StraightPoleEndReach.lean)
+through pentagons avoiding higher degrees. The internal vertices
+of a shortest such path would be active, and the two-end rule
+shortens the path. Thus
+
+    48 + ∑s + J ≤ 6 |I| + X.
+
+For the other count give each pentagon three units and double
+every low loss. A low pentagon wanting more than three units
+has a leaf. For two separated pentagonal neighbours this follows
+from the two-end rule. For branches it is the pruning lemma.
+A leaf can give all three units. A branch can use a further
+unit from each active neighbour, giving at least five extra
+units in all. A leaf has just one possible claimant. An active
+neighbour can pay only a branch, and any second claimant would
+be in the same triangle and lose at most one. This proves
+[there is no double use](../MettapediaFourColor/StraightPoleEndOwing.lean).
+The doubled loss costs at most 3F. Substitution gives
+
+    60 + ∑(2s − 3(d − 7)) + 2J ≤ 3L + 2X.
+
+Each summand on the left is nonnegative by the vote bound.
+Taking X zero proves both claims. [Lean](../MettapediaFourColor/StraightPoleEndRemaining.lean)
+retains the two inequalities in the general gain problem.
+[Micromath](../../../tools/fourcolor/micromath/embedded/README.md#votes-at-the-ends-of-runs)
+checks the local arithmetic. The computer checks used for the
+two-end and branch repairs are still required. Many separated
+small clusters can satisfy both inequalities.
 
 ### When can all the useful choices coexist?
 

@@ -5031,3 +5031,23 @@ This identity concerns restoration for a fixed exterior relation.
 [Lean](../../../../lean/fourcolor-classical/compositional/README.md#five-connected-pentagons)
 proves that the two sites can be moved in the actual graph. It
 also permits whole-component exchanges between restorations.
+
+### Votes at the ends of runs
+
+Run `python3 -B end_weight.py MICROMATH CURRICULUM DK OUTPUT`.
+The [generator](end_weight.py) uses five pentagon flags and
+five activity flags. It checks that twice the loss is at most
+three plus the bill to neighbours. The hypothesis allows up
+to one marked position, a consecutive pair, or at least one
+marked position that is a leaf. Removing this restriction fails
+at positions 0 and 2, both active. The second law bounds the
+votes at a seven-cycle by four if no three consecutive positions
+all vote.
+
+The operand checks cover all 1,024 assignments. The two
+lowerings produced the same linked proof. Both checkers
+accepted it at 57,796 instructions, 546,569 bytes and 403,215
+Zstandard bytes. Median check time over five replays was 3.5 ms.
+[Lean](../../../../lean/fourcolor-classical/compositional/README.md#eight-pentagon-clusters)
+proves the hypotheses from geometry, prevents duplicate charges,
+and proves the count for arbitrary degrees.

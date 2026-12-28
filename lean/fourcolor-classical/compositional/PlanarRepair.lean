@@ -91,6 +91,7 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.StraightPoleEndRemaining
 import MettapediaFourColor.StraightPoleClusterRemaining
 import MettapediaFourColor.ShortBoundaryChoicePieces
 import MettapediaFourColor.StraightPoleSparseFourRemaining
@@ -7631,6 +7632,109 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing pentagon clusters construction {n}"
   logInfo m!"Straight.Sphere.small_cluster_iff verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Count distinct active pentagon clusters"
+    [``Straight.Surround.EndCount.flip,
+     ``Straight.Surround.EndCount.split_total,
+     ``Straight.Surround.EndCount.three_terms,
+     ``Straight.Surround.EndCount.receive_bound,
+     ``Straight.Surround.EndCount.amounts,
+     ``Straight.Surround.EndCount.read_marks,
+     ``Straight.Surround.EndCount.touches,
+     ``Straight.Surround.EndCount.short,
+     ``Straight.Surround.EndCount.mem_active,
+     ``Straight.Surround.EndCount.mem_low,
+     ``Straight.Surround.EndCount.branch_stays,
+     ``Straight.Surround.EndCount.beside_branch,
+     ``Straight.Surround.EndCount.member,
+     ``Straight.Surround.EndCount.together,
+     ``Straight.Surround.EndCount.group_loss,
+     ``Straight.Surround.EndCount.pack,
+     ``Straight.Surround.EndCount.sent,
+     ``Straight.Surround.EndCount.capacity,
+     ``Straight.Surround.EndCount.budget,
+     ``Straight.Surround.EndCount.packing,
+     ``Straight.Surround.EndCount.reach,
+     ``Straight.Surround.EndCount.one_per_cluster,
+     ``Straight.Surround.EndCount.leaf,
+     ``Straight.Surround.EndCount.bill_sent,
+     ``Straight.Surround.EndCount.billed,
+     ``Straight.Surround.EndCount.exclusive,
+     ``Straight.Surround.EndCount.bill_received,
+     ``Straight.Surround.EndCount.balance_loss,
+     ``Straight.Surround.EndCount.twice_loss,
+     ``Straight.Surround.EndCount.toll_value,
+     ``Straight.Surround.EndCount.high_budget,
+     ``Straight.Surround.EndCount.necessary,
+     ``Straight.Surround.EndCount.quiet,
+     ``Straight.Surround.EndCount.no_extra,
+     ``Straight.Surround.EndCount.isolated_groups,
+     ``Straight.Sphere.counts_of_failure,
+     ``Straight.Sphere.few_large_tait,
+     ``Straight.Sphere.few_components_tait,
+     ``Straight.Sphere.end_counts_gain]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied, ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.budget_tait, ``FourColor.ShortBoundary.forest_original,
+     ``Straight.Sphere.narrow_colour, ``FourColor.ShortBoundary.narrow_original,
+     ``Straight.Sphere.six_profiles,  ``FourColor.ShortBoundary.short_original,
+     ``Straight.Sphere.five_apart_gain, ``Straight.Sphere.five_apart_colour,
+     ``FourColor.ShortBoundary.five_apart_original,
+     ``Straight.Sphere.three_choices_gain, ``Straight.Sphere.eight_large_gain]
+
+run_cmd do
+  checkRepairRoots "Pentagon cluster count residual equivalence"
+    [``Straight.Sphere.end_counts_iff, ``Straight.Sphere.onePair_of_end_counts]
+    [``FourColor.Hypermap.MinimalCounterExample.minimal, ``Port.Dual.Moment.Native.impossible,
+     ``Straight.Strip.paint, ``Port.Region.supply, ``single_of_minimal]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.end_counts_gain]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.counts_of_failure,
+      ``Straight.Surround.EndCount.packing,
+      ``Straight.Surround.EndCount.high_budget,
+      ``Straight.Surround.EndCount.exclusive,
+      ``Straight.Surround.EndCount.reach,
+      ``Straight.Sphere.no_double_move] do
+    unless seen.contains n do
+      throwError m!"Missing end count construction {n}"
+  logInfo m!"Straight.Sphere.end_counts_gain verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.end_counts_iff]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.small_cluster_iff,
+      ``Straight.Sphere.end_counts_gain,
+      ``Straight.Sphere.large_cluster_gain] do
+    unless seen.contains n do
+      throwError m!"Missing end count construction {n}"
+  logInfo m!"Straight.Sphere.end_counts_iff verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"
