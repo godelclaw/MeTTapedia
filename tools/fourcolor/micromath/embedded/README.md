@@ -5484,3 +5484,24 @@ took 7.57 and 7.87 ms.
 [Lean](../../../../lean/fourcolor-classical/compositional/README.md#one-connected-cut-for-two-rounds)
 proves that a connected cut is enough, establishes its geometry
 and reconstructs complete fields. Micromath checks the rim law.
+
+### Binary interfaces
+
+Run `python3 -B contour.py MICROMATH CURRICULUM DK OUTPUT`.
+The [triangle rule](contour.py) starts with three colours as
+pairs of bits, one requested change per edge and one initial
+phase. An edge within a region has zero change. The two edges
+between regions agree. Propagating the phase from the initial
+vertex realizes all three changes and preserves proper colouring.
+The second rule takes two edges across the same two regions.
+After meeting one request, the other is met exactly when their
+required phase differences agree.
+
+Dedukti checked the join. Truth-table readback tested each
+guard and failure formula on all 1,024 inputs and detected both
+missing hypotheses. The stock and independent checkers accepted
+the linked stream and rejected the false target. Two lowerings
+produced identical streams of 66,776 instructions, 637,388 bytes
+or 463,482 bytes with zstd level 3. Median stock checks took
+4.02 and 3.91 ms. [Lean](../../../../lean/fourcolor-classical/compositional/README.md#independent-interfaces)
+proves that these local conditions suffice on the entire exterior.

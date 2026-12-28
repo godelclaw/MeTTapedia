@@ -316,6 +316,9 @@ on six sites force intersecting paths if no colouring in a class fills.
 [One connected cut](compositional/README.md#one-connected-cut-for-two-rounds)
 detects exactly when two rounds with fixed first direction can fill
 the three holes. A 61-vertex sphere requires three from the given field.
+[Independent interfaces](compositional/README.md#independent-interfaces)
+explain exactly how one component exchange can satisfy arbitrarily
+many edge requests after a connected deletion.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared

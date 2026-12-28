@@ -91,6 +91,7 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.StraightPoleContourRemaining
 import MettapediaFourColor.StraightPoleBondRemaining
 import MettapediaFourColor.StraightPoleDiameterRemaining
 import MettapediaFourColor.StraightPoleBatchRemaining
@@ -10664,6 +10665,129 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing bond construction {n}"
   logInfo m!"Straight.Sphere.bond_iff verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Independent interfaces on connected openings"
+    [``Port.Dual.Contour.read_amount,
+     ``Port.Dual.Contour.cancel_inside,
+     ``Port.Dual.Contour.read,
+     ``Port.Dual.Contour.outside_zero,
+     ``Port.Dual.Contour.exterior,
+     ``Port.Dual.Contour.Supply.agrees,
+     ``Port.Dual.Contour.tag_slide,
+     ``Port.Dual.Contour.Agrees.zero,
+     ``Port.Dual.Contour.Agrees.read,
+     ``Port.Dual.Contour.adjacent,
+     ``Port.Dual.Contour.tag_symm,
+     ``Port.Dual.Contour.Agrees.flat,
+     ``Port.Dual.Contour.supply_iff,
+     ``Port.Dual.Contour.pivot,
+     ``Port.Dual.Contour.read_supply,
+     ``Port.Dual.Contour.agrees_iff,
+     ``Port.Dual.Contour.separates_iff,
+     ``Port.Dual.Contour.round_iff,
+     ``Port.Height.Flood.multi_integrates,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.Barrier.orders_rev,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.Barrier.rim_read,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.Barrier.offset_rim,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.Barrier.clear_orders,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.Barrier.clear_collision,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.Barrier.odd_iff_collision,
+     ``Straight.Surround.free_iff,
+     ``Straight.Surround.triangle_requests,
+     ``Straight.Sphere.triangle_integrates,
+     ``Straight.Sphere.local_conflicts,
+     ``Straight.Sphere.contour_supply,
+     ``Straight.Sphere.interface_gain,
+     ``Straight.Sphere.contour_gain]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied, ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.budget_tait, ``FourColor.ShortBoundary.forest_original,
+     ``Straight.Sphere.narrow_colour, ``FourColor.ShortBoundary.narrow_original,
+     ``Straight.Sphere.six_profiles,  ``FourColor.ShortBoundary.short_original,
+     ``Straight.Sphere.five_apart_gain, ``Straight.Sphere.five_apart_colour,
+     ``FourColor.ShortBoundary.five_apart_original]
+
+run_cmd do
+  checkRepairRoots "Contour residual equivalence"
+    [``Straight.Sphere.contour_iff, ``Straight.Sphere.onePair_of_contour]
+    [``FourColor.Hypermap.MinimalCounterExample.minimal, ``Port.Dual.Moment.Native.impossible,
+     ``Straight.Strip.paint, ``Port.Region.supply, ``single_of_minimal]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Port.Dual.Contour.round_iff]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Port.Dual.Contour.separates_iff,
+      ``Port.Dual.Contour.supply_iff,
+      ``Port.Dual.Contour.Agrees.flat,
+      ``Port.Dual.Contour.read_supply,
+      ``Port.Dual.Moment.Chamber.Layer.Batch.realize] do
+    unless seen.contains n do
+      throwError m!"Missing contour construction {n}"
+  logInfo m!"Port.Dual.Contour.round_iff verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.interface_gain]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Surround.triangle_requests,
+      ``Straight.Surround.triangle_bond,
+      ``Straight.Sphere.triangle_integrates,
+      ``Port.Height.Flood.multi_integrates,
+      ``Port.Dual.Contour.exterior,
+      ``Port.Dual.Contour.outside_zero,
+      ``Port.Dual.Contour.cancel_inside,
+      ``Port.Dual.Contour.separates_iff,
+      ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.Barrier.clear_collision,
+      ``gain_of_tait] do
+    unless seen.contains n do
+      throwError m!"Missing contour construction {n}"
+  logInfo m!"Straight.Sphere.interface_gain verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.contour_iff]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.leaf_iff,
+      ``Straight.Sphere.contour_supply,
+      ``Straight.Sphere.obstruction_supply,
+      ``Straight.Sphere.local_conflicts,
+      ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.Barrier.odd_iff_collision,
+      ``Port.Dual.Contour.supply_iff] do
+    unless seen.contains n do
+      throwError m!"Missing contour construction {n}"
+  logInfo m!"Straight.Sphere.contour_iff verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

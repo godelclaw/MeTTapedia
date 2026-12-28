@@ -319,6 +319,8 @@ now supplies the inputs to the matching problem.
   force two paths through a common interior vertex in a trapped class.
 * [One connected cut for two rounds](#one-connected-cut-for-two-rounds)
   characterizes repair from 012012 and explains a sharp three-round example.
+* [Independent interfaces](#independent-interfaces) reduce failure
+  of simultaneous edge requests to one or two incompatible demands.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -13194,6 +13196,101 @@ for the rim implications. [Micromath](../../../tools/fourcolor/micromath/embedde
 checks those two implications. The example geometries, the
 exhaustive lower bounds and the particular successful paths
 are separate Python checks.
+
+### Independent interfaces
+
+**One round can satisfy any number of compatible edge requests.**
+Here is the precise test. In the cubic sphere delete the edges
+internal to a connected patch. Work on its dual exterior H, with
+two face vertices adjacent for each surviving edge. The theorem
+also applies to any graph on which every symmetric binary edge
+labelling summing to zero around triangles is a vertex difference.
+
+Write the given proper colouring as two bits $(s,w)$. The round
+keeps s and can change w. A region is a connected component of
+one side of s. An interface consists of *all* edges between
+the same two regions. The following test concerns those actual
+components, even when a region visits the rim several times.
+
+An edge xy may request a specified final difference a of the
+second bit. Compute its requested change by addition modulo two,
+
+    b(xy) = a + w(x) + w(y).
+
+* A request inside a region must have b = 0.
+* Two requests across the same interface must have the same b.
+
+[These conditions are necessary and sufficient](../MettapediaFourColor/LocalPortContourConflict.lean).
+A failure has a witness consisting of one request or two,
+together with the paths showing that the regions really are the
+same. The paths can be arbitrarily long.
+
+#### Why the local checks suffice
+
+A phase is a bit saying whether to flip the second bit of a
+region. Each request prescribes the sum of its endpoint phases.
+Necessity follows. For sufficiency, give each interface its
+requested change, defaulting to zero. Give internal edges zero.
+In every triangle, two vertices have the same first bit and
+hence lie in the same region. The edge between them carries
+zero, and the other two labels agree. The triangle sum is zero.
+
+To [integrate these labels](../MettapediaFourColor/LocalPortContourDisk.lean),
+read them back on cubic edges and temporarily give deleted edges
+zero. At every vertex off the patch the sum vanishes by the
+triangle check. Choose one root in the patch. From each vertex
+of odd sum, add one along any internal path to the root. Each
+path changes only its endpoint sums. The last sum vanishes since
+every edge is counted twice. The closed labelling on the sphere
+is a face difference. Equivalently, every closed dual walk sums
+to zero, so a phase can be propagated from any starting face.
+This phase is constant on each region and realizes all the
+requests at once. XOR it into w to get the complete new colouring.
+
+In particular the simple graph obtained by contracting the regions
+has no cycle. Otherwise requesting a change on just one edge of
+that cycle and zero on the others would violate telescoping.
+Connectedness of the deleted patch matters. Take an even ring of
+at least four columns, each two vertices high. Join consecutive
+columns by the two horizontal edges and a diagonal. Put the
+alternating first bit on the columns and use the height as the
+second bit. The two removed caps leave an annulus. One change and
+all other changes zero around this ring pass the interface checks
+but cannot be integrated.
+
+#### A failed cut needs at most two requests
+
+In the [connected cut test](#one-connected-cut-for-two-rounds)
+ask every edge across the cut to differ in the next bit.
+Ask each actual rim edge for the difference prescribed by its
+row. The rim cycle pins all six bits up to complement, so no
+extra nonedges are needed. The [equivalence](../MettapediaFourColor/LocalPortContourBond.lean)
+replaces the odd-walk test by the interface test above.
+[The spherical consumer](../MettapediaFourColor/StraightPoleContourGain.lean)
+uses the same reconstruction and gives strict gain.
+If gain fails, [each candidate cut](../MettapediaFourColor/StraightPoleContourSupply.lean)
+at every 012012 field has a conflict. The open problem is to
+force an escape somewhere, possibly by first changing the field.
+
+[Replay the change of interface](../../../tools/fourcolor/constructive/contour_repair.py)
+on the first 61-vertex sphere. Use row 001010 and terminals 2,4.
+The rim requirements alone are feasible. Edges 7–8 and 18–19
+both cross the proposed cut and must differ in the new bit.
+Their old differences are zero and one. They join the same two
+regions, so their requests conflict. Switch the component at
+vertex 34 to colour 2. All six rim colours and the colours at
+7,8,18,19 stay fixed. Sites 8 and 18 now lie in different regions.
+The previously impossible requests are jointly feasible. One
+terminal switch gives rim 013021 and the three restored colours
+are 2,1,3.
+
+**Evidence.** The argument by triangles and paths is hand-checkable.
+Lean proves integration, simultaneous realization, the application to
+[wheel exteriors](../MettapediaFourColor/LocalPortContourWheel.lean)
+and the reduction to conflicting requests. [Micromath](../../../tools/fourcolor/micromath/embedded/README.md#binary-interfaces)
+checks the two local rules. The specific spheres and annulus examples
+are separate Python checks. The application still uses the finite
+six-site calculations above.
 
 ### When can all the useful choices coexist?
 
