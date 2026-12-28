@@ -63,6 +63,17 @@ theorem SoloAt.low (sep : SoloAt G a) (high : 7 ≤ G.degree a)
     (za : G.Adj z a) (zx : G.Adj z x) (ne : a ≠ x) : G.degree x ≤ 6 :=
   le_of_not_gt fun hx => ne (sep high hx za zx)
 
+omit [Fintype W] in
+theorem SoloAt.not_joint (sep : SoloAt G a) (high : 7 ≤ G.degree a)
+    (za : G.Adj z a) : ¬JointAt G z := by
+  rintro ⟨_,_,ne,l,m,w,v⟩
+  exact ne ((sep high m za l).symm.trans (sep high v za w))
+
+omit [Fintype W] in
+theorem low_at (free : ¬JointAt G z) (high : 7 ≤ G.degree a)
+    (za : G.Adj z a) (zx : G.Adj z x) (ne : a ≠ x) : G.degree x ≤ 6 :=
+  le_of_not_gt fun hx => free ⟨_,_,ne,za,high,zx,hx⟩
+
 include geo in
 theorem SeparateStars.lone (sep : SeparateStars G) (high : 7 ≤ G.degree a) : ¬Touch G a :=
   SoloAt.lone geo (fun _ _ v w => sep v w) high

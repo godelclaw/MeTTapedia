@@ -297,6 +297,8 @@ now supplies the inputs to the matching problem.
   permits shared neighbours and counts the pentagons each large vertex sees.
 * [Sharing a rim](#sharing-a-rim)
   combines distant centres of arbitrary degree with overlapping smaller rims.
+* [Paying for shared hexagons](#paying-for-shared-hexagons)
+  counts the junctions that can incur extra cost and keeps savings elsewhere.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -12114,6 +12116,84 @@ checks the slot inequality and both short arcs. The
 [residual equivalence](../MettapediaFourColor/StraightPoleTollRemaining.lean)
 requires a total of at least twelve from intersecting neighbourhoods
 alone. It leaves unrestricted supply open. The classical ledger is unchanged.
+
+### Paying for shared hexagons
+
+Use the [same reduced sphere and exterior condition](#overlapping-rims).
+At a large vertex a of degree d, let H count its large neighbours.
+Count one junction J for each degree-six neighbour t of a which
+has another large neighbour and lies in a triangle with a and a
+pentagon. Count t only once even if two triangles qualify.
+Let S be the preceding [score](#sharing-a-rim) at a, with zero
+for a centre whose neighbours see no other large vertex.
+
+Assign a the least of the following three numbers, keeping negative
+values so that spare capacity can help elsewhere.
+
+    6S,    3(12 + J − d),    2(18 − d − 2H).
+
+A sum **strictly below 72** gives a
+[four-colouring](../MettapediaFourColor/ShortBoundaryFunded.lean).
+For example, one can mix the earlier zero-cost centres with any
+centres satisfying d ≥ 12+J or d+2H ≥ 18. Every centre of degree
+at least eighteen contributes at most zero. In the
+[native gain problem](../MettapediaFourColor/StraightPoleFundedGain.lean)
+the single-edge witnesses suffice for the exterior. No restriction
+on overlap is needed for either local estimate.
+
+#### How the extra payments cancel
+
+Keep F direct pentagons, U of them private (one large neighbour),
+and L distinct bare arrivals. Mark last visits as before.
+Consider three consecutive positions z, t, u. Record each of the
+following as zero or one.
+
+    Is z a pentagon?       Is u a pentagon?
+    Is z marked?           Is t marked?
+
+Among the three events other than a pentagon at u, at most one can occur.
+Indeed a mark is on a hexagon, two successive marks are impossible,
+and the [predecessor of a mark](../MettapediaFourColor/StraightPoleBeforeLast.lean)
+cannot be a pentagon. Two events therefore require a pentagon at u.
+If t is small, it must then see another large vertex. With two
+pentagons this is the protected middle site. A mark at t uses the
+two large flanks forced by the opposite pentagons. For a mark at z,
+[read the strip](../MettapediaFourColor/StraightPoleLastTurn.lean)
+toward u. The strip argument only needs that t sees no second
+large vertex, which gives the contradiction.
+
+A double event pays one extra. If t is a hexagon, charge its
+junction. If t is a pentagon, charge that shared pentagon. If t is
+large, charge the shared pentagon u. **The latter two charges never
+use the same pentagon twice.** A double event with a pentagon in
+the middle requires a small predecessor, since its predecessor is
+either marked or a pentagon. Thus at most F−U of the charges are
+to pentagons. Each direct claim and each mark belongs to two
+windows. [Summing cyclically](../MettapediaFourColor/StraightPoleRimCredit.lean)
+gives
+
+    2F + 2L ≤ d + J + F − U,
+    3(F+U) + 2L ≤ 3(d+J) − 4L.
+
+There is a second bound. Each private pentagon has a neighbouring
+unmarked hexagon. Its neighbours on the rim are small, cannot both
+be pentagons, and neither can carry a mark. Each available hexagon
+serves at most two pentagons, so
+[U ≤ 2(d−F−H−L)](../MettapediaFourColor/StraightPolePrivateBill.lean).
+Consequently 3(F+U)+2L ≤ 4(d−H)−2L−(F−U).
+Subtract 6(d−6) from the two bounds and use the earlier estimate
+6S. Euler requires the total to be at least 72 if every repair
+fails. Counting only the last bound would already require
+
+    sum of large degrees + 4 × edges between large vertices + 36
+        ≤ 18 × number of large vertices.
+
+[Lean](../MettapediaFourColor/StraightPoleFundedRemaining.lean)
+adds both necessary inequalities to the remaining problem.
+[Micromath](../../../tools/fourcolor/micromath/embedded/README.md#paying-for-shared-hexagons)
+checks the two local accounting rules. The sum is by hand and the
+earlier finite strip and rim repairs still use computer verification.
+Universal supply is open. The classical ledger is unchanged.
 
 ### When can all the useful choices coexist?
 

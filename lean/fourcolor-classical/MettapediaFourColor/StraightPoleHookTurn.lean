@@ -32,8 +32,9 @@ variable {s e : W}
 variable (h : HookRule R) (sep : SoloAt G a)
 include geo h sep
 
-theorem hook_turn (high : 7 ≤ G.degree a) (hp : BareFive G p)
-    (row : RimAt R z ![p,x,c,a,t,y]) (dz : G.degree z = 6)
+omit sep in
+theorem hook_turn_free (free : ¬JointAt G t) (high : 7 ≤ G.degree a) (hp : BareFive G p)
+    (row : RimAt R z ![p, x, c, a, t, y]) (dz : G.degree z = 6)
     (dy : G.degree y = 6) (dt : G.degree t = 6) (de : G.degree e = 5)
     (step : Corner R a z t) (next : Corner R a t e) : False := by
   obtain ⟨e',r,s,y',b⟩ := read_six geo dt
@@ -51,14 +52,14 @@ theorem hook_turn (high : 7 ≤ G.degree a) (hp : BareFive G p)
   rw [shift] at bt
   obtain ⟨_,i,j,_,ry⟩ := Hook.heads geo row bt hp.1 dy
   have ds : G.degree s = 6 := by
-    have low : G.degree s ≤ 6 := sep.low high (b.spoke 1) (b.spoke 4)
+    have low : G.degree s ≤ 6 := low_at free high (b.spoke 1) (b.spoke 4)
       (b.dist.ne (show (1 : Fin 6) ≠ 4 by decide))
     have := geo.minimum_degree s
     by_contra n
     exact h.across dy ry hp.1 dz dt (by change G.degree s = 5; omega)
   obtain ⟨g,u,rs⟩ := Hook.shoulder geo bt ry ds
   have dr : G.degree r = 6 := by
-    have low : G.degree r ≤ 6 := sep.low high (b.spoke 1) (b.spoke 3)
+    have low : G.degree r ≤ 6 := low_at free high (b.spoke 1) (b.spoke 3)
       (b.dist.ne (show (1 : Fin 6) ≠ 3 by decide))
     have := geo.minimum_degree r
     by_contra n
@@ -74,6 +75,12 @@ theorem hook_turn (high : 7 ≤ G.degree a) (hp : BareFive G p)
     exact h.backShort chart
   obtain ⟨_,chart,_⟩ := Hook.supply geo row bt hp.1 dz dy dt ds dr de
   exact h.hook chart
+
+theorem hook_turn (high : 7 ≤ G.degree a) (hp : BareFive G p)
+    (row : RimAt R z ![p, x, c, a, t, y]) (dz : G.degree z = 6)
+    (dy : G.degree y = 6) (dt : G.degree t = 6) (de : G.degree e = 5)
+    (step : Corner R a z t) (next : Corner R a t e) : False :=
+  hook_turn_free geo h (sep.not_joint high step.2.1.symm) high hp row dz dy dt de step next
 
 end
 end FourColor.Augment.Local.Straight.Surround

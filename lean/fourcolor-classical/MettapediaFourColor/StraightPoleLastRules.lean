@@ -43,8 +43,8 @@ include geo h
 
 /-- At a hexagon touching a bare and a non-bare pentagon, the
 two flanks at the non-bare pentagon must both be large. -/
-theorem bare_forces_joint (hp : BareFive G p) (dq : G.degree q = 5)
-    (tq : Touch G q) (zp : G.Adj z p) (zq : G.Adj z q) : JointAt G q := by
+theorem joint_flanks (hp : BareFive G p) (dq : G.degree q = 5)
+    (tq : Touch G q) (zp : G.Adj z p) (zq : G.Adj z q) : JointAt G q ∧ JointAt G z := by
   have dz := bare_hex geo h.cov hp.1 hp.2 zp.symm
   obtain ⟨l,row,zero⟩ := RimAt.around geo dz zp
   have ne : p ≠ q := by rintro rfl; exact hp.2 tq
@@ -80,8 +80,13 @@ theorem bare_forces_joint (hp : BareFive G p) (dq : G.degree q = 5)
         (row.spoke 5) (row.spoke 4) (row.edge geo.triangular 4).symm
     have v : G.degree (l 4) ≠ 6 := fun d => h.across dz row 2 dq d a5 hp.1
     omega
+  refine ⟨?_,⟨l 2,l 4,row.dist.ne (by decide),row.spoke 2,a2,row.spoke 4,a4⟩⟩
   exact ⟨l 2,l 4,row.dist.ne (by decide),(row.edge geo.triangular 2).symm,a2,
     row.edge geo.triangular 3,a4⟩
+
+theorem bare_forces_joint (hp : BareFive G p) (dq : G.degree q = 5)
+    (tq : Touch G q) (zp : G.Adj z p) (zq : G.Adj z q) : JointAt G q :=
+  (joint_flanks geo h hp dq tq zp zq).1
 
 end
 end FourColor.Augment.Local.Straight.Surround

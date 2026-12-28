@@ -34,8 +34,13 @@ include geo h
 def BareMark (G : SimpleGraph W) [G.LocallyFinite] (c z : W) :=
   ∃ p, BareFive G p ∧ G.Adj c p ∧ G.Adj z p
 
-theorem strip_continue (high : 7 ≤ G.degree a) (hp : BareFive G p)
-    (row : RimAt R z ![x,p,c,a,t,y]) (dx : G.degree x = 6) (dz : G.degree z = 6)
+omit h in
+theorem strip_branch
+    (short : ∀ {k}, Plate.Chart Stair.frame R k → False)
+    (tip : ∀ {k}, Plate.Chart Tip.frame R k → False)
+    (turn : ∀ {k}, Plate.Chart Turn.frame R k → False)
+    (free : ¬JointAt G t) (small : G.degree e ≤ 6) (high : 7 ≤ G.degree a) (hp : BareFive G p)
+    (row : RimAt R z ![x, p, c, a, t, y]) (dx : G.degree x = 6) (dz : G.degree z = 6)
     (dy : G.degree y = 6) (dt : G.degree t = 6)
     (step : Corner R a z t) (next : Corner R a t e) :
     G.degree e = 6 ∧ ¬BareMark G t e := by
@@ -53,25 +58,24 @@ theorem strip_continue (high : 7 ≤ G.degree a) (hp : BareFive G p)
   have bt := b.add 5
   rw [shift] at bt
   have ds : G.degree s = 6 := by
-    have low : G.degree s ≤ 6 := h.sep.low high (b.spoke 1) (b.spoke 4)
+    have low : G.degree s ≤ 6 := low_at free high (b.spoke 1) (b.spoke 4)
       (b.dist.ne (show (1 : Fin 6) ≠ 4 by decide))
     have := geo.minimum_degree s
     by_contra n
     obtain ⟨_,chart,_⟩ := Stair.supply geo row bt hp.1 dx dz dy dt (by omega)
-    exact h.short chart
+    exact short chart
   have dr : G.degree r = 6 := by
-    have low : G.degree r ≤ 6 := h.sep.low high (b.spoke 1) (b.spoke 3)
+    have low : G.degree r ≤ 6 := low_at free high (b.spoke 1) (b.spoke 3)
       (b.dist.ne (show (1 : Fin 6) ≠ 3 by decide))
     have := geo.minimum_degree r
     by_contra n
     obtain ⟨_,chart,_⟩ := Tip.supply geo row bt hp.1 dx dz dy dt ds (by omega)
-    exact h.tip chart
+    exact tip chart
   constructor
-  · have low : G.degree e ≤ 6 := le_of_not_gt (fun l => h.sep.lone geo high ⟨e,next.2.1,l⟩)
-    have := geo.minimum_degree e
+  · have := geo.minimum_degree e
     by_contra n
     obtain ⟨_,chart,_⟩ := Turn.supply geo row bt hp.1 dx dz dy dt ds dr (by omega)
-    exact h.turn chart
+    exact turn chart
   rintro ⟨q,hq,tq,eq⟩
   have := hq.1
   rcases geo.triangle_facial _ _ _ (b.spoke 2) eq tq.symm with f|f
@@ -81,6 +85,15 @@ theorem strip_continue (high : 7 ≤ G.degree a) (hp : BareFive G p)
   have same : r = q := corner_left_unique (b.order 2) f
   rw [same] at dr
   omega
+
+theorem strip_continue (high : 7 ≤ G.degree a) (hp : BareFive G p)
+    (row : RimAt R z ![x, p, c, a, t, y]) (dx : G.degree x = 6) (dz : G.degree z = 6)
+    (dy : G.degree y = 6) (dt : G.degree t = 6)
+    (step : Corner R a z t) (next : Corner R a t e) :
+    G.degree e = 6 ∧ ¬BareMark G t e :=
+  strip_branch geo h.short h.tip h.turn (h.sep.not_joint high step.2.1.symm)
+    (le_of_not_gt (fun l => h.sep.lone geo high ⟨e,next.2.1,l⟩))
+    high hp row dx dz dy dt step next
 
 theorem strip_reservation_at (high : 7 ≤ G.degree a) (mark : BareMark G c z)
     (prev : Corner R a b c) (step : Corner R a c z)

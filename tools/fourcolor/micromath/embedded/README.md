@@ -5260,3 +5260,22 @@ the migrated build was 2.18 ms over five checks.
 [Lean](../../../../lean/fourcolor-classical/compositional/README.md#sharing-a-rim)
 supplies the clear positions, proves the unbounded sum and
 reconstructs the colouring.
+
+### Paying for shared hexagons
+
+Run `python3 -B rim_credit.py MICROMATH CURRICULUM DK OUTPUT`.
+The [window test](rim_credit.py) charges a pentagon immediately
+after a large vertex on the outgoing side of one window and on
+the incoming side of the next. A second test assigns each private
+pentagon to an available hexagon. These are local implications.
+[Lean](../../../../lean/fourcolor-classical/compositional/README.md#paying-for-shared-hexagons)
+proves their geometric premises, cancels payments around arbitrary
+cycles and reconstructs the complete colouring.
+
+Both operands were read back on all 1,024 binary inputs per law.
+Dropping the double-claim restriction or allowing a private pentagon
+between two pentagons breaks the corresponding bound. Both bounds
+are tight. Dedukti checked the join. The two lowerings gave the
+same proof with 25,235 instructions and 237,755 bytes, or 168,069
+bytes with Zstandard. Both checkers accepted it. The median of
+five checks on the migrated build was 1.96 ms.

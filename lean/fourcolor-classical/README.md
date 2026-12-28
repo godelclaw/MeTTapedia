@@ -288,6 +288,8 @@ allow common neighbours under an exterior colouring condition.
 A local score below twelve in total forces a repair.
 [Sharing a rim](compositional/README.md#sharing-a-rim) removes
 the charge at every large centre whose neighbours see no other one.
+[Shared hexagons](compositional/README.md#paying-for-shared-hexagons)
+give two further degree bounds without assuming that large centres are separated.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared
