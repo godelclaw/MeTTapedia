@@ -268,6 +268,9 @@ now supplies the inputs to the matching problem.
   combines a movable seam with one visible neighbour of arbitrary degree.
 * [Four independent large vertices](#four-independent-large-vertices)
   gives a colouring when the large vertices have independence number at most three.
+* [Five connected pentagons](#five-connected-pentagons)
+  forces a repair by moving two ends of the same chain together,
+  unless the cluster touches a vertex of degree at least eight.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -11010,6 +11013,103 @@ only independence. The vertex injection reflects independence
 back to the parent because it preserves edges between surviving
 large vertices in the other direction. No bound on their numbers
 of large neighbours is needed in the parent.
+
+### Five connected pentagons
+
+In the [reduced cubic setting](../MettapediaFourColor/StraightPoleClusterGain.lean)
+with the existing low-edge erasures, take any connected set of
+at least five pentagonal faces. If none touches a face of size
+eight or more, the map has a Tait colouring. In the native gain
+problem the single-edge witnesses supply the erasures. Here
+connectivity means sharing edges. Work in the triangulation,
+where a pentagon is a vertex of degree five.
+
+#### A chain turns twice
+
+Call a pentagon active if it has at least two pentagonal neighbours.
+Let p be a pentagon with no neighbour of degree eight or more.
+Suppose x and y are active neighbours of p that do not touch. Read the
+neighbours of p in cyclic order as
+
+    x, B, C, y, A.
+
+All three gaps have degree six or seven. Indeed a third pentagon
+would force a leaf by the branch argument below. Neither x nor y
+is a leaf and each gap touches at least one of them.
+
+Take another pentagonal neighbour t of x. The neighbours of x
+form a five-cycle with B,p,A consecutive, so t touches B or A.
+If t touches A, then t,x,p,y occur consecutively around A.
+This gives a known repair, three consecutive pentagons at
+a six or four at a seven. Thus t touches B. The [same argument](../MettapediaFourColor/StraightPoleRunEnds.lean)
+at y gives a pentagon u across yC.
+
+    t       u
+    |       |
+    x---p---y
+     \  |  /
+        A
+
+The other side of the chain contains the edges xB, BC and Cy.
+The diagram shows only the edges through A and along the chain.
+
+#### Move both ends
+
+Retain A as the first position of the boundary. The positions
+opposite xB and Cy are t and u. With B and C both of degree
+seven these are slots 2 and 8 of a ten-position word, counted
+from zero. Each six shortens the word by one and shifts the
+second slot back one.
+
+Each end has three exterior neighbours, its two flanks and a
+replacement vertex. [The two ends cannot be adjacent](../MettapediaFourColor/LocalPortRimApart.lean).
+Otherwise the first end would be the second's replacement and
+would touch its left flank, which lies outside the first end's
+three available positions. Either replacement may occur elsewhere
+on the boundary. They may even coincide.
+
+Move first t and then u to their replacements. Each move preserves
+the separation property needed for whole-component exchanges.
+[Reverse the moves](../MettapediaFourColor/LocalPortArcDouble.lean)
+in the same graph with one colouring. Restore u, permit more
+exchanges, restore t and finish the wheel. The colours chosen at
+one step constrain the next. The [Micromath calculation](../../../tools/fourcolor/micromath/embedded/README.md#two-separated-positions)
+explains why projecting the two choices separately loses information.
+
+The computer steps here are the exchange checks for
+[the two sevens](../MettapediaFourColor/LocalPortTernaryRunFive.lean)
+and [the three shorter cases](../MettapediaFourColor/LocalPortTernaryRunShort.lean).
+Consequently, without a repair, every two active neighbours of p
+must touch.
+
+#### From local turns to a whole component
+
+Let S be a connected set of pentagons, all with neighbours of
+degree at most seven. Count pentagonal neighbours in the full
+map, including ones outside S.
+
+* If p in S has three or more, the branch lemma gives exactly
+  three. One is a leaf. The other two form a triangle with p.
+  Any further pentagonal neighbour of either would supply one
+  of [three seam moves](../MettapediaFourColor/LocalPortTernaryTwigInner.lean),
+  two related by reflection. Thus S stays inside the four
+  vertices of [this star](../MettapediaFourColor/StraightPoleStarCluster.lean).
+* Otherwise all pentagonal degrees in S are at most two. If two
+  active vertices x and y in S touch, take the union of their
+  pentagonal neighbour sets. This contains both x and y and
+  has size at most four. Any further active neighbour of x
+  touches y and has used up both neighbours. The same holds
+  at y, so the union contains S by connectivity.
+* Without such an edge, an active vertex has only leaves in S.
+  Its star contains S. When no vertex is active, S has size at
+  most two.
+
+This [bound](../MettapediaFourColor/StraightPoleStemSet.lean)
+holds for any connected set, even if the rest of the map has
+arbitrarily large degrees. The [remaining gain problem](../MettapediaFourColor/StraightPoleClusterRemaining.lean)
+allows separated small clusters and larger clusters meeting
+faces of size at least eight. It still requires a general supply
+argument.
 
 ### When can all the useful choices coexist?
 

@@ -1,4 +1,4 @@
-"""Restore two adjacent moving positions against an arbitrary joint relation."""
+"""Restore two moving positions against an arbitrary joint relation."""
 
 from argparse import ArgumentParser
 from pathlib import Path
@@ -13,7 +13,7 @@ from rim_floor import Rim
 class Restore(Rim):
     """Bits 0..15 are the relation. Bits 16..19 give the two exterior colours."""
 
-    def __init__(self, terms, name):
+    def __init__(self, terms, name, apart=False):
         super().__init__(terms, name)
 
         def at(i, j):
@@ -28,19 +28,19 @@ class Restore(Rim):
         def move(c, accept):
             return self.any([accept(c ^ delta) for delta in (1, 2, 3)])
 
-        rows = [[move(s, lambda j: at(i, j) if i != j else -1)
+        rows = [[move(s, lambda j: at(i, j) if apart or i != j else -1)
                  for s in range(4)] for i in range(4)]
         restore = self.any([self.all_of([a, b, move(t, lambda i: rows[i][s])])
                             for t, a in enumerate(left) for s, b in enumerate(right)])
         joint = self.any([self.all_of([at(i, j), -a, -b])
-                          for i, a in enumerate(left) for j, b in enumerate(right) if i != j])
+                          for i, a in enumerate(left) for j, b in enumerate(right) if apart or i != j])
         if name == "restore":
             self.finish([restore, -joint])
             # Bad projection. The two sides can use different rows of the relation.
             def side(k):
                 return self.any([self.both(at(i, j), -(a, b)[k])
                                  for i, a in enumerate(left) for j, b in enumerate(right)
-                                 if i != j])
+                                 if apart or i != j])
             split = self.both(side(0), side(1))
             self.control = terms.neg(self.sym(self.both(split, -joint)))
         elif name == "move":
@@ -49,14 +49,14 @@ class Restore(Rim):
             raise ValueError(name)
 
 
-def inspect(raw, cases):
+def inspect(raw, cases, apart=False):
     read, neg, parts, full = decode(raw, cases, 20)
     # Read back each operand, including all 65,536 relations per pair of colours.
     truth = bytearray(1 << 17)
     for t in range(4):
         for s in range(4):
             allowed = sum(1 << (4*i+j) for i in range(4) for j in range(4)
-                          if i != t and i != j and j != s)
+                          if i != t and (apart or i != j) and j != s)
             base = (4*s+t) << 13
             for mask in range(1 << 16):
                 if mask & allowed:
@@ -67,16 +67,20 @@ def inspect(raw, cases):
         require(read(x) == expected, case.n + " hypothesis")
         require(read(y) == full ^ expected, case.n + " failure")
         require(read(case.goal) == full, "restoration implication")
+    if apart:
+        # A shared replacement of colour 0 can allow the diagonal (1,1).
+        require(expected >> (1 << 5) & 1, "common replacement")
     # With exterior (0,1) and allowed pairs (0,2),(2,1) each side can pass alone.
     code = (1 << 2) | (1 << 9) | (1 << 18)
     require(not (read(cases[0].control) >> code & 1), "independent choices must fail")
 
 
-def main(um, bridge, dk, folder):
+def main(um, bridge, dk, folder, apart=False):
     def cases(terms):
-        return [Restore(terms, name) for name in ("restore", "move")]
+        return [Restore(terms, name, apart) for name in ("restore", "move")]
 
-    prove_laws(um, bridge, dk, folder, 5, cases, inspect, lambda laws: laws[0].control)
+    prove_laws(um, bridge, dk, folder, 5, cases, lambda raw, laws: inspect(raw, laws, apart),
+               lambda laws: laws[0].control)
     measure(um, folder)
 
 
@@ -84,5 +88,7 @@ if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     for name in ("micromath", "curriculum", "dk", "output"):
         parser.add_argument(name, type=lambda s: Path(s).resolve())
+    parser.add_argument("--apart", action="store_true",
+                        help="leave any constraint between the two positions to the relation")
     args = parser.parse_args()
-    main(args.micromath, args.curriculum, args.dk, args.output)
+    main(args.micromath, args.curriculum, args.dk, args.output, args.apart)

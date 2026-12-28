@@ -5008,3 +5008,26 @@ bytes. The median of five checks was 2.79 ms. The two lowerings
 produced identical bytes. [Lean](../../../../lean/fourcolor-classical/compositional/README.md#four-independent-large-vertices)
 supplies the graph, counts the shared neighbours and carries the
 independence condition through induction.
+
+### Two separated positions
+
+Run `python3 -B moving_slot.py MICROMATH CURRICULUM DK OUTPUT --apart`.
+Use the same sixteen-bit relation S and two exterior colours as in
+[the adjacent case](#two-moving-positions). The separated positions
+have no connecting edge, so any constraint between them comes
+from S. The operation must allow the diagonal. For instance, both
+replacement vertices may have colour 0, with S allowing only (1,1).
+
+The [generator](moving_slot.py) proves both directions between
+sequential elimination and a joint witness. Both operands were
+checked on all 1,048,576 assignments. The projected test still
+fails on the two-row control. The linked proof used 89,894
+instructions, 850,873 bytes and 616,844 Zstandard bytes. Both
+checkers accepted the proof. The median of five checks was
+5.24 ms. Both lowerings produced identical bytes. Replaying the
+adjacent case reproduced its previous proof byte for byte.
+
+This identity concerns restoration for a fixed exterior relation.
+[Lean](../../../../lean/fourcolor-classical/compositional/README.md#five-connected-pentagons)
+proves that the two sites can be moved in the actual graph. It
+also permits whole-component exchanges between restorations.

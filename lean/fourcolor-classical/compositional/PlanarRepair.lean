@@ -91,6 +91,7 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.StraightPoleClusterRemaining
 import MettapediaFourColor.ShortBoundaryChoicePieces
 import MettapediaFourColor.StraightPoleSparseFourRemaining
 import MettapediaFourColor.StraightPoleSpacedRemaining
@@ -7523,6 +7524,113 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing independent centres construction {n}"
   logInfo m!"Straight.Sphere.sparse_four_iff verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Repair five connected pentagons"
+    [``Port.Dual.RimStep.Pocket.free,
+     ``Port.Dual.RimStep.Pocket.both,
+     ``Port.Wheel.Arc.double_colour,
+     ``Port.Wheel.Parallel.Ternary.double_via,
+     ``Port.Wheel.Parallel.Ternary.runFive_span,
+     ``Port.Wheel.Parallel.Ternary.runFive_exchange,
+     ``Port.Wheel.Parallel.Ternary.runMixed_span,
+     ``Port.Wheel.Parallel.Ternary.runMirror_span,
+     ``Port.Wheel.Parallel.Ternary.runShort_span,
+     ``Port.Wheel.Parallel.Ternary.runMixed_exchange,
+     ``Port.Wheel.Parallel.Ternary.runMirror_exchange,
+     ``Port.Wheel.Parallel.Ternary.runShort_exchange,
+     ``Straight.Surround.double_move_field,
+     ``Straight.Surround.six_steps,
+     ``Straight.Surround.seven_steps,
+     ``Straight.Surround.linked_four,
+     ``Straight.Surround.Continues.step,
+     ``Straight.Surround.orient_continuations,
+     ``Straight.Surround.no_third,
+     ``Straight.Surround.continuation_tip,
+     ``Straight.Surround.run_ends,
+     ``Straight.Surround.close_or_move,
+     ``Port.Wheel.Parallel.Ternary.twig_inner,
+     ``Port.Wheel.Parallel.Ternary.twig_outer,
+     ``Port.Wheel.Parallel.Ternary.twig_pair,
+     ``Straight.Surround.twig_taken,
+     ``Straight.Surround.twig_closed,
+     ``Straight.Surround.contained_of_closed,
+     ``Straight.Surround.star_cluster,
+     ``Straight.Surround.stem_neighbours,
+     ``Straight.Surround.stem_set,
+     ``Straight.Surround.lone_stem,
+     ``Straight.Surround.cluster_bound,
+     ``Straight.Sphere.no_double_move,
+     ``Straight.Sphere.cluster_of_failure,
+     ``Straight.Sphere.cluster_tait,
+     ``Straight.Sphere.large_cluster_gain]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied, ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.budget_tait, ``FourColor.ShortBoundary.forest_original,
+     ``Straight.Sphere.narrow_colour, ``FourColor.ShortBoundary.narrow_original,
+     ``Straight.Sphere.six_profiles,  ``FourColor.ShortBoundary.short_original,
+     ``Straight.Sphere.five_apart_gain, ``Straight.Sphere.five_apart_colour,
+     ``FourColor.ShortBoundary.five_apart_original,
+     ``Straight.Sphere.three_choices_gain, ``Straight.Sphere.eight_large_gain]
+
+run_cmd do
+  checkRepairRoots "Small cluster residual equivalence"
+    [``Straight.Sphere.small_cluster_iff, ``Straight.Sphere.onePair_of_small_cluster]
+    [``FourColor.Hypermap.MinimalCounterExample.minimal, ``Port.Dual.Moment.Native.impossible,
+     ``Straight.Strip.paint, ``Port.Region.supply, ``single_of_minimal]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.large_cluster_gain]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.cluster_of_failure,
+      ``Straight.Surround.cluster_bound,
+      ``Straight.Surround.star_cluster,
+      ``Straight.Surround.twig_closed,
+      ``Straight.Surround.run_ends,
+      ``Straight.Surround.linked_four,
+      ``Straight.Surround.double_move_field,
+      ``Port.Dual.RimStep.Pocket.both,
+      ``Port.Wheel.Arc.double_colour,
+      ``Port.Wheel.Parallel.Ternary.runFive_exchange,
+      ``Port.Wheel.Parallel.Ternary.twig_inner] do
+    unless seen.contains n do
+      throwError m!"Missing pentagon clusters construction {n}"
+  logInfo m!"Straight.Sphere.large_cluster_gain verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.small_cluster_iff]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.sparse_four_iff,
+      ``Straight.Sphere.large_cluster_gain,
+      ``Straight.Surround.stem_set,
+      ``Straight.Surround.close_or_move] do
+    unless seen.contains n do
+      throwError m!"Missing pentagon clusters construction {n}"
+  logInfo m!"Straight.Sphere.small_cluster_iff verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

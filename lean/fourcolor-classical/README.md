@@ -243,6 +243,10 @@ degree. The argument keeps one visible throughout the exchanges.
 colours every spherical triangulation with no four pairwise
 nonadjacent vertices of degree at least seven. The condition
 can also be applied separately inside each maximal piece.
+[A connected set of five pentagons](compositional/README.md#five-connected-pentagons)
+supplies a colouring of the reduced cubic map when every neighbour
+of those pentagons has degree at most seven in the triangulation.
+The two ends use a common exterior field.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared
