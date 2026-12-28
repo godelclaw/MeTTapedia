@@ -204,6 +204,7 @@ ADDITIONS = {
     "GateBudgetAudit.lean": 88,
     "DisjunctionCostAudit.lean": 44,
     "ThresholdCostAudit.lean": 50,
+    "NestedCostAudit.lean": 38,
 }
 
 
