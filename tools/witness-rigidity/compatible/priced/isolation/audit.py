@@ -28,6 +28,7 @@ ADDITIONS = {
     "TripleLargeAudit.lean": 28,
     "PrivateMemoryAudit.lean": 28,
     "PrivateGraphAudit.lean": 25,
+    "PrivateSquareAudit.lean": 21,
 }
 
 

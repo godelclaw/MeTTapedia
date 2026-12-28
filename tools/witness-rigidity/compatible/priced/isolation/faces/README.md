@@ -83,3 +83,31 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/faces/cover.
 ~~~
 
 The control checks 294 families of directions by enumerating every filter and comparing the resulting minimum cover with a direct partition computation. It also checks 9,671 word and threshold combinations for layers. All finite cover numbers in this small sample equal the rounded lower bound. This observation alone does not establish a general equality.
+
+## A strict gap on six bits
+
+Allow a continuation to specify a single bit of a six-bit word. How many columns are necessary to expose all 64 words? Here $W=6$ and $B=7$. The rounded width lower bound is $\lceil64/6\rceil=11$. The exact answer is **12**.
+
+In a private class, every word has a coordinate on which it is the only member with its value. When there are at least three words, no two of them can use the same coordinate, since a third word would share one of those two values. So a class contains at most six words. A full class must be exactly the six one-bit changes of a common center. Take the majority symbol at each coordinate for the center. Conversely every such star is private.
+
+A cover can be trimmed to a partition. Two disjoint stars of centers with equal parity have center distance at least four. Indeed the distance is even, and centers at distance two have a common neighbor. For $s$ centers of one parity, summing distances over ordered pairs gives at least $4s(s-1)$. Each coordinate contributes at most $s^2/2$, so $4s(s-1)\le3s^2$. This is the [Plotkin bound](https://math.ntnu.edu.tw/~li/note/Code.pdf#page=24) in length six. There can be at most four full classes of each parity. Eleven classes therefore cover at most $8\cdot6+3\cdot5=63$ words after trimming.
+
+For equality, identify words with integers from 0 to 63 using the least significant bit as coordinate zero. Take the stars at $0,1,60,61,51,50,15,14$ and the four classes
+
+$$
+\{20,23,25,37\},\quad \{21,22,24,36\},\quad
+\{26,38,40,43\},\quad \{27,39,41,42\}.
+$$
+
+[PrivateStar](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrivateStar.lean) proves the shape theorem.
+[PrivateDistance](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrivateDistance.lean) and [PrivatePacking](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrivatePacking.lean) prove the packing bound.
+[PrivateTwelve](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrivateTwelve.lean) applies it to arbitrary overlapping columns.
+[PrivateSquare](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrivateSquare.lean) checks the partition and proves the exact answer for every injective recoding.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.PrivateSquare
+lake env python3 -B ../../tools/witness-rigidity/replay.py PrivateSquareAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/faces/six.py
+~~~
+
+The control independently searches for a largest family of disjoint stars in each parity and completes a partition by searching for four-element private classes.
