@@ -91,6 +91,7 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.StraightPoleWingRemaining
 import MettapediaFourColor.StraightPoleAllocatedRemaining
 import MettapediaFourColor.StraightPoleCentreWeightRemaining
 import MettapediaFourColor.ShortBoundaryRepeatedCentres
@@ -8209,6 +8210,164 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing allocation construction {n}"
   logInfo m!"Straight.Sphere.allocated_iff verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Joint opening and heptagon budget"
+    [``Port.Wheel.Parallel.Ternary.TriangleStart.rename,
+     ``Port.Wheel.Parallel.Ternary.starting_word,
+     ``Port.Wheel.Parallel.Ternary.triangle_route,
+     ``Port.Wheel.Parallel.Ternary.middle_via,
+     ``Port.Wheel.Arc.sees_slot,
+     ``Port.Wheel.Arc.missed_slot,
+     ``Port.Wheel.Arc.missed_hub,
+     ``Port.Wheel.Arc.opening_word,
+     ``Port.Wheel.Arc.middle_colour,
+     ``Straight.Surround.facing_edge,
+     ``Straight.Surround.face_wings,
+     ``Straight.Surround.same_field,
+     ``Straight.Sphere.same_wings_tait,
+     ``Straight.Sphere.same_wings_gain,
+     ``Port.Wheel.Parallel.Ternary.left_numbered,
+     ``Port.Wheel.Parallel.Ternary.right_numbered,
+     ``Port.Wheel.Parallel.Ternary.left_plan,
+     ``Port.Wheel.Parallel.Ternary.right_plan,
+     ``Port.Wheel.Parallel.Ternary.left_via,
+     ``Port.Wheel.Parallel.Ternary.right_via,
+     ``Port.Wheel.MultiArc.arm_slot,
+     ``Port.Wheel.MultiArc.arm_pin,
+     ``Port.Wheel.MultiArc.arm_next,
+     ``Port.Wheel.MultiArc.left_word,
+     ``Port.Wheel.MultiArc.left_colour,
+     ``Port.Wheel.MultiArc.right_word,
+     ``Port.Wheel.MultiArc.right_colour,
+     ``Straight.Surround.push_six,
+     ``Straight.Surround.fit_hands,
+     ``Straight.Surround.six_field,
+     ``Straight.Sphere.pushed_six_tait,
+     ``Straight.Sphere.pushed_six_gain,
+     ``Straight.Surround.EndCount.two_facets,
+     ``Straight.Surround.EndCount.arrival,
+     ``Straight.Surround.EndCount.seven_allowance,
+     ``Straight.Surround.EndCount.arrivals_le,
+     ``Straight.Surround.EndCount.departures_ge,
+     ``Straight.Surround.EndCount.vote_on_rim,
+     ``Straight.Surround.EndCount.net_seven,
+     ``Straight.Surround.EndCount.no_duplicate,
+     ``Straight.Surround.EndCount.net_large,
+     ``Straight.Surround.EndCount.conserved,
+     ``Straight.Surround.EndCount.saved,
+     ``Straight.Surround.EndCount.toll_le_twice,
+     ``Straight.Surround.EndCount.wing_budget,
+     ``Straight.Surround.EndCount.wing_groups,
+     ``Straight.Sphere.wing_bills,
+     ``Straight.Sphere.wing_tait,
+     ``Straight.Sphere.wing_budget_gain,
+     ``Straight.Sphere.wing_groups_gain]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied, ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.budget_tait, ``FourColor.ShortBoundary.forest_original,
+     ``Straight.Sphere.narrow_colour, ``FourColor.ShortBoundary.narrow_original,
+     ``Straight.Sphere.six_profiles,  ``FourColor.ShortBoundary.short_original,
+     ``Straight.Sphere.five_apart_gain, ``Straight.Sphere.five_apart_colour,
+     ``FourColor.ShortBoundary.five_apart_original]
+
+run_cmd do
+  checkRepairRoots "Heptagon budget residual equivalence"
+    [``Straight.Sphere.wing_iff, ``Straight.Sphere.onePair_of_wing]
+    [``FourColor.Hypermap.MinimalCounterExample.minimal, ``Port.Dual.Moment.Native.impossible,
+     ``Straight.Strip.paint, ``Port.Region.supply, ``single_of_minimal]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.same_wings_gain]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.open_edge,
+      ``Port.Wheel.Parallel.Ternary.triangle_route,
+      ``Port.Wheel.Arc.opening_word,
+      ``Port.Wheel.Parallel.Ternary.middle_via,
+      ``Port.Wheel.Arc.middle_colour,
+      ``Straight.Surround.face_wings] do
+    unless seen.contains n do
+      throwError m!"Missing wing construction {n}"
+  logInfo m!"Straight.Sphere.same_wings_gain verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.pushed_six_gain]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.open_edge,
+      ``Port.Wheel.Parallel.Ternary.triangle_route,
+      ``Port.Wheel.MultiArc.left_word,
+      ``Port.Wheel.MultiArc.right_word,
+      ``Port.Wheel.MultiArc.left_colour,
+      ``Port.Wheel.MultiArc.right_colour] do
+    unless seen.contains n do
+      throwError m!"Missing wing construction {n}"
+  logInfo m!"Straight.Sphere.pushed_six_gain verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.wing_groups_gain]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.same_wings_tait,
+      ``Straight.Sphere.pushed_six_tait,
+      ``Straight.Sphere.wings_of_erase,
+      ``Straight.Surround.EndCount.seven_allowance,
+      ``Straight.Surround.EndCount.arrival,
+      ``Straight.Surround.EndCount.wing_groups,
+      ``Straight.Surround.EndCount.saved,
+      ``Straight.Surround.EndCount.conserved] do
+    unless seen.contains n do
+      throwError m!"Missing wing construction {n}"
+  logInfo m!"Straight.Sphere.wing_groups_gain verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.wing_iff]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.allocated_iff,
+      ``Straight.Sphere.wing_bills] do
+    unless seen.contains n do
+      throwError m!"Missing wing construction {n}"
+  logInfo m!"Straight.Sphere.wing_iff verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

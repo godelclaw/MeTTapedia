@@ -5125,3 +5125,23 @@ checkers accepted the stream. Median time over five checks with
 the migrated lowerer was 4.01 ms. [Lean](../../../../lean/fourcolor-classical/compositional/README.md#opposite-wings)
 proves that actual requests have this five-place pattern and
 uses the resulting capacity in Hall's theorem.
+
+### Net votes
+
+Run `python3 -B wing_budget.py MICROMATH CURRICULUM DK OUTPUT`.
+The [generator](wing_budget.py) marks pentagons around a heptagon.
+V counts the marked positions other than centres of 111. A counts
+centres of 01010 and S counts the remaining centres of 101. The
+three linked proofs establish V ≤ 4, A ≤ 2 when V < 4, and A < S
+when V ≥ 4. Together they imply 3V + A ≤ 11 + S by arithmetic.
+The readback evaluates both operands of each law on all 1,024
+inputs, including the three free bits. Counting all 101 centres
+as possible arrivals fails on 1010101.
+
+Both lowerings produced the same accepted proof of 84,284
+instructions, 797,945 bytes or 593,945 Zstandard bytes. Median
+check time over five checks with the migrated lowerer was 5.10 ms.
+[Lean](../../../../lean/fourcolor-classical/compositional/README.md#directed-requests)
+proves that actual arrivals are bounded by A and actual departures
+are at least S. Lean also handles the two distinct exchange
+repairs, their geometric hypotheses and the global sum.

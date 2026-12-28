@@ -283,6 +283,8 @@ now supplies the inputs to the matching problem.
   and exceptional sets, each contributing a fraction of a unit.
 * [Opposite wings](#opposite-wings) move one boundary point to
   limit how many crowded heptagons can use the same neighbour.
+* [Directed requests](#directed-requests) use an actual conflict
+  and three compatible colours to lower the average capacity.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -11545,6 +11547,118 @@ gives the assignment. Its failure gives a
 [proper colouring and strict gain](../MettapediaFourColor/StraightPoleAllocationGain.lean).
 The [remaining implication](../MettapediaFourColor/StraightPoleAllocatedRemaining.lean)
 still includes maps admitting this assignment.
+
+### Directed requests
+
+A heptagon a makes one request along an edge ab if b is not
+a pentagon, the two vertices x,y flanking ab are pentagons
+and at least one of them has a further pentagon next to it on
+the rim of a. A request is counted only once along ab even
+when there are two such extensions.
+
+In the [native residual problem](../MettapediaFourColor/LocalGeometric.lean)
+let L count vertices of degree at least seven. If every pentagon
+touches only pentagons and heptagons, an improvement exists when
+**L is at most 25**, or when at most **nine** components of
+pentagons contain an active vertex. An active vertex touches two
+or more pentagons. These conditions concern the given instance
+with its edge openings. They need no premise about a smaller
+instance of this type.
+
+#### Why the direction matters
+
+Suppose a request reaches b. Across ax there is an extra pentagon t.
+Two new repairs use one conflict on the edge from x to a specified
+neighbour z. The [opening](../MettapediaFourColor/StraightAxisGain.lean)
+gives the same colour to x and z, with every other edge proper.
+
+* If b is another heptagon and an extra pentagon lies across by,
+  use [opposite wings](#opposite-wings). For an extra pentagon u
+  across bx instead, the rim at x reads t,a,b,u,z up to reversal.
+  Hide x and all but z on this rim. [Move the seam at y](../MettapediaFourColor/LocalPortArcMiddle.lean)
+  one vertex out.
+* If b has degree six, its side needs no extra pentagon. With the
+  same order at x, leave both u and z visible. The degrees of
+  u and z are unrestricted. Again move the seam at y.
+
+The decisive information is the triangle a,b,y. Read its three
+distinct colours from the **original** opening. They avoid the
+colours on three lists along the new boundary. In particular
+a and b both avoid the colour of z because both touch x. For
+the first case the ten positions start at z and the lists are
+
+    a    0 2 3 4
+    b    0 6 7 8
+    y    4 5 6
+
+The new position 5 touches y. Its neighbours on the boundary
+also touch y. [Lean reads these constraints](../MettapediaFourColor/LocalPortArcOpening.lean)
+from the embedded graph. The three lists share entries. A
+separate choice for each list would lose the triangle constraint.
+
+It suffices to check exchange and restoration **on this domain**.
+[One lemma](../MettapediaFourColor/LocalPortTernaryTriangleRoute.lean)
+transports the three colours through normalization of the whole
+word. The computer-only part uses eight propagation rounds for
+[ten positions](../MettapediaFourColor/LocalPortTernaryMiddle.lean)
+and for [both orders on nine positions](../MettapediaFourColor/LocalPortTernaryTwoHeld.lean).
+The initial triangle only restricts entry. Its old colours need
+not survive the exchanges. The final field agrees simultaneously
+with the restored seam, all retained neighbours and the filled wheel.
+
+#### A seven-position inequality by hand
+
+Call a pentagon 1 and every other vertex 0. Write V for the
+number of positions voting, namely the 1s other than the
+centres of 111. Let I and O count requests received and sent.
+For a heptagon with no repair,
+
+    3V + I ≤ 11 + O.
+
+Each incoming request is centred on 01010, by the two wing
+repairs. Every 101 with an extra 1 immediately before or after
+it sends a request. At most two positions can receive, by the
+[seven-cycle argument](#opposite-wings). Any three consecutive
+positions give at most two votes. Thus V ≤ 4, and V ≤ 3
+already suffices.
+
+With four votes there are at least two runs of 1s. There can
+be at most three. For two runs, each has length at least two,
+and one gap has length one. This gap sends, and neither gap
+can receive. For three runs there are exactly four 1s and three
+single gaps. Two gaps border the double run and send. Only the
+third can receive. These cases prove the inequality.
+[Micromath](../../../tools/fourcolor/micromath/embedded/README.md#net-votes)
+checks the local bounds.
+
+#### Sum without losing a request
+
+Every request reaches a large vertex, since reaching a hexagon
+would give the second repair. At a large vertex of degree d
+use the [end counts](#eight-pentagon-clusters). Write
+
+    s = 4(d − 6) − V,    t = 2s − 3(d − 7),
+    e = 0 for d = 7,    e = 1 + 9(d − 8) for d ≥ 8.
+
+The [local inequality](../MettapediaFourColor/StraightPoleWingCapacity.lean)
+is 2 + e + 2I ≤ 3t + 2O. At seven this is exactly the previous
+bound. Above seven use I + V ≤ d since a requesting neighbour
+cannot also vote, and V ≤ floor(2d/3) ≤ d − 3.
+[Summing](../MettapediaFourColor/StraightPoleWingTotal.lean)
+cancels the two ends of every request. With X and J as in
+the end count we get
+
+    2L + ∑e ≤ 3∑t,
+    180 + ∑e + 6J ≤ 7L + 6X.
+
+The [second inequality](../MettapediaFourColor/StraightPoleWingBudget.lean)
+holds without any restriction on pentagon neighbours. Under
+the stated contact condition X is zero, so L ≥ 26 and
+∑s ≥ L/3 ≥ 26/3. The earlier component count gives at least
+(48 + 26/3)/6 components containing active pentagons, hence
+at least ten. [Strict gain](../MettapediaFourColor/StraightPoleWingGain.lean)
+follows if either bound fails. [Universal gain](../MettapediaFourColor/StraightPoleWingRemaining.lean)
+remains open when the bounds are met.
 
 ### When can all the useful choices coexist?
 

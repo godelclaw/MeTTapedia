@@ -268,6 +268,9 @@ The [opposite wings repair](compositional/README.md#opposite-wings)
 forces a simultaneous matching of crowded degree-seven vertices
 with no larger neighbour to less crowded degree-seven neighbours
 in a failed instance.
+[Directed requests](compositional/README.md#directed-requests)
+improve the reduced bounds to 26 large faces and ten active
+pentagon clusters when pentagons meet only pentagons and heptagons.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared
