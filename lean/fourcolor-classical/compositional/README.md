@@ -227,6 +227,9 @@ now supplies the inputs to the matching problem.
 * [Why four large vertices suffice](#why-four-large-vertices-suffice)
   reads the demand at each hexagon. The equality case on a
   nine-position rim forces three copies of the same block.
+* [When two hexagons ask for help](#when-two-hexagons-ask-for-help)
+  proves the five-large-vertex bound. The exterior supply
+  argument works for arbitrarily many large vertices.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -9579,6 +9582,109 @@ Lean carries the geometry, the complete witness and strict
 dart descent. The [general residual theorem](../MettapediaFourColor/StraightPoleFiveGain.lean)
 still requires an improvement on the remaining inputs with
 five or more large vertices.
+
+### When two hexagons ask for help
+
+**Theorem.** A finite simple connected spherical triangulation
+is four-colourable if at most five vertices have degree above
+six. The [same bound inside each maximal piece](../MettapediaFourColor/ShortBoundaryFiveLargePieces.lean)
+suffices. Large degrees and distances are unrestricted.
+The [induction](../MettapediaFourColor/ShortBoundaryFiveLarge.lean)
+uses smaller spheres with no more large vertices, measured
+by actual darts.
+
+#### One low petal starts the exchange
+
+This part has **no bound on the number of large vertices**.
+Use the shorter-map induction hypothesis in a reduced core.
+Whenever a low vertex touches a large one, contracting toward
+the large vertex supplies a colouring off the low one.
+
+Now remove any set containing a low vertex and a neighbour.
+If the outside failed to colour, peel it to a stalled
+uncolourable set U. A low vertex outside U cannot touch a
+large vertex, since deleting the low vertex would colour U.
+[Adjoin all large vertices to U](../MettapediaFourColor/LocalPortFloodLowOutside.lean).
+The removed edge still lies outside this enlarged set. Each
+vertex on the inside with an outside neighbour has degree at
+most six and belongs to U. Two outside neighbours would have
+made it restorable. The earlier frontier propagation argument
+rules out this separation. This supplies every needed wheel
+and every needed arc, where one petal stays in the exterior.
+On an arc the low petal used to supply the colouring must be
+among those removed.
+
+#### Why the two demands interact
+
+Read a run **5, 6, 6, 5** around a large vertex. Each hexagon
+leaves at least eight units. Suppose both leave exactly eight.
+Neither can have a second large neighbour. Each needs a bare
+pentagon, meaning a pentagon with no large neighbour.
+
+* If the request comes through the edge common to both
+  hexagons, expose the large centre. Around the first
+  hexagon the five remaining positions have the degrees
+  5, x, 6, 5, 6 or the reverse, with x equal to five or
+  six. The bare pentagon forces the adjacent sixes.
+  [These four arc repairs](../MettapediaFourColor/LocalPortTernaryCornerSix.lean)
+  rule this out.
+* Otherwise each request is opposite the large centre.
+  The other vertex across the common edge sees a path
+  **bare, hexagon, hexagon, bare**. It is itself a
+  hexagon since it touches a bare pentagon. Its two
+  remaining slots each touch a bare pentagon. None of
+  its six neighbours can be large, contradicting the
+  [coverage condition](../MettapediaFourColor/StraightPoleAcrossEdge.lean).
+
+Thus one hexagon leaves at least nine. A second observation
+handles **6, 5, 5, 5, 6** on an isolated large rim. The
+middle pentagon needs another large neighbour. Its link has
+five slots, so that neighbour must also meet one of the
+[flanking pentagons](../MettapediaFourColor/StraightPoleTripleSurplus.lean).
+This frees five more units.
+
+#### Checking the threshold
+
+With five large vertices, Euler allows at most 36 unused
+units per large vertex on average. A rim leaving at most
+36 has length at most ten by the earlier margin estimate.
+A large neighbour forces length seven. Expose that neighbour
+and read the other six degrees, capping degrees above six at
+seven. Only [five rows](../MettapediaFourColor/LocalPortTernaryCornerSeven.lean)
+meet the budget, and each repairs.
+
+For an isolated large vertex of degree seven, the earlier
+single pentagon repair applies. For degrees eight through
+ten, count consecutive 66 edges A, isolated pentagons I
+and 555 windows T around the rim, including wraparound.
+The local lower bounds sum to B with
+
+    3B = 10d + 8A + 10I + 5T.
+
+Indeed, a hexagon contributes four units of margin per
+hexagonal flank. A pentagon contributes ten, zero or five
+according as it has zero, one or two pentagonal flanks.
+The short cyclic alternatives are as follows.
+
+| Length | Repair marks, read up to rotation | Remaining possibility at B ≤ 36 |
+|---|---|---|
+| 8 | 55..5... or 55...5.. | 5665 with B = 36 |
+| 9 | 55..55... or 55.55.55. | 5665 with B = 36 |
+| 10 | None needed | 5665 with B = 36 or 65556 with B ≥ 35 |
+
+A dot allows either degree. Both remaining possibilities
+exceed 36 after accounting for the shared demands.
+[Every large vertex therefore leaves at least 37](../MettapediaFourColor/StraightPoleThirtySeven.lean)
+if all repairs fail, contradicting Euler for at most five.
+
+**Computer steps.** Lean checks the seven-position test on
+six ternary slots, the three binary rim tests and the nine
+new exposed exchange calculations. The [Micromath stream](../../../tools/fourcolor/micromath/embedded/README.md#rim-floor)
+checks the four degree classifications. Lean proves their
+geometric application, retains one complete exterior colouring
+through each exchange and verifies strict descent. The
+[unrestricted gain problem](../MettapediaFourColor/StraightPoleSixGain.lean)
+still requires progress with six or more large vertices.
 
 ### When can all the useful choices coexist?
 

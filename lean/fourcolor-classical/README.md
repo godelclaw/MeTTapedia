@@ -173,6 +173,10 @@ above six per maximal piece has a complete four-colouring.
 extends the induction to four vertices above degree six in
 each maximal piece. A rim count forces a periodic repair in
 the tight case.
+[When two hexagons ask for help](compositional/README.md#when-two-hexagons-ask-for-help)
+extends the induction to five vertices above degree six per
+maximal piece. Two adjacent hexagons between pentagons cannot
+both require full payment under failed repairs.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared

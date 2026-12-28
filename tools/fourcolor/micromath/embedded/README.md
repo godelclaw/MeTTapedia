@@ -4644,3 +4644,28 @@ proofs for a fixed challenge.
 [Lean](../../../../lean/fourcolor-classical/compositional/README.md#why-four-large-vertices-suffice)
 supplies the geometric hypotheses, cyclic summation and wheel
 repairs.
+
+### Rim floor
+
+Run `python3 -B rim_floor.py MICROMATH CURRICULUM DK OUTPUT`.
+The [four implications](rim_floor.py) classify low-cost rims
+of lengths seven through ten. The first leaves one large
+neighbour exposed. Six pairs of bits encode degree five, six
+or large at the remaining sites. The other three use binary
+flags and count 66, 656 and 555 windows. Readback tests both
+operands against direct integer arithmetic for all 4,096
+assignments to the first twelve bits and verifies independence
+of the remaining eight. Omitting the double hexagon alternative
+from the octagon fails the negative control.
+
+After Dedukti checked the joins, both checkers accepted the
+combined proof. Two runs produced 265,733 instructions and
+2,589,268 bytes, or 1,964,937 bytes with Zstandard. The last
+median over five checks was 13.90 ms. Sharing the three
+threshold counts changed the encoding from a first version
+with 308,861 instructions. The two versions have different
+challenge bytes.
+
+[Lean](../../../../lean/fourcolor-classical/compositional/README.md#when-two-hexagons-ask-for-help)
+proves how the adjacent requests constrain one another, the
+charge estimates, the exchange tests and actual reconstruction.
