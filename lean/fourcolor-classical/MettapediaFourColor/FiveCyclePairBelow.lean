@@ -72,36 +72,13 @@ theorem pair_state (i : Fin 5) (first : (H).degree (p (i - 1)) ≤ 4)
   have far : r + 2 = i + 1 := by unfold r; ring
   obtain ⟨a,b⟩ := small_endpoints rotation sphere C side cut r first (by rw [far]; exact last)
   obtain ⟨j,value,bound⟩ := cap_embedding rotation sphere C side cut low selected other
-  have coloured : Nonempty ((rotationPrimalGraph
-      (FiveCyclePairFillings.map rotation sphere C side cut low r)).Coloring Color) := by
-    refine ih.on_rotation _ (spherical rotation sphere C side cut low r)
-      (strict_darts rotation sphere C side cut low selected other r)
-      ⟨fun v => j v.val, j.injective.comp Subtype.val_injective⟩ (fun v => ?_) ?_ ?_
-    case refine_3 =>
-      refine restricted_fringe rotation sphere C side cut value
-        ⟨Subtype.val,Subtype.val_injective⟩ ?_ ?_
-      · intro x
-        rw [← at_apex rotation sphere C side cut r]
-        exact PairHoleStar.avoids (T) (d r) (geo) (five rotation sphere C side cut r)
-          (simple rotation sphere C side cut r) x
-      intro w ne
-      by_cases end₃ : w = PairHoleStar.neighbour (T) (d r) 3
-      · right
-        rw [end₃]
-        rwa [EulerianSimpleColouring.degree] at b
-      left
-      refine ⟨⟨w,?_,?_⟩,rfl⟩
-      · rw [PairHoleStar.next_at,at_apex rotation sphere C side cut r]
-        exact ne
-      rw [PairHoleStar.neighbour_two]
-      exact end₃
-    · have result := PairHoleStar.bound (T) (d r) (geo) (five rotation sphere C side cut r)
-        (simple rotation sphere C side cut r) (minimum rotation sphere C side cut low)
-        (nonadjacent rotation sphere C side cut r) a b v
-      rcases result with small | mono
-      · exact small.trans ((low (j v.val)).trans_eq (G.degree_instance_independent _ _ _))
-      · rw [EulerianSimpleColouring.degree] at mono
-        exact mono.trans ((bound v.val).trans_eq (G.degree_instance_independent _ _ _))
+  let J := EulerianFourStar.FoldVertex
+    (PairHoleStar.flipped (T) (d r) (geo) (five rotation sphere C side cut r)
+      (simple rotation sphere C side cut r))
+    (PairHoleStar.nextDart (T) (d r) (geo) (five rotation sphere C side cut r)
+      (simple rotation sphere C side cut r))
+  have keep : ∀ x y : J, G.Adj (j x.val) (j y.val) →
+      (rotationPrimalGraph (FiveCyclePairFillings.map rotation sphere C side cut low r)).Adj x y := by
     intro x y h
     refine PairHoleStar.representatives (T) (d r) (geo) (five rotation sphere C side cut r)
       (simple rotation sphere C side cut r) (minimum rotation sphere C side cut low)
@@ -114,6 +91,46 @@ theorem pair_state (i : Fin 5) (first : (H).degree (p (i - 1)) ≤ 4)
     · rw [← at_apex rotation sphere C side cut r]
       exact PairHoleStar.avoids (T) (d r) (geo) (five rotation sphere C side cut r)
         (simple rotation sphere C side cut r) y
+  have coloured : Nonempty ((rotationPrimalGraph
+      (FiveCyclePairFillings.map rotation sphere C side cut low r)).Coloring Color) := by
+    refine ih.on_rotation _ (spherical rotation sphere C side cut low r)
+      (strict_darts rotation sphere C side cut low selected other r)
+      ⟨fun v => j v.val, j.injective.comp Subtype.val_injective⟩ (fun v => ?_) ?_ ?_
+    case refine_3 =>
+      apply Fringe.all
+      · refine restricted_fringe rotation sphere C side cut value
+          ⟨Subtype.val,Subtype.val_injective⟩ ?_ ?_ ?_
+        · have lost : ∃ i, PairHoleStar.neighbour (T) (d r) 3 = p i := by
+            rcases endpoints rotation sphere C side cut r with ⟨_,e₃⟩|⟨_,e₃⟩ <;> exact ⟨_,e₃⟩
+          obtain ⟨t,eq⟩ := lost
+          refine ⟨t,fun v e => v.property.2 ?_⟩
+          refine Eq.trans ?_ ((PairHoleStar.neighbour_two (T) (d r) (geo)
+            (five rotation sphere C side cut r) (simple rotation sphere C side cut r)).trans eq).symm
+          exact j.injective (e.trans (value (FiveCycleNativePorts.port rotation C side cut t)).symm)
+        · intro x
+          rw [← at_apex rotation sphere C side cut r]
+          exact PairHoleStar.avoids (T) (d r) (geo) (five rotation sphere C side cut r)
+            (simple rotation sphere C side cut r) x
+        intro w ne
+        by_cases end₃ : w = PairHoleStar.neighbour (T) (d r) 3
+        · right
+          rw [end₃]
+          rwa [EulerianSimpleColouring.degree] at b
+        left
+        refine ⟨⟨w,?_,?_⟩,rfl⟩
+        · rw [PairHoleStar.next_at,at_apex rotation sphere C side cut r]
+          exact ne
+        rw [PairHoleStar.neighbour_two]
+        exact end₃
+      · exact keep
+    · have result := PairHoleStar.bound (T) (d r) (geo) (five rotation sphere C side cut r)
+        (simple rotation sphere C side cut r) (minimum rotation sphere C side cut low)
+        (nonadjacent rotation sphere C side cut r) a b v
+      rcases result with small | mono
+      · exact small.trans ((low (j v.val)).trans_eq (G.degree_instance_independent _ _ _))
+      · rw [EulerianSimpleColouring.degree] at mono
+        exact mono.trans ((bound v.val).trans_eq (G.degree_instance_independent _ _ _))
+    exact keep
   obtain ⟨c⟩ := coloured
   have pair := pair_equal rotation sphere C side cut low r c
   rw [far] at pair

@@ -277,6 +277,8 @@ now supplies the inputs to the matching problem.
 * [One centre and three exceptions](#one-centre-and-three-exceptions)
   permits arbitrarily many large vertices and proves how the
   condition passes through cuts and hole fillings.
+* [Two centres](#two-centres) cover arbitrarily many large
+  vertices. Either centre may instead be four exceptions.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -11280,6 +11282,110 @@ Lean handles the arbitrary rim, the cuts and the induction.
 [Residual gain](../MettapediaFourColor/StraightPoleCentreRemaining.lean)
 still requires an argument when every vertex misses four or more
 large vertices outside its closed neighbourhood.
+
+### Two centres
+
+In a finite simple spherical triangulation, mark the vertices
+of degree at least seven. If the marks can be covered by two
+closed neighbourhoods, [the graph is four-colourable](../MettapediaFourColor/ShortBoundaryRegions.lean).
+A closed neighbourhood consists of a vertex and its neighbours.
+The two centres can have any degrees, touch one another and
+share neighbours. Either or both neighbourhoods can be replaced
+by arbitrary sets of at most four vertices. The
+[piecewise theorem](../MettapediaFourColor/ShortBoundaryRegionPieces.lean)
+also lets the centres vary between maximal pieces separated by
+triangles, with all earlier alternatives still available.
+
+#### How the two accounts fit
+
+Use the [one-centre argument](#one-centre-and-three-exceptions)
+in the reduced geometry. Suppose the repairs fail. Give each
+marked x the signed weight W(x) = 300 − V(x), and set W to zero
+elsewhere. Write B for its positive part. The total weight is
+at least 600. The account of a centre a consists of W(a) and
+the sum of B over its neighbours. We show that each account is
+at most 300, and if one reaches 300 the global total exceeds 600.
+
+This convention prevents a subtle error. A vertex of very high
+degree can have negative weight. When the two centres touch we
+count each centre's signed weight once and charge its neighbour
+only the positive part. At every other vertex the accounts count
+nonnegative contributions, so overlap is harmless. Hence two
+distinct centres cannot cover all the marks. A single centre
+and four arbitrary marks would also cost at most 300 + 4 × 75,
+which is impossible by the same strictness argument. With no
+centres we use the earlier eight-vertex theorem.
+
+#### Why equality fails
+
+A pentagon touching at least three marked vertices forces
+[global slack](../MettapediaFourColor/StraightPoleCentreSpill.lean).
+It receives at least 3 × 5 units in the underlying budget.
+Its own demand is ten, plus two for each adjacent pentagon that
+touches no marked vertex. There are at most two such neighbours.
+Thus at most fourteen units are needed. This makes the global
+weight strictly greater than 600.
+
+As before let m be the mark at a rim position x and k the number
+of marked flanks. When x is marked and both flanks are marked,
+the two triangles along the edge ax give a consecutive triple
+in the link of x, with a between two marks. This gives
+[B(x) ≤ 60 for a pentagonal centre and ≤ 49 otherwise](../MettapediaFourColor/StraightPoleCentreWide.lean).
+For degree seven at x the test is on four other positions.
+At higher degrees use the degree bound. Its borderline case,
+degree eight with a hexagonal centre, gains twelve more units
+in V(x). In the adjusted rim sum the hexagon contributes four,
+and the two flanks at least one each. The conversion doubles
+these six units.
+
+For a marked centre the previous bound pays the rim. Without
+global slack a pentagon cannot touch three marks, so the
+[stronger inequality](../MettapediaFourColor/StraightPoleCentreStrict.lean)
+holds at every position.
+
+    2 B(x) + 26 k + 2 ≤ 2 P(x) + 52 m
+
+Indeed when m is one the bill is at most 75, 60 or 49 according
+as k is zero, one or two. When m is zero and k is two the
+position must be a hexagon, of price 30. Otherwise price 20
+suffices for an unmarked position. Summing leaves a full unit
+to spare per position.
+
+For a pentagonal or hexagonal centre the corresponding
+[inequalities](../MettapediaFourColor/StraightPoleCentreLow.lean) are
+
+    degree 5     B(x) + 15 k ≤ 30 + 60 m
+    degree 6     B(x) + 25 k ≤ 50 + 49 m.
+
+Next to a hexagon B(x) is at most 74, since a marked vertex
+of bill 75 has no hexagon in its link. Summing around the rim
+with M marked positions gives at most 150 + 30 M at degree five
+and 300 − M at degree six. Equality at degree five needs all
+five neighbours marked and forces global slack. A hexagon with
+no marked neighbours pays nothing.
+
+#### Why this survives a cut
+
+There is one change to the induction for a single centre.
+When a cut loses a centre we need either a substitute or at
+most **four** surviving marks from that neighbourhood. At a
+five-cycle, the [cone apex](../MettapediaFourColor/FiveCycleConeBelow.lean)
+or [fan root](../MettapediaFourColor/FiveCycleFanBelow.lean)
+sees the entire boundary. The [pair fold](../MettapediaFourColor/FiveCyclePairBelow.lean)
+drops a boundary vertex, leaving at most four. If the centre
+itself was folded away on the retained side its degree there
+was at most four. Parallel-edge splits preserve the alternative.
+Pull back both covering sets on the same vertex map. This proves
+geometric supply without a chosen decomposition or colouring.
+
+**Checks and scope.** The new seven-link test checks 243 labelled
+triples and completions, with four consecutive pentagons excluded.
+The earlier finite repair and price tests are still used.
+[Micromath](../../../tools/fourcolor/micromath/embedded/README.md#three-transfer-rates)
+checks all three local inequalities. The
+[residual equivalence](../MettapediaFourColor/StraightPoleCentreRegionsRemaining.lean)
+leaves open maps requiring at least three such regions. It does
+not assert that such maps have no repair.
 
 ### When can all the useful choices coexist?
 

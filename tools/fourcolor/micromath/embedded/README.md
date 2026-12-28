@@ -5069,3 +5069,20 @@ it. The median of five checks was 4.1 ms in the migrated environment.
 [Lean](../../../../lean/fourcolor-classical/compositional/README.md#one-centre-and-three-exceptions)
 proves that the hypotheses hold and that the flank terms cancel
 for every rim length.
+
+### Three transfer rates
+
+Run `python3 -B region_price.py MICROMATH CURRICULUM DK OUTPUT`.
+The [generator](region_price.py) checks the pentagonal, hexagonal
+and strict large-centre inequalities described in the
+[proof guide](../../../../lean/fourcolor-classical/compositional/README.md#two-centres).
+The input is three marks and seven bits for the bill. Readback
+compares both operands for all 1,024 assignments per inequality.
+A bill of 50 with all three marks set breaks the strict inequality
+when the two-flank cap of 49 is removed.
+
+Both lowerings produced the same linked stream. Both checkers
+accepted it at 98,818 instructions, 935,233 bytes and 684,771
+Zstandard bytes. Five checks gave a median of 5.53 ms with the
+migrated lowerer. Lean proves the geometric price bounds, the
+strict global alternative, the cut maps and the induction.

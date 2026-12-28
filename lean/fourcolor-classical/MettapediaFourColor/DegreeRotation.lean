@@ -27,7 +27,7 @@ theorem smaller_rotation (ih : StarSmaller G) (n : ℕ) :
       Nat.card T.D < Nat.card G.Dart → ∀ e : U ↪ V,
       (∀ v, degree T v ≤ G.degree (e v)) →
       (∀ x y, G.Adj (e x) (e y) → (rotationPrimalGraph T).Adj x y) →
-      Fringe G e → (rotationPrimalGraph T).Colorable 4 := by
+      TracksAll G (rotationPrimalGraph T) e → (rotationPrimalGraph T).Colorable 4 := by
   induction n using Nat.strong_induction_on
   rename_i n step
   intro U F _ _ _ _ T geo count strict e bound keep fringe
@@ -35,13 +35,13 @@ theorem smaller_rotation (ih : StarSmaller G) (n : ℕ) :
     intro W J _ _ _ _ S ok lt i le prev loss
     exact step _ (lt.trans_eq count) S ok rfl (lt.trans strict) (i.trans e)
       (fun v => (le v).trans (bound (i v))) (fun x y h => prev x y (keep _ _ h))
-      (fringe.comp loss keep)
+      (loss.comp fringe prev)
   rcases DegreeParallel.simple_or_colourable T geo sm with simple | solved
   · have less : Nat.card (rotationPrimalGraph T).Dart < Nat.card G.Dart := by
       rw [← Nat.card_congr (NativeSimpleRealization.dartEquiv T simple)]
       exact strict
     refine ih _ _ (NativeSimpleRealization.sphere T simple geo) less e (fun v => ?_)
-      (fun x y _ _ => keep x y) (fringe.tracks keep)
+      (fun x y _ _ => keep x y) fringe.tracks
     rw [ncardDegree,ncardDegree]
     exact ((rotationPrimalGraph T).degree_instance_independent v _ _).trans_le
       ((NativeSimpleRealization.degree T simple v).trans_le (bound v))
@@ -52,7 +52,7 @@ theorem StarSmaller.on_rotation {U F : Type} [Fintype U] [DecidableEq U] [Fintyp
     (ih : StarSmaller G) (T : RotationSystem.{0, 0, 0} U F) (geo : Geometry T)
     (strict : Nat.card T.D < Nat.card G.Dart) (e : U ↪ V)
     (bound : ∀ v, degree T v ≤ G.degree (e v))
-    (keep : ∀ x y, G.Adj (e x) (e y) → (rotationPrimalGraph T).Adj x y) (fringe : Fringe G e) :
+    (keep : ∀ x y, G.Adj (e x) (e y) → (rotationPrimalGraph T).Adj x y) (fringe : TracksAll G (rotationPrimalGraph T) e) :
     Nonempty ((rotationPrimalGraph T).Coloring Color) := by
   obtain ⟨k⟩ := smaller_rotation ih _ T geo rfl strict e bound keep fringe
   let palette : Fin 4 ↪ Color :=

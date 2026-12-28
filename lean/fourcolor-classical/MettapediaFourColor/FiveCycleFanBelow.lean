@@ -74,21 +74,14 @@ theorem fan_bound (i : Fin 5) (room : (H).degree (p i) + 1 ≤ G.degree (C i))
   simp only [Nat.add_zero,Nat.mul_zero] at account
   exact ((Nat.le_add_right _ _).trans ((Nat.le_add_right _ _).trans_eq account)).trans (bound _)
 
+-- Relate the cone ports, fan vertices and their retained labels.
+set_option maxHeartbeats 600000 in
 include sphere low selected other ih in
 theorem fan_state (i : Fin 5) (room : (H).degree (p i) + 1 ≤ G.degree (C i)) :
     Fan trace₀ i := by
   obtain ⟨j,value,bound⟩ := cap_embedding rotation sphere C side cut low selected other
-  have coloured : Nonempty ((rotationPrimalGraph (F i)).Coloring Color) := by
-    refine ih.on_rotation _ (spherical rotation sphere C side cut i)
-      (strict_darts rotation sphere C side cut (fun v => (by decide : 3 ≤ 5).trans (low v))
-        selected other i)
-      ⟨fun v => j v.val, j.injective.comp Subtype.val_injective⟩ (fun v => ?_) ?_ ?_
-    case refine_3 =>
-      exact restricted_fringe rotation sphere C side cut value
-        ⟨Subtype.val,Subtype.val_injective⟩ (fun x => x.property)
-        (fun w h => .inl ⟨⟨w,h⟩,rfl⟩)
-    · exact (fan_bound rotation sphere C side cut i room j value bound v).trans_eq
-        (G.degree_instance_independent _ _ _)
+  have keep : ∀ x y : FiveCycleFanFillings.Vertex rotation sphere C side cut i,
+      G.Adj (j x.val) (j y.val) → (rotationPrimalGraph (F i)).Adj x y := by
     intro x y h
     obtain ⟨x,rfl⟩ := old_surjective rotation sphere C side cut i x
     obtain ⟨y,rfl⟩ := old_surjective rotation sphere C side cut i y
@@ -96,6 +89,34 @@ theorem fan_state (i : Fin 5) (room : (H).degree (p i) + 1 ≤ G.degree (C i)) :
     rw [value,value] at h
     exact preserved rotation sphere C side cut i
       ((FiveCycleNativeDisk.graphIso rotation sphere C side cut).map_rel_iff.mp h)
+  have coloured : Nonempty ((rotationPrimalGraph (F i)).Coloring Color) := by
+    refine ih.on_rotation _ (spherical rotation sphere C side cut i)
+      (strict_darts rotation sphere C side cut (fun v => (by decide : 3 ≤ 5).trans (low v))
+        selected other i)
+      ⟨fun v => j v.val, j.injective.comp Subtype.val_injective⟩ (fun v => ?_) ?_ ?_
+    case refine_3 =>
+      intro centre
+      left
+      rcases five_fringe rotation sphere C side cut centre with ⟨w,rfl⟩|all
+      · refine ⟨old rotation sphere C side cut i w,fun v h => ?_⟩
+        change Near G w.val (j v.val) at h
+        rw [← value w] at h
+        exact Or.imp (fun e => Subtype.ext (j.injective e)) (keep _ _) h
+      refine ⟨old rotation sphere C side cut i (FiveCycleNativePorts.port rotation C side cut i),?_⟩
+      intro v h
+      obtain ⟨w,rfl⟩ := old_surjective rotation sphere C side cut i v
+      change Near G centre (j (NativeDiskCone.old (S) w)) at h
+      rw [value] at h
+      obtain ⟨k,eq⟩ := all w h
+      have at_port : FiveCycleNativePorts.port rotation C side cut k = w := Subtype.ext eq
+      subst w
+      by_cases same : i = k
+      · subst k
+        exact .inl rfl
+      exact .inr (root_adjacent rotation sphere C side cut i k same)
+    · exact (fan_bound rotation sphere C side cut i room j value bound v).trans_eq
+        (G.degree_instance_independent _ _ _)
+    exact keep
   obtain ⟨c⟩ := coloured
   exact of_fan (u) (steps rotation C side)
     (FiveCycleOrderedInterface.closed rotation sphere C side cut)

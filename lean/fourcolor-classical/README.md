@@ -257,6 +257,10 @@ can account for an unbounded number of large neighbours. A
 spherical triangulation is four-colourable if all but at most
 three vertices of degree at least seven are the centre or
 adjacent to it. The centre itself may have any degree.
+[Two centres](compositional/README.md#two-centres) suffice,
+even when their neighbourhoods overlap. Either neighbourhood
+may be replaced by any four vertices. The choice can be made
+separately on each maximal piece.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared

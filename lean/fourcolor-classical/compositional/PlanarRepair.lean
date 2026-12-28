@@ -91,6 +91,8 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.StraightPoleCentreRegionsRemaining
+import MettapediaFourColor.ShortBoundaryRegionPieces
 import MettapediaFourColor.StraightPoleCentreRemaining
 import MettapediaFourColor.ShortBoundaryCentrePieces
 import MettapediaFourColor.StraightPoleEndRemaining
@@ -7850,6 +7852,135 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing centre construction {n}"
   logInfo m!"FourColor.ShortBoundary.hub_colourable verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Two regions with independent centres"
+    [``Straight.Surround.Centre.high_both,
+     ``Straight.Surround.Centre.six_neighbour,
+     ``Straight.Surround.Centre.triple_link,
+     ``Straight.Surround.Centre.seven_flanks,
+     ``Straight.Surround.Centre.credit,
+     ``Straight.Surround.Centre.eight_flanks,
+     ``Straight.Surround.Centre.wide_price,
+     ``Straight.Surround.Centre.any_price,
+     ``Straight.Surround.Centre.low_middle,
+     ``Straight.Surround.Centre.rim_total,
+     ``Straight.Surround.Centre.low_total,
+     ``Straight.Surround.Centre.overpaid,
+     ``Straight.Surround.Centre.strict_budget,
+     ``Straight.Surround.Centre.strict_middle,
+     ``Straight.Surround.Centre.shift_margin,
+     ``Straight.Surround.Centre.margin,
+     ``Straight.Surround.Centre.nonneg_bill,
+     ``Straight.Surround.Centre.worth_le,
+     ``Straight.Surround.Centre.off_account,
+     ``Straight.Surround.Centre.covered,
+     ``Straight.Surround.Centre.account_total,
+     ``Straight.Surround.Centre.worth_total,
+     ``Straight.Surround.Centre.account_limit,
+     ``Straight.Surround.Centre.outside_cost,
+     ``Straight.Surround.Centre.outside_five,
+     ``Straight.Surround.Centre.two_miss,
+     ``Straight.Surround.Centre.neighbourhood,
+     ``Straight.Surround.Centre.two_stars,
+     ``Straight.Surround.Centre.one_star,
+     ``Straight.Surround.Centre.remote_sub,
+     ``Straight.Surround.Centre.need_three,
+     ``Straight.Sphere.regions_tait,
+     ``Straight.Sphere.regions_gain,
+     ``FourColor.ShortBoundary.regions_kept,
+     ``FourColor.ShortBoundary.regions_reduced,
+     ``FourColor.ShortBoundary.regions_descent,
+     ``FourColor.ShortBoundary.regions_colourable,
+     ``FourColor.ShortBoundary.two_centres_colourable,
+     ``FourColor.ShortBoundary.four_exceptions_colourable,
+     ``FourColor.ShortBoundary.region_pieces_colourable]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied, ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.budget_tait, ``FourColor.ShortBoundary.forest_original,
+     ``Straight.Sphere.narrow_colour, ``FourColor.ShortBoundary.narrow_original,
+     ``Straight.Sphere.six_profiles,  ``FourColor.ShortBoundary.short_original,
+     ``Straight.Sphere.five_apart_gain, ``Straight.Sphere.five_apart_colour,
+     ``FourColor.ShortBoundary.five_apart_original,
+     ``Straight.Sphere.three_choices_gain, ``Straight.Sphere.hub_gain,
+     ``FourColor.ShortBoundary.hub_colourable]
+
+run_cmd do
+  checkRepairRoots "Two regions residual equivalence"
+    [``Straight.Sphere.beyond_regions_iff, ``Straight.Sphere.onePair_of_beyond_regions]
+    [``FourColor.Hypermap.MinimalCounterExample.minimal, ``Port.Dual.Moment.Native.impossible,
+     ``Straight.Strip.paint, ``Port.Region.supply, ``single_of_minimal]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.regions_gain]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Surround.Centre.credit,
+      ``Straight.Surround.Centre.need_three,
+      ``Straight.Surround.Centre.strict_budget,
+      ``Straight.Surround.Centre.strict_middle,
+      ``Straight.Surround.Centre.low_total,
+      ``Straight.Sphere.regions_tait] do
+    unless seen.contains n do
+      throwError m!"Missing centre construction {n}"
+  logInfo m!"Straight.Sphere.regions_gain verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.beyond_regions_iff]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.end_counts_iff,
+      ``Straight.Sphere.regions_gain] do
+    unless seen.contains n do
+      throwError m!"Missing centre construction {n}"
+  logInfo m!"Straight.Sphere.beyond_regions_iff verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``FourColor.ShortBoundary.regions_colourable]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``FourColor.FourCycleDescent.core_stars,
+      ``FourColor.ShortBoundary.caps_stars,
+      ``FourColor.ShortBoundary.erasure_stars,
+      ``FourColor.ShortBoundary.faithful_tracks,
+      ``FourColor.FiveCycleChoice.restricted_fringe,
+      ``FourColor.FourCycleDescent.Fringe.comp,
+      ``FourColor.ShortBoundary.regions_kept,
+      ``Straight.Sphere.regions_tait,
+      ``FourColor.FourCycleDescent.TracksAll.tracks] do
+    unless seen.contains n do
+      throwError m!"Missing centre construction {n}"
+  logInfo m!"FourColor.ShortBoundary.regions_colourable verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

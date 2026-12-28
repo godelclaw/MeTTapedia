@@ -70,7 +70,7 @@ theorem hub_kept {W : Type} [Fintype W] {K : SimpleGraph W} [K.LocallyFinite]
     by_cases h : FourCycleDescent.Near G a (j x)
     · exact .inl (all x (large x m) h)
     exact .inr (far x m h)
-  exact le.trans ((Finset.card_union_le _ _).trans (Nat.add_le_add small few))
+  exact le.trans ((Finset.card_union_le _ _).trans ((Nat.add_le_add small few).trans (by decide)))
 
 include sphere core in
 theorem hub_reduced (cap : Capped G) (smaller : FewerWithStars G)

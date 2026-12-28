@@ -87,28 +87,34 @@ theorem cone_keeps {j : NativeDiskCone.Vertex (S) ↪ V}
     ((FiveCycleNativeDisk.graphIso rotation sphere C side cut).map_rel_iff.mp h)
 
 include sphere C cut in
-theorem five_fringe : Fringe G (⟨Subtype.val,Subtype.val_injective⟩ :
-    NativeFaceSideRotation.Vertex (R) side ↪ V) := by
+theorem five_fringe (a : V) :
+    (∃ w : NativeFaceSideRotation.Vertex (R) side, w.val = a) ∨
+    ∀ w : NativeFaceSideRotation.Vertex (R) side, Near G a w.val → ∃ i : Fin 5, C i = w.val := by
   let walk := InducedFiveCycleShores.walk C
   have split := FiveCycleNativeDisk.graph_cut rotation C side cut
-  refine fringe_shore (CycleFaceShores.cover rotation sphere walk side) ?_
-    (fun ⦃_ _⦄ => CycleFaceShores.no_cross rotation sphere walk side split) ?_
-  · rw [CycleFaceShores.intersection rotation sphere walk side split,
-      show CycleFaceShores.rim walk = _ from InducedFiveCycleShores.rim C]
-    exact Finset.card_image_le.trans (by simp)
-  intro x
   let e := FiveCycleNativeDisk.graphIso rotation sphere C side cut
-  exact ⟨fun m => ⟨e.symm ⟨x,m⟩,rfl⟩,by rintro ⟨y,rfl⟩; exact (e y).property⟩
+  by_cases m : a ∈ shore
+  · exact .inl ⟨e.symm ⟨a,m⟩,rfl⟩
+  right
+  intro w h
+  have hit := outside_shore (CycleFaceShores.cover rotation sphere walk side)
+    (fun ⦃_ _⦄ => CycleFaceShores.no_cross rotation sphere walk side split) m w.val
+    (e w).property h
+  rw [CycleFaceShores.intersection rotation sphere walk side split,
+    show CycleFaceShores.rim walk = _ from InducedFiveCycleShores.rim C] at hit
+  obtain ⟨i,_,same⟩ := Finset.mem_image.mp hit
+  exact ⟨i,same⟩
 
 include sphere in
 theorem restricted_fringe {j : NativeDiskCone.Vertex (S) ↪ V}
     (value : ∀ w, j (NativeDiskCone.old (S) w) = w.val)
     {U : Type} (k : U ↪ NativeDiskCone.Vertex (S))
+    (missing : ∃ i, ∀ x, j (k x) ≠ C i)
     (off : ∀ x, k x ≠ NativeDiskCone.apex (S))
     (small : ∀ w, w ≠ NativeDiskCone.apex (S) → (∃ x, k x = w) ∨ (H).degree w ≤ 4) :
     Fringe G (k.trans j) := by
   intro a
-  rcases five_fringe rotation sphere C side cut a with ⟨w,rfl⟩|⟨E,size,all⟩
+  rcases five_fringe rotation sphere C side cut a with ⟨w,rfl⟩|all
   · have ne := NativeDiskCone.old_ne_apex (S) w
     rcases small _ ne with ⟨x,h⟩|bound
     · exact .inl ⟨x,(congrArg j h).trans (value w)⟩
@@ -127,11 +133,17 @@ theorem restricted_fringe {j : NativeDiskCone.Vertex (S) ↪ V}
     exact Finset.mem_map.mpr ⟨k x,(SimpleGraph.mem_neighborFinset _ _ _).mpr
       (cone_keeps rotation sphere C side cut value ne (off x) e),rfl⟩
   right
-  refine ⟨E,size,fun x => ?_⟩
+  obtain ⟨i,absent⟩ := missing
+  refine ⟨(Finset.univ.erase i).image C,Finset.card_image_le.trans (by simp),?_⟩
+  intro x h
+  change Near G a (j (k x)) at h
+  change j (k x) ∈ _
   obtain ⟨w,eq⟩ := (NativeDiskCone.exhaustive (S) (k x)).resolve_right (off x)
-  change Near G a (j (k x)) → j (k x) ∈ E
-  rw [← eq,value]
-  exact all w
+  have old : w.val = j (k x) := (value w).symm.trans (congrArg j eq)
+  obtain ⟨i',hi'⟩ := all w (old.symm ▸ h)
+  have at_x := hi'.trans old
+  refine Finset.mem_image.mpr ⟨i',Finset.mem_erase.mpr ⟨?_,Finset.mem_univ _⟩,at_x⟩
+  exact fun e => absent x (at_x.symm.trans (congrArg C e))
 
 include sphere cut low selected other ih in
 theorem cone_state (unfilled : ¬ ∃ v, G.degree v = 5 ∧ ∀ i, G.Adj v (C i)) :
@@ -151,18 +163,21 @@ theorem cone_state (unfilled : ¬ ∃ v, G.degree v = 5 ∧ ∀ i, G.Adj v (C i)
     (fun x y hx hy => cone_keeps rotation sphere C side cut value (off x hx) (off y hy))
     (by
       intro centre
-      rcases five_fringe rotation sphere C side cut centre with ⟨w,rfl⟩|⟨E,size,all⟩
+      rcases five_fringe rotation sphere C side cut centre with ⟨w,rfl⟩|all
       · left
         refine ⟨NativeDiskCone.old (S) w,fun x high h => ?_⟩
         change Near G w.val (j x) at h
         rw [← value w] at h
         exact Or.imp (fun e => j.injective e) (cone_keeps rotation sphere C side cut value
           (NativeDiskCone.old_ne_apex (S) w) (off x high)) h
-      right
-      refine ⟨E,size,fun x high => ?_⟩
+      left
+      refine ⟨NativeDiskCone.apex (S),fun x high h => ?_⟩
       obtain ⟨w,rfl⟩ := (NativeDiskCone.exhaustive (S) x).resolve_right (off x high)
-      rw [value]
-      exact all w)
+      rw [value] at h
+      obtain ⟨i,eq⟩ := all w h
+      have at_port : FiveCycleNativePorts.port rotation C side cut i = w := Subtype.ext eq
+      subst w
+      exact .inr (FiveCycleNativeCone.apex_ports rotation sphere C side cut i))
   let palette : Fin 4 ↪ Color :=
     (Fintype.equivFinOfCardEq (by decide : Fintype.card Color = 4)).symm.toEmbedding
   let k := (H).recolorOfEmbedding palette a
