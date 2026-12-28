@@ -17,6 +17,7 @@
 #include <string>
 #include <stdexcept>
 #include <vector>
+#include <unistd.h>
 
 using U = uint32_t;
 using Wide = uint64_t;
@@ -57,21 +58,39 @@ struct Fact {
     bool same(const Fact& z) const { return out == z.out && rhs(z); }
 };
 
-// First witness for the complete ordered input. Collisions can evict a
-// reusable witness, but can never count as a match. Keep a second table
-// for proofs having another output with the same right hand side.
+// Retain the first proof of each right side for naming new definitions.
+// Once the result is named, all four symbols have to match. The small
+// direct-mapped cache may evict proofs. In exact mode preserve them all,
+// including equations with the same right side and a different result.
 struct Memo {
     vector<Fact> rhs, other;
-    explicit Memo(U k) : rhs(size_t(1) << k), other(size_t(1) << (k-2)) {}
+    bool exact;
+    Memo(U k, bool full) : rhs(size_t(full ? 3 : 1) << k),
+        other(full ? 0 : size_t(1) << (k-2)), exact(full) {}
     static Wide hash(U a, U b, U c) {
         Wide z = Wide(a)*0x9E3779B185EBCA87ULL + Wide(b)*0xD6E8FEB86659FD93ULL
                + Wide(c)*0xA0761D6478BD642FULL;
         return z ^ (z >> 27);
     }
-    Fact& first(const Fact& b) { return rhs[hash(b.f,b.x,b.y) & (rhs.size()-1)]; }
-    Fact& alternate(const Fact& b) {
-        return other[(hash(b.f,b.x,b.y) ^ (Wide(b.out)*0x9E3779B185EBCA87ULL)) & (other.size()-1)];
+    Fact& locate(const Fact& b, bool all) {
+        Wide key = hash(b.f,b.x,b.y);
+        if (all) key ^= Wide(b.out)*0x9E3779B185EBCA87ULL;
+        if (!exact) {
+            auto& cache = all ? other : rhs;
+            return cache[key & (cache.size()-1)];
+        }
+        // The first witness for a right side always enters via its
+        // three-symbol key. Further results use their four-symbol keys.
+        size_t i = ((key & 0xFFFFFFFFu)*rhs.size()) >> 32;
+        for (size_t j = 0; j < rhs.size(); ++j) {
+            Fact& f = rhs[i];
+            if (!f.id || (all ? f.same(b) : f.rhs(b))) return f;
+            if (++i == rhs.size()) i = 0;
+        }
+        throw std::runtime_error("equation table full");
     }
+    Fact& first(const Fact& b) { return locate(b,false); }
+    Fact& alternate(const Fact& b) { return locate(b,true); }
 };
 
 struct Row {
@@ -100,13 +119,25 @@ struct Dump {
     }
 };
 
+// Honour TMPDIR also on systems where tmpfile() ignores it.
+static FILE* temporary_graph() {
+    const char* dir = std::getenv("TMPDIR");
+    if (!dir || !*dir) return std::tmpfile();
+    std::string name = std::string(dir) + "/mm-graph-XXXXXX";
+    int fd = mkstemp(name.data());
+    if (fd < 0) return nullptr;
+    FILE* file = unlink(name.c_str()) == 0 ? fdopen(fd, "w+b") : nullptr;
+    if (!file) close(fd);
+    return file;
+}
+
 struct Graph {
     const Dump& dump;
     FILE* file;
     U size; // input facts are nodes 1 through dump.slots
     vector<U> declaration;
     Wide total = 0, shared = 0, aliases = 0, via_sub = 0, shortcuts = 0;
-    explicit Graph(const Dump& d) : dump(d), file(tmpfile()), size(d.slots), declaration(d.base+1) {
+    explicit Graph(const Dump& d) : dump(d), file(temporary_graph()), size(d.slots), declaration(d.base+1) {
         check(file, "cannot create temporary graph");
     }
     ~Graph() { fclose(file); }
@@ -119,6 +150,7 @@ struct Graph {
     // definitions and its conclusion. Do not mix in its private lemmas.
     Wide cut = 0;
     bool layout_only = false;
+    bool intern = false;
     std::map<std::array<U,3>, Fact> interface;
     U module_end = 0;
     Wide module_steps = 0;
@@ -180,6 +212,7 @@ struct Graph {
             check(declaration.size() < maxid, "too many symbol names");
             return U(declaration.size());
         };
+        auto trace = tracked.begin();
         int opcode = getc_unlocked(in);
         Fact last{};
         while (opcode) {
@@ -296,14 +329,20 @@ struct Graph {
                 }
             }
             slot[dest] = last = z;
-            if (module && !tracked.empty()) {
-                auto i = tracked.find(total);
-                if (i != tracked.end()) i->second = z.id;
+            if ((module || intern) && trace != tracked.end() && trace->first == total) {
+                trace->second = z.id;
+                ++trace;
             }
         }
         check(getc_unlocked(in) == EOF && !ferror(in), "trailing proof data or read failure");
         check(last.id == size && last.same({name[source.truth],name[source.goal],0,1,0,0}),
               "input does not end at true = challenge(X,Y)");
+        if (intern) {
+            for (auto [input,id]: tracked) {
+                check(id > dump.slots && id <= size, "missing or non-derived input row");
+                original.emplace(id,input);
+            }
+        }
         if (module) {
             check(library.size() == size_t(size)+1, "module audit mismatch");
             module_end = size;
@@ -405,7 +444,8 @@ struct Output {
             }
         });
         for (auto [input,id]: g.tracked)
-            if (!last[id]) fprintf(stderr, "module row %llu pruned\n", (unsigned long long)input);
+            if (!last[id]) fprintf(stderr, "%s row %llu pruned\n",
+                                   g.intern ? "input" : "module", (unsigned long long)input);
         bool module_goal_used = g.module_end && last[g.module_end];
         check(!g.cut || module_goal_used, "replacement is outside the final dependency graph");
         vector<Wide> module_uses(g.library.size());
@@ -426,17 +466,19 @@ struct Output {
         U frontier = g.dump.base;
         Wide count = 0, kept_direct = 0, used_def = 0, used_eq = 0, used_derived = 0;
         for (unsigned char c: std::array<unsigned char,8>{'M','i','P','R','O','O','F',1}) byte(c);
+        auto trace = g.original.begin();
         g.visit(false,[&](U id,const Row& r) {
             if (!last[id]) return;
             ++count;
             U op = r.tag & code_mask;
             ++op_count[op];
-            if (id <= g.module_end) {
-                ++module_kept;
-                auto range = g.original.equal_range(id);
-                for (auto it = range.first; it != range.second; ++it)
-                    fprintf(stderr, "module row %llu becomes row %llu\n",
-                            (unsigned long long)it->second, (unsigned long long)count);
+            if (id <= g.module_end) ++module_kept;
+            while (trace != g.original.end() && trace->first <= id) {
+                if (trace->first == id)
+                    fprintf(stderr, "%s row %llu becomes row %llu\n",
+                            g.intern ? "input" : "module",
+                            (unsigned long long)trace->second, (unsigned long long)count);
+                ++trace;
             }
             if (id == g.module_end)
                 fprintf(stderr,"emitted module goal at row %llu\n",(unsigned long long)count);
@@ -530,29 +572,34 @@ struct Output {
 int main(int argc, char** argv) {
     try {
         bool layout = argc == 4 && std::string(argv[3]) == "--layout-only";
-        check(argc == 2 || argc == 3 || layout || (argc >= 5 && argc <= 70),
-              "usage: compose CHALLENGE.umd [cache-exponent [--layout-only | module.umd module.ump [cut-row [module-row ...]]]] < in.ump > out.ump");
-        U k = argc == 2 ? 26 : U(std::stoul(argv[2]));
-        check(4 <= k && k <= 27, "invalid cache exponent");
+        bool intern = argc >= 4 && std::string(argv[3]) == "--intern";
+        check(argc == 2 || argc == 3 || layout || (intern && argc <= 68) ||
+              (!intern && argc >= 5 && argc <= 70),
+              "usage: compose CHALLENGE.umd [cache-exponent [--layout-only | --intern [input-row ...] | module.umd module.ump [cut-row [module-row ...]]]] < in.ump > out.ump");
+        size_t digits = 0;
+        auto k = argc == 2 ? 26ul : std::stoul(argv[2], &digits);
+        check((argc == 2 || !argv[2][digits]) && 4 <= k && k <= (intern ? 28 : 27),
+              "invalid cache exponent");
         FILE* f = fopen(argv[1],"rb");
         check(f, "cannot read challenge");
         Dump dump(f);
         Graph g(dump);
         g.layout_only = layout;
+        g.intern = intern;
         {
-            Memo memo(k);
+            Memo memo(k,intern);
             for (auto z: dump.initial) memo.first(z) = z;
-            if (argc >= 6) {
+            if (!intern && argc >= 6) {
                 g.cut = std::stoull(argv[5]);
                 check(g.cut > 0, "missing cut row");
-                for (int j = 6; j < argc; ++j) {
-                    size_t end = 0;
-                    Wide row = std::stoull(argv[j], &end);
-                    check(row && !argv[j][end] && g.tracked.emplace(row,0).second,
-                          "invalid or repeated module row");
-                }
             }
-            if (argc >= 5) {
+            for (int j = intern ? 4 : 6; j < argc; ++j) {
+                size_t end = 0;
+                Wide row = std::stoull(argv[j], &end);
+                check(row && !argv[j][end] && g.tracked.emplace(row,0).second,
+                      "invalid or repeated trace row");
+            }
+            if (!intern && argc >= 5) {
                 FILE* spec = fopen(argv[3],"rb");
                 FILE* proof = fopen(argv[4],"rb");
                 check(spec && proof,"cannot open module input");

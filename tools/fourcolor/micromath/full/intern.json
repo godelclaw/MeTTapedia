@@ -1,0 +1,81 @@
+{
+  "challenge_sha256": "5d09e0b08ebd1b2378d0f4221a9f8b5cbd2e676a8ac06746f5f70df3a55d052c",
+  "stock_revision": "a0be60c64bb4f63d30dc090b81d2820c3cb2d764",
+  "publication": "https://github.com/JUrban/Micromath/blob/6ee24dcc66d56c195cfbcc19f0dcd5ae007fc340/prover/four-color/README.md",
+  "urban_input_revision": "528d028aee61e6c41dd87262654a1a61b6ff1476",
+  "compression": "zstd 1.4.8 --single-thread -3",
+  "mode": "--intern",
+  "table_exponent": 28,
+  "direct": {
+    "input_sha256": "de35d4a1dc0bdcefc8df3528570b86da32d29ebe9203b979fb11e26343798d32",
+    "sha256": "b16140cdd8035e2da2e09f186c67b86a0cff03fdb0f12c72d058017e88f7c3ac",
+    "zstd_bytes": 3553491243,
+    "zstd_sha256": "fa831da3a3eebd5ee9a218892d6610e9ac11af01f4b7881bf730a1e51759c621",
+    "statistics": {
+      "input_steps": 615921027,
+      "definition_reuses": 5189836,
+      "from_substitution": 2912803,
+      "equation_reuses": 19420190,
+      "direct_rules": 1347467,
+      "working_nodes": 591311001,
+      "output_steps": 588326170,
+      "output_bytes": 6773585654,
+      "highest_destination": 14048315,
+      "used_remapped_definition_operands": 65367819,
+      "of_these_from_substitution": 5262257,
+      "used_shared_equation_operands": 149284610,
+      "retained_direct_rules": 663991,
+      "opcodes": [
+        820,
+        46197627,
+        32850948,
+        34173507,
+        7213864,
+        131039375,
+        336850029
+      ]
+    },
+    "reaches_via_exclusion": {
+      "diagram-triangle-repair": 15978001,
+      "diagram-triangle-guard": 15991162,
+      "triangle-stock-guard": 16802024,
+      "exclusion": 16802382
+    }
+  },
+  "control": {
+    "input_sha256": "bfcde34691c7f25f0673870ecb1d3134d923b0af2a8c620693fd5cfdcad10528",
+    "sha256": "58fd4701fc0214b8263b2f4e0396b5a4fbc8e0c99aca8ff9e0c208f035b980b2",
+    "zstd_bytes": 3547002867,
+    "zstd_sha256": "1d27938704cfc958274cd27336323d7e679ae37345cc9888010c312a98db2c51",
+    "statistics": {
+      "input_steps": 599155587,
+      "definition_reuses": 3212572,
+      "from_substitution": 2901793,
+      "equation_reuses": 6525357,
+      "direct_rules": 1359810,
+      "working_nodes": 589417658,
+      "output_steps": 587207188,
+      "output_bytes": 6760974351,
+      "highest_destination": 14042113,
+      "used_remapped_definition_operands": 6132501,
+      "of_these_from_substitution": 5594252,
+      "used_shared_equation_operands": 17155236,
+      "retained_direct_rules": 677085,
+      "opcodes": [
+        846,
+        46045586,
+        32724428,
+        34045227,
+        7149349,
+        130856345,
+        336385407
+      ]
+    }
+  },
+  "comparison": {
+    "published_steps": 599155587,
+    "direct_savings_vs_published": 10829417,
+    "control_savings_vs_published": 11948399,
+    "direct_extra_vs_control": 1118982
+  }
+}

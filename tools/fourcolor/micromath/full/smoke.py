@@ -78,11 +78,32 @@ def main():
 
         verify(proof, True)
         result = transform()
+        # Whole-proof sharing makes proof size independent of collisions.
+        exact = transform("--intern")
+        stable = sp.run([compiler, spec, "18", "--intern"], input=proof,
+                        capture_output=True, check=True, env={"TMPDIR": str(d)})
+        must(stable.stdout == exact)
+        must(not list(d.glob("mm-graph-*")))
+        must(len(exact) <= len(result))
+        small = sp.run([compiler, spec, "4", "--intern"], input=proof,
+                       capture_output=True)
+        must(small.returncode == 1 and b"table full" in small.stderr)
+        transform("--intern", "0", good=False)
+        transform("--intern", "nonsense", good=False)
+        transform("--intern", "1", "1", good=False)
+        transform("--intern", "5000000", good=False)
         verify(result[:-1], False)
         verify(b"MiPROOF\1\0", False)
         transform(spec, saved)
         extended, cut = with_consumer(spec.read_bytes(), proof)
         verify(extended, True)
+        tracked = sp.run([compiler, spec, "17", "--intern", str(cut+4)],
+                         input=extended, capture_output=True, check=True)
+        verify(tracked.stdout, True)
+        marker = f"input row {cut+4} becomes row ".encode()
+        must(tracked.stderr.count(marker) == 1)
+        row = tracked.stderr.split(marker)[1].splitlines()[0]
+        must(sp.check_output([scanner, row], input=tracked.stdout) == row + b" reaches\n")
         result = transform(spec, saved, str(cut), body=extended)
         # Tracing reports provenance only. It must leave the proof identical.
         command = [compiler, spec, "17", spec, saved, str(cut), str(cut)]

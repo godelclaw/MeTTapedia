@@ -6,6 +6,75 @@ meeting only at common endpoints has chromatic number at most four.
 The starting dump is the published one-universe challenge. The final
 equation is still `true = challenge(X,Y)`.
 
+## Sharing equations across the entire proof
+
+The [triangle application](../triangle/stock/) and Josef Urban's
+[599,155,587-instruction certificate](https://github.com/JUrban/Micromath/blob/6ee24dcc66d56c195cfbcc19f0dcd5ae007fc340/prover/four-color/README.md)
+use the same one-universe challenge. The table compares each complete
+proof before and after the same equation-sharing pass. The last column
+uses Zstandard 1.4.8, one thread at level 3 on one stream per proof.
+Urban's published distribution uses a different split into frames.
+
+| Complete argument | Instructions | Raw bytes | Zstandard bytes |
+|---|---:|---:|---:|
+| Urban's input | 599,155,587 | 10,485,894,858 | 5,143,551,371 |
+| Triangle application | 615,921,027 | 7,091,133,777 | 3,716,311,306 |
+| Urban with equation sharing | **587,207,188** | 6,760,974,351 | 3,547,002,867 |
+| Triangle with equation sharing | **588,326,170** | 6,773,585,654 | 3,553,491,243 |
+
+The last proof uses 10,829,417 fewer instructions than the published
+input. With sharing on both sides, the triangle application costs
+1,118,982 extra instructions. Its mathematical benefit is the
+replacement of the independent cf027 repair by a consequence of the
+stock cf035 repair. Urban's own cf035 with different marks still has
+a separate consumer. Classical coverage remains in both proofs.
+
+### What gets reused
+
+Suppose an earlier inference proves `a = f(b,c)`. When a later module
+introduces a fresh name `d = f(b,c)`, all its uses of d can use a
+instead. If the result already has a name, all four symbols must agree
+for the proof to be reused. Projections and reflexivity can supply
+some equations directly. The [composer](compose.cpp) keeps the first
+witness across module boundaries, checks symbol equality on hash hits
+and fails explicitly on table exhaustion. A backwards traversal retains
+only premises of the final theorem and definitions of the names they
+use. Slots can then be recycled after the last use. The unchanged
+Micromath checkers see just one ordinary proof.
+
+[The verification](check_intern.py) checks the uncompressed digest and
+statistics against the [receipt](intern.json). Both checkers accepted
+both streams and rejected a changed consequent. The three triangle
+lemmas reach the final equation through the exclusion at output row
+16,802,382. Cutting the premises of that row removes all three from
+the dependency trace. The trace measures use, while the two checkers
+validate the proofs. This comparison concerns instruction counts and
+bytes. It gives no speed bound or additional Lean certificate savings.
+
+### Repeat the sharing comparison
+
+Start with the unmodified stock checkout, `small.ump` and `challenge`
+from [the scan](#repeat-the-scan) and the [direct proof](../triangle/stock/#reproduce-the-complete-proof)
+as `direct.ump`. Run from this directory. The table at exponent 28
+has three times 2²⁸ entries. Allow about 20 GB for the composer and
+12 GB for a temporary dependency graph, placed in `TMPDIR` when set.
+
+```sh
+set -euo pipefail
+python3 smoke.py "$UM"
+c++ -O3 -std=c++17 -Wall -Wextra -Werror compose.cpp -o compose
+./compose "$challenge" 28 --intern 16065033 16078273 16890482 16890854 \
+  < direct.ump 2> direct.log | zstd -q --single-thread -3 -o shared.ump.zst
+python3 check_intern.py "$UM" direct shared.ump.zst direct.log
+./compose "$challenge" 28 --intern < small.ump 2> control.log |
+  zstd -q --single-thread -3 -o control.ump.zst
+python3 check_intern.py "$UM" control control.ump.zst control.log
+```
+
+The optional row numbers refer to the unoptimized joint argument. They
+enable tracing without changing the output. The large proof streams
+can be regenerated from these inputs.
+
 ## Direct application of the triangle theorem
 
 [One repair proves two exclusions](../triangle/stock/) gives an

@@ -36,7 +36,9 @@ challenge. It retains Josef Urban’s coverage. The [comparison](full/)
 separates three costs. The original proves both repairs independently.
 Projection reuses the successful choices. Direct application of the
 triangle theorem removes the individual cf027 repair moves altogether.
-It takes more instructions to verify in the current encoding.
+[Sharing equations](full/#sharing-equations-across-the-entire-proof)
+brings the complete triangle proof to 588,326,170 instructions. With
+the same pass, the original needs 587,207,188 instructions.
 
 [Distance layers and shared choices](embedded/README.md#distance-layers-and-shared-choices)
 give an exact test for completing one bit of a colouring. At width
