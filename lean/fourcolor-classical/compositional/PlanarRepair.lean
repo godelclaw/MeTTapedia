@@ -91,6 +91,8 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.ShortBoundaryThirty
+import MettapediaFourColor.StraightPoleUnshared
 import MettapediaFourColor.StraightPoleMatching
 import MettapediaFourColor.LocalPortTandemChoices
 import MettapediaFourColor.ShortBoundaryPressure
@@ -6193,6 +6195,121 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing paired-star construction {n}"
   logInfo m!"Straight.Sphere.matching_iff verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Unshared pentagon neighbourhoods"
+    [``Port.Wheel.Parallel.Capped.fill_sound,
+     ``Port.Wheel.Parallel.Capped.verified,
+     ``Port.Wheel.Parallel.Capped.reach,
+     ``Port.Wheel.Parallel.Capped.room,
+     ``Port.Wheel.Parallel.Capped.connected,
+     ``Port.Wheel.Parallel.Capped.paint,
+     ``Port.Wheel.Parallel.Capped.repair,
+     ``Port.Wheel.Parallel.Capped.extend,
+     ``Port.Wheel.Parallel.Capped.assemble,
+     ``Port.Wheel.Parallel.Capped.supply,
+     ``Straight.Sphere.capped_route,
+     ``Straight.Sphere.capped_colour,
+     ``Straight.Sphere.no_pentagon_tip,
+     ``Straight.Sphere.no_partner,
+     ``Straight.Sphere.single_partner_gain,
+     ``Straight.Surround.exclusive,
+     ``Straight.Surround.five_demand,
+     ``Straight.Surround.thirty,
+     ``Straight.Sphere.thirty_needed,
+     ``Straight.Sphere.thirty_of_erase,
+     ``Straight.Sphere.thirty_gain,
+     ``FourColor.ShortBoundary.stars_onto,
+     ``FourColor.ShortBoundary.extras_map,
+     ``FourColor.ShortBoundary.double_pressure_map,
+     ``FourColor.ShortBoundary.thirty_reduced,
+     ``FourColor.ShortBoundary.thirty_obstruction]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied, ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.budget_tait, ``FourColor.ShortBoundary.forest_original,
+     ``Straight.Sphere.narrow_colour, ``FourColor.ShortBoundary.narrow_original,
+     ``Straight.Sphere.six_profiles,  ``FourColor.ShortBoundary.short_original,
+     ``Straight.Sphere.five_apart_gain, ``Straight.Sphere.five_apart_colour,
+     ``FourColor.ShortBoundary.five_apart_original,
+     ``Straight.Sphere.sixteen_gain, ``Straight.Sphere.partner_unique, ``Port.Wheel.Parallel.Tandem.verified]
+
+run_cmd do
+  checkRepairRoots "Unshared residual equivalence"
+    [``Straight.Sphere.unshared_iff, ``Straight.Sphere.onePair_of_unshared]
+    [``FourColor.Hypermap.MinimalCounterExample.minimal, ``Port.Dual.Moment.Native.impossible,
+     ``Straight.Strip.paint, ``Port.Region.supply, ``single_of_minimal]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.thirty_gain]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.no_pentagon_tip,
+      ``Straight.Sphere.capped_route,
+      ``Port.Wheel.Parallel.Capped.reach,
+      ``Port.Wheel.Parallel.Capped.supply,
+      ``Port.Wheel.Parallel.Capped.verified,
+      ``Port.Wheel.Parallel.Plate.Chart.restore,
+      ``Port.Height.Flood.plate_divides,
+      ``Port.Dual.zone_sides,
+      ``Straight.Surround.five_demand] do
+    unless seen.contains n do
+      throwError m!"Missing capped wheel construction {n}"
+  logInfo m!"Straight.Sphere.thirty_gain verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``FourColor.ShortBoundary.thirty_obstruction]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.thirty_of_erase,
+      ``FourColor.ShortBoundary.erasure_edges,
+      ``FourColor.ShortBoundary.extras_map,
+      ``FourColor.ShortBoundary.stars_onto,
+      ``Straight.Sphere.no_partner,
+      ``Port.Wheel.Parallel.Capped.verified] do
+    unless seen.contains n do
+      throwError m!"Missing capped wheel construction {n}"
+  logInfo m!"FourColor.ShortBoundary.thirty_obstruction verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.unshared_iff]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.thirty_needed,
+      ``Straight.Sphere.no_partner,
+      ``Straight.Sphere.matching_iff] do
+    unless seen.contains n do
+      throwError m!"Missing capped wheel construction {n}"
+  logInfo m!"Straight.Sphere.unshared_iff verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

@@ -243,6 +243,9 @@ now supplies the inputs to the matching problem.
 * [Bare pentagons form disjoint pairs](#bare-pentagons-form-disjoint-pairs)
   repairs two shared sides together, even when the exterior visits
   a vertex more than once.
+* [Why the last shared pair disappears](#why-the-last-shared-pair-disappears)
+  uses the whole ring of five hexagons around one bare pentagon.
+  Each such pentagon then requires five separate incidences.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -10077,6 +10080,81 @@ returns a complete colouring.
 checks the two-list rule. The geometry and the ten-position
 exchange check are proved in Lean. A lone pair and a bare
 pentagon without a partner still need other arguments.
+
+### Why the last shared pair disappears
+
+The preceding repair does not need the degree of the fifth neighbour
+of p. In the case of a bare pentagon p we know more. All five
+neighbours are hexagons. **Use that extra hexagon in place of
+one of the two outer pentagons.** One shared side now suffices.
+
+#### The operation
+
+Write a,b,c,d,e in order around p. Suppose the opposite vertex
+q across ab also has degree five. There is no condition on the
+other neighbours of q. Remove these seven vertices. The
+[stars determine the exterior](../MettapediaFourColor/LocalPortCappedSupply.lean)
+in the following order.
+
+    vertex      neighbours on the boundary
+       a          0 1
+       q            1 2 3
+       b                3 4
+       c                  4 5 6
+       d                      6 7 8
+       e                          8 9 0
+
+Try distinct colours for p,a,b. The triangle abq can be finished
+independently of the path b,c,d,e,a **after fixing that triple**.
+For the path, cross out the colours at the listed boundary sites
+and at p. Also cross out b at c and a at e. For each remaining
+choice at d, check that c and e each have a choice different
+from it. Keep witnesses for one common choice at d. For example
+the lists {0}, {0,1}, {1} permit each edge separately and fail
+this test. [Micromath](../../../tools/fourcolor/micromath/embedded/README.md#one-middle-colour)
+verifies both directions of this path test.
+
+Here is the [computer step in Lean](../MettapediaFourColor/LocalPortCappedReach.lean).
+Begin with the words filled by the test. Sweep through the ten gaps,
+trying all three colour pairings at each. A new word can enter when
+each permitted return gap gives a choice of exchange into the
+previously accepted words. Five sweeps suffice for every proper
+boundary word. The [route theorem](../MettapediaFourColor/StraightPoleCapped.lean)
+realises the choices on the actual exterior, even if a vertex
+is read twice. A colouring outside the wheel around p restricts to
+the required exterior. No colour has to be fixed in advance at q.
+
+#### Consequence on the sphere
+
+If two bare pentagons share a hexagon, the argument locating a
+[shared side](../MettapediaFourColor/StraightPoleTwinSide.lean)
+puts them in the situation just repaired. So in a failure their
+[neighbourhoods are disjoint](../MettapediaFourColor/StraightPoleNoPartner.lean).
+Each bare pentagon needs five different hexagons and each such
+hexagon needs a large neighbour. This time none can be shared.
+
+As above write F for pentagons, T for those touching a large
+vertex, L for large vertices, and D for the sum of large degrees.
+Write X = D − 7L. The [count](../MettapediaFourColor/StraightPoleFiveDemand.lean)
+and Euler give
+
+    5(F − T) + T ≤ D
+    F = D − 6L + 12
+    30 + 2X ≤ L + 2T.
+
+A pentagon touching an isolated seven already gives a repair.
+Consequently T counts only the exposed pentagons defined above.
+At most X of the L large vertices have degree above seven. Hence
+
+    30 + X ≤ number of sevens + 2 × number of exposed pentagons.
+
+This argument applies to the [residual gain](../MettapediaFourColor/StraightPoleUnshared.lean)
+and [under the smaller-map hypothesis](../MettapediaFourColor/ShortBoundaryThirty.lean).
+For the latter, the original projection reaches every vertex
+because it preserves full stars and the target is connected.
+The projection therefore preserves X exactly. Neither inequality
+is used as an induction hypothesis. The tests with thresholds
+sixteen and thirty can both be retained.
 
 ### When can all the useful choices coexist?
 

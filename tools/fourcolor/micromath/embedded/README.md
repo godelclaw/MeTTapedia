@@ -4755,3 +4755,24 @@ check time over five runs was 2.04 ms in the newer environment.
 [Lean](../../../../lean/fourcolor-classical/compositional/README.md#bare-pentagons-form-disjoint-pairs)
 derives the sets from the seven interior vertices and proves
 the separate exterior exchange and reconstruction steps.
+
+### One middle colour
+
+Run `python3 -B capped_path.py MICROMATH CURRICULUM DK OUTPUT`.
+The [path proof](capped_path.py) takes the lists of colours
+still permitted at c,d,e after exterior constraints. Project
+the two ends onto their permitted choices for d. The
+intersection with the list at d is nonempty exactly when a
+complete assignment exists. Separate successes on the two
+edges can use incompatible choices at d. That false variant
+is rejected. Readback tests both operands on all 4,096 list
+triples, including independence from padding.
+
+The two proofs use 34,875 and 25,081 instructions before
+export. The Dedukti join yields 59,967 instructions, 567,178
+bytes raw and 403,150 bytes with Zstandard. Two generations
+gave identical bytes. Both checkers accepted the result.
+Median check time over five runs was 3.64 ms in the newer
+environment. [Lean](../../../../lean/fourcolor-classical/compositional/README.md#why-the-last-shared-pair-disappears)
+supplies the geometry and verifies the ten-site exterior
+exchanges and the count.

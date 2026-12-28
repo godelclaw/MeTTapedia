@@ -197,6 +197,11 @@ In the [residual problem](compositional/README.md#bare-pentagons-form-disjoint-p
 a pentagon without a large neighbour can share neighbours with at
 most one other such pentagon. Two distinct partners give a strict
 gain using one opened edge and a single exterior colouring.
+The [capped wheel](compositional/README.md#why-the-last-shared-pair-disappears)
+rules out even a single such pair. The argument also works with
+the low-neighbour erasures from smaller maps. It forces the
+degree-seven count plus twice the exposed pentagon count to reach
+thirty plus the total excess of large degrees over seven.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared
