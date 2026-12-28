@@ -22,6 +22,11 @@ public import Mettapedia.CognitiveArchitecture.Consideration
 public import Mettapedia.CognitiveArchitecture.AppraisalState
 public import Mettapedia.CognitiveArchitecture.JointAppraisal
 public import Mettapedia.CognitiveArchitecture.InformationAndChoice
+public import Mettapedia.CognitiveArchitecture.DelegatedChoice
+public import Mettapedia.CognitiveArchitecture.BenchmarkInformation
+public import Mettapedia.CognitiveArchitecture.BenchmarkAccess
+public import Mettapedia.CognitiveArchitecture.IntentionProgress
+public import Mettapedia.CognitiveArchitecture.IntentionRevision
 public import Mettapedia.CognitiveArchitecture.ValueOfWaiting
 public import Mettapedia.CognitiveArchitecture.SubgoalChoice
 public import Mettapedia.CognitiveArchitecture.IntentionalGoalTanks
