@@ -207,6 +207,7 @@ ADDITIONS = {
     "NestedCostAudit.lean": 38,
     "CommonPhaseAudit.lean": 66,
     "WitnessCountAudit.lean": 109,
+    "BooleanSliceAudit.lean": 158,
 }
 
 
