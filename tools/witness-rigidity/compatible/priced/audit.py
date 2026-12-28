@@ -198,6 +198,8 @@ ADDITIONS = {
     "SkipLoadAudit.lean": 37,
     "SkipProgramAudit.lean": 29,
     "SkipHostsAudit.lean": 47,
+    "SharedNotAudit.lean": 33,
+    "SwitchMenuAudit.lean": 22,
 }
 
 
