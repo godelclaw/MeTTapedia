@@ -2,6 +2,8 @@
 
 Given a satisfiable Boolean formula on $N$ assignment bits, return any index in a fixed list of filters such that exactly one satisfying assignment belongs to the chosen filter. A filter may be an arbitrary subset of the Boolean cube, with no bound on description size. The list, the deterministic branching program and its terminal labels may be designed jointly. The same list must work for all satisfiable inputs at the specified dimensions.
 
+See also [CNF filters and shared indices](cnf/README.md) for a limitation when all auxiliary coordinates are visible.
+
 ## Theorem
 
 There is an absolute integer $D>0$ with the following property. For every fixed natural number $d$ and all sufficiently large even $v$, put $t=\lceil\log_2(100v)\rceil$. For every witness dimension

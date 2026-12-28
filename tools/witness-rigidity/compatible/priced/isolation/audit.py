@@ -20,6 +20,7 @@ ADDITIONS = {
     "LabelLogarithmAudit.lean": 39,
     "LabelBasisAudit.lean": 8,
     "PrefixFixedAudit.lean": 21,
+    "IsolationPerturbAudit.lean": 22,
 }
 
 
