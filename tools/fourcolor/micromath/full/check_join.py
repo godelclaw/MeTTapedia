@@ -73,11 +73,15 @@ def audit(tmp, args):
     stats = [json.loads(s) for s in log if s.startswith('{"input_steps"')]
     require(stats == [EXPECTED["statistics"]], "statistics")
 
-    a, b, c = sorted(laws.values())
+    check_uses(reaches, args.proof, shared, *sorted(laws.values()), first, second)
+
+
+def check_uses(reaches, proof, shared, a, b, c, first, second):
+    """Trace both exclusion proofs, then stop dependency traversal at their roots."""
     deps = {shared: [], a: [], b: [a], c: [a, b], first: [shared, a, b, c], second: [shared]}
     for drop in (False, True):
         opts = ["--cut", str(first), "--cut", str(second)] if drop else []
-        with opened(args.proof) as stream:
+        with opened(proof) as stream:
             out = sp.check_output([reaches, "--show", *opts, *map(str, deps)], stdin=stream, text=True)
         uses, live = [], []
         for r, prev in deps.items():

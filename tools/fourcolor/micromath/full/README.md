@@ -28,6 +28,9 @@ input. With sharing on both sides, the joint proof costs 1,000,823
 extra instructions. The mathematical gain is that one repair now
 supplies both exclusions. Classical coverage remains in both proofs.
 
+[Scheduling later equations earlier](#proving-an-equation-before-naming-it)
+reduces both instruction counts further.
+
 ### One repair with two actual consumers
 
 The earlier substitution at cf027 alone leaves a second
@@ -143,6 +146,97 @@ python3 check_intern.py "$UM" control control.ump.zst control.log
 The optional row numbers refer to the unoptimized joint argument. They
 enable tracing without changing the output. The large proof streams
 can be regenerated from these inputs.
+
+## Proving an equation before naming it
+
+The [one guarded repair](#one-repair-with-two-actual-consumers)
+survives a second kind of sharing. Two passes yield a complete
+**575,495,198-instruction** proof. That is 23,660,389 fewer steps
+than the published input. Applying both passes to the control as
+well makes the control shorter by 1,033,027 instructions. This
+comparison separates the cost of the new mathematical argument
+from the benefit of scheduling. The classical coverage proofs
+remain in both streams.
+
+| Complete proof after sharing | Instructions | Raw bytes | Zstandard bytes |
+|---|---:|---:|---:|
+| Urban, one pass | 576,045,689 | 6,646,369,301 | 3,487,543,399 |
+| Joint repair, one pass | 576,901,499 | 6,656,676,943 | 3,493,558,267 |
+| Urban, two passes | 574,462,171 | 6,629,602,655 | 3,481,573,718 |
+| Joint repair, two passes | 575,495,198 | 6,641,116,048 | 3,485,245,862 |
+
+Suppose the proof introduces a fresh name with `d = f(x,y)` and
+later proves `e = f(x,y)`. If the second proof is independent of d,
+we can prove the equation first and use e wherever d would have
+appeared. This eliminates the definition and can expose many further
+equalities. A circular exchange would be invalid. A derived equation
+may omit d yet depend on a projection that mentions d.
+
+[The scheduler](schedule.cpp) inspects a window of 2²³ rows. It follows
+all four premises of a substitution and the declarations behind direct
+symbol references. It emits a candidate's predecessors in dependency
+order only after the entire search succeeds. It preserves the last row,
+numbers fresh symbols in their new order, and delays slot recycling
+until the next window. A search exceeding the depth or size limit leaves
+the original definition available. [Composition](compose.cpp) then
+shares equalities again and drops unused work. The resulting stream
+uses the ordinary Micromath rules throughout.
+
+[The receipt](schedule.json) identifies the inputs via
+[join.json](join.json) and [intern.json](intern.json), both passes,
+six tracked rows and the output digests. Both the stock verifier and
+the independent checker accept the original challenge and reject a
+changed target. A separate dependency test finds both exclusions in
+the final proof. Cutting those two rows disconnects the shared repair
+and its three transport lemmas. This is a test of how the proof uses
+those lemmas. It does not show that they are logically indispensable.
+
+### Replay the two passes
+
+Use `joined.ump.zst` from [the joint proof](#reproduce-the-joint-proof)
+and `control.ump.zst` from [the comparison](#repeat-the-sharing-comparison).
+The optional row numbers follow the shared guard, the three lemmas and
+the two conclusions. A nonzero limit instead scans whole windows through
+that prefix and emits just diagnostics.
+
+```sh
+set -euo pipefail
+c++ -O3 -std=c++17 -Wall -Wextra -Werror schedule.cpp -o schedule
+python3 -B schedule_test.py "$UM"
+
+schedule_pass() {
+  local src="$1" dst="$2"
+  shift 2
+  local -a rows=("$@") image=()
+  if (( ${#rows[@]} )); then
+    # Trace the prefix to obtain the row numbers for the sharing pass.
+    zstd -qdc "$src.ump.zst" |
+      ./schedule "$challenge" 8388608 33554432 "${rows[@]}" 2>"$dst.prefix" ||
+      test "$?" = 141
+    mapfile -t image < <(awk '/^row/{print $4}' "$dst.prefix")
+    test "${#image[@]}" = "${#rows[@]}"
+  fi
+  zstd -qdc "$src.ump.zst" |
+    ./schedule "$challenge" 8388608 0 "${rows[@]}" 2>"$dst.schedule" |
+    ./compose "$challenge" 28 --intern "${image[@]}" 2>"$dst.compose" |
+    zstd -q --single-thread -3 -o "$dst.ump.zst"
+}
+
+schedule_pass joined joint1 15884245 16305826 16318980 17130426 17130785 17130827
+schedule_pass joint1 joint2 14628533 15014251 15025867 15788518 15788810 15788840
+schedule_pass control control1
+schedule_pass control1 control2
+for kind in joint control; do
+  python3 -B check_schedule.py "$UM" "$kind" "${kind}2.ump.zst" \
+    --logs "${kind}"{1.schedule,1.compose,2.schedule,2.compose}
+done
+```
+
+The prefix scan deliberately stops reading once the rows are known.
+Exit 141 from the decoder is allowed only on that diagnostic pipeline.
+[Small tests](schedule_test.py) cover a hidden dependency, an independent
+derivation, overwritten slots, malformed input and a change of window
+that prevents moving the later proof.
 
 ## Direct application of the triangle theorem
 
