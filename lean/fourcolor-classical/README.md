@@ -202,6 +202,12 @@ rules out even a single such pair. The argument also works with
 the low-neighbour erasures from smaller maps. It forces the
 degree-seven count plus twice the exposed pentagon count to reach
 thirty plus the total excess of large degrees over seven.
+[Spacing the contacts](compositional/README.md#why-twelve-pentagons-need-direct-contact)
+rules out a residual failure with fewer than twelve pentagons
+next to a vertex of degree at least eight or to a seven with a
+large neighbour. The estimate needs no separation of the large
+vertices. Its application on the original triangulation uses the
+smaller-map hypothesis.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared

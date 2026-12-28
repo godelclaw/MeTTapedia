@@ -4776,3 +4776,23 @@ Median check time over five runs was 3.64 ms in the newer
 environment. [Lean](../../../../lean/fourcolor-classical/compositional/README.md#why-the-last-shared-pair-disappears)
 supplies the geometry and verifies the ten-site exterior
 exchanges and the count.
+
+### Spacing contacts
+
+Run `python3 -B stair_cost.py MICROMATH CURRICULUM DK OUTPUT`.
+The [two counts](stair_cost.py) use single positions and
+pairs of consecutive positions. A cover of five positions
+needs at least three contacts. On seven positions disallow
+overlaps and a singleton immediately after any contact.
+At most three contacts fit. Omitting that last restriction
+admits four. Readback checks both operands on all 16,384
+assignments of the longest row and checks padding independence.
+
+The two proofs use 15,588 and 40,294 instructions before
+export. The Dedukti join yields 55,893 instructions, 531,160
+bytes raw and 390,249 bytes with Zstandard. Two generations
+gave identical bytes. Both checkers accepted the result.
+Median check time over five runs was 3.44 ms in the newer
+environment. [Lean](../../../../lean/fourcolor-classical/compositional/README.md#why-twelve-pentagons-need-direct-contact)
+justifies the excluded pattern using a four-triangle strip
+and proves the general count at arbitrary degree.

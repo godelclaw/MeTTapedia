@@ -91,6 +91,8 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.ShortBoundaryStair
+import MettapediaFourColor.StraightPoleStairRemaining
 import MettapediaFourColor.ShortBoundaryThirty
 import MettapediaFourColor.StraightPoleUnshared
 import MettapediaFourColor.StraightPoleMatching
@@ -6310,6 +6312,128 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing capped wheel construction {n}"
   logInfo m!"Straight.Sphere.unshared_iff verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Spacing the last contacts with bare pentagons"
+    [``Port.Wheel.Parallel.Stair.fill_sound,
+     ``Port.Wheel.Parallel.Stair.verified,
+     ``Port.Wheel.Parallel.Stair.reach,
+     ``Port.Wheel.Parallel.Stair.room,
+     ``Port.Wheel.Parallel.Stair.connected,
+     ``Port.Wheel.Parallel.Stair.paint,
+     ``Port.Wheel.Parallel.Stair.repair,
+     ``Port.Wheel.Parallel.Stair.end_row,
+     ``Port.Wheel.Parallel.Stair.flank,
+     ``Port.Wheel.Parallel.Stair.rows,
+     ``Port.Wheel.Parallel.Stair.assemble,
+     ``Port.Wheel.Parallel.Stair.supply,
+     ``Straight.Surround.read_six,
+     ``Straight.Surround.singleton_row,
+     ``Straight.Surround.marked_row,
+     ``Straight.Surround.stair_at,
+     ``Straight.Sphere.erase_single,
+     ``Straight.Sphere.stair_colour,
+     ``Straight.Surround.single_after_alone,
+     ``Straight.Surround.last_spaced,
+     ``Straight.Surround.lower_three,
+     ``Straight.Surround.halves_spaced,
+     ``Straight.Surround.upper_half,
+     ``Straight.Surround.spaced_budget,
+     ``Straight.Surround.stair_slots,
+     ``Straight.Surround.twelve_exposed,
+     ``Straight.Sphere.stair_needed,
+     ``Straight.Sphere.stair_of_erase,
+     ``Straight.Sphere.stair_gain,
+     ``Straight.Sphere.no_exposure,
+     ``Straight.Sphere.isolated_gain,
+     ``FourColor.ShortBoundary.stair_tax_map,
+     ``FourColor.ShortBoundary.stair_contacts_map,
+     ``FourColor.ShortBoundary.stair_reduced,
+     ``FourColor.ShortBoundary.stair_obstruction]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied, ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.budget_tait, ``FourColor.ShortBoundary.forest_original,
+     ``Straight.Sphere.narrow_colour, ``FourColor.ShortBoundary.narrow_original,
+     ``Straight.Sphere.six_profiles,  ``FourColor.ShortBoundary.short_original,
+     ``Straight.Sphere.five_apart_gain, ``Straight.Sphere.five_apart_colour,
+     ``FourColor.ShortBoundary.five_apart_original,
+     ``Straight.Sphere.thirty_gain, ``Straight.Sphere.thirty_needed,
+     ``Port.Wheel.Parallel.Tandem.verified]
+
+run_cmd do
+  checkRepairRoots "Spaced residual equivalence"
+    [``Straight.Sphere.stair_iff, ``Straight.Sphere.onePair_of_stair]
+    [``FourColor.Hypermap.MinimalCounterExample.minimal, ``Port.Dual.Moment.Native.impossible,
+     ``Straight.Strip.paint, ``Port.Region.supply, ``single_of_minimal]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.isolated_gain]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Surround.upper_half,
+      ``Straight.Surround.last_spaced,
+      ``Straight.Surround.lower_three,
+      ``Straight.Sphere.stair_colour,
+      ``Port.Wheel.Parallel.Stair.verified,
+      ``Straight.Sphere.erase_single,
+      ``Straight.Sphere.no_partner] do
+    unless seen.contains n do
+      throwError m!"Missing strip spacing construction {n}"
+  logInfo m!"Straight.Sphere.isolated_gain verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``FourColor.ShortBoundary.stair_obstruction]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.stair_of_erase,
+      ``FourColor.ShortBoundary.erasure_edges,
+      ``FourColor.ShortBoundary.stars_onto,
+      ``Port.Wheel.Parallel.Stair.reach,
+      ``Port.Wheel.Parallel.Stair.supply,
+      ``Straight.Surround.twelve_exposed] do
+    unless seen.contains n do
+      throwError m!"Missing strip spacing construction {n}"
+  logInfo m!"FourColor.ShortBoundary.stair_obstruction verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.stair_iff]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.stair_needed,
+      ``Straight.Sphere.unshared_iff] do
+    unless seen.contains n do
+      throwError m!"Missing strip spacing construction {n}"
+  logInfo m!"Straight.Sphere.stair_iff verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

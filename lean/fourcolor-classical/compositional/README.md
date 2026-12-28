@@ -246,6 +246,9 @@ now supplies the inputs to the matching problem.
 * [Why the last shared pair disappears](#why-the-last-shared-pair-disappears)
   uses the whole ring of five hexagons around one bare pentagon.
   Each such pentagon then requires five separate incidences.
+* [Why twelve pentagons need direct contact](#why-twelve-pentagons-need-direct-contact)
+  counts the last positions of two-step contacts. A strip of four
+  triangles rules out adjacent end marks.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -10155,6 +10158,88 @@ because it preserves full stars and the target is connected.
 The projection therefore preserves X exactly. Neither inequality
 is used as an induction hypothesis. The tests with thresholds
 sixteen and thirty can both be retained.
+
+### Why twelve pentagons need direct contact
+
+Call a pentagon **exposed** if it touches a vertex of degree at least
+eight or a seven next to another large vertex. In a remaining
+obstruction **at least twelve distinct pentagons are exposed**.
+A stronger inequality below gives the extra cost of tall vertices.
+In particular, arbitrarily many isolated sevens cannot support a
+failure by themselves, even if their three-step neighbourhoods overlap.
+
+#### Mark the last position
+
+Take a bare pentagon p. All five neighbours have degree six
+and each sees some large A. From A the positions adjacent to p
+form a singleton or an adjacent pair. Indeed, nonconsecutive
+positions would give a chordless four-cycle through p and A.
+Thus [at least three distinct large vertices](../MettapediaFourColor/StraightPoleThreeVia.lean)
+see p at distance two. At each of them mark the last position
+adjacent to p, in the chosen cyclic order.
+
+Suppose two consecutive positions z,t are marked at A by p,q
+respectively. Then t misses p. The capped wheel above forbids a
+common neighbour of two bare pentagons, so z misses q. The next
+position after t misses q by definition. Thus t is a singleton.
+
+The [six neighbours of t](../MettapediaFourColor/StraightPoleMarkedSix.lean)
+include z,A and the other position flanking t at A. As q avoids A, it cannot be one
+of those three vertices. The two remaining positions next to the flanks
+cannot be q either, so q is opposite A on the link of t. In particular the other
+tip y across zt sees q. Hence y misses p. In the link of z we
+already have A,t,y in order. The vertex p sees neither A nor t
+nor y, so the only possible position is opposite t. Write x
+between p and y. Both x and y have degree six. This forces the
+[strip](../MettapediaFourColor/StraightPoleStairAt.lean)
+
+    p -- z -- t
+     \  / \  / \
+      x -- y -- q
+
+with triangles pxz, xzy, zyt, ytq and degrees 5,6,6,6,6,5
+in the order p,x,z,y,t,q. Erase z along its edge to A to get a
+proper exterior. The [repair](../MettapediaFourColor/StraightPoleStairColour.lean)
+works for every such exterior. Read the six vertices in that
+order. Keep the last two colours together and try a new colour
+different from both and from the incident exterior colours.
+For the first two vertices just enforce the constraints already
+present. When the strip does not fill directly, exchange actual
+exterior components and try again. One sequence works for each
+input. Boundary repetitions use the same vertex colour throughout.
+
+#### Count from both ends
+
+There can be no consecutive end marks. Distinct pentagons use
+distinct marks, so a large vertex of degree d serves at most
+floor(d/2) bare pentagons. In particular a seven can serve three.
+Write B for the number of bare pentagons and E for the exposed
+count. In a failure, an isolated seven has no pentagonal
+neighbour by the existing wheel repair. Thus every pentagon
+is bare or exposed. Counting and Euler give
+
+    3 B ≤ sum floor(d/2)
+    B + E = 12 + sum (d − 6)
+    3 E ≥ 36 + sum [3(d − 6) − floor(d/2)].
+
+The sums run over large vertices. The bracket costs zero at
+seven, two at eight, five at nine and increases thereafter.
+
+**Scope.** The [gain result](../MettapediaFourColor/StraightPoleStairGain.lean)
+uses the given single-edge starts. The
+[original-map inequality](../MettapediaFourColor/ShortBoundaryStair.lean)
+uses full smaller-map induction with surviving large edges.
+The bound on E need not survive contraction. The proof does
+not assume that it does. [The remaining gain problem](../MettapediaFourColor/StraightPoleStairRemaining.lean)
+retains both the inequality and the exclusion of the strip pattern.
+
+**Computer steps.** The new finite calculation is a
+[ten-site exchange test](../MettapediaFourColor/LocalPortStairReach.lean).
+Lean checks seven in-place sweeps. This count measures passes
+of the closure procedure, not switches in a repair. The arithmetic
+above is independent of that computation.
+[Micromath](../../../tools/fourcolor/micromath/embedded/README.md#spacing-contacts)
+checks the five- and seven-site counts separately.
 
 ### When can all the useful choices coexist?
 
