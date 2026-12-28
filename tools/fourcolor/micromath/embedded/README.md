@@ -5152,7 +5152,9 @@ Run `python3 -B cyclic_fee.py MICROMATH CURRICULUM DK OUTPUT`.
 The [circuits](cyclic_fee.py) add fees in binary on the rims
 of a pentagon, a hexagon, a heptagon with a large neighbour,
 octagons with one or zero large neighbours and an isolated
-nonagon. On low rims the exclusions imply the charge bound.
+nonagon. Three more
+tests bound the load per selected vertex with zero, one or
+two private neighbours respectively. On low rims the exclusions imply the charge bound.
 On high rims exceeding the bound implies one of the explicit
 repair patterns. The high tests at eight and nine go directly
 to the repair alternatives where Lean factors through a
@@ -5161,10 +5163,13 @@ previous rim estimate.
 Readback checks the two serialized operands of each law against
 integer calculations on all 4,096 settings of the used bits,
 including the effect of every padding assignment. Removing
-the extra hexagon exclusions fails. Dedukti checked the join.
+the extra hexagon exclusions or the five-site repairs fails,
+as does reducing 522 to 521 in the two-private case. Dedukti
+checked the join.
 Both lowerings gave the same proof accepted by both checkers,
-2,415,764 instructions, 31,801,702 bytes or 18,001,297 Zstandard
+3,030,161 instructions, 40,958,715 bytes or 22,570,889 Zstandard
 bytes. The median of five checks with the migrated lowerer was
-147.77 ms. The [Lean argument](../../../../lean/fourcolor-classical/compositional/README.md#nine-large-vertices)
+193.93 ms. The earlier six-test stream used 2,415,764
+instructions. Both the fee and the claims changed here. The [Lean argument](../../../../lean/fourcolor-classical/compositional/README.md#five-independent-large-vertices)
 supplies the geometric restrictions, arbitrary-degree bound,
-actual repairs, global conservation and induction.
+actual repairs, global conservation, selection and induction.

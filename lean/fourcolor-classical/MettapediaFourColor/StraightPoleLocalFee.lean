@@ -34,7 +34,7 @@ variable {n : ℕ}
 x common hexagons. The exceptional bare contribution is separate. -/
 def take : Station → Station → ℕ → ℕ → ℤ
   | topSite, otherFive, m, x =>
-      if m = 2 then 18 else if m + x = 2 then 35 else if m = 1 then 43 else 44
+      if m = 2 then 18 else if m = 1 then 39 else if x = 2 then 35 else 44
   | topSite, soleFive, _, x => 44 + 12 * (x : ℤ)
   | topSite, sixSite, m, x =>
       if m = 0 then 20 + 2 * (x : ℤ) else if m + x = 2 then 16 else 12

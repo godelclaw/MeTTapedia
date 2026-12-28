@@ -91,6 +91,8 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.ShortBoundaryFourChoicePieces
+import MettapediaFourColor.StraightPoleFiveChoicesRemaining
 import MettapediaFourColor.ShortBoundaryNineLargePieces
 import MettapediaFourColor.StraightPoleTenLargeRemaining
 import MettapediaFourColor.StraightPoleWingRemaining
@@ -8528,6 +8530,145 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing fee construction {n}"
   logInfo m!"Straight.Sphere.ten_large_iff verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Five independent large vertices"
+    [``Port.Wheel.Parallel.Ternary.Window.rim55565_works,
+     ``Port.Wheel.Parallel.Ternary.Window.rim56555_works,
+     ``Port.Wheel.Parallel.Ternary.Window.rim55665_works,
+     ``Port.Wheel.Parallel.Ternary.Window.rim56655_works,
+     ``Port.Wheel.Parallel.Ternary.Window.rim55655_works,
+     ``Straight.Surround.Balance.net_zero,
+     ``Straight.Surround.Balance.net_rim,
+     ``Straight.Surround.Balance.boundary_budget,
+     ``Straight.Surround.Balance.saved_nonneg,
+     ``Straight.Surround.Balance.boundary_sum,
+     ``Straight.Surround.Balance.two_saved,
+     ``Straight.Surround.Balance.fee_test,
+     ``Straight.Surround.Balance.shape_window,
+     ``Straight.Surround.Balance.spill_window,
+     ``Straight.Surround.Selection.Best.discount,
+     ``Straight.Surround.Selection.Best.discount_sum,
+     ``Straight.Surround.Selection.price_discount,
+     ``Straight.Surround.Selection.charge_discount,
+     ``Straight.Surround.Selection.five,
+     ``Straight.Surround.Balance.credit_cap,
+     ``Straight.Surround.Balance.rim_paid,
+     ``Straight.Surround.Balance.cluster_paid,
+     ``Straight.Surround.Balance.octagon_credit,
+     ``Straight.Surround.Balance.credit_links,
+     ``Straight.Surround.Balance.credit_total,
+     ``Straight.Surround.Balance.sparse_total,
+     ``Straight.Surround.Balance.credit_prices,
+     ``Straight.Surround.Balance.five_sparse,
+     ``Straight.Surround.limit_of_cliques,
+     ``Straight.Surround.choices_sparse,
+     ``Straight.Surround.three_cliques,
+     ``Straight.Sphere.sparse_five_of_failure,
+     ``Straight.Sphere.four_choices_tait,
+     ``Straight.Sphere.four_choices_gain,
+     ``FourColor.ShortBoundary.limit_kept,
+     ``FourColor.ShortBoundary.choices_kept,
+     ``FourColor.ShortBoundary.choices_reduced,
+     ``FourColor.ShortBoundary.descent_by_choice_limit,
+     ``FourColor.ShortBoundary.choices_descent,
+     ``FourColor.ShortBoundary.choices_colourable,
+     ``FourColor.ShortBoundary.three_cliques_colourable,
+     ``FourColor.ShortBoundary.four_choices_reduced,
+     ``FourColor.ShortBoundary.four_choices_colourable,
+     ``FourColor.ShortBoundary.four_cliques_colourable,
+     ``FourColor.ShortBoundary.four_choice_pieces_colourable]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied, ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.budget_tait, ``FourColor.ShortBoundary.forest_original,
+     ``Straight.Sphere.narrow_colour, ``FourColor.ShortBoundary.narrow_original,
+     ``Straight.Sphere.six_profiles,  ``FourColor.ShortBoundary.short_original,
+     ``Straight.Sphere.five_apart_gain, ``Straight.Sphere.five_apart_colour,
+     ``FourColor.ShortBoundary.five_apart_original]
+
+run_cmd do
+  checkRepairRoots "Five independent centres residual equivalence"
+    [``Straight.Sphere.five_choices_iff, ``Straight.Sphere.onePair_of_five_choices]
+    [``FourColor.Hypermap.MinimalCounterExample.minimal, ``Port.Dual.Moment.Native.impossible,
+     ``Straight.Strip.paint, ``Port.Region.supply, ``single_of_minimal]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``FourColor.ShortBoundary.four_choice_pieces_colourable]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``FourColor.ShortBoundary.four_choices_colourable,
+      ``FourColor.ShortBoundary.descent_by_choice_limit,
+      ``FourColor.ShortBoundary.erasure_edges,
+      ``FourColor.ShortBoundary.limit_kept,
+      ``Straight.Sphere.quiet_of_erase,
+      ``Straight.Surround.Balance.credit_total,
+      ``Straight.Surround.Balance.credit_links,
+      ``Straight.Surround.Balance.spill_window,
+      ``Straight.Surround.Balance.two_saved,
+      ``Straight.Surround.Selection.Best.discount,
+      ``Straight.Surround.Selection.Best.below,
+      ``Straight.Surround.Selection.Best.total,
+      ``Straight.Surround.Selection.price_discount,
+      ``Straight.Surround.Selection.five] do
+    unless seen.contains n do
+      throwError m!"Missing independence construction {n}"
+  logInfo m!"FourColor.ShortBoundary.four_choice_pieces_colourable verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.four_choices_gain]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.sparse_five_of_failure,
+      ``Straight.Surround.Balance.fee_test,
+      ``Straight.Surround.Balance.boundary_sum,
+      ``Port.Wheel.Parallel.Ternary.Window.rim55565_works,
+      ``Port.Wheel.Parallel.Ternary.Window.rim56555_works,
+      ``Port.Wheel.Parallel.Ternary.Window.rim55665_works,
+      ``Port.Wheel.Parallel.Ternary.Window.rim56655_works,
+      ``Port.Wheel.Parallel.Ternary.Window.rim55655_works] do
+    unless seen.contains n do
+      throwError m!"Missing independence construction {n}"
+  logInfo m!"Straight.Sphere.four_choices_gain verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.five_choices_iff]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.ten_large_iff,
+      ``Straight.Sphere.sparse_five_of_failure] do
+    unless seen.contains n do
+      throwError m!"Missing independence construction {n}"
+  logInfo m!"Straight.Sphere.five_choices_iff verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

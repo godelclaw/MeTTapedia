@@ -41,8 +41,8 @@ open Augment.Local Augment.Local.Port.Height.Flood
 open Straight.Surround
 
 omit [DecidableEq V] in
-theorem choices_kept {W : Type} [Fintype W] {K : SimpleGraph W} [K.LocallyFinite]
-    (kept : KeepsLarge G K) (few : ThreeLargeChoices G) : ThreeLargeChoices K := by
+theorem limit_kept {k : ℕ} {W : Type} [Fintype W] {K : SimpleGraph W} [K.LocallyFinite]
+    (kept : KeepsLarge G K) (few : ChoiceLimit G k) : ChoiceLimit K k := by
   obtain ⟨j,bound,edge⟩ := kept
   intro t sub sep
   have large (x : W) (m : x ∈ t) : 7 ≤ (K.neighborSet x).ncard := by
@@ -58,6 +58,11 @@ theorem choices_kept {W : Type} [Fintype W] {K : SimpleGraph W} [K.LocallyFinite
   obtain ⟨a,ma,rfl⟩ := Finset.mem_map.mp hx
   obtain ⟨b,mb,rfl⟩ := Finset.mem_map.mp hy
   exact sep _ ma _ mb (edge _ _ (large a ma) (large b mb) adj)
+
+omit [DecidableEq V] in
+theorem choices_kept {W : Type} [Fintype W] {K : SimpleGraph W} [K.LocallyFinite]
+    (kept : KeepsLarge G K) (few : ThreeLargeChoices G) : ThreeLargeChoices K :=
+  limit_kept (k := 3) kept few
 
 include sphere core in
 theorem choices_reduced (cap : Capped G) (smaller : FewerWithEdges G)
@@ -76,20 +81,31 @@ theorem choices_reduced (cap : Capped G) (smaller : FewerWithEdges G)
     (choices_kept (faithful_stars f inj deg) choices)
 
 omit [Fintype V] [DecidableEq V] in
-theorem choices_descent (n : ℕ) :
+theorem descent_by_choice_limit (k : ℕ)
+    (step : ∀ {W : Type} [Fintype W] [DecidableEq W] {K : SimpleGraph W} (r : Data K),
+      SphericalSixStarSupply.Sphere K r → Core K → Capped K → FewerWithEdges K →
+      ChoiceLimit K k → K.Colorable 4) (n : ℕ) :
     ∀ {W : Type} [Fintype W] [DecidableEq W] (B : SimpleGraph W)
       (r : Data B), SphericalSixStarSupply.Sphere B r →
-      ThreeLargeChoices B → Nat.card B.Dart = n → B.Colorable 4 := by
+      ChoiceLimit B k → Nat.card B.Dart = n → B.Colorable 4 := by
   induction n using Nat.strong_induction_on
   rename_i n ih
   intro W _ _ B r geo choices count
   have smaller : FewerWithEdges B := by
     intro U _ _ K t s lt kept
-    exact ih _ (lt.trans_eq count) K t s (choices_kept kept choices) rfl
+    exact ih _ (lt.trans_eq count) K t s (limit_kept kept choices) rfl
   by_contra no
   have reduced := FourCycleDescent.core_edges r geo smaller.cut no
   have cap := caps_edges r geo reduced smaller.cut no
-  exact no (choices_reduced r geo reduced cap smaller choices)
+  exact no (step r geo reduced cap smaller choices)
+
+omit [Fintype V] [DecidableEq V] in
+theorem choices_descent (n : ℕ) :
+    ∀ {W : Type} [Fintype W] [DecidableEq W] (B : SimpleGraph W)
+      (r : Data B), SphericalSixStarSupply.Sphere B r →
+      ThreeLargeChoices B → Nat.card B.Dart = n → B.Colorable 4 :=
+  descent_by_choice_limit 3 (fun r geo reduced cap smaller choices =>
+    choices_reduced r geo reduced cap smaller choices) n
 
 include sphere in
 theorem choices_colourable (choices : ThreeLargeChoices G) : G.Colorable 4 :=

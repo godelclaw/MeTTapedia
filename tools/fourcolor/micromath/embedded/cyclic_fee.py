@@ -1,4 +1,4 @@
-"""Six local inequalities for the ten-large-vertex bound."""
+"""Cyclic fees and the packing of five independent large vertices."""
 
 from argparse import ArgumentParser
 from itertools import product
@@ -16,7 +16,7 @@ def solar(m, x):
 
 
 def shared(m, x):
-    return 18 if m == 2 else 35 if m+x == 2 else 43 if m == 1 else 44
+    return 18 if m == 2 else 39 if m == 1 else 35 if x == 2 else 44
 
 
 def hexagon(m, x):
@@ -122,7 +122,17 @@ class Budget(Rim):
             arc = self.any([match(w) for w in (
                 "655655", "556556", "556655", "556555", "555655",
                 "556656", "656655", "566556", "655665")])
-            hits = self.any([four, arc])
+            # Keep each threshold conditional on the associated repair.
+            # The signed bill has been shifted by 42.
+            fail = self.both(over, -arc)
+            strong = self.any([self.both(self.at_least(big, d), self.above(rows, 42+limit))
+                               for d, limit in ((2, 188), (3, 152), (4, 124), (5, 88))])
+            corner = self.all_of([many, -self.at_least(big, 3), contains("77"),
+                                  self.above(rows, 42+175)])
+            self.control = terms.neg(self.sym(self.both(-four, self.any([fail, strong, corner]))))
+            spill = contains("55565", "56555", "55665", "56655", "55655")
+            self.finish([-four, self.any([fail, strong, self.both(corner, -spill)])])
+            return
         elif exposed:
             hits = self.any([contains(".555.555"), match("5555655"),
                              match("5565555"), match("5565655")])
@@ -157,8 +167,8 @@ def obligations(code):
                     elif v == 1:
                         total -= 44+12*sx
                     else:
-                        total -= {"55": 44, "56": 44, "57": 43,
-                                  "66": 35, "67": 35, "77": 18}["".join(sorted(sides))]
+                        total -= {"55": 44, "56": 44, "57": 39,
+                                  "66": 35, "67": 39, "77": 18}["".join(sorted(sides))]
                 elif int(c)+n == 11:
                     cost = 10*int(h == 1)
                     if n == 6 or v == 1:
@@ -169,7 +179,7 @@ def obligations(code):
             else:
                 if c == "5":
                     if h or not sx or (n == 7 and far):
-                        total += 18 if h == 2 else 35 if "5" not in sides else 43 if h else 44
+                        total += 18 if h == 2 else 39 if h else 35 if sx == 2 else 44
                     else:
                         total += 44+12*sx
                 elif c == "6":
@@ -187,9 +197,17 @@ def obligations(code):
             yield ok, total > (-88 if n == 5 else 0)
             continue
         if n == 7:
-            hit = ("5555" in w*2 or w[:-1] in {
+            fail = total > 204 and w[:-1] not in {
                 "655655", "556556", "556655", "556555", "555655",
-                "556656", "656655", "566556", "655665"})
+                "556656", "656655", "566556", "655665"}
+            h = w.count("7")
+            if h >= 2:
+                fail |= total > (188 if h == 2 else 152 if h == 3 else 124 if h == 4 else 88)
+                if h == 2 and "77" in w*2 and total > 175:
+                    band = w[1:-1] if w[0] == "7" else w[:-2]
+                    fail |= band not in {"55565", "56555", "55665", "56655", "55655"}
+            yield "5555" not in w*2, fail
+            continue
         elif exposed:
             hit = w[:-1] in {"5555655", "5565555", "5565655"} or any(
                 all(w[(i+j) % n] == "5" for j in (1, 2, 3, 5, 6, 7)) for i in range(n))
@@ -200,6 +218,47 @@ def obligations(code):
             hit = any(all(u != "5" or w[(i+j) % n] == "5" for j, u in enumerate(row))
                       for i in range(n) for row in rows)
         yield total > 88*n-412, not hit
+
+
+    for p in range(3):
+        u, d = code & 127, (code >> 7) & 7
+        ok = p <= d <= 4 and u <= 116 and (d < 2 or u <= 100)
+        ok &= (d != 3 or u <= 64) and (d != 4 or u <= 36)
+        ok &= d != 2 or p != 2 or u <= 87
+        yield ok, not (p <= d <= 4 and (2+2*p)*u + 100*(d-p) <= 522)
+
+
+class Load(Rim):
+    """Seven bits give the weight, three give the bound on large neighbours."""
+
+    def __init__(self, terms, p):
+        super().__init__(terms, ("none", "one", "two")[p])
+
+        def le(n):
+            if n < 0:
+                return -1
+            if n >= 127:
+                return 1
+            test = 1
+            for i in range(7):
+                bit = 2+i
+                test = self.any([-bit, test]) if n >> i & 1 else self.both(-bit, test)
+            return test
+
+        def degree(d):
+            return self.all_of(bit if (d >> i) & 1 else -bit
+                               for i, bit in enumerate((9, 10, 11)))
+
+        ds = range(p, 5)
+        limits = (116, 116, 87 if p == 2 else 100, 64, 36)
+        legal = self.any(self.both(degree(d), le(limits[d])) for d in ds)
+
+        def covered(k):
+            return self.any(self.both(degree(d), le((k-100*(d-p)) // (2+2*p))) for d in ds)
+
+        if p == 2:
+            self.control = terms.neg(self.sym(self.both(legal, -covered(521))))
+        self.finish([legal, -covered(522)])
 
 
 def inspect(raw, cases):
@@ -218,13 +277,16 @@ def inspect(raw, cases):
         require(read(y) == b*repeat, case.n + " alternatives")
         require(read(case.goal) == full, "rim implication")
     require(read(cases[1].control) != full, "dropping the hexagon exclusions must fail")
+    require(read(cases[2].control) != full, "dropping the five-site repairs must fail")
+    require(not (read(cases[-1].control) >> (87+2*128) & 1), "521 fails at a triangle")
 
 
 def main(um, bridge, dk, folder):
     def cases(terms):
-        return [Budget(terms, n, exposed) for n, exposed in CASES]
+        return [Budget(terms, n, exposed) for n, exposed in CASES] + [
+            Load(terms, p) for p in range(3)]
 
-    prove_laws(um, bridge, dk, folder, 5, cases, inspect, lambda laws: laws[1].control)
+    prove_laws(um, bridge, dk, folder, 5, cases, inspect, lambda laws: laws[2].control)
     measure(um, folder)
 
 

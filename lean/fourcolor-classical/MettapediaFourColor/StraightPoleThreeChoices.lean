@@ -25,6 +25,19 @@ variable {c u : W}
 
 open Port.Wheel Parallel Ternary
 
+def ChoiceLimit (G : SimpleGraph W) [G.LocallyFinite] (n : ℕ) :=
+  ∀ t ⊆ LargeFaces G, Separate G t → t.card ≤ n
+
+theorem limit_of_cliques {n : ℕ} (label : W → Fin n)
+    (edges : ∀ a ∈ LargeFaces G, ∀ b ∈ LargeFaces G, a ≠ b → label a = label b → G.Adj a b) :
+    ChoiceLimit G n := by
+  intro t sub sep
+  have inj : Set.InjOn label t := by
+    intro x hx y hy eq
+    exact of_not_not fun ne => sep _ hx _ hy (edges _ (sub hx) _ (sub hy) ne eq)
+  have := Finset.card_le_univ (t.image label)
+  rwa [Finset.card_image_of_injOn inj,Fintype.card_fin] at this
+
 def ThreeIndependent (G : SimpleGraph W) (s : Finset W) :=
   ∀ t ⊆ s, Separate G t → t.card ≤ 3
 
@@ -38,13 +51,7 @@ theorem choices_sparse (few : ThreeLargeChoices G) :
 /-- Edges between the three parts are unrestricted. -/
 theorem three_cliques (label : W → Fin 3)
     (edges : ∀ a ∈ LargeFaces G, ∀ b ∈ LargeFaces G, a ≠ b → label a = label b → G.Adj a b) :
-    ThreeLargeChoices G := by
-  intro t sub sep
-  have inj : Set.InjOn label t := by
-    intro x hx y hy eq
-    exact of_not_not fun ne => sep _ hx _ hy (edges _ (sub hx) _ (sub hy) ne eq)
-  have := Finset.card_le_univ (t.image label)
-  rwa [Finset.card_image_of_injOn inj,Fintype.card_fin] at this
+    ThreeLargeChoices G := limit_of_cliques label edges
 
 end
 end FourColor.Augment.Local.Straight.Surround

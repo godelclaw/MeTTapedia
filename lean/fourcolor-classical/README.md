@@ -274,6 +274,9 @@ pentagon clusters when pentagons meet only pentagons and heptagons.
 [Nine large vertices](compositional/README.md#nine-large-vertices)
 gives four colours on any connected simple spherical triangulation
 with at most nine vertices above degree six, also piece by piece.
+[Five independent large vertices](compositional/README.md#five-independent-large-vertices)
+gives four colours if no five vertices of degree above six are
+pairwise nonadjacent. In particular four cliques can cover them.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared

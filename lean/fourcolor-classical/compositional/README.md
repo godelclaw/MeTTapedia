@@ -287,6 +287,8 @@ now supplies the inputs to the matching problem.
   and three compatible colours to lower the average capacity.
 * [Nine large vertices](#nine-large-vertices) combines ordinary
   erasure, directed requests and a local balance on edges.
+* [Five independent large vertices](#five-independent-large-vertices)
+  gives a hereditary bound by sharing the cost at an overlap.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -11704,7 +11706,7 @@ applicable column in each row. All other transfers here are zero.
 
 | Receives from | First case | Next | Next | Otherwise |
 |---|---|---|---|---|
-| A from J | m=2 gives 18 | m+x=2 gives 35 | m=1 gives 43 | 44 |
+| A from J | m=2 gives 18 | m=1 gives 39 | x=2 gives 35 | 44 |
 | A from S | | | | 44+12x |
 | A from X | m=0 gives 20+2x | m+x=2 gives 16 | | 12 |
 | X from J | m=1 gives 10 | | | 0 |
@@ -11745,6 +11747,77 @@ cyclic tests and ternary boundary closures use kernel computation.
 checks the six finite fee comparisons through their repair
 alternatives. The spherical induction and the validity of the
 repairs remain Lean results.
+
+### Five independent large vertices
+
+Every finite connected simple spherical triangulation in which
+**no five large vertices are pairwise nonadjacent** is
+[four-colourable](../MettapediaFourColor/ShortBoundaryFourChoices.lean).
+Here large means degree at least seven. In particular four
+cliques may cover all the large vertices, with arbitrary edges
+between the cliques. The [piecewise result](../MettapediaFourColor/ShortBoundaryFourChoicePieces.lean)
+also admits pieces with at most nine large vertices, pieces
+with even degrees and capped antiprisms.
+
+#### A discount for shared neighbours
+
+Keep the [edge account](#nine-large-vertices) with one change
+from the original nine-vertex proof. When a large vertex receives
+from J with one large flank, charge 39 regardless of the other
+flank. This leaves room to transfer four units along a rim
+edge from a pentagon to a large site. Even a site paying for an
+incoming request keeps 4 + 4 − 6 = 2 units in that case.
+
+More precisely start each nonlarge rim site with 44, each
+large site with zero. Each hexagon sends twelve to each
+neighbouring site and each pentagon sends four to each large
+neighbouring site. This covers the fees and six per possible
+request. There is [at least one unit spare](../MettapediaFourColor/StraightPoleFeeReserve.lean)
+at a large site with a nonlarge flank. In particular an octagon
+with two large neighbours can retain at most 44 × 6 − 1 − 176
+= 87 after adding curvature.
+
+Let u be the positive part of the final balance, and d the number
+of large neighbours. In a reduced obstruction the
+[credit bounds](../MettapediaFourColor/StraightPoleClusterCap.lean) are
+
+| d | 0 or 1 | 2 | 2 with adjacent neighbours | 3 | 4 | 5 or more |
+|---|---:|---:|---:|---:|---:|---:|
+| Maximum u | 116 | 100 | 87 | 64 | 36 | 0 |
+
+For a heptagon with two adjacent large neighbours the five
+remaining sites matter. In addition to four consecutive
+pentagons, the new [boundary tests](../MettapediaFourColor/LocalPortTernaryFiveRim.lean)
+use 55565, 55665, 55655 and their reversals. The two outer
+sites stay visible in each repair. The link bounds at seven
+and the ternary closure checks use finite kernel computation.
+
+Choose a largest independent set among the large vertices
+with d ≤ 4, breaking ties by greatest total u. A private
+neighbour of a selected vertex belongs to no other selected
+neighbourhood. Private neighbours weigh at most as much as
+their owner, are pairwise adjacent and number at most two,
+as in [the earlier selection argument](#four-independent-large-vertices).
+Every shared neighbour has at least two large neighbours and
+thus weighs at most 100. For p private neighbours the doubled
+weight [charged to one owner](../MettapediaFourColor/StraightPoleDiscount.lean)
+is at most
+
+    2(1+p)u + 100(d−p).
+
+For d ≤ 1 this is at most 464. For d = 2 the three possibilities
+are at most 400, 500 and 522 since p = 2 forces a triangle.
+For d = 3 and 4 the maxima are 484 and 472 respectively.
+Every weight is counted at least twice and their sum is at
+least 1,056 by Euler. Four owners can cover only 2,088 of
+the required 2,112. Thus [five exist](../MettapediaFourColor/StraightPoleFiveSparse.lean).
+
+The [native statement](../MettapediaFourColor/StraightPoleFiveChoicesRemaining.lean)
+retains the additional bound d ≤ 4 on the five selected vertices.
+Only independence is carried through the [induction](../MettapediaFourColor/ShortBoundaryChoices.lean).
+An edge between surviving large vertices in the original sphere
+must still be present in the smaller sphere, so independence
+pulls back. The number of large neighbours can change.
 
 ### When can all the useful choices coexist?
 
