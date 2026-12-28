@@ -18,21 +18,22 @@ variable {W : Type} [Fintype W] {G : SimpleGraph W} [G.LocallyFinite] {R : Data 
 
 /-- The properties used to read the same pattern in either orientation. -/
 structure Shape (G : SimpleGraph W) [G.LocallyFinite] : Prop where
-  clean : RegularAtFives G
+  clean : RegularAtTriangles G
   tag : ∀ ⦃p x⦄, G.degree p = 5 → G.degree x = 5 → G.Adj p x → Attached G p x → Tag G p
 
 include geo in
 theorem shape (guard : Guards R) (blocked : ¬SmallMove geo)
-    (clean : RegularAtFives G) : Shape G := by
+    (clean : RegularAtTriangles G) : Shape G := by
   refine ⟨clean, ?_⟩
   rintro p x dp dx px ⟨z, cz, pz, xz⟩
-  exact wing geo guard blocked (clean _ (mem_centre.mp cz).1) cz px pz xz dp dx
+  exact wing geo guard blocked (clean _ (mem_centre.mp cz).1
+    ⟨p, x, pz.symm, xz.symm, px, dp, dx⟩) cz px pz xz dp dx
 
 theorem blade_high (ok : Shape G) (dp : G.degree p = 5)
     (dx : G.degree x = 5) (dz : G.degree z = 5) (t : Tag G p) (e : G.Adj p x)
     (f : G.Adj p z) (n : G.Adj x z) (pv : G.Adj p v) (a : v ≠ x) (b : v ≠ z) :
     G.degree v = 7 := by
-  apply (ok.clean p dp v pv).resolve_left
+  apply (ok.clean p dp t.1 v pv).resolve_left
   intro dv
   exact (third e f dx dz n.ne t.2 pv dv).elim a b
 

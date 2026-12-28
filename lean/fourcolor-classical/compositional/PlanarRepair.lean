@@ -97,6 +97,7 @@ import MettapediaFourColor.StraightJunctionResidual
 import MettapediaFourColor.StraightPentagonResidual
 import MettapediaFourColor.StraightHingeResidual
 import MettapediaFourColor.StraightBranchResidual
+import MettapediaFourColor.StraightWideResidual
 import MettapediaFourColor.LocalPortFlankLast
 import MettapediaFourColor.StraightPoleOverlapRemaining
 import MettapediaFourColor.StraightPoleContourRemaining
@@ -11629,6 +11630,149 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing heptagon construction {n}"
   logInfo m!"Straight.Sphere.branch_gain verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "High neighbours and contact lower bound at hexagons"
+    [``Port.Wheel.Parallel.Junction.FiveRun.contract,
+     ``Port.Wheel.Parallel.Junction.SixRun.contract,
+     ``Port.Wheel.Parallel.Junction.Quartet.contract,
+     ``Port.Wheel.Parallel.Junction.Duo.contract,
+     ``Port.Wheel.Parallel.Junction.TwinTriples.contract,
+     ``Port.Wheel.Parallel.Junction.Trailing.contract,
+     ``Port.Wheel.Parallel.Junction.Inward.contract,
+     ``Port.Wheel.Parallel.Junction.Outward.contract,
+     ``Port.Wheel.Parallel.Junction.LongPair.contract,
+     ``Port.Wheel.Parallel.Junction.LongTriple.contract,
+     ``Port.Wheel.Parallel.Plate.Contract.use,
+     ``Straight.Surround.Hinge.Branch.Wide.blockFiveRun,
+     ``Straight.Surround.Hinge.Branch.Wide.blockSixRun,
+     ``Straight.Surround.Hinge.Branch.Wide.blockQuartet,
+     ``Straight.Surround.Hinge.Branch.Wide.blockDuo,
+     ``Straight.Surround.Hinge.Branch.Wide.blockTwinTriples,
+     ``Straight.Surround.Hinge.Branch.Wide.blockTrailing,
+     ``Straight.Surround.Hinge.Branch.Wide.blockInward,
+     ``Straight.Surround.Hinge.Branch.Wide.blockOutward,
+     ``Straight.Surround.Hinge.Branch.Wide.blockLongPair,
+     ``Straight.Surround.Hinge.Branch.Wide.blockLongTriple,
+     ``Straight.Surround.Hinge.Branch.Wide.single_arm,
+     ``Straight.Surround.Hinge.Branch.Wide.high,
+     ``Straight.Surround.Hinge.Branch.Wide.rim,
+     ``Straight.Surround.Hinge.Branch.Wide.large,
+     ``Straight.Surround.Hinge.Branch.Wide.classify8,
+     ``Straight.Surround.Hinge.Branch.Wide.classify9,
+     ``Straight.Surround.Hinge.Branch.Wide.capacity,
+     ``Straight.Surround.Hinge.Branch.Wide.plain,
+     ``Straight.Surround.Hinge.Branch.Wide.required,
+     ``Straight.Surround.Hinge.Branch.Wide.post_push,
+     ``Straight.Surround.Hinge.Branch.Wide.counted,
+     ``Straight.Surround.Hinge.Branch.Wide.high_load,
+     ``Straight.Surround.Hinge.Branch.Wide.forced,
+     ``Straight.Surround.Hinge.Branch.Wide.contact_bound,
+     ``Straight.Surround.Hinge.Branch.Wide.thirty,
+     ``Straight.Sphere.contract_tait,
+     ``Straight.Sphere.wide_constraints,
+     ``Straight.Sphere.wide_tait,
+     ``Straight.Sphere.wide_gain]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.lower_ten]
+
+run_cmd do
+  checkRepairRoots "The pentagonal triangle and hexagon contact alternative"
+    [``Straight.Sphere.persist_of_wide]
+    [``FourColor.Hypermap.MinimalCounterExample.minimal, ``Port.Dual.Moment.Native.impossible,
+     ``Straight.Strip.paint, ``Port.Region.supply, ``single_of_minimal]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.persist_of_wide]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.lower_ten,
+      ``Straight.Sphere.persist_of_branches,
+      ``Straight.Sphere.branch_tait,
+      ``Straight.Sphere.contract_tait,
+      ``Straight.Sphere.wide_constraints,
+      ``Port.Wheel.Parallel.Plate.Chart.route_erased,
+      ``Port.Wheel.Parallel.Plate.back_disk,
+      ``Port.Wheel.Parallel.Plate.Contract.use,
+      ``Straight.Surround.Hinge.Branch.plain_middle,
+      ``Straight.Surround.Hinge.Branch.site_light,
+      ``Straight.Surround.Hinge.Branch.reserve_bound,
+      ``Straight.Surround.Hinge.Branch.Wide.single_arm,
+      ``Straight.Surround.Hinge.Branch.Wide.plain,
+      ``Straight.Surround.Hinge.Branch.Wide.classify8,
+      ``Straight.Surround.Hinge.Branch.Wide.classify9,
+      ``Straight.Surround.Hinge.Branch.Wide.forced,
+      ``Straight.Surround.Hinge.Branch.Wide.counted,
+      ``Straight.Surround.Hinge.Branch.Wide.contact_bound,
+      ``Straight.Surround.Hinge.Branch.Wide.thirty,
+      ``Port.Wheel.Parallel.Junction.FiveRun.contract,
+      ``Port.Wheel.Parallel.Junction.SixRun.contract,
+      ``Port.Wheel.Parallel.Junction.Quartet.contract,
+      ``Port.Wheel.Parallel.Junction.Duo.contract,
+      ``Port.Wheel.Parallel.Junction.TwinTriples.contract,
+      ``Port.Wheel.Parallel.Junction.Trailing.contract,
+      ``Port.Wheel.Parallel.Junction.Inward.contract,
+      ``Port.Wheel.Parallel.Junction.Outward.contract,
+      ``Port.Wheel.Parallel.Junction.LongPair.contract,
+      ``Port.Wheel.Parallel.Junction.LongTriple.contract] do
+    unless seen.contains n do
+      throwError m!"Missing wide rim dependency {n}"
+  logInfo m!"Straight.Sphere.persist_of_wide verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.wide_gain]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.erase_single,
+      ``Straight.Sphere.wide_tait,
+      ``Straight.Sphere.contract_tait,
+      ``Straight.Sphere.wide_constraints,
+      ``Port.Wheel.Parallel.Plate.Chart.route_erased,
+      ``Port.Wheel.Parallel.Plate.back_disk,
+      ``Port.Wheel.Parallel.Plate.Contract.use,
+      ``Straight.Surround.Hinge.Branch.plain_middle,
+      ``Straight.Surround.Hinge.Branch.site_light,
+      ``Straight.Surround.Hinge.Branch.reserve_bound,
+      ``Straight.Surround.Hinge.Branch.Wide.single_arm,
+      ``Straight.Surround.Hinge.Branch.Wide.plain,
+      ``Straight.Surround.Hinge.Branch.Wide.classify8,
+      ``Straight.Surround.Hinge.Branch.Wide.classify9,
+      ``Straight.Surround.Hinge.Branch.Wide.forced,
+      ``Straight.Surround.Hinge.Branch.Wide.counted,
+      ``Straight.Surround.Hinge.Branch.Wide.contact_bound,
+      ``Straight.Surround.Hinge.Branch.Wide.thirty,
+      ``Port.Wheel.Parallel.Junction.FiveRun.contract,
+      ``Port.Wheel.Parallel.Junction.SixRun.contract,
+      ``Port.Wheel.Parallel.Junction.Quartet.contract,
+      ``Port.Wheel.Parallel.Junction.Duo.contract,
+      ``Port.Wheel.Parallel.Junction.TwinTriples.contract,
+      ``Port.Wheel.Parallel.Junction.Trailing.contract,
+      ``Port.Wheel.Parallel.Junction.Inward.contract,
+      ``Port.Wheel.Parallel.Junction.Outward.contract,
+      ``Port.Wheel.Parallel.Junction.LongPair.contract,
+      ``Port.Wheel.Parallel.Junction.LongTriple.contract] do
+    unless seen.contains n do
+      throwError m!"Missing wide rim dependency {n}"
+  logInfo m!"Straight.Sphere.wide_gain verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

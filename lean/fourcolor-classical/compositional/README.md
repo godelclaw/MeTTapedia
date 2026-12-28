@@ -14316,6 +14316,76 @@ or a vertex of degree at least eight. The hypothesis on neighbours is
 used on the original triangulation. We have no claim it survives
 deletion. Classical coverage and certificate counts are unchanged.
 
+### Thirty contacts with sixes
+
+[The next theorem](../MettapediaFourColor/StraightWideGain.lean)
+keeps the same internally six-connected sphere and erasure hypotheses.
+Now **only fives lying in a triangle of fives** must see exclusively
+fives and sevens. Other fives may touch vertices of any degree.
+With fewer than thirty edges between fives and sixes the map admits a
+complete colouring. With the one-edge defect fields this gives a strict
+gain in the matching problem.
+
+Here is the count. Use ten units per five. Keep the rules at sevens.
+A five pays each neighbour of degree six or at least eight two units
+plus one per pentagon beside their edge. If the five is outside all
+pentagon triangles, each neighbour that is also a five is isolated
+on its rim. Skipping that neighbour saves two and adds one to each
+neighbouring payment. The sum stays ten. The argument for triangles
+is unchanged.
+
+A large vertex of degree d has capacity 10(d−6). In one position
+on its rim it can receive at most four units. A five pays directly.
+A seven can transfer across a gap between two fives, at most two
+units from each side. All other positions receive zero. Thus when
+d is at least ten, 4d fits, leaving at least 6(d−10) units spare.
+
+The smaller rims have an extra restriction. A pentagon can point
+into a neighbouring gap if it shares an outside five with the
+seven there. It cannot point both ways. Those two outside fives
+would be consecutive neighbours of the pentagon. Their triangle
+would touch the large vertex.
+
+To check the count by hand, write 5 for a pentagon and a dot
+for any other neighbour. Count two per 5, two per adjacent pair
+of fives and at most four per gap of one dot between fives. Five
+consecutive fives at an eight or six at a nine give a repair.
+For the remaining words exceeding capacity under this coarse bound,
+rotation leaves the following possibilities.
+
+| Rim | Direct | Why the excess disappears |
+| --- | ---: | --- |
+| 5555.55. | 20 | Every possible pointer gives a repair by the quartet or the pair. |
+| 555.555. | 20 | The two triples give a repair directly. |
+| 555.5.5. | 14 | A specified end of the triple cannot point into its gap. The other end and the two singletons add at most six. |
+| 55.55.5. | 14 | The pairs cannot both point inward or both outward. At most three pointers remain. |
+| 5.5.5.5. | 8 | Each singleton points at most once. |
+| 55555.55. | 24 | One end of the pair cannot point inward. The three other ends add at most six. |
+| 5555.555. | 24 | The two runs give a repair directly. |
+
+The geometry for the [long runs](../MettapediaFourColor/StraightBranchReadLong.lean),
+[split runs](../MettapediaFourColor/StraightBranchReadSplit.lean),
+[three runs](../MettapediaFourColor/StraightBranchReadSeparated.lean)
+and [nines](../MettapediaFourColor/StraightBranchReadNines.lean)
+identifies the same shared vertices in the actual cyclic orders.
+Ten disks use one [entrance and reconstruction law](../MettapediaFourColor/LocalPortPlateContract.lean)
+in either orientation. Nine accept every proper exterior. The
+[trailing triple](../MettapediaFourColor/LocalPortWideTrailing.lean)
+uses the remaining interior when the end five is erased.
+The disk incidence and exchange checks at widths 9 through 13
+are computer-assisted, as is Lean's short binary word classification.
+
+Euler now forces at least 120 units onto the sixes, plus the
+unused capacity above degree ten. A seven cannot transfer to a six
+under the earlier exclusions. Each incident five supplies at most
+four, giving the [thirty-contact bound](../MettapediaFourColor/StraightBranchWideEuler.lean).
+The [remaining implication](../MettapediaFourColor/StraightWideResidual.lean)
+keeps the sharper weighted inequality. It allows a triangle of
+pentagons touching a six or an eight-plus vertex, or sufficiently
+many contacts with sixes. It still asks for an improvement on
+those maps. This argument leaves classical coverage and the
+independent certificate count unchanged.
+
 ### Selecting one opening before seeing any colours
 
 Fix which vertices are isolated for exterior switches. In a class

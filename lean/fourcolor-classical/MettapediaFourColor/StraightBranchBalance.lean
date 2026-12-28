@@ -60,13 +60,13 @@ theorem balance (clean : RegularAtFives G) :
   rw [Hinge.flip G (fun p h => (bill G p h : ℤ))]
   omega
 
-variable (ok : Clear R)
-include geo ok
+variable (ok : Clear R) (only : RegularAtFives G)
+include geo ok only
 
 theorem sources : 10 * (Fives G).card ≤ (∑ p ∈ Fives G, paid G p) + (owing G).card * 2 := by
   have a := Finset.sum_le_sum (s := Fives G) fun p hp =>
     due geo ok.still.guards (Finset.mem_filter.mp hp).2
-      (ok.shape.clean p (Finset.mem_filter.mp hp).2)
+      (only p (Finset.mem_filter.mp hp).2)
   have eq : (Fives G).filter (· ∈ owing G) = owing G := by
     ext p
     exact Finset.mem_filter.trans ⟨And.right, fun t =>
@@ -87,7 +87,7 @@ theorem targets :
     rw [add_zero]
     by_cases dh : G.degree h = 7
     · exact seven_weight geo ok dh
-    rw [elsewhere ok.shape.clean dh]
+    rw [elsewhere only dh]
     decide
   have b := Finset.sum_le_sum t
   have eq : (LargeFaces G).filter (· ∈ reserved G) = reserved G := by
@@ -108,9 +108,9 @@ theorem impossible : False := by
     have t := Finset.sum_le_sum (s := LargeFaces G) fun h e =>
       (show 7 ≤ G.degree h from (Finset.mem_filter.mp e).2)
     rwa [Finset.sum_const, smul_eq_mul, mul_comm] at t
-  have up := targets geo ok
-  rw [← balance ok.shape.clean] at up
-  have low := sources geo ok
+  have up := targets geo ok only
+  rw [← balance only] at up
+  have low := sources geo ok only
   have conn := reserve_bound geo ok
   omega
 

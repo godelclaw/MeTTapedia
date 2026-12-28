@@ -23,6 +23,11 @@ open Port.Wheel Parallel Ternary EvenWheelBoundaryReading
 def RegularAtFives (G : SimpleGraph W) [G.LocallyFinite] :=
   ∀ p, G.degree p = 5 → Clean G p
 
+/-- The diagram arguments use the neighbour constraint only on
+pentagons that lie in a triangle of pentagons. -/
+def RegularAtTriangles (G : SimpleGraph W) [G.LocallyFinite] :=
+  ∀ p, G.degree p = 5 → Triangle G p → Clean G p
+
 def Tag (G : SimpleGraph W) [G.LocallyFinite] (p : W) :=
   Triangle G p ∧ (atFives G p).card ≤ 2
 

@@ -73,7 +73,7 @@ theorem plain_middle (ok : Clear R) (a : G.degree (r 0) ≠ 5) (b : G.degree (r 
     have V {z} := third (z := z) pm pn dm dn mn.ne marked.2
     rcases V px dx with rfl | rfl <;> rcases V py dy with rfl | rfl <;>
       first | exact (xy rfl).elim | exact mn | exact mn.symm
-  refine ⟨ok.shape.clean _ g, marked.1, ?_⟩
+  refine ⟨ok.shape.clean _ g marked.1, marked.1, ?_⟩
   intro t pt dt
   refine ⟨tag_bump marked pt dt, ?_⟩
   by_contra! big

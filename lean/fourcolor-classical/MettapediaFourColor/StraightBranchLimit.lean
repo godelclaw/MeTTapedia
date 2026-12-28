@@ -20,13 +20,13 @@ variable [Finite W] {r : Fin 7 → W} (dh : G.degree h = 7) (row : RimAt R h r)
 
 include geo row dh
 
-theorem aims (clean : RegularAtFives G) (p : G.degree (r 0) = 5)
+theorem aims (clean : RegularAtTriangles G) (p : G.degree (r 0) = 5)
     (l : G.degree (r 6) ≠ 5)
     (m : G.degree (r 1) ≠ 5) (hit : Tag G (r 0)) :
     Aim G (r 0) (r 6) ∧ Aim G (r 0) (r 1) :=
-  tag_tips geo (clean _ p) p dh hit (row.order 6) (row.order 0) l m
+  tag_tips geo (clean _ p hit.1) p dh hit (row.order 6) (row.order 0) l m
 
-theorem untagged (clean : RegularAtFives G) (quiet : QuietWings G) (p : G.degree (r 0) = 5)
+theorem untagged (clean : RegularAtTriangles G) (quiet : QuietWings G) (p : G.degree (r 0) = 5)
     (l : G.degree (r 6) ≠ 5) (m : G.degree (r 1) ≠ 5)
     (e : (G.degree (r 2) = 5 ∧ G.degree (r 3) = 5) ∨
       (G.degree (r 5) = 5 ∧ G.degree (r 4) = 5)) : ¬ Tag G (r 0) := by
@@ -68,7 +68,7 @@ theorem two_out (quiet : QuietWings G) (b : G.degree (r 0) ≠ 5) (l : G.degree 
     (triple_right geo row m x y)
   omega
 
-theorem estimate (clean : RegularAtFives G) (quiet : QuietWings G) :
+theorem estimate (clean : RegularAtTriangles G) (quiet : QuietWings G) :
     net G h (r 0) ≤ cap7 (fun i => decide (G.degree (r i) = 5)) := by
   simp only [cap7,
     decide_eq_true_eq, Bool.or_eq_true, Bool.and_eq_true]

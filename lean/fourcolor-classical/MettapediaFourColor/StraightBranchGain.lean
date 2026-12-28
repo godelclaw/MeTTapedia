@@ -77,9 +77,10 @@ theorem branch_tait (erase : EraseLow H) (clean : Branch.RegularAtFives H) :
   have no := hinge_still D sph g six erase fail
   have blocked : ¬SmallMove ok := fun win =>
     fail (small_move_tait D sph shared g ok (low_wheels (actual D sph shared g ok) erase) win)
-  exact Branch.impossible ok ⟨Branch.shape ok no.guards blocked clean, no,
+  exact Branch.impossible ok ⟨Branch.shape ok no.guards blocked
+    (fun p dp _ => clean p dp), no,
     fun op => fail (branch_opening D sph shared g ok erase (.inl op)),
-    fun op => fail (branch_opening D sph shared g ok erase (.inr op))⟩
+    fun op => fail (branch_opening D sph shared g ok erase (.inr op))⟩ clean
 
 theorem branch_gain (all : ∀ i j, G.Adj i j → ∃ f, Single G i j f)
     {r : V → F2} {U : Finset V} (state : Narrow G r U)
