@@ -191,6 +191,9 @@ ADDITIONS = {
     "CrossMassAudit.lean": 29,
     "CrossReadAudit.lean": 53,
     "SkipLawAudit.lean": 68,
+    "SkipTraceAudit.lean": 37,
+    "SkipEdgeAudit.lean": 33,
+    "SkipMaskAudit.lean": 31,
 }
 
 

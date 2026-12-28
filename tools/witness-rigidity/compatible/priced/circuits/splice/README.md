@@ -96,6 +96,54 @@ $$
 
 Indeed the expected number of ones is at most $n/300$. Each edge has both endpoints live with probability at least $(299/300)^{200}\ge0.512$, by imposing one zero after another on the union of the two neighborhoods. The expected surplus over $25n+100\,\#\text{ones}$ exceeds $0.25n$ and the surplus is at most $50n$. [SkipLawTypical](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SkipLawTypical.lean) counts both orientations and proves this without a concentration hypothesis.
 
+## Paying only for actual double readings
+
+A [block](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SkipTraceBlock.lean) is a stable observation together with a test constant on its cylinders. A choice of control states gives a family of blocks. Assume that passing all its tests implies legality for every input. Select any two different blocks. An address is *private* to a block if that block alone reads it, and *shared* by the pair if exactly those two blocks read it. Multiplicity within one block does not matter here.
+
+Use $g=1+1/100000$ and $N=16(n^2+1)^2$. The following are separate tests on the **original** hard-core law. Their counts may vary with the input up to the explicitly stated conditions. Each test bounds the mass $\delta$ of any selected family of passing inputs by
+
+$$
+\delta^{48}g^\ell\le N^{48}.
+$$
+
+### Test for stars
+
+Choose an arm color in a bipartite graph. On every selected input require $h$ skipped stars, as above, with private arms of that color in the two blocks. Require each arm to have all neighbors zero. Write $r$ for the number of shared ones of that color and $e$ for the number of shared zeros of either color. Fix $h,r,e$ and require
+$h\ge1200000r+600000e+\ell$.
+
+Condition first on all other blocks. Then pin the opposite color and all blocked vertices of the arm color. The combined observation is stable. A surviving arm has probability $1/300$ of being one. The cylinder cost is at most $300^r 2^e$. The center can be fixed in the sampling law but must still be a variable in the soundness argument. Only the probes of the other blocks have been removed from the two transcripts. Taking $q=1/16$ in the skipped-center bound gives $\delta^3g^\ell\le1$. See [SkipTraceSaving](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SkipTraceSaving.lean) and [SkipTraceCurrency](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SkipTraceCurrency.lean).
+
+### Test for an induced matching
+
+Fix an induced matching $H$. For each selected input let $M$ consist of its edges with one endpoint private to each block and with all external neighbors zero. Let $L\subseteq M$ consist of those carrying a one. Let $C$ consist of edges of $H$ touching a shared vertex. Only the count $r=|C|$ must be fixed. Require
+
+$$
+|M|\ge 2|L|+960r+\ell.
+$$
+
+Give each edge an independent uniform color in $\{0,\ldots,15\}$. With probability at least $(15/16)^r/16$, color zero avoids $C$ and
+$16(|M_0|-2|L_0|)\ge960r+\ell$.
+Indeed avoiding $C$ does not change the color distribution on $M$. At least one class gets its share of the signed sum, and the colors on $M$ are exchangeable. [SkipMaskCount](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SkipMaskCount.lean) proves this by explicit transpositions. The factor $1/16$ is sharp for one positive item.
+
+Some single masking retains that fraction of the family in weight. Further fix $h=|M_0|$, $e=|L_0|$, losing at most $(n^2+1)^2$. Observe the other blocks and pin everything except color-zero pairs that avoid those probes and have no occupied external neighbors. This choice is stable **because the matching is induced**. No remaining probe is shared. Every surviving split is private to the two blocks. [SkipEdgeDirect](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SkipEdgeDirect.lean) therefore bounds the mass $D$ after selection by $D^3 s^h\le s^{2e}$ with $s=301/300$. In particular
+
+$$
+\delta\le N(16/15)^r D,\qquad
+(16/15)^{48r}g^\ell\le s^{960r+\ell}\le s^{16(h-2e)} .
+$$
+
+This proves the claim. It is the price of an overlap on the selected block pair that matters. Specifying all repeated addresses in the computation would incur a different charge. The masking idea also appears in the [full-coverage question](https://opengoat.com/c/pnp/t/89d88f42ff34a7086ec0dfdc1062fc7e51535ea7bfc4d08ad0194c03aa55e22e). Here the gap-dependent orientation is needed because probes can be omitted.
+
+### Transfer to control choices
+
+Take $b$ blocks and $c$ available induced matchings. A report names the two blocks and either the matching and overlap count, or the arm color and three counts. Use $n^2+1$ possible values for each count. If every legal typical input can pass some choice of control states and supply one report at surplus $\ell$, then with $Y$ choices
+
+$$
+g^\ell\le \big[200 Y b^2 \big(c(n^2+1)+2(n^2+1)^3\big)N\big]^{48}.
+$$
+
+[SkipMaskReport](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SkipMaskReport.lean) proves this for arbitrary observers satisfying the block laws above on graphs satisfying the density and degree hypotheses of the live-edge estimate. The count of reports includes impossible reports. The theorem leaves the existence of a report at the desired surplus as a distinct combinatorial question.
+
 ## Verification
 
 The Lean modules run from `CrossMassGram` through `CrossMassSharp`. The main results are [the price comparison](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/CrossMassAffinity.lean), [the cubic bound](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/CrossMassBound.lean), [the history version](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/CrossMassHistory.lean) and [the sharp family](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/CrossMassSharp.lean). Run `python3 -B check.py` here for all 19,683 three-by-three matrices with amplitudes 0, 1 or 2, another 100 rectangular controls and direct partner counts over the eight prime fields through 19. The exchange step is strict in 10,776 of the small square cases.
@@ -104,7 +152,11 @@ Run `python3 -B readers.py` for 5,166 admissible three-bit splices, 3,988 with c
 
 Run `python3 -B pins.py` for all 64 simple graphs on four labeled vertices. It checks 3,905 positive-mass pinnings, 3,200 free-bit exterior assignments and 564 free-edge exterior assignments.
 
+Run `python3 -B masks.py` for 31,160 signed count cases through size 32, 90,240 six-vertex histories and 17,584 checks of the isolated-edge marginals.
+
 ```sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.SkipMaskReport
+lake env python3 -B ../../tools/witness-rigidity/replay.py SkipTraceAudit SkipEdgeAudit SkipMaskAudit
 lake build Mettapedia.Combinatorics.WitnessRigidity.SkipLawExterior
 lake env python3 -B ../../tools/witness-rigidity/replay.py SkipLawAudit
 lake build Mettapedia.Combinatorics.WitnessRigidity.CrossReadSavings
