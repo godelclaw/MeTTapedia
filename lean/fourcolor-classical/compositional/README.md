@@ -279,6 +279,8 @@ now supplies the inputs to the matching problem.
   condition passes through cuts and hole fillings.
 * [Two centres](#two-centres) cover arbitrarily many large
   vertices. Either centre may instead be four exceptions.
+* [Overlapping covers](#overlapping-covers) allow many centres
+  and exceptional sets, each contributing a fraction of a unit.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -11386,6 +11388,100 @@ checks all three local inequalities. The
 [residual equivalence](../MettapediaFourColor/StraightPoleCentreRegionsRemaining.lean)
 leaves open maps requiring at least three such regions. It does
 not assert that such maps have no repair.
+
+### Overlapping covers
+
+Mark the vertices of degree at least seven. Assign nonnegative
+rational weights to closed neighbourhoods and to sets of at most
+four vertices. A finite simple spherical triangulation is
+[four-colourable](../MettapediaFourColor/ShortBoundaryFractional.lean)
+if every mark receives weight at least one and the total assigned
+weight is at most two. The weights may differ from
+[piece to piece](../MettapediaFourColor/ShortBoundaryFractionalPieces.lean).
+No cover needs to be specified for a smaller sphere.
+
+#### Why partial contributions can be added
+
+Clear denominators. With denominator n we have at most 2n rows
+with at least n hits at each mark. Expand rows assigned to a
+centre to its whole closed neighbourhood. Keep a smallest
+subcollection that still gives n hits everywhere required.
+[No centre now occurs more than n times](../MettapediaFourColor/StraightPoleCentreFractional.lean).
+An extra copy could be deleted, preserving n hits wherever
+the deleted row contributed. The deletion works for every
+vertex at once.
+
+Use the signed weights W of the [two-centre proof](#two-centres)
+in a reduced obstruction. A neighbourhood pays W at its centre
+and the positive part of W on its rim. An exceptional set pays
+only the positive part. At each vertex the contributions add to
+[at least n times W](../MettapediaFourColor/StraightPoleCentreColumn.lean).
+
+* For positive W, at least n rows cover the vertex.
+* For negative W, at most n rows take a negative contribution.
+  These are precisely the copies centred at this vertex.
+* All contributions vanish when W is zero.
+
+The total is at least 600n. Each row pays at most 300. Equality
+would force the total of W to be exactly 600 and every row
+to pay 300. [At least one row has a centre](../MettapediaFourColor/StraightPoleCentreRows.lean),
+since otherwise at most 8n hits are available for at least nine
+marks. Its equality forces the sum of W above 600, a contradiction.
+
+When passing to a smaller sphere, pull back every row on the
+same injection and intersect with the new marks. The tracking
+lemma for two centres applies to each row separately. A surviving
+mark still gets all the hits it needs. The geometric induction
+and complete colouring reconstruction are unchanged. The
+[residual problem](../MettapediaFourColor/StraightPoleCentreWeightRemaining.lean)
+now requires failure of every such rational cover.
+
+#### Four centres really can do more than two
+
+Here is an unbounded example for
+[double coverage](../MettapediaFourColor/ShortBoundaryRepeatedCentres.lean).
+Keep two opposite edges of a tetrahedron. For each of its six
+original edges add one new vertex on each side, joined to both
+endpoints. Across each of the four removed edges join the two new
+vertices instead. Each old triangular face now has a hexagonal
+hole. From the new vertex along the kept edge the rim alternates
+between new and old vertices.
+
+Fill each hole by concentric rings of lengths 13, 10 and 6,
+then cone the last ring to a point. Use indices starting at zero.
+For an annulus put an inner vertex against each outer edge to
+make a triangle. At each outer vertex walk the indicated number
+of inner edges between successive such triangles, joining the
+outer vertex to all vertices on that walk.
+
+* From the hexagon take steps 4, 1, 3, 1, 3, 1. The inner vertex
+  on the incoming edge at the first position is number zero.
+* From length 13 take one step except at 0, 4 and 8, where the
+  walk stays put. These three positions already touch two outer
+  vertices. The corresponding positions 0, 3 and 6 in the next
+  ring each touch three.
+* From length 10 stay at 0, 3, 6 and 8 and take one step elsewhere.
+  No two stays are consecutive. The last six vertices touch two
+  or three outer vertices and one cone point each.
+
+The old vertices have degree thirteen. The twelve vertices along
+the old edges have degree seven. All later vertices have degree
+five or six. Insert any number of extra length-13 rings with unit
+steps before the first shortening. This preserves the marks.
+The four old vertices see one another in matched pairs and each
+edge vertex sees its two endpoints. Thus the four closed
+neighbourhoods cover each mark twice.
+
+Two old vertices miss both marks on the opposite edge. A vertex
+other than an old one sees at most four marks including itself,
+while each old vertex sees eight. Even one old centre and four
+arbitrary exceptions miss marks. Hence no ordinary two-region
+cover works. The [example generator](../../../tools/fourcolor/constructive/fractional_sphere.py)
+checks the rotation links, Euler identity, degrees and covering
+bounds for any chosen layer count. With no extra layers there
+are 136 vertices. These example checks run outside Lean.
+[Micromath](../../../tools/fourcolor/micromath/embedded/README.md#trimming-repeated-rows)
+checks a finite version of the trimming step.
 
 ### When can all the useful choices coexist?
 

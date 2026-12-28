@@ -261,6 +261,9 @@ adjacent to it. The centre itself may have any degree.
 even when their neighbourhoods overlap. Either neighbourhood
 may be replaced by any four vertices. The choice can be made
 separately on each maximal piece.
+[Rational weights](compositional/README.md#overlapping-covers)
+also work. For example, four neighbourhoods covering every large
+vertex twice suffice, even when no two would cover them once.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared

@@ -91,6 +91,8 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.StraightPoleCentreWeightRemaining
+import MettapediaFourColor.ShortBoundaryRepeatedCentres
 import MettapediaFourColor.StraightPoleCentreRegionsRemaining
 import MettapediaFourColor.ShortBoundaryRegionPieces
 import MettapediaFourColor.StraightPoleCentreRemaining
@@ -7981,6 +7983,116 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing centre construction {n}"
   logInfo m!"FourColor.ShortBoundary.regions_colourable verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Fractional covers of weight two"
+    [``Straight.Surround.Centre.trim,
+     ``Straight.Surround.Centre.debit_hit,
+     ``Straight.Surround.Centre.debit_anchor,
+     ``Straight.Surround.Centre.signed_column,
+     ``Straight.Surround.Centre.label_row,
+     ``Straight.Surround.Centre.expand_row,
+     ``Straight.Surround.Centre.has_centre,
+     ``Straight.Surround.Centre.debit_bound,
+     ``Straight.Surround.Centre.need_more,
+     ``Straight.Surround.Centre.TwoRegions.fractional,
+     ``Straight.Sphere.fractional_tait,
+     ``Straight.Sphere.fractional_gain,
+     ``FourColor.ShortBoundary.fractional_kept,
+     ``FourColor.ShortBoundary.fractional_reduced,
+     ``FourColor.ShortBoundary.fractional_descent,
+     ``FourColor.ShortBoundary.fractional_colourable,
+     ``FourColor.ShortBoundary.fractional_pieces_colourable,
+     ``FourColor.ShortBoundary.repeated_centres_colourable,
+     ``FourColor.ShortBoundary.double_cover_colourable]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied, ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.budget_tait, ``FourColor.ShortBoundary.forest_original,
+     ``Straight.Sphere.narrow_colour, ``FourColor.ShortBoundary.narrow_original,
+     ``Straight.Sphere.six_profiles,  ``FourColor.ShortBoundary.short_original,
+     ``Straight.Sphere.five_apart_gain, ``Straight.Sphere.five_apart_colour,
+     ``FourColor.ShortBoundary.five_apart_original,
+     ``Straight.Sphere.three_choices_gain, ``Straight.Sphere.hub_gain,
+     ``FourColor.ShortBoundary.hub_colourable, ``FourColor.ShortBoundary.regions_colourable, ``Straight.Sphere.regions_gain]
+
+run_cmd do
+  checkRepairRoots "Fractional covers residual equivalence"
+    [``Straight.Sphere.beyond_fractional_iff, ``Straight.Sphere.onePair_of_beyond_fractional]
+    [``FourColor.Hypermap.MinimalCounterExample.minimal, ``Port.Dual.Moment.Native.impossible,
+     ``Straight.Strip.paint, ``Port.Region.supply, ``single_of_minimal]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.fractional_gain]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Surround.Centre.trim,
+      ``Straight.Surround.Centre.signed_column,
+      ``Straight.Surround.Centre.has_centre,
+      ``Straight.Surround.Centre.need_more,
+      ``Straight.Surround.Centre.strict_budget,
+      ``Straight.Surround.Centre.strict_middle,
+      ``Straight.Surround.Centre.low_total,
+      ``Straight.Sphere.fractional_tait] do
+    unless seen.contains n do
+      throwError m!"Missing centre construction {n}"
+  logInfo m!"Straight.Sphere.fractional_gain verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.beyond_fractional_iff]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.end_counts_iff,
+      ``Straight.Sphere.fractional_gain] do
+    unless seen.contains n do
+      throwError m!"Missing centre construction {n}"
+  logInfo m!"Straight.Sphere.beyond_fractional_iff verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``FourColor.ShortBoundary.fractional_colourable]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``FourColor.FourCycleDescent.core_stars,
+      ``FourColor.ShortBoundary.caps_stars,
+      ``FourColor.ShortBoundary.erasure_stars,
+      ``FourColor.ShortBoundary.faithful_tracks,
+      ``FourColor.FiveCycleChoice.restricted_fringe,
+      ``FourColor.FourCycleDescent.Fringe.comp,
+      ``FourColor.ShortBoundary.fractional_kept,
+      ``Straight.Sphere.fractional_tait,
+      ``FourColor.FourCycleDescent.TracksAll.tracks] do
+    unless seen.contains n do
+      throwError m!"Missing centre construction {n}"
+  logInfo m!"FourColor.ShortBoundary.fractional_colourable verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

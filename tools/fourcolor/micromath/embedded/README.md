@@ -5086,3 +5086,23 @@ accepted it at 98,818 instructions, 935,233 bytes and 684,771
 Zstandard bytes. Five checks gave a median of 5.53 ms with the
 migrated lowerer. Lean proves the geometric price bounds, the
 strict global alternative, the cut maps and the induction.
+
+### Trimming repeated rows
+
+Run `python3 -B trim_cover.py MICROMATH CURRICULUM DK OUTPUT`.
+The [generator](trim_cover.py) uses the first five bits to identify
+copies of a single neighbourhood. The other five say which rows
+cover a given marked vertex. If all copies agree there, retaining
+only the first n copies preserves any coverage of at least n.
+This holds simultaneously at every vertex since the deletion rule
+only reads the first five bits. The three tests use n = 1, 2, 3.
+
+Readback checks the two operands for all 1,024 inputs per test.
+Without agreement, rows 1–3 could bear the same label while only
+2 and 3 supply hits. Keeping just the first two would lose a hit.
+Both lowerings gave the same linked stream. Both checkers accepted
+64,998 instructions, 615,078 bytes or 438,268 Zstandard bytes.
+The median of five checks with the migrated lowerer was 3.93 ms.
+[Lean](../../../../lean/fourcolor-classical/compositional/README.md#overlapping-covers)
+proves that one can trim arbitrary covers, then handles the signed
+weights, the induction and the colouring.
