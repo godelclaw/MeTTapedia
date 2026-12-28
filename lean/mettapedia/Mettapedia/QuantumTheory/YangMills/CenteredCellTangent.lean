@@ -31,7 +31,7 @@ private theorem slope_sq {H : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]
 
 def speed (f : ℝ → ℍ) : ℝ := ‖deriv (fun t => vectorCLM (f t)) 0‖^2
 
-private theorem speed_limit {f : ℝ → ℍ} (h : DifferentiableAt ℝ f 0) (h0 : f 0 = 1) :
+theorem speed_limit {f : ℝ → ℍ} (h : DifferentiableAt ℝ f 0) (h0 : f 0 = 1) :
     Tendsto (fun t => 2 * (‖f t‖ - (f t).re) / t^2) (𝓝[≠] (0:ℝ)) (𝓝 (speed f)) := by
   have hd : DifferentiableAt ℝ (fun t => vectorCLM (f t)) 0 :=
     (vectorCLM.differentiableAt.comp _ h)
