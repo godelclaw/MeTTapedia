@@ -208,6 +208,7 @@ ADDITIONS = {
     "CommonPhaseAudit.lean": 66,
     "WitnessCountAudit.lean": 109,
     "BooleanSliceAudit.lean": 158,
+    "CoincidentAudit.lean": 55,
 }
 
 
