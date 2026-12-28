@@ -181,6 +181,25 @@ Together these imply $E\le 200A+(0.02+19.2+0.5+4+25)n$, contradicting typicality
 
 Finally take $\ell=100000\cdot48(b+2)\lfloor n/D\rfloor$ and use $g^{100000}\ge2$. The overhead multiplying $Y$ inside the 48th power is at most $102400b^2(c+2)n^{10}$. At $n\ge T$ this is at most $2^{\lfloor n/D\rfloor}$ by the elementary estimate $m^{11}\le11^{11}2^m$. The [finite bound](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SkipProgramBudget.lean) keeps the actual polynomial factor even below this threshold.
 
+## Removing the graph assumptions
+
+[SkipHosts.all_large](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SkipHostsLower.lean) gives fixed positive $D$ and a threshold $m_0$. For **every** $m\ge m_0$ it constructs an existence proof for a simple bipartite graph on two copies of $\{0,\ldots,m-1\}$ with maximum degree at most 100. Every machine above for this graph has at least $2^{\lfloor 2m/D\rfloor}$ states. In particular the exponential constant can be taken to be $1/(2D)$ for large enough $n=2m$. The graph is chosen before the program. The proof gives no efficient uniform generator for the graph family.
+
+### The random graph
+
+Put 100 labeled ports on each vertex and choose a uniform bijection of the left ports to the right ports. Join two vertices when at least one pair of ports connects them. The degree bound is immediate and every independent set has size at most $m$, since its left ports have to be sent outside its right ports.
+
+* **Density.** Count ordered pairs of distinct ports at one vertex mapping to the same opposite vertex. A fixed pair collides with probability at most $2/m$. For the [injection](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SkipHostsCollision.lean), transpose the first source with any source except the second. Retain the former image's port number. Its vertex can be recovered from the unchanged second source. Thus there are at most 20,000 collisions in expectation, counting ordered pairs. At $m\ge4000000$, at most half the wirings have more than $m/100$ collisions. Every lost edge costs at least one collision, so the remaining wirings have at least $99.99m$ simple edges.
+* **Sparsity.** Fix $s$ vertices. Put $e=\lfloor s/20000\rfloor+1$ and $r=s+e$. An internal port count of at least $r$ requires some $r$ left ports in the set all to map to right ports there. For $2s\le m$ this event has probability at most $2^{100s}(2s/m)^r$. This uses [sampling without replacement](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SkipHostsSwitch.lean) and a union over all possible sets of left ports. For each feasible choice, at any exposure at least $100m/2$ targets remain. There are at most $100s$ favorable targets.
+
+  Put $B=128\cdot 2^{100}$ and $F=2B^{20000}$. Since $\binom{2m}{s}s^s\le(8m)^s$, the probability of failure anywhere at size $s$ is at most $8^{-s}$ whenever $Fs\le m$. Indeed $B^s(2s)^e\le m^e$ by $s\le20000e$. The [geometric sum](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SkipHostsSizes.lean) over positive sizes up to $10101k$ therefore costs at most $1/7$ if $F\cdot10101k\le m$. Outside this event each such set spans at most $(1+1/20000)s$ simple edges.
+
+These two bounds leave at least one good wiring. To [color the arcs](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SkipHostsPaint.lean), forbid colors used on arcs touching the closed neighborhood of either endpoint. At most $200\cdot202=40400$ arcs touch these vertices, so $c=40401$ suffices. Take $d=10101F+1$, $b=8d$, $k=\lfloor m/d\rfloor$. For $m\ge d$, the blocks cover $4m$ steps and the sparsity bound applies. It is enough to take $m_0=d+4000000+T$ with $T$ as above. The constants are very large even on the exponential scale.
+
+### Comparison
+
+[Razgon](https://arxiv.org/abs/1411.0264) uses matching width for syntactic read-once nondeterministic branching programs on graph CNFs. [Xiao and Huang](https://arxiv.org/abs/2612.38952) study semantic read-once nondeterministic programs on a different explicit family using shift interpolation and parity. They also discuss a linear fraction of rereads. The [full-coverage argument on OpenGoat](https://opengoat.com/c/pnp/t/89d88f42ff34a7086ec0dfdc1062fc7e51535ea7bfc4d08ad0194c03aa55e22e) treats independent sets with a larger allowance when every vertex is probed. Here the star count and gap-dependent edge orientations allow arbitrary omissions on the independent-set predicate itself. We restrict to deterministic programs. The graph predicate has a linear-size Boolean circuit, one two-input test per edge followed by a conjunction. The lower bound therefore measures a restriction on repeated access. It cannot alone imply a general Boolean circuit lower bound.
+
 ## Verification
 
 The Lean modules run from `CrossMassGram` through `CrossMassSharp`. The main results are [the price comparison](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/CrossMassAffinity.lean), [the cubic bound](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/CrossMassBound.lean), [the history version](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/CrossMassHistory.lean) and [the sharp family](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/CrossMassSharp.lean). Run `python3 -B check.py` here for all 19,683 three-by-three matrices with amplitudes 0, 1 or 2, another 100 rectangular controls and direct partner counts over the eight prime fields through 19. The exchange step is strict in 10,776 of the small square cases.
@@ -193,7 +212,11 @@ Run `python3 -B masks.py` for 31,160 signed count cases through size 32, 90,240 
 
 Run `python3 -B blocks.py` for all 512 bipartite graphs with two labeled parts of size three. It checks 131,072 adaptive runs, 52,036 acceptances and 156,108 partitions into blocks, including 1,244 partitions with a vertex read by at least three blocks. These are controls on the accounting, without the density requirement.
 
+Run `python3 -B wirings.py` for 41,784 small wirings, 309 distinct simple graphs counted separately at each parameter pair, and exact hypergeometric checks on every subset. The test includes a wiring that loses 99 percent of its edges under projection.
+
 ```sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.SkipHostsLower
+lake env python3 -B ../../tools/witness-rigidity/replay.py SkipHostsAudit
 lake build Mettapedia.Combinatorics.WitnessRigidity.SkipProgramLower
 lake env python3 -B ../../tools/witness-rigidity/replay.py SkipSparseAudit SkipLoadAudit SkipProgramAudit
 lake build Mettapedia.Combinatorics.WitnessRigidity.SkipMaskReport
