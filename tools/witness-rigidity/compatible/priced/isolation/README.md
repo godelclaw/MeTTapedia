@@ -272,3 +272,42 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/banks.py
 ~~~
 
 The control compares the coloring and filter criteria on 9,216 cases including repeated centers, tests 32 thresholds for ordered cuts and checks 1,300 dimension inequalities. With two filters it also enumerates cyclic rules up to relabeling. At seven centers and three labels, 33 of 90 rules attain the lower bound. At nine centers and four labels, none of 1,701 cyclic rules do. This last finite test leaves noncyclic matrices unrestricted.
+
+## Fixed addresses before the filters are chosen
+
+For every fixed degree $d$ and all sufficiently large even $v$, use $N=t^2$ witness bits as in the main theorem, with twice the prefix capacity. The physical length $B'$ is at most $12000vt^6$. Set $K=(B')^d$.
+
+There is a family of at most $1280000K^2v^2+8$ templates such that
+
+1. All templates use the same positions and sources for their varying bits. All encoded formulas are satisfiable.
+2. **For every list of at most $K$ filters, there exists a single template** on which the exponential state lower bound holds. Even a machine specialized to that template must meet the bound if it returns a successful index for every source input within the allowance.
+
+This is stronger than fixing all the constant bits after seeing the list. The order of the final two quantifiers matters. One fixed template with a common witness can be defeated by adding a filter consisting of that point alone.
+
+### Why these dimensions suffice
+
+Let $q=2^t$ and $h=\lceil\log_2(2Kq(q-1))\rceil$. For the chosen parameters $h\le N$. Restrict attention to the $2^h$ witnesses extended by zero on the remaining coordinates. On this subcube use the preceding preselection bound with $M=2^h$. Extend each affine map by zero coefficients and its deletion point by zeros. Only the equality test must check the full witness. The edge branch may also accept points off the subcube. Extra witnesses there cannot erase a second witness already present in the filter. Since $q<200v$ and $2^h<4Kq(q-1)$, the displayed family size follows.
+
+Pad every fixed predicate of size at most $s$ to exactly $s+2$ symbols by conjoining a true formula of the required size. A constant with a suitable number of negations realizes every positive filler length. The only parameter occurrences are the guarded constants. The padded tests make their addresses identical across the whole family.
+
+### Proof map and verification
+
+[LabelSubcube](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelSubcube.lean)
+extends the maps from a smaller cube.
+[PrefixLayout](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrefixLayout.lean)
+and [PrefixAligned](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrefixAligned.lean)
+fix the probe positions.
+[PrefixBank](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrefixBank.lean)
+transfers the state bound on a single template.
+[PrefixSubdimension](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrefixSubdimension.lean)
+handles smaller lists and the explicit size estimates.
+[PrefixFixed](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrefixFixed.lean)
+gives the final quantifier order in `Scale.fixed_large`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.PrefixFixed
+lake env python3 -B ../../tools/witness-rigidity/replay.py PrefixFixedAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/aligned.py
+~~~
+
+The control aligns the same four varying symbols across 128 templates. It verifies all 32,768 combinations of template, source input and witness, including 4,096 accepting witnesses outside the chosen subcube. The dimension test checks 702 parameter pairs.
