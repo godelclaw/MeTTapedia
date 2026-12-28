@@ -8,7 +8,9 @@ A local exponential moment estimate on arbitrary prescribed subsets gives
 a tail bound on simultaneous failures of many local averages, including
 an extra exponential tilt on any deterministic set. The centers and
 radii can be chosen from overlapping families. No independence of the
-field is needed.
+field is needed. A deterministic layer estimate also selects a dyadic
+threshold whose square times the maximal volume is small compared with
+the energy in a prescribed region.
 -/
 
 set_option autoImplicit false
@@ -160,6 +162,108 @@ theorem maximal {T : Finset ι} {x : ι → X} {r : ι → ℝ} {D : ℝ}
     (fun i _ ↦ ?_)) (exp_pos _).le
   rw [add_comm]
   exact add_one_le_exp _
+
+/-- The factor retained at a site after discarding values below half the threshold. -/
+private def excess (t u : ℝ) : ℝ := if t ≤ 2 * u then 2 * u else 0
+
+/-- All the layers together spend a bounded multiple of the energy at one site. -/
+private lemma layers (n : ℕ) {u t : ℝ} (hu : 0 ≤ u) (ht : 0 ≤ t) :
+    (∑ i ∈ range n, (t / 2 ^ i) * excess (t / 2 ^ i) u) ≤ min (4 * t * u) (8 * u ^ 2) := by
+  induction n generalizing t with
+  | zero => simp only [range_zero, sum_empty]; exact le_min (by positivity) (by positivity)
+  | succ n ih =>
+    rw [sum_range_succ', pow_zero, div_one]
+    have he (i : ℕ) : t / 2 ^ (i + 1) = t / 2 / 2 ^ i := by
+      rw [div_div, pow_succ, mul_comm (2 : ℝ)]
+    simp_rw [he]
+    have h := ih (t := t / 2) (by positivity)
+    have h₁ := h.trans (min_le_left _ _)
+    have h₂ := h.trans (min_le_right _ _)
+    unfold excess at *
+    split_ifs with htu
+    · have hsmall : 4 * t * u ≤ 8 * u ^ 2 := by
+        nlinarith only [mul_le_mul_of_nonneg_right htu hu]
+      refine le_trans ?_ (le_min le_rfl hsmall)
+      linarith only [h₁]
+    · rw [mul_zero, add_zero]
+      exact le_min (by nlinarith only [h₁, mul_nonneg ht hu]) h₂
+
+/-- The cost of the high sites in a fixed region controls the size of the
+union of witnessed balls. Only the witnesses, and no enlarged balls, must
+be contained in the region. -/
+private theorem threshold {T : Finset ι} {x : ι → X} {r : ι → ℝ} {D t : ℝ}
+    (G J : Finset X) {u : X → ℝ} (hu : ∀ a, 0 ≤ u a) (ht : 0 ≤ t) (hD : 0 < D)
+    (hd : ∀ i ∈ T, ((ball (x i) (4 * r i)).card : ℝ) ≤ D * (ball (x i) (r i)).card)
+    (hw : ∀ y ∈ J, ∃ i ∈ T, ball (x i) (r i) ⊆ G ∧ y ∈ ball (x i) (r i) ∧
+        t * (ball (x i) (r i)).card ≤ ∑ a ∈ ball (x i) (r i), u a) :
+    t ^ 2 * J.card ≤ D * ∑ a ∈ G, t * excess t (u a) := by
+  let b := fun i ↦ ball (x i) (r i)
+  let A := T.filter (fun i ↦ b i ⊆ G)
+  have he (a : X) : 0 ≤ excess t (u a) := by
+    unfold excess
+    split <;> first | exact mul_nonneg (by norm_num) (hu _) | exact le_rfl
+  have hw' (y) (hy : y ∈ J) : ∃ i ∈ A, y ∈ b i ∧
+      t * (b i).card ≤ ∑ a ∈ b i, excess t (u a) := by
+    obtain ⟨i, hi, hsub, hiy, hiu⟩ := hw y hy
+    refine ⟨i, mem_filter.mpr ⟨hi, hsub⟩, hiy, ?_⟩
+    have hc : ∑ a ∈ b i, 2 * u a ≤ ∑ a ∈ b i, (t + excess t (u a)) := by
+      apply sum_le_sum
+      intro a _
+      unfold excess
+      split <;> linarith
+    rw [← mul_sum, sum_add_distrib, sum_const, nsmul_eq_mul] at hc
+    change t * (b i).card ≤ ∑ a ∈ b i, u a at hiu
+    linarith only [hc, hiu]
+  obtain ⟨s, hs, hp, hl, hsum⟩ := witnesses
+    (f := fun a (_ : Unit) ↦ excess t (u a)) (E := Set.univ) (t := t)
+    (x := x) (r := r) (T := A) J hD
+    (fun i hi ↦ hd i (mem_filter.mp hi).1) (fun _ _ ↦ hw') () trivial
+  have hsub : s.biUnion b ⊆ G := by
+    intro a ha
+    obtain ⟨i, hi, hai⟩ := mem_biUnion.mp ha
+    exact (mem_filter.mp (hs hi)).2 hai
+  have htotal : t * (s.biUnion b).card ≤ ∑ a ∈ G, excess t (u a) := by
+    refine le_trans ?_ (sum_le_sum_of_subset_of_nonneg hsub (fun a _ _ ↦ he a))
+    rw [card_biUnion hp, Nat.cast_sum, mul_sum, sum_biUnion hp]
+    exact sum_le_sum hsum
+  rw [← mul_sum]
+  have hcard : (J.card : ℝ) ≤ (s.biUnion b).card * D := (div_le_iff₀ hD).mp hl
+  calc
+    _ ≤ t ^ 2 * ((s.biUnion b).card * D) := by gcongr
+    _ = D * (t * (t * (s.biUnion b).card)) := by ring
+    _ ≤ _ := by gcongr
+
+/-- A deterministic energy bound for all dyadic maximal sets together.
+The region G may be chosen after observing u. In particular it can be a
+component of the union of balls at a lower threshold. -/
+theorem dyadic_energy {T : Finset ι} {x : ι → X} {r : ι → ℝ} {D t : ℝ}
+    (G : Finset X) (J : ℕ → Finset X) {u : X → ℝ} (n : ℕ)
+    (hu : ∀ a, 0 ≤ u a) (ht : 0 ≤ t) (hD : 0 < D)
+    (hd : ∀ i ∈ T, ((ball (x i) (4 * r i)).card : ℝ) ≤ D * (ball (x i) (r i)).card)
+    (hw : ∀ k < n, ∀ y ∈ J k, ∃ i ∈ T, ball (x i) (r i) ⊆ G ∧ y ∈ ball (x i) (r i) ∧
+        t / 2 ^ k * (ball (x i) (r i)).card ≤ ∑ a ∈ ball (x i) (r i), u a) :
+    (∑ k ∈ range n, (t / 2 ^ k) ^ 2 * (J k).card) ≤
+      8 * D * ∑ a ∈ G, u a ^ 2 := by
+  refine (sum_le_sum (s := range n) fun k hk ↦
+    threshold G (J k) hu (by positivity) hD hd (hw k (mem_range.mp hk))).trans ?_
+  rw [← mul_sum, sum_comm, mul_comm 8 D, mul_assoc, mul_sum G _ 8]
+  exact mul_le_mul_of_nonneg_left (sum_le_sum fun a _ ↦
+    (layers n (hu a) ht).trans (min_le_right _ _)) hD.le
+
+/-- Among n positive levels one pays at most 8D/n times the regional energy. -/
+theorem select_threshold {T : Finset ι} {x : ι → X} {r : ι → ℝ} {D t : ℝ}
+    (G : Finset X) (J : ℕ → Finset X) {u : X → ℝ} {n : ℕ} (hn : 0 < n)
+    (hu : ∀ a, 0 ≤ u a) (ht : 0 < t) (hD : 0 < D)
+    (hd : ∀ i ∈ T, ((ball (x i) (4 * r i)).card : ℝ) ≤ D * (ball (x i) (r i)).card)
+    (hw : ∀ k < n, ∀ y ∈ J k, ∃ i ∈ T, ball (x i) (r i) ⊆ G ∧ y ∈ ball (x i) (r i) ∧
+        t / 2 ^ k * (ball (x i) (r i)).card ≤ ∑ a ∈ ball (x i) (r i), u a) :
+    ∃ k < n, (t / 2 ^ k) ^ 2 * (J k).card ≤ (8 * D / n) * ∑ a ∈ G, u a ^ 2 := by
+  have h := dyadic_energy G J n hu ht.le hD hd hw
+  by_contra! hbad
+  have hlt := sum_lt_sum_of_nonempty (s := range n) (nonempty_range_iff.mpr hn.ne')
+    (fun k hk ↦ hbad k (mem_range.mp hk))
+  rw [sum_const, nsmul_eq_mul, card_range, ← mul_assoc, mul_div_cancel₀ _ (by positivity)] at hlt
+  exact (not_lt_of_ge h) hlt
 
 end Metric
 
