@@ -3,6 +3,8 @@
  * last theorem? Track physical slots, including in-place substitutions.
  * With --cut N, row N gives the same conclusion from an independent
  * module. Track the new conclusion itself but drop its old premises.
+ * Repeated --cut arguments take increasing row numbers. --show also
+ * reports which earlier targets occur in each target's own derivation.
  * This only records dependency edges. It cannot certify any inference.
  */
 #include <algorithm>
@@ -36,11 +38,18 @@ int main(int argc,char** argv) {
             require(!s.empty() && s.find_first_not_of("0123456789") == std::string::npos);
             return std::stoull(s);
         };
-        bool replacing = argc >= 3 && !strcmp(argv[1], "--cut");
-        int start = replacing ? 3 : 1;
+        bool show = argc > 1 && !strcmp(argv[1], "--show");
+        int start = show ? 2 : 1;
+        std::vector<Wide> cuts;
+        while (start < argc && !strcmp(argv[start], "--cut")) {
+            require(start+1 < argc);
+            Wide n = number(argv[start+1]);
+            require(n && (cuts.empty() || cuts.back() < n));
+            cuts.push_back(n);
+            start += 2;
+        }
+        auto cut = cuts.begin();
         require(argc > start && argc <= start + 64);
-        Wide cut = replacing ? number(argv[2]) : 0;
-        require(!replacing || cut > 0);
         std::vector<Wide> targets;
         for (int i = start; i < argc; ++i) {
             Wide n = number(argv[i]);
@@ -58,7 +67,8 @@ int main(int argc,char** argv) {
             if (!op) break;
             require(op >= 1 && op <= 7);
             ++index;
-            if (index == cut) require(op >= 6);
+            bool drop = cut != cuts.end() && index == *cut;
+            if (drop) require(op >= 6);
             if (op == 1) {
                 read_operand();
                 continue;
@@ -68,14 +78,24 @@ int main(int argc,char** argv) {
                 U k = read_operand();
                 if (op >= 6 && k < slots.size()) used |= slots[k];
             }
-            if (index == cut) used = 0;
-            if (pos < targets.size() && targets[pos] == index)
+            if (drop) {
+                used = 0;
+                ++cut;
+            }
+            if (pos < targets.size() && targets[pos] == index) {
+                if (show) {
+                    printf("%llu uses", (unsigned long long)index);
+                    for (size_t j = 0; j < pos; ++j)
+                        if ((used >> j) & 1) printf(" %llu", (unsigned long long)targets[j]);
+                    printf("\n");
+                }
                 used |= Wide(1) << pos++;
+            }
             U dest = read_operand();
             if (dest >= slots.size()) slots.resize(size_t(dest)+1);
             last = slots[dest] = used;
         }
-        require(getchar_unlocked() == EOF && !ferror(stdin) && pos == targets.size() && cut <= index);
+        require(getchar_unlocked() == EOF && !ferror(stdin) && pos == targets.size() && cut == cuts.end());
         for (size_t j = 0; j < targets.size(); ++j)
             printf("%llu %s\n", (unsigned long long)targets[j],
                    (last >> j) & 1 ? "reaches" : "unused");

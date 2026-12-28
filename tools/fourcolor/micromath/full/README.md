@@ -21,13 +21,82 @@ Urban's published distribution uses a different split into frames.
 | Triangle application | 615,921,027 | 7,091,133,777 | 3,716,311,306 |
 | Urban with equation sharing | **587,207,188** | 6,760,974,351 | 3,547,002,867 |
 | Triangle with equation sharing | **588,326,170** | 6,773,585,654 | 3,553,491,243 |
+| Both exclusions from one guarded repair | **588,208,011** | 6,772,034,465 | 3,551,570,304 |
 
-The last proof uses 10,829,417 fewer instructions than the published
-input. With sharing on both sides, the triangle application costs
-1,118,982 extra instructions. Its mathematical benefit is the
-replacement of the independent cf027 repair by a consequence of the
-stock cf035 repair. Urban's own cf035 with different marks still has
-a separate consumer. Classical coverage remains in both proofs.
+The joint proof uses 10,947,576 fewer instructions than the published
+input. With sharing on both sides, the joint proof costs 1,000,823
+extra instructions. The mathematical gain is that one repair now
+supplies both exclusions. Classical coverage remains in both proofs.
+
+### One repair with two actual consumers
+
+The earlier substitution at cf027 alone leaves a second
+marked repair of cf035 in the host. We can replace both exclusions
+at once. The two modules prove the same guarded equation for cf035
+on the same stock disk. Only the first copy needs to survive.
+The common equation is upstream of the exclusions, so neither branch
+depends on the other exclusion. In particular the order in which the
+host first uses the two exclusions no longer matters.
+
+```text
+                   stock cf035 guarded repair
+                          row 15,884,245
+                        /                \
+  triangle law + same exterior            |
+                     |                    |
+            cf027 exclusion         cf035 exclusion
+              17,130,785              17,130,827
+                     \                    /
+                      complete challenge
+```
+
+[The audit](check_join.py) identifies the guard by its definition
+tree in **each source module**, follows their common image under
+equation sharing, then traces substitution premises in the emitted
+stream. Both exclusions use that image. Only the cf027 branch uses
+the three triangle laws. Cutting the premises of both exclusions
+makes all four tracked facts disappear from the final dependency
+trace. The host guards at 34,508,380 and 36,309,166 were pruned.
+This measures the indicated derivations. It does not imply a lower
+bound on other proofs or a change to the Lean catalogue.
+
+Both unmodified checkers accepted the single output stream and
+rejected a changed consequent. The [receipt](join.json) records
+the inputs, uncompressed proof digest and counts. All numbers are
+for ordinary MiPROOF, with no imported theorem or extra axiom.
+The joint result saves 118,159 instructions against the previous
+one-substitution version with equation sharing.
+
+### Reproduce the joint proof
+
+Use the [stock disk preparation](../triangle/stock/#reproduce-the-disk-proofs)
+through `check_disks.py` with `--controls` to obtain `review/module2`
+and `review/control6`. The latter supplies reference definitions
+to identify the shared guard. Only the two modules and the original
+complete proof go into the composer. Set `UM`, `challenge` and
+`small.ump` as in [the scan](#repeat-the-scan). In this directory run
+
+```sh
+set -euo pipefail
+review="$work/review"
+module="$review/module2"
+parent="$work/parent"
+python3 -B check_join.py "$UM" "$review" "$parent" generate
+c++ -O3 -std=c++17 -Wall -Wextra -Werror compose.cpp -o compose
+./compose "$challenge" 28 \
+  --join "$module/challenge.umd" "$module/proof.ump" 472897855 \
+    25187367 25585933 25922591 25938411 27199823 \
+  --join "$parent/challenge.umd" "$parent/proof.ump" 472931817 25175274 \
+  --host 34508380 36309166 < small.ump 2> join.log |
+  zstd -q --single-thread -3 -o joined.ump.zst
+python3 -B check_join.py "$UM" "$review" "$parent" verify joined.ump.zst join.log
+```
+
+Each `--join` takes the module challenge, its proof, a host row
+and optional module rows for tracing. The composer checks the
+equation at each cut after mapping symbols. It rejects duplicate
+cuts and unused replacements. The final validators take the original
+challenge directly from stock.
 
 ### What gets reused
 

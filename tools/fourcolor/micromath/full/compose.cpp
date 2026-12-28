@@ -151,13 +151,25 @@ struct Graph {
     Wide cut = 0;
     bool layout_only = false;
     bool intern = false;
+    // In a joint proof, normalize every input with the same dictionary.
+    // Key the required conclusions by their host rows, independently
+    // of module order, and keep immutable references to their proofs.
+    bool join = false;
+    std::map<Wide,Fact> targets;
+    Wide install = 0;
     std::map<std::array<U,3>, Fact> interface;
     U module_end = 0;
     Wide module_steps = 0;
     // Optional rows to follow across definition sharing and slot recycling.
     // Key by the dependency node, never by its mutable physical slot.
     std::map<Wide,U> tracked;
-    std::multimap<U,Wide> original;
+    std::multimap<U,std::string> original;
+    void follow(const std::string& label) {
+        for (auto [input,id]: tracked) {
+            check(id > dump.slots && id <= size, "missing or non-derived trace row");
+            original.emplace(id,label + " row " + std::to_string(input));
+        }
+    }
     vector<Fact> library; // optional dependency audit of the finitary module
     vector<U> module_name;
     void ingest(Memo& memo, const Dump& source, FILE* in, bool module) {
@@ -175,7 +187,7 @@ struct Graph {
                 hi = std::max({hi,a.f,a.x,a.y,a.out});
             }
             for (U i = 0; i <= hi; ++i) name.push_back(i);
-            library.resize(dump.slots+1);
+            if (!join) library.resize(dump.slots+1);
             for (U i = prefix; i < source.slots; ++i) {
                 Fact a = slot[i];
                 check(a.out == name.size() && std::max({a.f,a.x,a.y}) < a.out,
@@ -187,7 +199,7 @@ struct Graph {
                 else {
                     b.id = push({DEFINE,{b.out,b.f,b.x,b.y}});
                     declaration.push_back(b.id);
-                    library.push_back(b);
+                    if (!join) library.push_back(b);
                     t = b;
                 }
                 if (cut) interface[{b.f,b.x,b.y}] = b;
@@ -213,6 +225,7 @@ struct Graph {
             return U(declaration.size());
         };
         auto trace = tracked.begin();
+        auto next = targets.begin();
         int opcode = getc_unlocked(in);
         Fact last{};
         while (opcode) {
@@ -225,7 +238,7 @@ struct Graph {
                 U a = fresh();
                 name.push_back(a);
                 declaration.push_back(push({op,{a,0,0,0}}));
-                if (module) library.push_back({});
+                if (module && !join) library.push_back({});
                 opcode = getc_unlocked(in);
                 continue;
             }
@@ -297,6 +310,19 @@ struct Graph {
                 slot[dest] = last = z;
                 continue;
             }
+            if (join && !module && next != targets.end() && total == next->first) {
+                check(op >= SUB1 && opcode && next->second.same(z),
+                      "module conclusion differs from the selected host inference");
+                z = next->second;
+                z.flags = shared_eq;
+                ++next;
+                slot[dest] = last = z;
+                if (trace != tracked.end() && trace->first == total) {
+                    trace->second = z.id;
+                    ++trace;
+                }
+                continue;
+            }
             Fact& first = memo.first(z);
             bool same_rhs = first.rhs(z);
             if (op == DEFINE && same_rhs) {
@@ -318,7 +344,7 @@ struct Graph {
                 } else {
                     z.id = push(r);
                     z.flags = r.tag & code_mask;
-                    if (module) library.push_back(z);
+                    if (module && !join) library.push_back(z);
                     // Keep the module visible across all scratch frames.
                     if (!p->id || p->id <= dump.slots || p->id > module_end) *p = z;
                     shortcuts += bool(r.tag & direct);
@@ -337,20 +363,20 @@ struct Graph {
         check(getc_unlocked(in) == EOF && !ferror(in), "trailing proof data or read failure");
         check(last.id == size && last.same({name[source.truth],name[source.goal],0,1,0,0}),
               "input does not end at true = challenge(X,Y)");
-        if (intern) {
-            for (auto [input,id]: tracked) {
-                check(id > dump.slots && id <= size, "missing or non-derived input row");
-                original.emplace(id,input);
-            }
+        if (intern && !module) {
+            check(next == targets.end(), "missing host row");
+            follow("input");
         }
         if (module) {
-            check(library.size() == size_t(size)+1, "module audit mismatch");
+            check(join || library.size() == size_t(size)+1, "module audit mismatch");
             module_end = size;
-            for (auto [input,id]: tracked) {
-                check(id > dump.slots && id <= module_end, "missing or non-derived module row");
-                original.emplace(id,input);
-            }
-            module_steps = total;
+            if (join) {
+                check(targets.emplace(install,last).second, "repeated host cut");
+                auto tag = "cut " + std::to_string(install);
+                follow(tag);
+                original.emplace(size,tag);
+            } else follow("module");
+            module_steps += total;
             total = 0;
             shared = aliases = via_sub = shortcuts = 0;
         }
@@ -443,9 +469,10 @@ struct Output {
                 if (op != REFL) mark(r.a[1]);
             }
         });
-        for (auto [input,id]: g.tracked)
-            if (!last[id]) fprintf(stderr, "%s row %llu pruned\n",
-                                   g.intern ? "input" : "module", (unsigned long long)input);
+        for (auto& entry: g.original)
+            if (!last[entry.first]) fprintf(stderr, "%s pruned\n",entry.second.c_str());
+        for (auto& entry: g.targets)
+            check(last[entry.second.id], "replacement is outside the final dependency graph");
         bool module_goal_used = g.module_end && last[g.module_end];
         check(!g.cut || module_goal_used, "replacement is outside the final dependency graph");
         vector<Wide> module_uses(g.library.size());
@@ -475,12 +502,11 @@ struct Output {
             if (id <= g.module_end) ++module_kept;
             while (trace != g.original.end() && trace->first <= id) {
                 if (trace->first == id)
-                    fprintf(stderr, "%s row %llu becomes row %llu\n",
-                            g.intern ? "input" : "module",
-                            (unsigned long long)trace->second, (unsigned long long)count);
+                    fprintf(stderr, "%s becomes row %llu\n", trace->second.c_str(),
+                            (unsigned long long)count);
                 ++trace;
             }
-            if (id == g.module_end)
+            if (!g.join && id == g.module_end)
                 fprintf(stderr,"emitted module goal at row %llu\n",(unsigned long long)count);
             byte(op);
             kept_direct += bool(r.tag & direct);
@@ -492,7 +518,7 @@ struct Output {
             used_derived += redirected(shared_derived);
             if (op >= SUB1) {
                 for (U p: r.a) {
-                    if (id > g.module_end && p > g.dump.slots && p <= g.module_end) {
+                    if (!g.join && id > g.module_end && p > g.dump.slots && p <= g.module_end) {
                         ++module_uses[p]; ++module_refs;
                         if (g.library[p].flags >= SUB1) ++module_sub;
                     }
@@ -515,7 +541,7 @@ struct Output {
         });
         byte(0);
         check(!fflush(stdout), "proof flush failed");
-        if (g.module_end) {
+        if (g.module_end && !g.join) {
             Wide distinct = 0;
             struct Operators { Wide total=0, derived=0, applied=0; U example=0; };
             vector<Operators> profile(g.module_name.size());
@@ -572,10 +598,13 @@ struct Output {
 int main(int argc, char** argv) {
     try {
         bool layout = argc == 4 && std::string(argv[3]) == "--layout-only";
-        bool intern = argc >= 4 && std::string(argv[3]) == "--intern";
-        check(argc == 2 || argc == 3 || layout || (intern && argc <= 68) ||
+        bool join = argc >= 4 && std::string(argv[3]) == "--join";
+        bool intern = join || (argc >= 4 && std::string(argv[3]) == "--intern");
+        check(argc == 2 || argc == 3 || layout || (join && argc <= 256) || (intern && argc <= 68) ||
               (!intern && argc >= 5 && argc <= 70),
-              "usage: compose CHALLENGE.umd [cache-exponent [--layout-only | --intern [input-row ...] | module.umd module.ump [cut-row [module-row ...]]]] < in.ump > out.ump");
+              "usage: compose CHALLENGE.umd [cache-exponent [--layout-only | --intern [input-row ...] | "
+              "module.umd module.ump [cut-row [module-row ...]] | "
+              "(--join module.umd module.ump cut-row [module-row ...])+ --host [input-row ...]]] < in.ump > out.ump");
         size_t digits = 0;
         auto k = argc == 2 ? 26ul : std::stoul(argv[2], &digits);
         check((argc == 2 || !argv[2][digits]) && 4 <= k && k <= (intern ? 28 : 27),
@@ -586,26 +615,52 @@ int main(int argc, char** argv) {
         Graph g(dump);
         g.layout_only = layout;
         g.intern = intern;
+        g.join = join;
         {
             Memo memo(k,intern);
             for (auto z: dump.initial) memo.first(z) = z;
-            if (!intern && argc >= 6) {
-                g.cut = std::stoull(argv[5]);
-                check(g.cut > 0, "missing cut row");
-            }
-            for (int j = intern ? 4 : 6; j < argc; ++j) {
-                size_t end = 0;
-                Wide row = std::stoull(argv[j], &end);
-                check(row && !argv[j][end] && g.tracked.emplace(row,0).second,
-                      "invalid or repeated trace row");
-            }
-            if (!intern && argc >= 5) {
-                FILE* spec = fopen(argv[3],"rb");
-                FILE* proof = fopen(argv[4],"rb");
+            auto number = [](const std::string& arg) {
+                check(!arg.empty() && arg.find_first_not_of("0123456789") == std::string::npos,
+                      "expected a row number");
+                Wide value = std::stoull(arg);
+                check(value != 0, "rows start at one");
+                return value;
+            };
+            auto follow = [&](int& j) {
+                g.tracked.clear();
+                while (j < argc && std::strncmp(argv[j],"--",2) != 0) {
+                    check(g.tracked.emplace(number(argv[j]),0).second,"repeated trace row");
+                    ++j;
+                }
+            };
+            auto load = [&](int j) {
+                FILE* spec = fopen(argv[j],"rb");
+                FILE* proof = fopen(argv[j+1],"rb");
                 check(spec && proof,"cannot open module input");
                 Dump module(spec);
                 g.ingest(memo,module,proof,true);
                 check(!fclose(proof),"cannot close module proof");
+            };
+            if (join) {
+                int j = 3;
+                while (j < argc && !std::strcmp(argv[j],"--join")) {
+                    check(j+3 < argc,"missing joint module arguments");
+                    int start = j+1;
+                    g.install = number(argv[j+3]);
+                    j += 4;
+                    follow(j);
+                    load(start);
+                }
+                check(j < argc && !std::strcmp(argv[j],"--host"),"missing --host");
+                ++j;
+                follow(j);
+                check(j == argc,"unexpected host option");
+            } else if (intern || argc >= 5) {
+                if (!intern && argc >= 6) g.cut = number(argv[5]);
+                int j = intern ? 4 : std::min(argc,6);
+                follow(j);
+                check(j == argc,"unexpected option");
+                if (!intern) load(3);
             }
             g.ingest(memo,dump,stdin,false);
         }

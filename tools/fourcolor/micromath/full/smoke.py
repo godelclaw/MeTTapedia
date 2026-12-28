@@ -105,6 +105,18 @@ def main():
         row = tracked.stderr.split(marker)[1].splitlines()[0]
         must(sp.check_output([scanner, row], input=tracked.stdout) == row + b" reaches\n")
         result = transform(spec, saved, str(cut), body=extended)
+        joined = ("--join", spec, saved, str(cut))
+        stream = transform(*joined, "--host", body=extended)
+        j = sp.run([compiler, spec, "17", *joined, str(cut), "--host", str(cut)],
+                   input=extended, check=True, capture_output=True)
+        must(j.stdout == stream)
+        for tag in (f"cut {cut}", f"cut {cut} row {cut}", f"input row {cut}"):
+            must(j.stderr.count(f"{tag} becomes row ".encode()) == 1)
+        for args in (joined, (*joined, *joined, "--host"), (*joined, "--host", "0"),
+                     ("--join", spec, saved, str(cut+2), "--host"),
+                     ("--join", spec, saved, str(cut+8), "--host"),
+                     ("--join", "--host")):
+            transform(*args, body=extended, good=False)
         # Tracing reports provenance only. It must leave the proof identical.
         command = [compiler, spec, "17", spec, saved, str(cut), str(cut)]
         traced = sp.run(command, input=extended, capture_output=True, check=True)
@@ -126,6 +138,7 @@ def main():
         broken = d / "broken.umd"
         broken.write_bytes(bad)
         transform(broken, saved, good=False)
+        transform("--join", broken, saved, str(cut), "--host", body=extended, good=False)
         # Read all inputs before overwriting slot one in SUB1.
         # This is a dependency-graph fixture only, not a proof of a challenge.
         sample = b"MiPROOF\1" + bytes([5,2,1, 5,0,2, 5,1,3, 5,0,4,
@@ -134,6 +147,11 @@ def main():
         must(r == b"1 reaches\n3 reaches\n4 unused\n5 reaches\n")
         r = sp.check_output([scanner, "--cut", "5", "1", "3", "5"], input=sample)
         must(r == b"1 unused\n3 unused\n5 reaches\n")
+        r = sp.check_output([scanner, "--show", "1", "3", "4", "5"], input=sample)
+        must(r.startswith(b"1 uses\n3 uses\n4 uses\n5 uses 1 3\n"))
+        both = sample[:-1] + bytes([6,1,2,3,1,1, 0])
+        r = sp.check_output([scanner, "--cut", "5", "--cut", "6", "1", "5", "6"], input=both)
+        must(r == b"1 unused\n5 unused\n6 reaches\n")
         for bad_row in ("0", "1", "6", "5x"):
             r = sp.run([scanner, "--cut", bad_row, "1"], input=sample, capture_output=True)
             must(r.returncode == 1)
