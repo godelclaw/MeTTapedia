@@ -205,6 +205,7 @@ ADDITIONS = {
     "DisjunctionCostAudit.lean": 44,
     "ThresholdCostAudit.lean": 50,
     "NestedCostAudit.lean": 38,
+    "CommonPhaseAudit.lean": 66,
 }
 
 
