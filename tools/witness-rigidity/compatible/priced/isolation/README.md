@@ -1,4 +1,89 @@
-# Which input representations preserve a reread bound?
+# Selection of an isolating filter with restricted rereading
+
+Given a satisfiable Boolean formula on $N$ assignment bits, return any index in a fixed list of filters such that exactly one satisfying assignment belongs to the chosen filter. A filter may be an arbitrary subset of the Boolean cube, with no bound on description size. The list, the deterministic branching program and its terminal labels may be designed jointly. The same list must work for all satisfiable inputs at the specified dimensions.
+
+## Theorem
+
+There is an absolute integer $D>0$ with the following property. For every fixed natural number $d$ and all sufficiently large even $v$, put $t=\lceil\log_2(100v)\rceil$. For every witness dimension
+
+$$
+(8d+3)t \le N \le t^2
+$$
+
+there is a capacity for ordinary Boolean formulas with physical bit length $B\le6000vt^6$. For **every** fixed list of at most $B^d$ filters, every selector with at most $\lfloor v/10000\rfloor$ rereads on satisfiable inputs needs at least
+
+$$
+2^{\lfloor v/D\rfloor}
+$$
+
+states. The same $N=t^2$ works eventually for each polynomial bound on the list length. The smaller endpoint allows logarithmically many assignment bits if the exponent is fixed in advance.
+
+Here $v$ counts varying bits in a hard family. In particular this is an exponential bound in $v$, with a polylogarithmic loss when expressed in terms of physical input length. Neither the exponent nor the reread allowance is claimed to be a constant fraction of $B$. The bound allows skipping, adaptive query order, cycles, merged histories, arbitrary preprocessing of the list and free relabeling of terminal states. Malformed and unsatisfiable inputs impose no obligations. A list without coverage cannot have such a selector.
+
+### Input representation
+
+Use prefix notation for formulas built from variables, Boolean constants, NOT, AND and OR. A symbol consists of a header naming a variable or one of four operations, followed by one data bit. Only a constant uses the data bit. Every other data bit and all trailing padding are zero. Any fixed injective header code into $k+1$ bits works, where $k=\lceil\log_2 N\rceil$. All $N$ assignment coordinates count, including unused variables. The program can query individual bits at arbitrary positions.
+
+Let $u=1+3t4^k$ and $r=1+100(u+1)$. The allocated number of symbols is
+
+$$
+(1+3N)+((1+v(r+1))+(1+v(r+4))+1)+1.
+$$
+
+Multiply by $k+2$ for the physical length. The bound counts repeated subtrees. There is no parity operation in the syntax. Balanced parity has two copies of each child and at most $3\cdot4^k-2$ symbols.
+
+### Why the index carries a decision bit
+
+Use an [independent-set host](../circuits/splice/README.md) on $v$ vertices. Give each edge a distinct $t$-bit label and write $T_i$ for the labels incident to vertex $i$. Orienting by the bipartition makes both endpoints use the same label. There are at most 100 labels in any row.
+
+The list $F$ is now fixed. Put $q=2^t$. The length estimate gives $B\le 2^{8t}$ for $t\ge13$, so $|F|q(q-1)<2^N$. By [simultaneous coverage](#simultaneous-affine-coverage-after-a-deletion), choose an affine map $g$ and a point $w$ such that every filter containing $w$ sees every label on points other than $w$.
+
+For a source input $x$ construct a formula in $y$ with truth condition
+
+$$
+[y=w]\ \lor\
+\left(\left(\bigvee_i[g(y)\in T_i]\right)
+\land\bigwedge_i\left(x_i\lor\neg[g(y)\in T_i]\right)\right).
+$$
+
+The first disjunction inside the parentheses rules out unused labels. Each $x_i$ occurs just once, as a constant data bit. Everything else is fixed as $x$ varies. Every formula has witness $w$.
+
+* On an independent input the only witness is $w$. Every successful index contains it.
+* On an input containing an edge, every filter containing $w$ has a second witness with that edge's label. Every successful index excludes $w$.
+
+Relabel the selector terminals by membership of $w$ in the returned filter. The [machine transfer](#transfer-to-machines-with-shared-states) produces a graph decision program on the same states with no increase in rereads. The graph lower bound applies.
+
+### What the argument measures
+
+The unrestricted graph decision can be computed by a linear-size circuit. The lower bound measures access to the encoded instance. It gives no separation for unrestricted circuits or P versus NP. It also depends on fixing the list before choosing $g,w$. One cannot apply it directly to filters observing subsequently introduced gate variables.
+
+[Dell, Kabanets, van Melkebeek and Watanabe](https://pages.cs.wisc.edu/~dieter/Papers/isolation-full.pdf) study circuit transformations for witness isolation, including randomized nonuniform procedures with high success probability. [Ben Daniel](https://arxiv.org/abs/2610.11432) studies randomized transformations allowed to choose explicit affine filters from the input description under an affine solution-set promise. The present theorem is unconditional in a deterministic restricted-access model. It permits arbitrary fixed filters, asks for an index and uses ordinary satisfiable formulas. No priority claim is needed for the elementary projection or the isolation argument.
+
+### Proof map and verification
+
+All sources below are in [WitnessRigidity](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity).
+
+| Mathematical obligation | Lean source |
+| --- | --- |
+| Exact-one success, characterization of all-answer decoders with a common witness | [IsolationAnchor](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/IsolationAnchor.lean) |
+| Label each edge and keep each vertex row sparse | [IsolationTable](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/IsolationTable.lean) |
+| Theorem for any representation admitting these encodings | [IsolationTransfer](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/IsolationTransfer.lean) |
+| Bit addressing, padding, prefix uniqueness and occurrence accounting | [ProbeRows](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ProbeRows.lean), [PrefixFormula](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrefixFormula.lean), [PrefixScheme](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrefixScheme.lean) |
+| Balanced parity, equality, membership, one-use guards | [PrefixParity](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrefixParity.lean), [PrefixTests](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrefixTests.lean), [PrefixGuards](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrefixGuards.lean) |
+| Finite theorem for all sufficiently large even source sizes | [PrefixSelection](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrefixSelection.lean) |
+| Explicit physical length, polynomial lists and both arity choices | [PrefixScale](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrefixScale.lean), [PrefixPolynomial](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrefixPolynomial.lean) |
+
+From the Lean project run
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.PrefixPolynomial
+lake env python3 -B ../../tools/witness-rigidity/replay.py PrefixSelectionAudit PrefixPolynomialAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/formulas.py
+~~~
+
+The independent control uses two disjoint edges, one label bit and three assignment bits. For each of 16 affine maps, eight common witnesses and 16 source inputs it serializes and parses the formula and checks the truth table by a direct edge test. It checks all four physical address changes, then all 256 individual filters. Of 32,768 columns across maps and common witnesses, 28,144 meet the coverage condition and 4,624 yield a collision between opposite decisions. There are 189,952 successful outputs. This small control tests the reduction and its failure mode. Its graph is not used for an asymptotic lower bound.
+
+## Which input representations preserve a reread bound?
 
 A machine probes physical addresses. Some contain constants. Others contain a source bit or its negation. A change of representation may create several addresses for the same source bit. Count a reread whenever an address occurs again on the same run.
 
