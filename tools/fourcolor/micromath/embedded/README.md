@@ -5106,3 +5106,22 @@ The median of five checks with the migrated lowerer was 3.93 ms.
 [Lean](../../../../lean/fourcolor-classical/compositional/README.md#overlapping-covers)
 proves that one can trim arbitrary covers, then handles the signed
 weights, the induction and the colouring.
+
+### Capacity at a heptagon
+
+Run `python3 -B wing_allocation.py MICROMATH CURRICULUM DK OUTPUT`.
+The [three linked laws](wing_allocation.py) use a cyclic word of
+seven bits, with 1 marking pentagons. The three unused input bits
+are free. Five or more marks without four consecutive marks leave
+exactly two gaps, at cyclic distance three. At most two positions
+are middles of 01010. If two exist, exactly three positions are
+marked. Checking only the inner 101 would allow three middles in
+1010101. This is the false-target control.
+
+Both operands of each law were checked on all 1,024 inputs.
+The two lowerings produced identical proofs with 68,462
+instructions, 648,236 bytes or 463,705 Zstandard bytes. Both
+checkers accepted the stream. Median time over five checks with
+the migrated lowerer was 4.01 ms. [Lean](../../../../lean/fourcolor-classical/compositional/README.md#opposite-wings)
+proves that actual requests have this five-place pattern and
+uses the resulting capacity in Hall's theorem.

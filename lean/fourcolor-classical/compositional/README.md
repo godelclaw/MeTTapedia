@@ -281,6 +281,8 @@ now supplies the inputs to the matching problem.
   vertices. Either centre may instead be four exceptions.
 * [Overlapping covers](#overlapping-covers) allow many centres
   and exceptional sets, each contributing a fraction of a unit.
+* [Opposite wings](#opposite-wings) move one boundary point to
+  limit how many crowded heptagons can use the same neighbour.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -11482,6 +11484,67 @@ bounds for any chosen layer count. With no extra layers there
 are 136 vertices. These example checks run outside Lean.
 [Micromath](../../../tools/fourcolor/micromath/embedded/README.md#trimming-repeated-rows)
 checks a finite version of the trimming step.
+
+### Opposite wings
+
+Work in the spherical dual of the [residual problem](../MettapediaFourColor/LocalGeometric.lean).
+Call a degree-seven vertex crowded if at least five neighbours
+have degree five. If no improvement is possible, two crowded
+vertices cannot touch. Moreover, **each crowded vertex with no
+neighbour of degree eight or more can be assigned a distinct
+adjacent degree-seven vertex that is less crowded**.
+
+#### Moving one boundary point
+
+Take adjacent degree-seven vertices a and b. Let the third
+vertices x and y of the faces at ab have degree five. Suppose
+there is one more degree-five vertex across ax from b, and
+another across by from a. These are the
+[opposite wings](../MettapediaFourColor/StraightPoleOppositeWings.lean).
+The other neighbours can have arbitrary degrees.
+
+Hide a and four consecutive neighbours, namely the first wing,
+x, b and y, leaving three neighbours visible. The second wing
+is still on the boundary. It has lost two neighbours, so there
+are only three to avoid when it comes back. Slide the boundary
+across this vertex to its third remaining neighbour. Use
+exchanges in the new exterior, put the vertex back with a
+colour avoiding all three, and fill the wheel. The
+[moving corner lemma](../MettapediaFourColor/StraightPoleMovingCorner.lean)
+keeps one complete field throughout. The computer-only part
+of this repair checks two ten-place layouts by
+[five rounds of finite propagation](../MettapediaFourColor/LocalPortTernaryThrough.lean)
+in the Lean kernel.
+
+#### The counting argument
+
+The earlier four-consecutive rule excludes any run of four
+pentagons. So a crowded rim has exactly two gaps. Both cyclic
+distances between the gaps are at least three. In particular
+each gap has two pentagons on either side. A gap of degree six
+would give one of the two words 555655 or 556555 after the
+other gap is removed. Both are excluded by a separate
+[finite wheel check](../MettapediaFourColor/StraightPoleCrowdedGaps.lean).
+Thus both gaps have degree at least seven. If two crowded
+vertices touched, the flanking pentagons would give opposite
+wings.
+
+Now consider a degree-seven vertex receiving a request from a
+crowded neighbour. On the receiving rim mark pentagons by 1
+and gaps by 0. The requester is the middle of 01010. The two
+immediate neighbours are the shared pentagons, and either
+outer position being a pentagon would give opposite wings.
+There are at most two such middles on a seven-cycle. Starting
+at one, only the positions two steps away can be others, and
+they cannot both be middles.
+
+Consequently any collection of s crowded vertices without a
+larger neighbour makes 2s requests to at least s recipients.
+[Hall's theorem](../MettapediaFourColor/StraightPoleCrowdedAllocation.lean)
+gives the assignment. Its failure gives a
+[proper colouring and strict gain](../MettapediaFourColor/StraightPoleAllocationGain.lean).
+The [remaining implication](../MettapediaFourColor/StraightPoleAllocatedRemaining.lean)
+still includes maps admitting this assignment.
 
 ### When can all the useful choices coexist?
 

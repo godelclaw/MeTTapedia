@@ -264,6 +264,10 @@ separately on each maximal piece.
 [Rational weights](compositional/README.md#overlapping-covers)
 also work. For example, four neighbourhoods covering every large
 vertex twice suffice, even when no two would cover them once.
+The [opposite wings repair](compositional/README.md#opposite-wings)
+forces a simultaneous matching of crowded degree-seven vertices
+with no larger neighbour to less crowded degree-seven neighbours
+in a failed instance.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared
