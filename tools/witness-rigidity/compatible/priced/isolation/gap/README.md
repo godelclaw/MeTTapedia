@@ -110,3 +110,45 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/gap/hosts.py
 ~~~
 
 The independent check tests 160 parameter choices, verifies the arithmetic with exact fractions, and checks 172,032 combinations of bipartite graphs and partial histories. The same accounting would allow the term for repeated probes in the direct test to reach $1920n$ at the larger reread allowance. This pinpoints a loss of the estimate. It does not imply a matching upper bound on the model.
+
+## Isolation with all coordinates visible
+
+### Two sides of a promise
+
+Let $P$ be the inputs requiring acceptance and $U$ the inputs on which acceptance is permitted. The first is a subset of the second. A decoder of arbitrary valid answers exists exactly when no answer occurs both on $P$ and outside $U$. On $U\setminus P$ answers to the very same instance can decode to different decisions.
+
+[GapPromise](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/GapPromise.lean) transfers this condition through a bit projection on the same state set. Only $P$ must reach a valid answer within budget. Outside $U$ every terminating run must be correct. The intermediate inputs impose no obligations. The proof uses the [exact cost identity](../README.md) including the treatment of fixed-probe cycles.
+
+### One point in many partitions
+
+For each input $x$ let $f_x:Y\to Z_x$ be a partition given by its class labels. Fix an injective code $e:Y\to V$. A designated point $d$ determines the models on input $x$ as the encodings of all points in its class. On $P$, assume $f_x$ is injective. For a fixed column $F_j\subseteq V$, call $d$ exposed on $x$ if $e(d)$ is the only point of the encoded class in $F_j$.
+
+A nonempty $P$ forces every column containing $e(d)$ to decode as acceptance. Consequently a decoder exists precisely when $d$ is never exposed outside $U$. In any one column and partition, at most one point of each class can be exposed. A sufficient condition for some designated point to work against the whole list is therefore
+
+$$
+\sum_{x\notin U} K\, |Z_x| < |Y|.
+$$
+
+This argument in [GapFiber](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/GapFiber.lean) allows $e$ to reveal the entire source point together with arbitrarily many deterministic features. The code and the columns must precede the choice of $d$.
+
+### Applying the criterion
+
+Put an independent label from an alphabet of size $q$ on each directed edge of the graph. One input bit corresponds to each of the $n$ vertices. A vertex whose bit is zero requires the labels on **all** its incident edges to match the designated labeling. The other vertices impose no conditions. Thus an arc is free exactly when both endpoints are selected. With $m$ arcs and $s$ conflicts the partition has $q^{m-s}$ classes of size $q^s$. Independent sets force the unique designated labeling.
+
+Use the gap theorem with $U$ defined by $s\le g$. The sufficient condition now follows from
+
+$$
+2^n K < q^{g+1}.
+$$
+
+With $q=2^{2E}$ and $g=\lfloor n/E\rfloor$ this holds even for $K=2^n$. The alphabet is constant in $n$ and extremely large. Fix the list and the encoding. There is a designated labeling such that every machine returning any isolating index on each input with the stated reread bound requires at least $2^{\lfloor n/D\rfloor}$ states. The machine may be specialized to that labeling. [GapLock](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/GapLock.lean) proves the partition count and [GapSelection](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/GapSelection.lean) proves the state bound for a separately addressed representation.
+
+This argument deliberately leaves a gap. It is consistent with the [nearby CNF obstruction](../cnf/README.md), where a close opposite pair can share a successful index. Here a small number of violated constraints leaves the answer unconstrained.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.GapSelection
+lake env python3 -B ../../tools/witness-rigidity/replay.py GapSelectionAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/gap/fibers.py
+~~~
+
+The control checks 15,360 finite decoder instances and 32,768 combinations of graph input and designated labeling. On a three-vertex path, a fixed list of five filters covers every row. Of 4,096 possible designated labelings, 3,969 allow the decoder. A family of 64 filters targeting one pair of directed edge labels prevents decoding for every choice on the same graph.

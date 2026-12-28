@@ -23,6 +23,7 @@ ADDITIONS = {
     "IsolationPerturbAudit.lean": 22,
     "GapPricesAudit.lean": 28,
     "GapHostsAudit.lean": 26,
+    "GapSelectionAudit.lean": 20,
 }
 
 
