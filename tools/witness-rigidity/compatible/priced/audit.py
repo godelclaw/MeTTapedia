@@ -211,6 +211,8 @@ ADDITIONS = {
     "CoincidentAudit.lean": 55,
     "ExtensionQueriesAudit.lean": 57,
     "ReadPartitionAudit.lean": 16,
+    "ProjectionAdviceAudit.lean": 51,
+    "AdviceDiagonalAudit.lean": 10,
 }
 
 
