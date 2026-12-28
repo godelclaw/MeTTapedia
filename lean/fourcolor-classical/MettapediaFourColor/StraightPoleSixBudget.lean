@@ -22,8 +22,8 @@ variable {a b z t : W}
 
 
 include geo in
-theorem six_budget (cov : Covered G) (free : NoTriangle G) :
-    6 * (holes G).card ≤ ∑ v ∈ LargeFaces G, allowance G v := by
+theorem six_payments (cov : Covered G) (free : NoTriangle G) :
+    6 * (holes G).card ≤ ∑ v ∈ LargeFaces G, (∑ y ∈ G.neighborFinset v, tokenAt G v y) := by
   classical
   have separate : (holes G : Set W).PairwiseDisjoint (fun x => G.neighborFinset x) := by
     intro p hp q hq ne
@@ -43,8 +43,13 @@ theorem six_budget (cov : Covered G) (free : NoTriangle G) :
   have eq : Finset.univ.filter (G.Adj v) = G.neighborFinset v := by
     ext x
     simp
-  rw [eq]
-  exact token_upper geo cov free (Finset.mem_filter.mp m).2
+  exact le_of_eq (congrArg (fun s : Finset W => ∑ y ∈ s, tokenAt G v y) eq)
+
+include geo in
+theorem six_budget (cov : Covered G) (free : NoTriangle G) :
+    6 * (holes G).card ≤ ∑ v ∈ LargeFaces G, allowance G v :=
+  (six_payments geo cov free).trans (Finset.sum_le_sum fun _ m =>
+    token_upper geo cov free (Finset.mem_filter.mp m).2)
 
 end
 end FourColor.Augment.Local.Straight.Surround

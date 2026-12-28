@@ -159,6 +159,12 @@ allows every arrangement of up to three degree-seven vertices
 on a simple spherical triangulation of maximum degree seven.
 Each maximal piece can use this theorem independently. The
 contact inequality for failed wheel repairs has no degree limit.
+[Count a rim once](compositional/README.md#count-a-rim-once)
+gives an exposed hexagon repair and a weighted test for capped
+cores. It needs no upper degree bound on the exposed vertex.
+[Two pentagon neighbours](compositional/README.md#two-pentagon-neighbours)
+derives a necessary degree inequality for the general residual
+problem by counting the two flanks of each rim vertex.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared

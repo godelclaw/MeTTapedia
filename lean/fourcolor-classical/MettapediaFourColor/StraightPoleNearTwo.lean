@@ -24,10 +24,12 @@ variable {c d u : W}
 
 
 include geo in
-theorem near_two (cov : Covered G) (dz : G.degree z = 6) (za : G.Adj z a)
-    (ha : 7 ≤ G.degree a) : (nearBare G z).card ≤ 2 := by
+theorem near_hexagon (cov : Covered G) (dz : G.degree z = 6) (za : G.Adj z a)
+    (ha : 7 ≤ G.degree a) :
+    (nearBare G z).card ≤ 2 ∧
+    (∀ b, G.Adj z b → 7 ≤ G.degree b → a ≠ b → (nearBare G z).card ≤ 1) := by
   by_cases few : (nearBare G z).card ≤ 1
-  · omega
+  · exact ⟨by omega,fun _ _ _ _ => few⟩
   obtain ⟨p,q,m,n,ne⟩ := Finset.one_lt_card_iff.mp (lt_of_not_ge few)
   let e : G.Dart := ⟨(z,a),za⟩
   let N := @WheelNeighborhood.next 6 (by decide)
@@ -58,7 +60,25 @@ theorem near_two (cov : Covered G) (dz : G.degree z = 6) (za : G.Adj z a)
     obtain ⟨k,rfl,uk,ck⟩ := site h
     rcases rule i j k ui uj uk (fun t => ne (congrArg v t)) ci cj ck
         (sep m n) (sep m h) (sep n h) with rfl|rfl <;> simp
-  exact (Finset.card_le_card sub).trans (by simp [ne])
+  refine ⟨(Finset.card_le_card sub).trans (by simp [ne]),?_⟩
+  intro b zb hb ab
+  obtain ⟨k,rfl⟩ := WheelNeighborhood.covers R e geo.cyclic (n := 6) dz zb
+  have far {l} (mem : v l ∈ nearBare G z) : l ≠ k ∧ ¬C k l := by
+    have d := (near_iff.mp mem).1
+    refine ⟨?_,fun u => d.2 ⟨_,((cyc k l).mpr u).symm,hb⟩⟩
+    rintro rfl
+    exact (by decide : ¬7 ≤ (5 : ℕ)) (hb.trans_eq d.1)
+  have impossible : ∀ i j k : Fin 6, i ≠ 0 → j ≠ 0 → k ≠ 0 → i ≠ j →
+      ¬C 0 i → ¬C 0 j → ¬C i j → i ≠ k ∧ ¬C k i → j ≠ k ∧ ¬C k j → False := by
+    unfold C N
+    decide +kernel
+  exact (impossible i j k ui uj (by rintro rfl; exact ab rfl)
+    (fun t => ne (congrArg v t)) ci cj (sep m n) (far m) (far n)).elim
+
+include geo in
+theorem near_two (cov : Covered G) (dz : G.degree z = 6) (za : G.Adj z a)
+    (ha : 7 ≤ G.degree a) : (nearBare G z).card ≤ 2 :=
+  (near_hexagon geo cov dz za ha).1
 
 end
 end FourColor.Augment.Local.Straight.Surround

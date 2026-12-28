@@ -28,7 +28,7 @@ def JointAt (G : SimpleGraph W) [G.LocallyFinite] (z : W) :=
 
 def slot (G : SimpleGraph W) [G.LocallyFinite] (z : W) : ℕ :=
   if G.degree z = 5 then (if JointAt G z then 5 else 10)
-  else if G.degree z = 6 then 4 else 0
+  else if G.degree z = 6 then (if JointAt G z then 1 else 4) else 0
 
 def pays (G : SimpleGraph W) [G.LocallyFinite] (z a : W) : ℕ :=
   if G.Adj a z then slot G z else 0
@@ -42,17 +42,20 @@ theorem pays_one (za : G.Adj z a) (ha : 7 ≤ G.degree a) :
     (show a ∈ LargeFaces G from Finset.mem_filter.mpr ⟨Finset.mem_univ _,ha⟩)
   simpa [pays,za.symm] using h
 
+theorem pays_joint (joint : JointAt G z) :
+    2 * slot G z ≤ ∑ v ∈ LargeFaces G, pays G z v := by
+  obtain ⟨a,b,ab,za,ha,zb,hb⟩ := joint
+  have sub : ({a,b} : Finset W) ⊆ LargeFaces G := by
+    intro i m
+    simp only [Finset.mem_insert,Finset.mem_singleton] at m
+    rcases m with rfl|rfl <;> simp [LargeFaces,ha,hb]
+  refine le_trans ?_ (Finset.sum_le_sum_of_subset sub)
+  simp [ab,pays,za.symm,zb.symm,two_mul]
+
 theorem pays_five (d : G.degree z = 5) (t : Touch G z) :
     10 ≤ ∑ v ∈ LargeFaces G, pays G z v := by
   by_cases joint : JointAt G z
-  · have eq : slot G z = 5 := by simp [slot,d,joint]
-    obtain ⟨a,b,ab,za,ha,zb,hb⟩ := joint
-    have sub : ({a,b} : Finset W) ⊆ LargeFaces G := by
-      intro i m
-      simp only [Finset.mem_insert,Finset.mem_singleton] at m
-      rcases m with rfl|rfl <;> simp [LargeFaces,ha,hb]
-    refine le_trans ?_ (Finset.sum_le_sum_of_subset sub)
-    simp [ab,pays,za.symm,zb.symm,eq]
+  · exact le_trans (by simp [slot,d,joint]) (pays_joint joint)
   obtain ⟨a,za,ha⟩ := t
   exact le_trans (by simp [slot,d,joint]) (pays_one za ha)
 
@@ -69,9 +72,16 @@ theorem meets_required (cov : Covered G) (z : W) :
   obtain ⟨bp,zp⟩ := near_iff.mp h
   have dz := bare_hex geo cov bp.1 bp.2 zp.symm
   obtain ⟨a,za,ha⟩ := sees cov bp.1 bp.2 zp.symm
+  by_cases joint : JointAt G z
+  · refine le_trans ?_ (pays_joint joint)
+    have one : (nearBare G z).card ≤ 1 := by
+      obtain ⟨x,y,n,zx,hx,zy,hy⟩ := joint
+      exact (near_hexagon geo cov dz zx hx).2 y zy hy n
+    simp [slot,dz,joint]
+    omega
   refine le_trans ?_ (pays_one za ha.1)
   have := near_two geo cov dz za ha.1
-  simp [slot,dz]
+  simp [slot,dz,joint]
   omega
 
 end

@@ -4574,3 +4574,48 @@ or 125,359 bytes with Zstandard. Both checkers accepted the
 result. The second median over five checks was 1.85 ms.
 [Lean](../../../../lean/fourcolor-classical/compositional/README.md#three-sevens-anywhere)
 supplies the graph interpretation, induction and colouring.
+
+### Rim payment
+
+Run `python3 -B rim_payment.py MICROMATH CURRICULUM DK OUTPUT`.
+The [local inequality](rim_payment.py) uses pentagon flags p,q,r
+and payments x,y in {0,1,2}, encoded by sums of two bits.
+The premises are p+r ≤ 1, qy = 0 and x+y ≤ 2. Let C(p,q,x)
+be 2−q if p is set, zero if only q is set, and x otherwise.
+
+    3q + y + C(p,q,x) ≤ 2 + C(q,r,y)
+
+Two consecutive applications share the middle credit literally.
+The program reads back the two hypotheses and failure tests
+for every one of the 1,024 assignments. Removing p+r ≤ 1 gives
+a false target. Both streams reject it. A broken projection
+also fails. Both checkers accepted both streams on the same
+challenge `23c2fd2d29f6b3d2b16af6afa626dfc359ea2926a5feb168163bd298445b0b6b`.
+
+| Derivation | Instructions | Bytes | Zstandard | Median of five checks |
+|---|---:|---:|---:|---:|
+| Separate | 44,008 | 416,719 | 187,335 | 2.93 ms |
+| One proof and a checked shift | 22,181 | 209,602 | 148,109 | 1.89 ms |
+
+Both runs agreed on the streams. Times are from the second run.
+[Lean](../../../../lean/fourcolor-classical/compositional/README.md#count-a-rim-once)
+supplies the graphs, sums around arbitrary rims and the Euler
+argument. The comparison measures this local inequality alone.
+
+### Two rim estimates
+
+Run `python3 -B rim_loss.py MICROMATH CURRICULUM DK OUTPUT`.
+The [first estimate](rim_loss.py) places a large neighbour at
+zero and another in positions one to five on a six-cycle.
+Nonconsecutive requests avoiding both positions and their
+neighbours have size at most one. Omitting the second large
+neighbour fails the control. The second estimate checks the
+[three-position inequality](../../../../lean/fourcolor-classical/compositional/README.md#two-pentagon-neighbours)
+given the forced sharing when both flanks are pentagons.
+
+Readback checks each premise and failure bit on all 1,024
+input assignments. Dedukti checked the join. Both runs produced
+the same stream of 26,584 instructions and 251,007 bytes,
+170,297 bytes with Zstandard. Both checkers accepted it.
+The second run took a median 2.15 ms over five checks.
+Lean supplies the geometric repair and cyclic summation.

@@ -91,6 +91,10 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.ShortBoundaryMass
+import MettapediaFourColor.StraightPoleMassGain
+import MettapediaFourColor.ShortBoundaryDeficit
+import MettapediaFourColor.StraightPoleExposedGain
 import MettapediaFourColor.ShortBoundaryThreePieces
 import MettapediaFourColor.StraightPoleSlotGain
 import MettapediaFourColor.ShortBoundaryLoop
@@ -5150,6 +5154,199 @@ run_cmd do
     if seen.contains n then
       throwError m!"Unexpected earlier geometry restriction {n}"
   logInfo m!"three_colourable verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Joint payment and exposed hexagons"
+    [``Straight.Surround.six_payments,
+     ``Straight.Surround.six_budget,
+     ``Port.Wheel.Parallel.Ternary.exposed_sound,
+     ``Port.Wheel.Parallel.Ternary.exposed_repair,
+     ``Port.Wheel.Parallel.Ternary.flanked_span,
+     ``Port.Wheel.Parallel.Ternary.flanked_test,
+     ``Port.Wheel.Parallel.Ternary.flanked_repair,
+     ``Straight.Surround.orient_gap,
+     ``Straight.Surround.flanked_route,
+     ``Straight.Sphere.arc_disks,
+     ``Straight.Sphere.arc_fields,
+     ``Straight.Sphere.flanked_tait,
+     ``Straight.Surround.triple_payment,
+     ``Straight.Surround.rim_payment,
+     ``Straight.Surround.paid_profile,
+     ``Straight.Surround.rate_bound,
+     ``Straight.Surround.paid_at,
+     ``Straight.Surround.paid_total,
+     ``Straight.Surround.deficit_bound,
+     ``Straight.Surround.eight_middle,
+     ``Straight.Sphere.deficit_needed,
+     ``Straight.Sphere.deficit_colour,
+     ``Straight.Surround.charge_map,
+     ``Straight.Surround.deficit_map,
+     ``FourColor.ShortBoundary.deficit_original,
+     ``FourColor.ShortBoundary.eight_middle_original,
+     ``FourColor.ShortBoundary.big_jump_original,
+     ``Straight.Sphere.deficit_gain,
+     ``Straight.Sphere.eight_middle_gain,
+     ``Straight.Sphere.exposed_iff,
+     ``Straight.Sphere.onePair_of_exposed]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied, ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.budget_tait, ``FourColor.ShortBoundary.forest_original,
+     ``Straight.Sphere.narrow_colour, ``FourColor.ShortBoundary.narrow_original,
+     ``Straight.Sphere.six_profiles,  ``FourColor.ShortBoundary.short_original,
+     ``Straight.Sphere.five_apart_gain, ``Straight.Sphere.five_apart_colour,
+     ``FourColor.ShortBoundary.five_apart_original,
+     ``Straight.Sphere.forest_eights]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``FourColor.ShortBoundary.eight_middle_original]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Surround.paid_total,
+      ``Straight.Surround.rim_payment,
+      ``Straight.Surround.triple_payment,
+      ``Straight.Surround.low_profile,
+      ``Straight.Surround.gap_lone,
+      ``Straight.Surround.flanked_route,
+      ``Port.Wheel.Parallel.Ternary.flanked_test,
+      ``Port.Wheel.Parallel.Ternary.exposed_sound,
+      ``Straight.Sphere.arc_disks,
+      ``Straight.Sphere.deficit_colour,
+      ``Straight.Sphere.flanked_tait,
+      ``Straight.Surround.arc_beyond,
+      ``Straight.Surround.six_payments,
+      ``FourColor.ShortBoundary.six,
+      ``FourColor.ShortBoundary.original_colourable] do
+    unless seen.contains n do
+      throwError m!"Missing exposed gap construction {n}"
+  logInfo m!"eight_middle_original verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.eight_middle_gain]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.deficit_needed,
+      ``Straight.Sphere.arc_fields,
+      ``Straight.Sphere.flanked_tait,
+      ``Straight.Sphere.sparse,
+      ``Straight.Surround.paid_total] do
+    unless seen.contains n do
+      throwError m!"Missing exposed gap construction {n}"
+  logInfo m!"eight_middle_gain verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Two flanks and a shared hexagon"
+    [``Straight.Surround.near_hexagon,
+     ``Straight.Surround.near_two,
+     ``Straight.Surround.slot_le,
+     ``Straight.Surround.pays_one,
+     ``Straight.Surround.pays_joint,
+     ``Straight.Surround.pays_five,
+     ``Straight.Surround.meets_required,
+     ``Port.Wheel.Parallel.Ternary.shortArc_span,
+     ``Port.Wheel.Parallel.Ternary.shortArc_test,
+     ``Port.Wheel.Parallel.Ternary.shortArc_repair,
+     ``Straight.Surround.short_arc_route,
+     ``Straight.Surround.loss_window,
+     ``Straight.Surround.loss_rim,
+     ``Straight.Sphere.protected_rims,
+     ``Straight.Sphere.mass_needed,
+     ``Straight.Sphere.mass_colour,
+     ``Straight.Surround.room_lt,
+     ``Straight.Surround.three_room,
+     ``Straight.Surround.room_map,
+     ``Straight.Sphere.mass_gain,
+     ``Straight.Sphere.three_gain,
+     ``Straight.Sphere.mass_iff,
+     ``Straight.Sphere.onePair_of_mass,
+     ``FourColor.ShortBoundary.mass_original,
+     ``FourColor.ShortBoundary.uncrowded_three]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied, ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.budget_tait, ``FourColor.ShortBoundary.forest_original,
+     ``Straight.Sphere.narrow_colour, ``FourColor.ShortBoundary.narrow_original,
+     ``Straight.Sphere.six_profiles,  ``FourColor.ShortBoundary.short_original,
+     ``Straight.Sphere.five_apart_gain, ``Straight.Sphere.five_apart_colour,
+     ``FourColor.ShortBoundary.five_apart_original,
+     ``Straight.Sphere.three_tait, ``FourColor.ShortBoundary.three_colourable]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``FourColor.ShortBoundary.uncrowded_three]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.mass_needed,
+      ``Straight.Sphere.protected_rims,
+      ``Straight.Surround.short_arc_route,
+      ``Straight.Surround.flanked_route,
+      ``Straight.Surround.loss_window,
+      ``Straight.Surround.loss_rim,
+      ``Straight.Surround.near_hexagon,
+      ``Straight.Surround.pays_joint,
+      ``Straight.Surround.loss_budget,
+      ``Straight.Surround.three_room,
+      ``FourColor.ShortBoundary.six,
+      ``FourColor.ShortBoundary.original_colourable] do
+    unless seen.contains n do
+      throwError m!"Missing joint loss construction {n}"
+  logInfo m!"uncrowded_three verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.three_gain]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.mass_needed,
+      ``Straight.Sphere.protected_rims,
+      ``Straight.Sphere.arc_fields,
+      ``Straight.Surround.short_arc_route,
+      ``Straight.Surround.flanked_route,
+      ``Straight.Surround.loss_rim,
+      ``Straight.Surround.three_room] do
+    unless seen.contains n do
+      throwError m!"Missing joint loss construction {n}"
+  logInfo m!"three_gain verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

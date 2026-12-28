@@ -215,6 +215,12 @@ now supplies the inputs to the matching problem.
 * [Three sevens anywhere](#three-sevens-anywhere)
   allows triangles among the large vertices and proves the full
   dart induction for that degree domain.
+* [Count a rim once](#count-a-rim-once)
+  keeps one neighbour of arbitrary degree in the exterior and
+  combines two charges on a single rim.
+* [Two pentagon neighbours](#two-pentagon-neighbours)
+  counts unused units on every large rim and forces at least
+  four large vertices if the supplied repairs fail.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -9252,7 +9258,8 @@ following amounts at its successive neighbours.
 | --- | ---: | ---: |
 | Pentagon touching only this large vertex | 10 | 0 |
 | Pentagon touching two or more large vertices | 5 | 5 |
-| Hexagon | 4 | 6 |
+| Hexagon touching only this large vertex | 4 | 6 |
+| Hexagon touching two or more large vertices | 1 | 9 |
 | Large vertex | 0 | 10 |
 
 Each pentagon touching H receives at least ten. Each bare
@@ -9261,7 +9268,8 @@ It takes two units at each of these. In the link of such a
 hexagon, start at a large vertex. Only positions two, three
 and four can be bare, and consecutive ones cannot both be
 bare. Thus [at most two requests](../MettapediaFourColor/StraightPoleNearTwo.lean)
-use the hexagon, which receives at least four.
+use the hexagon. With two or more large neighbours, at most
+one request is possible and two units suffice.
 
 Let L be the total number of unused units. Euler gives
 
@@ -9272,7 +9280,7 @@ A large vertex touching another [leaves at least twenty unused](../MettapediaFou
 The other large vertex costs ten and their two common neighbours
 cost at least five each. Equality requires a unique large
 neighbour. An isolated seven cannot touch a pentagon, by the
-earlier seven-petal repair, so it leaves 42 unused.
+earlier seven-petal repair, so it leaves at least 42 unused.
 
 For at most three sevens the only possibility is three sevens
 and exactly twenty unused at each. This would pair off three
@@ -9290,6 +9298,148 @@ finite wheel repairs, reconstruction and descent.
 [Micromath](../../../tools/fourcolor/micromath/embedded/README.md#three-sevens)
 checks the three elementary finite inferences. The new argument
 uses no enumeration of triangulations or new colouring table.
+
+### Count a rim once
+
+**Theorem for reduced pieces.** Take a simple spherical
+triangulation of minimum degree five with a vertex of degree
+at least seven, no separating triangle, no induced square,
+and a degree-five cap on every induced pentagon. Call vertices
+of degree at least seven large. Impose two distance conditions.
+
+* No three large vertices are pairwise within three steps.
+* On vertices of degree at least eight, joining vertices
+  within two steps gives a forest.
+
+Count only large vertices with **no adjacent large vertex**.
+If at most eight of those have degree 8 through 14, the
+[triangulation has a four-colouring](../MettapediaFourColor/ShortBoundaryDeficit.lean).
+More generally, weight degrees 8 through 14 respectively by
+**8, 8, 8, 7, 6, 2, 1**. It suffices that the sum is below 72.
+All other degrees cost zero. For the
+[residual improvement theorem](../MettapediaFourColor/StraightPoleExposedGain.lean)
+the supplied single-edge fields remove the forest hypothesis.
+
+#### Leave the large vertex alone
+
+Read a pentagon, a hexagon and a pentagon consecutively on
+the rim of a large vertex V. The earlier shadow argument
+[forces all five other neighbours](../MettapediaFourColor/StraightPoleGapLone.lean)
+of the hexagon to have degree at most six under failed repairs.
+Keep V in the exterior. Read the five others in order.
+
+    V        5     a     b     c     5        V
+    retained      a,b,c in {5,6}              same vertex
+
+There are just eight width choices. The colour of V appears
+once in the cyclic word. The first and last petals both
+avoid that same colour. The other boundary positions record
+all exterior restrictions, including shared vertices.
+For each width choice, [four sweeps](../MettapediaFourColor/LocalPortTernaryFlanked.lean)
+through the three colour pairings at every gap suffice. This
+is a **computer-checked finite step** on rings of length 7
+through 10. A sweep can use multiple exchanges. The
+[route theorem](../MettapediaFourColor/StraightPoleFlanked.lean)
+composes actual exterior recolourings and fills the entire
+wheel. V is retained throughout, and its colour can change
+with the exterior.
+
+#### The short count
+
+Let d be the degree of a large vertex with no large neighbour,
+f its number of pentagonal neighbours, and T the sum of its
+payments to bare pentagons as defined above. Consider failure.
+The exposed repair and the earlier three-pentagon fan exclusion
+forbid two pentagons two rim positions apart. Thus 2f ≤ d.
+The earlier hot rim argument now gives f + 6 ≤ d.
+
+Runs of pentagons have length one or two. Each run is followed
+by at least two nonpentagons. Give each position two units.
+A pentagon owes three units and makes no payment. The first
+two positions after each run have four units and pay at most
+two between them by the adjacent payment inequality. Their
+spare units cover the run. The assigned pairs are disjoint.
+
+    3f + T ≤ 2d             T ≤ 2 floor(d/2)
+    6f + T + 36 − 6d ≤ min(2 floor(d/2), 18 − d,
+                              36 + 3 floor(d/2) − 4d)
+
+[Lean sums a local version](../MettapediaFourColor/StraightPoleTriplePayment.lean)
+of the same argument. The outgoing credit is two at a
+pentagon followed by a nonpentagon, one between pentagons,
+zero just before a pentagon, and the payment otherwise.
+Incoming and outgoing credits cancel around the rim.
+[Micromath checks two overlapping windows](../../../tools/fourcolor/micromath/embedded/README.md#rim-payment).
+
+At degree seven a single pentagon already suffices for repair.
+At a large vertex touching another large vertex the payment
+is zero and the earlier touching argument bounds f by d − 6.
+Take positive parts of the remaining bounds to get the weights
+above. Each bare pentagon receives at least six units, and every
+other pentagon occurs on a large rim. Euler therefore forces
+the sum of the weights to be at least 72 under failure.
+
+The two distance conditions concern the reduced piece itself.
+Short boundary reductions can change distances. This result
+does not extend them automatically to every smaller piece.
+No classical configuration count changes.
+
+### Two pentagon neighbours
+
+**The bound.** Write h for the number of vertices of degree
+at least seven and D for the sum of their degrees in the dual
+triangulation. In the [residual problem](../MettapediaFourColor/StraightPoleMassGain.lean)
+a failure now requires
+
+    D + 40 ≤ 20h.
+
+Since D ≥ 7h, even three large vertices of unrestricted degrees
+are too few. This argument uses the colourings on the required
+exteriors. In particular it applies when a colouring after opening
+each individual edge is available. For a direct application to
+[reduced pieces](../MettapediaFourColor/ShortBoundaryMass.lean)
+as defined above, the absence of a crowded set of large vertices
+supplies the exteriors. In that case a sum of max(20 − d, 0)
+over large vertices below 40 suffices for a colouring.
+
+**Why count both flanks?** Read three consecutive neighbours
+p, y, q of any large vertex. If p and q have degree five, and
+y has degree five or six with just this one large neighbour,
+there is a repair. Open the small arc around y, leaving the
+large neighbour outside. For y of degree five its other neighbours
+have degrees 5, a, b, 5 with a and b each five or six. For degree
+six there are three intervening degrees. The
+[short arc](../MettapediaFourColor/StraightPoleShortArc.lean)
+and [long arc](../MettapediaFourColor/StraightPoleFlanked.lean)
+laws use exchanges on a common exterior colouring. Thus failure
+forces y to be large or to touch a second large vertex.
+
+Use the [payment table](#three-sevens-anywhere) below. A hexagon
+touching two distinct large vertices can be asked for help by
+at most one bare pentagon. Exclude the two large positions and
+their neighbours in the six-cycle. At most two consecutive
+positions remain, and two consecutive bare pentagons are
+impossible. Two payments of one unit therefore suffice.
+
+Let F be the degree-five indicator and L(y) the unused units at y.
+Check the following [inequality](../MettapediaFourColor/StraightPoleLossRim.lean).
+
+    3 + 3F(p) + 3F(q) ≤ L(y) + 6F(y)
+
+The right side is always at least six. When the left side
+is nine the repair just described forces the right side to be
+at least nine. Sum around the rim. Each pentagon occurs twice
+as a flank and once as a centre, cancelling the flags exactly.
+Thus each large vertex leaves at least three units per neighbour.
+Euler bounds all unused units by 60h − 120, so 3D ≤ 60h − 120.
+
+**Computer checks.** Lean checks the finite exchange sweeps,
+including [four short arc widths](../MettapediaFourColor/LocalPortTernaryShortArc.lean),
+and proves their application to actual components. The
+[Micromath replay](../../../tools/fourcolor/micromath/embedded/README.md#two-rim-estimates)
+covers the shared hexagon and the three-position inequality.
+The residual implication still needs an improvement for maps
+meeting the displayed degree bound.
 
 ### When can all the useful choices coexist?
 
