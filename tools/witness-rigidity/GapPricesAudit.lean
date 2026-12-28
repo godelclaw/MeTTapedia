@@ -1,0 +1,30 @@
+import Mettapedia.Combinatorics.WitnessRigidity.GapPrices
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.RereadGap.conflict
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.RereadGap.maximal_fits
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.RereadGap.Safe.maximal
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.RereadGap.Safe.member
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.RereadGap.Safe.slice
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.RereadGap.Safe.stars
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.RereadGap.Safe.matching
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.RereadGap.mem_ball
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.RereadGap.volume_weight
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.RereadGap.volume_step
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.RereadGap.volume
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.RereadGap.point_weight
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.RereadGap.exchange
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.RereadGap.reversible
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.RereadGap.orient_pair
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.RereadGap.orient
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.RereadGap.agree_away
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.RereadGap.same_pair
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.RereadGap.reversals_count
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.RereadGap.identify
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.RereadGap.Safe.multiplicity
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.RereadGap.image_mass
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.RereadGap.quiet_cost
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.RereadGap.quiet_all
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.RereadGap.Safe.partner_mass
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.RereadGap.Safe.edge_mass
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.RereadGap.Safe.edge_savings
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.RereadGap.Safe.star_mass

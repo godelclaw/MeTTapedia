@@ -21,6 +21,7 @@ ADDITIONS = {
     "LabelBasisAudit.lean": 8,
     "PrefixFixedAudit.lean": 21,
     "IsolationPerturbAudit.lean": 22,
+    "GapPricesAudit.lean": 28,
 }
 
 

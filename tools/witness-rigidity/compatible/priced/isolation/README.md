@@ -4,6 +4,8 @@ Given a satisfiable Boolean formula on $N$ assignment bits, return any index in 
 
 See also [CNF filters and shared indices](cnf/README.md) for a limitation when all auxiliary coordinates are visible.
 
+[Allowing a gap between the two decisions](gap/README.md) extends the local splicing estimates to computations that can tolerate conflicts.
+
 ## Theorem
 
 There is an absolute integer $D>0$ with the following property. For every fixed natural number $d$ and all sufficiently large even $v$, put $t=\lceil\log_2(100v)\rceil$. For every witness dimension
