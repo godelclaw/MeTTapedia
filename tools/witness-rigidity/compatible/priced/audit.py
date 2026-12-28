@@ -201,6 +201,7 @@ ADDITIONS = {
     "SharedNotAudit.lean": 33,
     "SwitchMenuAudit.lean": 22,
     "SwitchFaceAudit.lean": 48,
+    "GateBudgetAudit.lean": 88,
 }
 
 
