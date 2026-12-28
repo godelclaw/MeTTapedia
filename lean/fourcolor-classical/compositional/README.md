@@ -13976,6 +13976,55 @@ at Y. The calculation uses the seven-site check above. It adds
 no search over exterior colourings. Whether every remaining map
 supplies a successful pattern is still open.
 
+### Both opposite exits have the same count
+
+**W can have any degree.** The equality X(HV) = X(HW) holds in
+each stalled class when only H,u,y,x are isolated, and continues to
+hold when additional vertices are isolated. The exterior need have
+no reflection symmetry. The proof compares two extensions of the
+same exterior assignments.
+
+Erase H and the path x,y,u together. In order around the opening
+there are four seam vertices followed by Z,W,V,U. Fix the hub to
+the colour of W and count compatible fillings of the path. Do the
+same for V. The [boundary calculation](../MettapediaFourColor/LocalPortOppositeWords.lean)
+counts every triple of colours on x,y,u, including multiplicity.
+[Reconstruction](../MettapediaFourColor/LocalPortOppositeBudget.lean)
+is bijective for each choice of exit. The two counts on a single
+eight-letter word can differ.
+
+The computer-only part is a [signed identity](../MettapediaFourColor/LocalPortOppositeWeigh.lean)
+on this octagon. Exclude words that fill immediately or after one
+legal interval exchange. Four times the difference of the two counts
+is a weighted sum of 54 alternating tests minus their reflections.
+Each signed test sums to zero over the class by a whole-component
+involution. Both sums vanish **separately**. No reflected exterior or
+assumed uniform distribution on boundary words enters the argument.
+[The disk proof](../MettapediaFourColor/LocalPortOppositeDisk.lean)
+justifies the cuts on the actual spherical dual.
+
+Consequently either exit, chosen in advance, has at least 9T/4
+openings. In the example above choose V and repeat step 4, with
+no condition on W. This gives a [seven-centre repair](../MettapediaFourColor/StraightOppositeGain.lean)
+on H,u,y,x,U,V,Y. The unused exit W is outside the patch.
+
+More generally a [directed step](../MettapediaFourColor/LocalPortOppositeRoute.lean)
+may turn across a six, losing part of the factor but retaining at
+least 5/4. Use the same exterior class along every step. A nonempty
+closed walk of any length from a positive opening would strictly
+increase its own count. Hence a complete colouring is reachable in
+the original class. A [return along fives](../MettapediaFourColor/LocalPortOppositeRelay.lean)
+is one way to close the walk.
+
+There is also a [simultaneous system](../MettapediaFourColor/StraightOppositeMass.lean)
+on the entire dual. If the matching cannot improve, count all
+labelled assignments with just one specified conflict. Every edge
+has a positive count and all comparisons above hold together, even
+on overlapping patches. The theorem `persist_of_loads` exposes
+this necessary condition together with the lower bound of ten large
+faces. Proving that every remaining sphere admits an improvement
+is open. The count argument gives no bound on exchange length.
+
 ### Selecting one opening before seeing any colours
 
 Fix which vertices are isolated for exterior switches. In a class
