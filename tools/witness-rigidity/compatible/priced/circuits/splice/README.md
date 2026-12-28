@@ -80,13 +80,33 @@ See [CrossReadEdgeBound](../../../../../../lean/mettapedia/Mettapedia/Combinator
 
 These are local density bounds. A bound on the size of a full computation additionally requires a graph and a global accounting of which tests survive conditioning and repeated probes.
 
+## Conditioning after adaptive observations
+
+Use the hard-core law with activity $1/299$ on the independent sets of a finite undirected graph. Equivalently a legal string gets unnormalized weight $299^{\#\text{zeros}}$. The spatial Markov property is standard, see [Davies and Kang](https://arxiv.org/abs/2501.03379). We need its finite form together with an explicit condition for choosing the observed vertices adaptively.
+
+Call $U(x)$ **stable** if every string $y$ agreeing with $x$ on $U(x)$ chooses the same set. A deterministic transcript is stable because every probe can be reproduced from earlier replies. Stable cylinders partition the space. Consequently for every positive-mass event $P$ there is some $z\in P$ for which conditioning on $x|_{U(z)}=z|_{U(z)}$ leaves at least the original probability of $P$. There is no factor for the number of possible read sets. Choosing a coordinate by the parity of two bits violates stability and yields overlapping cylinders. See [SkipLawCondition](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SkipLawCondition.lean).
+
+A free vertex with all neighbors pinned to zero is independent Bernoulli with parameter $1/300$. A free edge with every other neighbor pinned to zero has exterior-independent probabilities $(299,1,1,0)/301$. [SkipLawExterior](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SkipLawExterior.lean) proves both statements directly by toggling a single bit and integrating against arbitrary exterior tests. Thus the same law supplies the two experiments above.
+
+**A quantitative reserve of edges.** Call a vertex live when it and all its neighbors are zero. On any nonempty simple graph with maximum degree 100 and at least $49.99n$ edges, a set of probability at least $1/200$ satisfies
+
+$$
+\#\text{live edges}\ \ge 25n + 100\,\#\text{ones}.
+$$
+
+Indeed the expected number of ones is at most $n/300$. Each edge has both endpoints live with probability at least $(299/300)^{200}\ge0.512$, by imposing one zero after another on the union of the two neighborhoods. The expected surplus over $25n+100\,\#\text{ones}$ exceeds $0.25n$ and the surplus is at most $50n$. [SkipLawTypical](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SkipLawTypical.lean) counts both orientations and proves this without a concentration hypothesis.
+
 ## Verification
 
 The Lean modules run from `CrossMassGram` through `CrossMassSharp`. The main results are [the price comparison](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/CrossMassAffinity.lean), [the cubic bound](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/CrossMassBound.lean), [the history version](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/CrossMassHistory.lean) and [the sharp family](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/CrossMassSharp.lean). Run `python3 -B check.py` here for all 19,683 three-by-three matrices with amplitudes 0, 1 or 2, another 100 rectangular controls and direct partner counts over the eight prime fields through 19. The exchange step is strict in 10,776 of the small square cases.
 
 Run `python3 -B readers.py` for 5,166 admissible three-bit splices, 3,988 with changed read sets, 80 star partners, both separation controls and 59,049 exact three-edge likelihood calculations.
 
+Run `python3 -B pins.py` for all 64 simple graphs on four labeled vertices. It checks 3,905 positive-mass pinnings, 3,200 free-bit exterior assignments and 564 free-edge exterior assignments.
+
 ```sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.SkipLawExterior
+lake env python3 -B ../../tools/witness-rigidity/replay.py SkipLawAudit
 lake build Mettapedia.Combinatorics.WitnessRigidity.CrossReadSavings
 lake env python3 -B ../../tools/witness-rigidity/replay.py CrossReadAudit
 lake build Mettapedia.Combinatorics.WitnessRigidity.CrossMassSharp

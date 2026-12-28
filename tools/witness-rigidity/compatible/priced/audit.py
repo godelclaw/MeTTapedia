@@ -190,6 +190,7 @@ ADDITIONS = {
     "BalancedCubeAudit.lean": 40,
     "CrossMassAudit.lean": 29,
     "CrossReadAudit.lean": 53,
+    "SkipLawAudit.lean": 68,
 }
 
 
