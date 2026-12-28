@@ -4691,3 +4691,26 @@ These numbers concern the two implications only.
 [Lean](../../../../lean/fourcolor-classical/compositional/README.md#keeping-several-neighbours)
 supplies the cyclic sum, the actual exchange and reconstruction
 and the application to a spherical map.
+
+### Packing prices
+
+Run `python3 -B rim_packing.py MICROMATH CURRICULUM DK OUTPUT`.
+The [three arithmetic laws](rim_packing.py) bound the cost of a
+minimum-degree vertex with its neighbours, the increase when a
+neighbour disappears, and the remaining budget for the regular
+spanning cases. Degree uses three bits, cost five and order four.
+The degree table is constant at zero beyond degree four.
+Readback compares the operands for all 4,096 assignments and
+checks independence of padding. Replacing 51 by 50 fails at
+degree two and cost 17.
+
+The three proofs use 11,567, 12,081 and 32,632 instructions
+before export. With their Dedukti-checked join the ordinary
+stream uses 56,293 instructions, 532,646 bytes raw and
+369,447 bytes with Zstandard. Two generations and a replay
+with the same upstream recipe in the newer toolchain gave
+identical proof bytes. Both Micromath checkers accepted the
+result. The last five checks took a median 3.50 ms each.
+The [Lean argument](../../../../lean/fourcolor-classical/compositional/README.md#surviving-large-vertices)
+supplies the induced subgraphs, the choices of vertices,
+the induction on darts and the colouring.

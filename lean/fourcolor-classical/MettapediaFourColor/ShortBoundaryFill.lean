@@ -29,13 +29,17 @@ def Capped (G : SimpleGraph V) : Prop :=
   ∀ C : cycleGraph 5 ↪g G, ∃ v, G.degree v = 5 ∧ ∀ i, G.Adj v (C i)
 
 include sphere in
-theorem caps (core : Core G) (ih : Smaller G) (no : ¬ G.Colorable 4) : Capped G := by
+theorem caps_edges (core : Core G) (ih : EdgeSmaller G) (no : ¬ G.Colorable 4) : Capped G := by
   intro C
   by_contra unfilled
   refine no (FiveCycleChoice.pentagon rotation sphere C (fun v =>
     (core.2.2.1 v).trans_eq (G.degree_instance_independent v _ _)) ih ?_)
   rintro ⟨v,five,s⟩
   exact unfilled ⟨v,(G.degree_instance_independent v _ _).trans five,s⟩
+
+include sphere in
+theorem caps (core : Core G) (ih : Smaller G) (no : ¬ G.Colorable 4) : Capped G :=
+  caps_edges rotation sphere core ih.with_edges no
 
 def budget (n : ℕ) := if n ≤ 4 then n-2 else 5
 

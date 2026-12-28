@@ -233,6 +233,10 @@ now supplies the inputs to the matching problem.
 * [Keeping several neighbours](#keeping-several-neighbours)
   reconstructs the whole wheel on one exterior. The new
   budget counts large neighbours even in arbitrarily large clusters.
+* [Surviving large vertices](#surviving-large-vertices)
+  carries their edges through the induction. Two independent
+  large vertices suffice as an upper bound. A cycle through
+  seven large vertices or a cubic spanning graph on eight also works.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -9804,6 +9808,102 @@ tests, the three-degree inequality and the seven-position
 classification. [Micromath](../../../tools/fourcolor/micromath/embedded/README.md#large-neighbour-budget)
 checks the local inequality and the classification. The
 opposite-pair obstruction is a separate Python calculation.
+
+### Surviving large vertices
+
+**Theorem.** In a finite connected simple spherical triangulation
+let L be the set of vertices of degree at least seven. Pick any
+subset S of L. Give a member of S an allowance according to its
+number m of neighbours **in S**.
+
+| m | 0 | 1 | 2 | 3 | 4 | ≥ 5 |
+|---|---:|---:|---:|---:|---:|---:|
+| Allowance | 23 | 23 | 17 | 12 | 6 | 0 |
+
+If every subset has total allowance below 120, the triangulation
+[has a four-colouring](../MettapediaFourColor/ShortBoundaryBudget.lean).
+The test can be made [in each maximal piece](../MettapediaFourColor/ShortBoundaryClusterPieces.lean)
+using its own degrees. Even pieces and capped antiprisms are
+also admitted by that assembly.
+
+#### Why remember the edges?
+
+Deleting a neighbour can increase a vertex's allowance. Thus the
+total on L alone need not control a recursive call. Consider the complete graph
+on four vertices in the counting problem.
+All four together cost 48. Any three together cost 51.
+
+Each smaller sphere comes with an injection of its large vertices
+into L. Between the surviving representatives **every old edge
+survives**. The checks are geometric.
+
+* A clique cut takes induced shores. In a [four-cycle cut](../MettapediaFourColor/FourCycleBelow.lean)
+  the added diagonal leaves the shore edges intact.
+* A five-cycle cone has a new apex of degree five. Its old vertices
+  retain the induced shore. The fan removes the apex. In the
+  [pair fold](../MettapediaFourColor/PairHoleEdges.lean) only one
+  representative of the merged pair survives, and the labelling
+  fixes every surviving representative.
+* [Splitting parallel edges](../MettapediaFourColor/DegreeParallel.lean)
+  preserves adjacency after normalizing the shore.
+* [Contracting a low neighbour](../MettapediaFourColor/ShortBoundaryErase.lean)
+  into a large vertex can increase its degree. It retains all edges
+  between survivors and creates no new large vertex.
+
+Take the image of any subset of smaller large vertices.
+The smaller map can only have **more** edges on this subset.
+Its allowance is therefore at most the one on the image.
+[Dualization](../MettapediaFourColor/ShortBoundaryFaithful.lean)
+also respects the test since a degree-preserving injective graph
+map exhausts every star it meets. This proves closure under all
+the smaller calls. The preceding wheel argument now applies in
+a reduced core. Each recursive call has strictly fewer darts.
+
+#### Two ways to check the hypothesis by hand
+
+**Independent vertices.** If no three large vertices are pairwise
+nonadjacent, the test always passes. On any subset pick a vertex
+of minimum internal degree m, and set it and all its neighbours
+aside. Every vertex set aside costs at most the price for m.
+The group costs at most 23, 46, 51, 48, 30 or zero in the six
+columns of the table. Recompute the prices on the remaining
+vertices. They can only rise. Repeat. The selected centres are
+independent, so at most two groups are removed, costing at most
+102 altogether. This is a [greedy argument](../MettapediaFourColor/StraightPolePacking.lean)
+about a sum. No simultaneous colouring of the groups is needed.
+
+**A regular spanning subgraph.** Forgetting edges can only make
+the test harder. Suppose that on the large vertices we keep a
+spanning graph of constant degree d. Each deletion increases
+each neighbour's allowance by at most six. It removes the price
+of the deleted vertex, which is at least the price for d.
+The [net increase](../MettapediaFourColor/StraightPoleDeletion.lean)
+is at most k = max(0, 6d − price(d)). Only subsets of size six or
+more need checking, since five vertices cost at most 115.
+
+| d | Maximum order | Initial bill at that order | k | Upper bound after deletions down to six |
+|---|---:|---:|---:|---:|
+| 2 | 7 | 119 | 0 | 119 |
+| 3 | 8 | 96 | 6 | 108 |
+| 4 | 9 | 54 | 18 | 108 |
+
+Thus a cycle through seven large vertices qualifies, as does a
+cubic spanning graph on eight. [Both criteria](../MettapediaFourColor/ShortBoundaryClusters.lean)
+are sufficient. With six large vertices the single test on L
+is already enough since each proper subset has at most five.
+
+**Remaining problem.** Six mutually nonadjacent large vertices
+cost 138. The argument does not decide such a map. In the
+[residual problem](../MettapediaFourColor/StraightPolePackingGain.lean)
+a failure requires three pairwise nonadjacent large vertices
+that each have at most four large neighbours in the full graph.
+The tests above do not establish universal coverage.
+
+**Computer steps.** The new counting arguments use only the table
+and induction. [Micromath](../../../tools/fourcolor/micromath/embedded/README.md#packing-prices)
+checks the arithmetic. Lean checks the graph maps, termination
+and assembly. The underlying wheel exchange tests still use
+finite computations.
 
 ### When can all the useful choices coexist?
 

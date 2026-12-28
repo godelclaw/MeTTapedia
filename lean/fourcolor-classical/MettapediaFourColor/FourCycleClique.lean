@@ -24,27 +24,32 @@ variable {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
 local notation "R" => rotation.toRotationSystem
 
 omit [Fintype V] [DecidableEq V] in
-theorem induced_below [Finite V] (G : SimpleGraph V) (s : Finset V) :
-    Below G (G.induce (s : Set V)) := by
+theorem induced_degree_le [Finite V] (G : SimpleGraph V) (s : Finset V) :
+    ∀ v, ((G.induce (s : Set V)).neighborSet v).ncard ≤ (G.neighborSet v.val).ncard := by
   let _ := Fintype.ofFinite V
-  refine ⟨⟨Subtype.val,Subtype.val_injective⟩,fun v => ?_⟩
+  intro v
   rw [← Set.fintypeCard_eq_ncard, ← Set.fintypeCard_eq_ncard]
   exact Fintype.card_le_of_injective
     (fun w : (G.induce (s : Set V)).neighborSet v =>
       (⟨w.val.val,w.property⟩ : G.neighborSet v.val))
     (fun _ _ h => Subtype.ext (Subtype.ext (congrArg (fun w : G.neighborSet v.val => w.val) h)))
 
+omit [Fintype V] [DecidableEq V] in
+theorem induced_below [Finite V] (G : SimpleGraph V) (s : Finset V) :
+    Below G (G.induce (s : Set V)) :=
+  ⟨⟨Subtype.val,Subtype.val_injective⟩,induced_degree_le G s⟩
+
 theorem clique {left right : Finset V} (c : NativeCut G rotation left right)
-    (ih : Smaller G) : G.Colorable 4 := by
+    (ih : EdgeSmaller G) : G.Colorable 4 := by
   obtain ⟨a⟩ := ih _ _ c.sphereLeft (by simpa only [Nat.card_eq_fintype_card] using c.strictLeft)
-    (induced_below G left)
+    ⟨Subtype.val,Subtype.val_injective⟩ (induced_degree_le G left) (fun _ _ _ _ h => h)
   obtain ⟨b⟩ := ih _ _ c.sphereRight (by simpa only [Nat.card_eq_fintype_card] using c.strictRight)
-    (induced_below G right)
+    ⟨Subtype.val,Subtype.val_injective⟩ (induced_degree_le G right) (fun _ _ _ _ h => h)
   obtain ⟨_,field,_,_⟩ := reconstruct G rotation c a b
   exact ⟨field⟩
 
 include sphere in
-theorem no_cut (ih : Smaller G) (no : ¬ G.Colorable 4) : IsAtom G Finset.univ := by
+theorem no_cut (ih : EdgeSmaller G) (no : ¬ G.Colorable 4) : IsAtom G Finset.univ := by
   rintro ⟨left,right,split⟩
   exact no (clique rotation (cut_of_split G rotation sphere split) ih)
 

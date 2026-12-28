@@ -182,6 +182,12 @@ lets any set of rim vertices remain in one exterior. Under the
 residual hypotheses a failure requires at least six large vertices
 each with at most four large neighbours, regardless of the total
 number of large vertices.
+[Surviving large vertices](compositional/README.md#surviving-large-vertices)
+uses the graph induced by the vertices of degree above six.
+The induction now covers spheres where no three such vertices
+are pairwise nonadjacent. It also covers up to seven, eight or
+nine of them when they have a spanning subgraph of constant
+degree two, three or four, respectively.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared

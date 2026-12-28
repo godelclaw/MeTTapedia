@@ -38,7 +38,7 @@ local notation "trace₀" => Side (G.induce ((shore) : Set V)) (u)
 
 variable (low : ∀ v, 5 ≤ G.degree v)
     (selected : Nonempty {f // side f}) (other : Nonempty {f // ¬ side f})
-    (ih : Smaller G)
+    (ih : EdgeSmaller G)
 
 open FiveCycleFanFillings
 
@@ -82,9 +82,16 @@ theorem fan_state (i : Fin 5) (room : (H).degree (p i) + 1 ≤ G.degree (C i)) :
     refine ih.on_rotation _ (spherical rotation sphere C side cut i)
       (strict_darts rotation sphere C side cut (fun v => (by decide : 3 ≤ 5).trans (low v))
         selected other i)
-      ⟨fun v => j v.val, j.injective.comp Subtype.val_injective⟩ (fun v => ?_)
-    exact (fan_bound rotation sphere C side cut i room j value bound v).trans_eq
-      (G.degree_instance_independent _ _ _)
+      ⟨fun v => j v.val, j.injective.comp Subtype.val_injective⟩ (fun v => ?_) ?_
+    · exact (fan_bound rotation sphere C side cut i room j value bound v).trans_eq
+        (G.degree_instance_independent _ _ _)
+    intro x y h
+    obtain ⟨x,rfl⟩ := old_surjective rotation sphere C side cut i x
+    obtain ⟨y,rfl⟩ := old_surjective rotation sphere C side cut i y
+    change G.Adj (j (NativeDiskCone.old (S) x)) (j (NativeDiskCone.old (S) y)) at h
+    rw [value,value] at h
+    exact preserved rotation sphere C side cut i
+      ((FiveCycleNativeDisk.graphIso rotation sphere C side cut).map_rel_iff.mp h)
   obtain ⟨c⟩ := coloured
   exact of_fan (u) (steps rotation C side)
     (FiveCycleOrderedInterface.closed rotation sphere C side cut)

@@ -40,7 +40,7 @@ local notation "trace₀" => Side (G.induce ((shore) : Set V)) (u)
 
 variable (low : ∀ v, 5 ≤ G.degree v)
     (selected : Nonempty {f // side f}) (other : Nonempty {f // ¬ side f})
-    (ih : Smaller G)
+    (ih : EdgeSmaller G)
 
 theorem steps (i : Fin 5) : (G.induce ((shore) : Set V)).Adj (u i) (u (i+1)) :=
   C.map_adj_iff.mpr (by fin_cases i <;> decide)
@@ -74,17 +74,34 @@ theorem cap_embedding :
   · exact FiveCycleConeDegree.old_upper rotation sphere C side cut w
   · exact (FiveCycleNativeCone.apex_degree rotation sphere C side cut).trans_le (low z)
 
+include sphere in
+theorem cone_keeps {j : NativeDiskCone.Vertex (S) ↪ V}
+    (value : ∀ w, j (NativeDiskCone.old (S) w) = w.val)
+    {x y : NativeDiskCone.Vertex (S)}
+    (nx : x ≠ NativeDiskCone.apex (S)) (ny : y ≠ NativeDiskCone.apex (S))
+    (h : G.Adj (j x) (j y)) : (H).Adj x y := by
+  obtain ⟨x,rfl⟩ := (NativeDiskCone.exhaustive (S) x).resolve_right nx
+  obtain ⟨y,rfl⟩ := (NativeDiskCone.exhaustive (S) y).resolve_right ny
+  rw [value,value] at h
+  exact (NativeDiskCone.old_adj (S) x y).mpr
+    ((FiveCycleNativeDisk.graphIso rotation sphere C side cut).map_rel_iff.mp h)
+
 include sphere cut low selected other ih in
 theorem cone_state (unfilled : ¬ ∃ v, G.degree v = 5 ∧ ∀ i, G.Adj v (C i)) :
     ∃ i, A trace₀ i := by
-  obtain ⟨j,_,bound⟩ := cap_embedding rotation sphere C side cut low selected other
+  obtain ⟨j,value,bound⟩ := cap_embedding rotation sphere C side cut low selected other
   have strict := FiveCycleNativeCone.strict_darts rotation sphere C side cut low unfilled
     selected other
-  have below : Below G (H) := by
-    refine ⟨j,fun v => ?_⟩
+  have below (v : NativeDiskCone.Vertex (S)) :
+      ((H).neighborSet v).ncard ≤ (G.neighborSet (j v)).ncard := by
     rw [ncardDegree,ncardDegree]
     exact bound v
-  obtain ⟨a⟩ := ih _ _ (FiveCycleNativeCone.spherical rotation sphere C side cut) strict below
+  have off (x) (hx : 7 ≤ ((H).neighborSet x).ncard) : x ≠ NativeDiskCone.apex (S) := by
+    rintro rfl
+    rw [ncardDegree,FiveCycleNativeCone.apex_degree rotation sphere C side cut] at hx
+    omega
+  obtain ⟨a⟩ := ih _ _ (FiveCycleNativeCone.spherical rotation sphere C side cut) strict j below
+    (fun x y hx hy => cone_keeps rotation sphere C side cut value (off x hx) (off y hy))
   let palette : Fin 4 ↪ Color :=
     (Fintype.equivFinOfCardEq (by decide : Fintype.card Color = 4)).symm.toEmbedding
   let k := (H).recolorOfEmbedding palette a

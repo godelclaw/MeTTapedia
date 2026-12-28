@@ -28,6 +28,7 @@ def Smaller {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
   ∀ {U F : Type} [Fintype U] [DecidableEq U] [Fintype F] [DecidableEq F]
     (S : RotationSystem.{0, 0, 0} U F), Geometry S → Nat.card S.D < Nat.card R.D →
       ∀ e : U ↪ V, (∀ v, degree S v ≤ degree R (e v)) →
+        (∀ x y, (rotationPrimalGraph R).Adj (e x) (e y) → (rotationPrimalGraph S).Adj x y) →
         (rotationPrimalGraph S).Colorable 4
 
 variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
@@ -63,6 +64,8 @@ theorem raw_colour (smaller : Smaller R) :
         exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,
           ((mem_triangles R side (j v) x).mp member).2⟩
       exact Finset.card_le_card sub)
+    (fun x y => (NativeParallelCapFrame.adjacency R a b source target geometry side separates
+      F point x y).mpr)
   obtain ⟨whole,_⟩ := NativeRotationFacialNormalization.reconstruct raw F
     (NativeParallelCapGeometry.cyclic R a b geometry side separates) point colour.some
   exact ⟨whole⟩

@@ -91,6 +91,8 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.ShortBoundaryClusterPieces
+import MettapediaFourColor.StraightPolePackingGain
 import MettapediaFourColor.ShortBoundaryOpening
 import MettapediaFourColor.ShortBoundaryFiveLargePieces
 import MettapediaFourColor.StraightPoleSixGain
@@ -3599,7 +3601,7 @@ run_cmd do
     [``FourColor.FourCycleDescent.simple,
      ``FourColor.FourCycleDescent.degree_le,
      ``FourColor.FourCycleDescent.ncardDegree,
-     ``FourColor.FourCycleDescent.Smaller.native,
+     ``FourColor.FourCycleDescent.EdgeSmaller.native,
      ``FourColor.FourCycleDescent.fill,
      ``FourColor.FourCycleDescent.four_cycle,
      ``FourColor.FourCycleDescent.induced_below,
@@ -3670,7 +3672,7 @@ run_cmd do
      ``FourColor.DegreeParallel.supplied,
      ``FourColor.DegreeParallel.simple_or_colourable,
      ``FourColor.FourCycleDescent.smaller_rotation,
-     ``FourColor.FourCycleDescent.Smaller.on_rotation,
+     ``FourColor.FourCycleDescent.EdgeSmaller.on_rotation,
      ``FourColor.PairHoleStar.fourth_corner,
      ``FourColor.PairHoleStar.first_corner,
      ``FourColor.PairHoleStar.raised,
@@ -5819,6 +5821,170 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing rim construction {n}"
   logInfo m!"FourColor.ShortBoundary.opening_reduced verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Large-vertex adjacencies through cuts, folds and contraction"
+    [``FourColor.FourCycleDescent.Smaller.with_edges,
+     ``FourColor.FourCycleDescent.ncardDegree,
+     ``FourColor.FourCycleDescent.EdgeSmaller.native,
+     ``FourColor.FourCycleDescent.fill,
+     ``FourColor.FourCycleDescent.induced_degree_le,
+     ``FourColor.FourCycleDescent.induced_below,
+     ``FourColor.FourCycleDescent.clique,
+     ``FourColor.FourCycleDescent.no_cut,
+     ``FourColor.FourCycleDescent.no_three,
+     ``FourColor.FourCycleDescent.four_cycle,
+     ``FourColor.FourCycleDescent.Below.trans,
+     ``FourColor.FourCycleDescent.core_edges,
+     ``FourColor.FourCycleDescent.core,
+     ``FourColor.DegreeParallel.raw_colour,
+     ``FourColor.DegreeParallel.supplied,
+     ``FourColor.DegreeParallel.simple_or_colourable,
+     ``FourColor.FourCycleDescent.smaller_rotation,
+     ``FourColor.FourCycleDescent.EdgeSmaller.on_rotation,
+     ``FourColor.FiveCycleChoice.steps,
+     ``FourColor.FiveCycleChoice.cap_embedding,
+     ``FourColor.FiveCycleChoice.cone_keeps,
+     ``FourColor.FiveCycleChoice.cone_state,
+     ``FourColor.PairHoleStar.avoids,
+     ``FourColor.PairHoleStar.fixed,
+     ``FourColor.PairHoleStar.representatives,
+     ``FourColor.FiveCycleChoice.small_endpoints,
+     ``FourColor.FiveCycleChoice.pair_state,
+     ``FourColor.FiveCycleChoice.fan_bound,
+     ``FourColor.FiveCycleChoice.fan_state,
+     ``FourColor.FiveCycleChoice.ear_size,
+     ``FourColor.FiveCycleChoice.responses,
+     ``FourColor.FiveCycleChoice.both_responses,
+     ``FourColor.FiveCycleChoice.reconstruct,
+     ``FourColor.FiveCycleChoice.pentagon,
+     ``FourColor.ShortBoundary.caps_edges,
+     ``FourColor.ShortBoundary.caps,
+     ``FourColor.ShortBoundary.Filled.weaken,
+     ``FourColor.ShortBoundary.straight_filling,
+     ``FourColor.ShortBoundary.fill_short,
+     ``FourColor.ShortBoundary.large_kept,
+     ``FourColor.ShortBoundary.FewerDarts.keep,
+     ``FourColor.ShortBoundary.FewerWithEdges.cut,
+     ``FourColor.ShortBoundary.two_sides,
+     ``FourColor.ShortBoundary.erasure_edges,
+     ``FourColor.ShortBoundary.erasure,
+     ``Straight.Surround.allowance_anti,
+     ``Straight.Surround.bill_image,
+     ``Straight.Surround.full_bill,
+     ``Straight.Surround.WithinBudget.strict,
+     ``FourColor.ShortBoundary.budget_kept,
+     ``FourColor.ShortBoundary.faithful_stars,
+     ``FourColor.ShortBoundary.budget_reduced,
+     ``FourColor.ShortBoundary.budget_descent,
+     ``FourColor.ShortBoundary.budget_colourable,
+     ``Straight.Surround.block_price,
+     ``Straight.Surround.links_subset,
+     ``Straight.Surround.remove_block,
+     ``Straight.Surround.pack,
+     ``Straight.Surround.bill_packed,
+     ``Straight.Surround.independent_budget,
+     ``Straight.Surround.sparse_bill,
+     ``Straight.Surround.sparse_packing,
+     ``Straight.Surround.one_lost,
+     ``Straight.Surround.charge_monotone,
+     ``Straight.Surround.insert_price,
+     ``Straight.Surround.bill_shrink,
+     ``Straight.Surround.large_links,
+     ``Straight.Surround.bill_card,
+     ``Straight.Surround.budget_six,
+     ``Straight.Surround.budget_in_graph,
+     ``Straight.Surround.budget_by_price,
+     ``Straight.Surround.regular_price,
+     ``Straight.Surround.regular_budget,
+     ``FourColor.ShortBoundary.no_three_colourable,
+     ``FourColor.ShortBoundary.six_with_edges,
+     ``FourColor.ShortBoundary.spanning_colourable,
+     ``FourColor.ShortBoundary.cluster_pieces_colourable,
+     ``Straight.Sphere.packing_gain,
+     ``Straight.Sphere.packing_iff,
+     ``Straight.Sphere.onePair_of_packing]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied, ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.budget_tait, ``FourColor.ShortBoundary.forest_original,
+     ``Straight.Sphere.narrow_colour, ``FourColor.ShortBoundary.narrow_original,
+     ``Straight.Sphere.six_profiles,  ``FourColor.ShortBoundary.short_original,
+     ``Straight.Sphere.five_apart_gain, ``Straight.Sphere.five_apart_colour,
+     ``FourColor.ShortBoundary.five_apart_original,
+     ``Straight.Sphere.five_gain, ``FourColor.ShortBoundary.four_large_colourable]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``FourColor.ShortBoundary.cluster_pieces_colourable]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``FourColor.FourCycleDescent.core_edges,
+      ``FourColor.ShortBoundary.caps_edges,
+      ``FourColor.FiveCycleChoice.cone_keeps,
+      ``FourColor.PairHoleStar.representatives,
+      ``FourColor.DegreeParallel.raw_colour,
+      ``FourColor.ShortBoundary.erasure_edges,
+      ``FourColor.ShortBoundary.faithful_stars,
+      ``FourColor.ShortBoundary.budget_kept,
+      ``Straight.Sphere.rimCapacity_tait,
+      ``Straight.Surround.save_quota,
+      ``Port.Wheel.MultiArc.restore] do
+    unless seen.contains n do
+      throwError m!"Missing surviving-edge construction {n}"
+  logInfo m!"FourColor.ShortBoundary.cluster_pieces_colourable verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``FourColor.ShortBoundary.spanning_colourable]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Surround.regular_price,
+      ``Straight.Surround.insert_price,
+      ``Straight.Surround.bill_shrink,
+      ``FourColor.ShortBoundary.budget_descent] do
+    unless seen.contains n do
+      throwError m!"Missing surviving-edge construction {n}"
+  logInfo m!"FourColor.ShortBoundary.spanning_colourable verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.packing_gain]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Surround.block_price,
+      ``Straight.Surround.pack,
+      ``Straight.Surround.sparse_bill,
+      ``Straight.Sphere.dispersed_gain] do
+    unless seen.contains n do
+      throwError m!"Missing surviving-edge construction {n}"
+  logInfo m!"Straight.Sphere.packing_gain verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

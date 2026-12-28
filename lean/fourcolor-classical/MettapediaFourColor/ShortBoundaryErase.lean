@@ -39,6 +39,33 @@ def FewerDarts (G : SimpleGraph V) : Prop :=
     SphericalSixStarSupply.Sphere K r → Nat.card K.Dart < Nat.card G.Dart →
     (LargeFaces K).card ≤ (LargeFaces G).card → K.Colorable 4
 
+/-- The order on the smaller sphere remembers which surviving large
+vertices used to be joined by an edge. -/
+def FewerWithEdges (G : SimpleGraph V) : Prop :=
+  ∀ {W : Type} [Fintype W] [DecidableEq W] (K : SimpleGraph W) (r : Data K),
+    SphericalSixStarSupply.Sphere K r → Nat.card K.Dart < Nat.card G.Dart →
+    KeepsLarge G K → K.Colorable 4
+
+omit [DecidableEq V] in
+theorem large_kept {W : Type} [Fintype W] {K : SimpleGraph W} (kept : KeepsLarge G K) :
+    (LargeFaces K).card ≤ (LargeFaces G).card := by
+  obtain ⟨j,bound,_⟩ := kept
+  apply Finset.card_le_card_of_injOn j
+  · intro v m
+    refine Finset.mem_filter.mpr ⟨Finset.mem_univ _,?_⟩
+    have hi := (Finset.mem_filter.mp m).2
+    rw [← ncardDegree] at hi ⊢
+    exact bound v hi
+  exact j.injective.injOn
+
+omit [DecidableEq V] in
+theorem FewerDarts.keep (h : FewerDarts G) : FewerWithEdges G :=
+  fun K r s lt kept => h K r s lt (large_kept kept)
+
+omit [Fintype V] [DecidableEq V] in
+theorem FewerWithEdges.cut (h : FewerWithEdges G) : EdgeSmaller G :=
+  fun K r s lt j bound edges => h K r s lt ⟨j,fun v high => high.trans (bound v),edges⟩
+
 include sphere core in
 theorem two_sides : Sides G := by
   intro u v t x y h a b c e f g xt yt
@@ -47,7 +74,7 @@ theorem two_sides : Sides G := by
     rcases third rotation sphere core h g f.symm with q|q <;> grind
 
 include sphere core in
-theorem erasure (smaller : FewerDarts G) : EraseLow G := by
+theorem erasure_edges (smaller : FewerWithEdges G) : EraseLow G := by
   intro a i high ai low
   let d : G.Dart := ⟨(i,a),ai.symm⟩
   let n := G.degree i
@@ -75,14 +102,23 @@ theorem erasure (smaller : FewerDarts G) : EraseLow G := by
   have big : 7 ≤ EulerianSphere.degree (R) (neighbour (n := n) (R) d 0) := by
     rw [EulerianSimpleColouring.degree]
     exact high
-  have bound : (LargeFaces K).card ≤ (LargeFaces G).card := by
-    apply Finset.card_le_card_of_injOn Subtype.val
-    · intro v m
+  have bound : KeepsLarge G K := by
+    refine ⟨⟨Subtype.val,Subtype.val_injective⟩,?_,?_⟩
+    · intro v high
+      change 7 ≤ (G.neighborSet v.val).ncard
+      rw [ncardDegree] at high ⊢
       have ok := fill_bound (R) d geom arity allowed bd big ep v
-        ((Finset.mem_filter.mp m).2.trans_eq (K.degree_instance_independent v _ _))
-      rw [EulerianSimpleColouring.degree] at ok
-      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,ok⟩
-    exact Subtype.val_injective.injOn
+        (high.trans_eq (K.degree_instance_independent v _ _))
+      rwa [EulerianSimpleColouring.degree] at ok
+    intro x y _ _ edge
+    have before : (rotationPrimalGraph (R)).Adj x.val y.val := by
+      rw [EulerianSimpleColouring.primal]
+      exact edge
+    have after := edge_preserved_away (R) d geom arity allowed bd
+      x.property y.property before
+    have fix (v : FillVertex (R) d) : vertexLabel (n := n) (R) d v.val = v :=
+      Subtype.ext (label_retained (R) d v)
+    rwa [fix x,fix y] at after
   have drop : Nat.card K.Dart + 6 = Nat.card G.Dart :=
     fill_drop (R) d geom arity allowed bd ep
   obtain ⟨c⟩ := smaller K (graphData T ep)
@@ -95,6 +131,10 @@ theorem erasure (smaller : FewerDarts G) : EraseLow G := by
     rwa [EulerianSimpleColouring.primal]
   have after := edge_preserved_away (R) d geom arity allowed bd l r before
   exact code.injective.ne (c.valid after)
+
+include sphere core in
+theorem erasure (smaller : FewerDarts G) : EraseLow G :=
+  erasure_edges rotation sphere core smaller.keep
 
 end
 end FourColor.ShortBoundary
