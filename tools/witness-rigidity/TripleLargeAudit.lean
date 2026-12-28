@@ -1,0 +1,30 @@
+import Mettapedia.Combinatorics.WitnessRigidity.TripleLarge
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.RereadGap.forget_eq
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.RereadGap.subcube_cost
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.RereadGap.subcube_avoid
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.RereadGap.choose_cost
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.RereadGap.bit_capacity
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.RereadGap.short_budget
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.RereadGap.free_count
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.RereadGap.free_eq
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.RereadGap.short_decode
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.size_eq
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.names
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.variable_count
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.clauses
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.count_bounds
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.bit_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.pattern_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.power_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.poly_size
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.var_rows
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.var_large
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.menu_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.grid_count
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.has_menu
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.both_menus
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.short_forces
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.grid_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.short_grids
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.all_large

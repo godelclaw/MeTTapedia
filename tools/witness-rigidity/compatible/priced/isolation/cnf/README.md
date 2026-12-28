@@ -84,3 +84,49 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/cnf/triples.
 ~~~
 
 The independent control checks 295,312 full assignments for small pattern gates, including padding and repeated inputs. A second test serializes and parses every instance for a path of three vertices with two directed copies per edge. It checks all 2,048 triples of designated labeling, input and candidate labeling, as well as 3,856 single-bit corruptions of the fixed truth value or auxiliary gates. These are semantic checks at small sizes. They do not measure asymptotic state complexity.
+
+## Quasilinear length and universal validity
+
+For polynomial list sizes we can substantially shrink the alphabet. [TripleLarge.all_large](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TripleLarge.lean) gives constants $D>0$ and $c$ independent of the polynomial degree $d$. For every fixed $d$ and every sufficiently large even $n$ there are dimensions $W,C\le cn$ with the following properties. Use $W$ named variables and $C$ ordered clauses of three literal slots each, allowing repetitions. Each name takes $\lceil\log_2 W\rceil$ bits followed or preceded by a separate sign. The address space has size
+
+$$
+B=3C(1+\lceil\log_2 W\rceil)
+\le 3cn(1+\lceil\log_2 c\rceil+\lceil\log_2 n\rceil).
+$$
+
+For either observation convention there is a fixed list of at most $B^2$ affine columns covering every satisfiable grid of these dimensions. In the projected convention an observation is counted once even when many extensions exist. For **every** fixed list of at most $B^d$ columns, any deterministic branching program selecting a successful index on every satisfiable grid within $\lfloor n/10000\rfloor$ rereads has at least $2^{\lfloor n/D\rfloor}$ states. The list is unrestricted and may depend on the name code. Unsatisfiable grids impose no condition. For lists failing coverage there is no such program. Taking $d\ge 2$ includes the exhibited valid lists.
+
+### Counting the smallest free sets
+
+Let $M$ be the number of directed arcs and put $t=\lfloor n/E\rfloor+1$. If a column isolates a labeling when a set of at least $t$ coordinates is free, it also isolates it when only a chosen $t$ of those coordinates are free. Each fixed set of $t$ free coordinates has $q^{M-t}$ classes when $t\le M$. Counting the columns and these sets gives a sufficient condition for the decoder,
+
+$$
+K\binom{M}{t}<q^t .
+$$
+
+When $t>M$ there is no forbidden input. Otherwise $M\le100n<100Et$ gives $\binom{M}{t}\le (400E)^t$ by weighting subsets of cardinality at most $t$ by $(200E)^{-|S|}$. Hence $K\le2^{t-1}$ suffices with
+
+$$
+r=\lceil\log_2(800E)\rceil,\qquad q=2^r,\qquad m=200r.
+$$
+
+This proves an exponential list allowance with a smaller exponent than the first construction. With $2^m\le(1600E)^{200}$ local patterns, the exact counts are
+
+$$
+W=1+Mr+n2^m(m+1),\qquad C=1+n+n2^m(1+3m).
+$$
+
+One can take $c=2+100r+2^m(1+3m)$. This constant is still enormous. The size estimate concerns growth in $n$. An elementary power bound absorbs $B^d$ into $2^{\lfloor n/E\rfloor}$ eventually. Finally, the injection of grids into $B$ bits permits simultaneous affine isolation on all grids by the [finite list theorem](../README.md).
+
+[GapSubcube](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/GapSubcube.lean), [GapAlphabet](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/GapAlphabet.lean) and [GapCoordinates](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/GapCoordinates.lean) prove the counting argument.
+[TripleSize](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TripleSize.lean) and [TriplePolynomial](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriplePolynomial.lean) prove the exact counts and threshold.
+[TripleList](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TripleList.lean) supplies the simultaneous lists.
+[TripleShort](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TripleShort.lean) applies the lower bound to the full input domain. Its stronger template result allows **any** observable map injective on the codes.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.TripleLarge
+lake env python3 -B ../../tools/witness-rigidity/replay.py TripleLargeAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/cnf/alphabet.py
+~~~
+
+The control checks 526,906 column and threshold combinations and 168 sets of dimension parameters. The small cubes include binary, ternary and four-letter alphabets and the empty set of coordinates.

@@ -25,6 +25,7 @@ ADDITIONS = {
     "GapHostsAudit.lean": 26,
     "GapSelectionAudit.lean": 20,
     "TripleSelectorAudit.lean": 35,
+    "TripleLargeAudit.lean": 28,
 }
 
 
