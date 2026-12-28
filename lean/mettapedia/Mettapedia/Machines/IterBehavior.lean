@@ -8,7 +8,7 @@ public import Mettapedia.Machines.IterController
 The TurnDecisions theory in Iter.module has four input forms. The host chooses
 the signal, validates transformations, classifies provider replies and
 supplies the two finish bits. Upstream models the name test in Iter d207c43.
-SuccessfulNop models the change in patham9/iter issue #35 and PR #36.
+SuccessfulNop models the alternative policy of counting only successful returns.
 
 Pacing counts cycles that reach their finish decision. No bound on a
 network wait, retry sequence, failed step, or time to solve a task follows.
@@ -64,6 +64,14 @@ structure Cycle where
 
 def calledNop (cap : Nat) (calls : List Call) : Bool :=
   (calls.take cap).any (fun c => c.name == "nop")
+
+/-- Tallying each retained name before dispatch gives Iter's batch decision. -/
+theorem tally_names (calls : List Call) (prior : Bool) :
+    calls.foldl (fun seen c => seen || c.name == "nop") prior =
+      (prior || calls.any fun c => c.name == "nop") := by
+  induction calls generalizing prior with
+  | nil => simp
+  | cons c cs ih => simp [ih, Bool.or_assoc]
 
 def used (p : Pace) (v : Cycle) : Nat :=
   if v.signal = .user then 0 else p.count + 1
@@ -220,6 +228,7 @@ theorem repeated_user (limit cap : Nat) (p : Pace) (calls : List Call)
 #print axioms fast_bound
 #print axioms refused_nop
 #print axioms outcome_blind
+#print axioms tally_names
 #print axioms selection_without_grant
 
 end Mettapedia.Machines.IterController.Upstream
@@ -339,9 +348,9 @@ end Mettapedia.Machines.IterController.SuccessfulNop
 
 namespace Mettapedia.Machines.IterController.CheckedTask
 
-open Upstream SuccessfulNop
+open Upstream
 
-/-- In a run with an external completion check, a returned nop requests
+/-- In a run with an external completion check, a retained nop requests
 the same pause as a full burst. This projects the host's two bits into
 Iter's existing finish rules. A failed or interrupted check resumes from
 the saved state. A passing check stops the runner outside this relation. -/
@@ -366,14 +375,13 @@ theorem after_finish (nop full checked : Bool) (s : Layers) :
 
 /-- A completed batch saved just before checking the task. -/
 def saved (limit cap : Nat) (p : Pace) (v : Cycle) : Pace :=
-  { advance limit cap p v with burst := false }
+  { next limit cap p v with burst := false }
 
 theorem saved_step (limit cap : Nat) (p : Pace) (v : Cycle) (s : Layers) :
-    let w := observed cap v
     let q := saved limit cap p v
-    step (finish (calledNop cap w.calls) (full limit p w) true) s =
-      some (.boundary (rest limit cap p w) q.burst (rest limit cap p w), s) ∧
-    q.count = (if rest limit cap p w then 0 else used p v) ∧
+    step (finish (calledNop cap v.calls) (full limit p v) true) s =
+      some (.boundary (rest limit cap p v) q.burst (rest limit cap p v), s) ∧
+    q.count = (if rest limit cap p v then 0 else used p v) ∧
     q.post = (if v.signal = .user then false else p.burst || p.post) := by
   dsimp only
   rw [pause_unchanged]
@@ -387,7 +395,7 @@ theorem keeps_focus (limit cap : Nat) (turns : List Cycle) (p : Pace)
   | nil => exact ⟨fresh, busy⟩
   | cons v vs ih =>
     apply ih (saved limit cap p v) rfl
-    simp [saved, advance, next, fresh, busy]
+    simp [saved, next, fresh, busy]
 
 /-- At every resume point after receiving a task, a quiet poll continues
 that task, independently of call outcomes, clock limits and pauses. -/

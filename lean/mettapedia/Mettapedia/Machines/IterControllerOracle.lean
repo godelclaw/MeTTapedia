@@ -151,10 +151,10 @@ def handoffs : IO Unit := do
           for past in [[], [.edited true], [.result .tool .returned, .booked true false],
                        [.sent .model, .result .turn .fault]] do
             let s : Layers := ⟨keys, credit, past⟩
-            let k := SuccessfulNop.tally prior nop
-            let expected := match Suspension.issueAndWait .tool k s id v with
-              | none => node (if keys.head? = some (.spend .tool) then "Refused" else "UnknownTool")
-              | some (fresh, t) => node "Granted" [bit fresh, purse t.funds, history t.history]
+            let fresh := bit (prior || nop)
+            let expected := match Suspension.issueAndWait .tool id s id v with
+              | none => if keys.head? = some (.spend .tool) then node "Refused" else node "UnknownTool" [fresh]
+              | some (outcome, t) => node "Granted" [fresh, verdict outcome, purse t.funds, history t.history]
             IO.println (arr [bit nop, bit prior, verdict v, grants keys, purse credit, history past, expected])
 
 end IterOracle
