@@ -213,6 +213,7 @@ ADDITIONS = {
     "ReadPartitionAudit.lean": 16,
     "ProjectionAdviceAudit.lean": 51,
     "AdviceDiagonalAudit.lean": 10,
+    "DecisionObserverAudit.lean": 52,
 }
 
 
