@@ -24,6 +24,7 @@ ADDITIONS = {
     "GapPricesAudit.lean": 28,
     "GapHostsAudit.lean": 26,
     "GapSelectionAudit.lean": 20,
+    "TripleSelectorAudit.lean": 35,
 }
 
 

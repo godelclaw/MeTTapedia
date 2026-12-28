@@ -47,3 +47,40 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/cylinders.py
 Run from the Lean project. The control enumerates all common truth sets on one to three bits and all pairs of single additional clauses up to tautology, including an empty clause and an absent clause. It checks 172,965 pairs with a common model and 7,220 disjoint satisfiable pairs. It also enumerates affine fibers for the two-prefix example up to three tail bits.
 
 The counting input is the classical Valiant–Vazirani method. [Dell et al.](https://pages.cs.wisc.edu/~dieter/Papers/isolation-full.pdf) study the success probability and complexity of producing isolating reductions. [Cslib's Lean development](https://www.cslib.io/cslib-frontier/CslibFrontier/Computability/Complexity/Classes/ValiantVazirani/Reduction.html) proves a probability bound and unique extension in a CNF encoding. Here the additional requirement is simultaneous reuse of the **same index** on two nearby descriptions. The proofs use the local finite counting lemmas in this repository.
+
+## A state lower bound with every auxiliary bit visible
+
+The close-pair obstruction permits a successful transfer across a **gap**. Use the [bipartite graphs and partition theorem](../gap/README.md) with $n$ vertices, at most $100n$ directed edges and constants $D$ and $E=8D^2+10000$. Each arc carries a label of $r=2E$ bits. Set $m=200r$ and use a word of length $m$ at each vertex to observe all incident label bits with constant padding.
+
+Before any designated labeling is chosen, build equality tests for **all** local words at every vertex. Force one variable $\top$ to true. For every pattern $p$ use a fresh true initial variable and one auxiliary variable per nonempty prefix. The next prefix equals the conjunction of the preceding prefix and the appropriate signed input bit. Encode this equivalence by three clauses, repeating a literal to fill short clauses. Every raw labeling has exactly one extension, determined solely by that labeling.
+
+Fix a filter list with at most $2^n$ columns. A filter may observe the entire extension or, in the projected version, the raw labels. More generally one may observe any fixed map injective on the codes. In each case there is a labeling $d$ for which the following family forces at least $2^{\lfloor n/D\rfloor}$ states with at most $\lfloor n/10000\rfloor$ rereads. For vertex $i$, let $P_i$ be the variable matching the local word of $d$. Append the single clause
+
+$$
+(\ell_i \lor P_i \lor P_i),\qquad
+\ell_i = \begin{cases}
+\top & x_i=1,\\
+\neg\top & x_i=0.
+\end{cases}
+$$
+
+The full extension of $d$ satisfies every instance. Its other models correspond exactly to arbitrary changes of the labels on arcs with both endpoints selected. Each $x_i$ controls one physical sign bit. The header for a variable is any fixed injective bit string. Every physical position can be read in any order and a reread is each query beyond the first at its address. The state bound applies even to a selector specialized to $d$, the list and the encoding. The budget uses the vertex count as its denominator.
+
+The decisive condition is that the **code** of any labeling precedes $d$. The final clauses select tests by name. A circuit built just for $d$ could instead expose whether all labels equal $d$. In that case the one filter demanding that bit isolates the designated labeling on every input. Merely requiring a unique extension does not prevent this failure.
+
+### Formalization and controls
+
+[TripleGrid](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TripleGrid.lean) gives the physical encoding and its wiring.
+[TripleWord](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TripleWord.lean) and [TripleTests](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TripleTests.lean) prove the gate semantics and unique extension.
+[TripleSlots](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TripleSlots.lean) and [TripleEdges](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TripleEdges.lean) supply the local observations and identify the partition.
+[TripleSelector](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TripleSelector.lean) proves the bound for any graph satisfying the gap theorem, any choice of adequate slots and each choice of observation. Different lists and observations can require different $d$.
+
+Run from the Lean project.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.TripleSelector
+lake env python3 -B ../../tools/witness-rigidity/replay.py TripleSelectorAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/cnf/triples.py
+~~~
+
+The independent control checks 295,312 full assignments for small pattern gates, including padding and repeated inputs. A second test serializes and parses every instance for a path of three vertices with two directed copies per edge. It checks all 2,048 triples of designated labeling, input and candidate labeling, as well as 3,856 single-bit corruptions of the fixed truth value or auxiliary gates. These are semantic checks at small sizes. They do not measure asymptotic state complexity.

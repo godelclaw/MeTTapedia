@@ -1,0 +1,37 @@
+import Mettapedia.Combinatorics.WitnessRigidity.TripleSelector
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.triple_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.unit_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.pack_injective
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.append_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.sign_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.separate
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.realize
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.flip_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.meet_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.prefix_zero
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.prefix_all
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.prefix_next
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.raw_encode
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.encode_injective
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.test_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.read_input
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.top_true
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.test_next
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.computed
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.unique_code
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.code_models
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.instance_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.observe
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.Observes.eq_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.mem_local
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.arc_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.local_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.flat_injective
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.agrees
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.grid_models
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.view_id
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.view_fiber
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.from_decoder
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.force_view
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.both_views
