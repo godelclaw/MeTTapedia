@@ -165,6 +165,10 @@ cores. It needs no upper degree bound on the exposed vertex.
 [Two pentagon neighbours](compositional/README.md#two-pentagon-neighbours)
 derives a necessary degree inequality for the general residual
 problem by counting the two flanks of each rim vertex.
+[Contract toward a large vertex](compositional/README.md#contract-toward-a-large-vertex)
+supplies the exterior colourings by induction. Every simple
+spherical triangulation with at most three vertices of degree
+above six per maximal piece has a complete four-colouring.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared

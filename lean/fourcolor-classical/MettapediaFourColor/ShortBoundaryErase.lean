@@ -1,0 +1,100 @@
+import MettapediaFourColor.ShortBoundaryThreeSevens
+import MettapediaFourColor.StraightPoleEraseTait
+import MettapediaFourColor.FanHoleFillBound
+
+/-!
+# An edge into a large vertex supplies a complete exterior colouring
+-/
+namespace FourColor.ShortBoundary
+
+open SimpleGraph Mettapedia.GraphTheory.FourColor SimpleGraphDartRotation
+open GoertzelV24FaceOrbitIncidence GoertzelV24FaceDualConnectedness
+open GoertzelV24RotationCutDartDecomposition GoertzelV24TwoEdgeCutMinimality
+open GoertzelV24RotationSystemPrimalGraphBacking GoertzelV24VertexSideReassembly
+open GoertzelV24RotationSystemPrimalFaceTransport GoertzelV24SimpleGraphTaitBridge
+open L0NativeMinimumPerimeter
+open IntrinsicCliqueAtoms FourCycleDescent NativeTriangularDual
+open GoertzelV24FaceBoundaryLinearAlgebra GoertzelV24OrbitFaceCycleSpaceEquality
+open GoertzelV24PrimalCycleSpace
+
+noncomputable section
+attribute [local instance] Classical.propDecidable
+attribute [-instance] GoertzelV24RetainedVertexRotationSplice.retainedVertexFintype
+  GoertzelV24SeamFaceArcPartition.hitPointFintype
+set_option backward.isDefEq.respectTransparency false
+
+variable {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
+  (rotation : Data G) (sphere : SphericalSixStarSupply.Sphere G rotation)
+
+local notation "R" => rotation.toRotationSystem
+variable (core : Core G)
+
+open Augment.Local Augment.Local.Port.Height.Flood FanHoleStar
+set_option synthInstance.maxSize 4096
+
+/-- The order on the smaller sphere counts actual darts and permits
+the degree of an already large vertex to increase. -/
+def FewerDarts (G : SimpleGraph V) : Prop :=
+  ∀ {W : Type} [Fintype W] [DecidableEq W] (K : SimpleGraph W) (r : Data K),
+    SphericalSixStarSupply.Sphere K r → Nat.card K.Dart < Nat.card G.Dart →
+    (LargeFaces K).card ≤ (LargeFaces G).card → K.Colorable 4
+
+include sphere core in
+theorem two_sides : Sides G := by
+  intro u v t x y h a b c e f g xt yt
+  rcases third rotation sphere core h b a.symm with s|s <;>
+    rcases third rotation sphere core h e c.symm with p|p <;>
+    rcases third rotation sphere core h g f.symm with q|q <;> grind
+
+include sphere core in
+theorem erasure (smaller : FewerDarts G) : EraseLow G := by
+  intro a i high ai low
+  let d : G.Dart := ⟨(i,a),ai.symm⟩
+  let n := G.degree i
+  have base : 5 ≤ n := (core.2.2.1 i).trans_eq (G.degree_instance_independent i _ _)
+  have last : n ≤ 6 := (G.degree_instance_independent i _ _).trans_le low
+  have allowed : n = 5 ∨ n = 6 := by omega
+  let _ : NeZero n := ⟨by omega⟩
+  have geom := EulerianSphere.ofSimple rotation sphere
+  have arity : EulerianSphere.degree (R) ((R).vertOf d) = n :=
+    EulerianSimpleColouring.degree G rotation i
+  have old : NativeSimpleCore.Simple (R) := fun x y l r => SimpleGraph.Dart.ext _ _ (Prod.ext l r)
+  have bd := distinct_boundary (R) d geom arity allowed old
+  have side : Sides (rotationPrimalGraph (R)) := by
+    rw [EulerianSimpleColouring.primal]
+    exact two_sides rotation sphere core
+  let T := filled (R) d geom arity allowed bd
+  let _ : Fintype (FillVertex (R) d) :=
+    GoertzelV24RetainedVertexRotationSplice.retainedVertexFintype
+      (fun v => v ≠ (R).vertOf d)
+  let _ : Fintype (FillEdge (n := n) (R) d) :=
+    GoertzelV24RetainedVertexRotationSplice.retainedVertexFintype
+      (fun e => ∃ x, keep (n := n) (R) d x ∧ (R).edgeOf x = e)
+  let K := rotationPrimalGraph T
+  have ep := fill_injective (R) d geom arity allowed bd side old
+  have big : 7 ≤ EulerianSphere.degree (R) (neighbour (n := n) (R) d 0) := by
+    rw [EulerianSimpleColouring.degree]
+    exact high
+  have bound : (LargeFaces K).card ≤ (LargeFaces G).card := by
+    apply Finset.card_le_card_of_injOn Subtype.val
+    · intro v m
+      have ok := fill_bound (R) d geom arity allowed bd big ep v
+        ((Finset.mem_filter.mp m).2.trans_eq (K.degree_instance_independent v _ _))
+      rw [EulerianSimpleColouring.degree] at ok
+      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,ok⟩
+    exact Subtype.val_injective.injOn
+  have drop : Nat.card K.Dart + 6 = Nat.card G.Dart :=
+    fill_drop (R) d geom arity allowed bd ep
+  obtain ⟨c⟩ := smaller K (graphData T ep)
+    (SimpleSphericalBacking.sphere T (sphere_filled (R) d geom arity allowed bd) ep)
+    (by omega) bound
+  let code := (Fintype.equivFinOfCardEq (show Fintype.card Ink = 4 by decide)).symm
+  refine ⟨fun x => code (c (vertexLabel (n := n) (R) d x)),?_⟩
+  intro x y xy l r
+  have before : (rotationPrimalGraph (R)).Adj x y := by
+    rwa [EulerianSimpleColouring.primal]
+  have after := edge_preserved_away (R) d geom arity allowed bd l r before
+  exact code.injective.ne (c.valid after)
+
+end
+end FourColor.ShortBoundary

@@ -221,6 +221,9 @@ now supplies the inputs to the matching problem.
 * [Two pentagon neighbours](#two-pentagon-neighbours)
   counts unused units on every large rim and forces at least
   four large vertices if the supplied repairs fail.
+* [Contract toward a large vertex](#contract-toward-a-large-vertex)
+  closes the induction for up to three large vertices per piece.
+  Their degrees and pairwise distances are unrestricted.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -9440,6 +9443,60 @@ and proves their application to actual components. The
 covers the shared hexagon and the three-position inequality.
 The residual implication still needs an improvement for maps
 meeting the displayed degree bound.
+
+### Contract toward a large vertex
+
+**Theorem.** A finite simple connected spherical triangulation
+with at most three vertices of degree greater than six has a
+[complete four-colouring](../MettapediaFourColor/ShortBoundaryThreeLarge.lean).
+Their degrees can be arbitrarily large. This also works when
+the count is taken [separately inside each maximal piece](../MettapediaFourColor/ShortBoundaryThreeLargePieces.lean)
+after splitting along separating triangles. A shared triangle
+receives three different colours, so a permutation aligns its
+two colourings.
+
+The rim count above requires colourings of specific exteriors.
+Here is why we can supply them without assuming a successful
+colouring on the whole map.
+
+1. Induct on the number of darts. The short boundary reductions
+   produce smaller maps with no more large vertices. On the
+   remaining core, every degree is at least five and every
+   triangle is facial.
+2. Suppose a low vertex of degree five or six touches a large
+   vertex. [Contract their edge toward the large vertex](../MettapediaFourColor/ShortBoundaryErase.lean).
+   The two common neighbours are exactly the third corners of
+   the two incident triangles. Removing the two duplicate edges
+   leaves a [simple spherical triangulation](../MettapediaFourColor/FanHoleFillSimple.lean)
+   with [six fewer darts](../MettapediaFourColor/FanHoleFillBound.lean).
+   Only the large endpoint can gain degree. Induction therefore
+   supplies one colouring proper everywhere off the low vertex.
+   No colour is promised at the deleted vertex.
+3. Suppose a required exterior has no colouring. Peel vertices
+   that can be restored by the four-position argument. Keep the
+   [failure on the surviving set](../MettapediaFourColor/LocalPortFloodErase.lean)
+   and include missing components of size one or two on its side.
+   The earlier frontier argument forces a nonempty group of large
+   vertices there, each with two distinct other members within
+   two steps. So at least three large vertices survive on that side.
+4. Some survivor must have two distinct neighbours on the other
+   side. Otherwise the propagation rule crosses the frontier.
+   The survivor has degree at least seven, since losing two
+   neighbours would have made a lower degree restorable.
+   Either missing neighbour, if low, would supply a colouring
+   of the surviving set by step 2. Hence [both must be large](../MettapediaFourColor/LocalPortFloodFiveNeeded.lean).
+
+A failed exterior would thus need at least **five** large
+vertices. This supplies both wheel and arc exteriors even
+with four. For three, the previous degree count now gives a
+contradiction, completing the induction. At four the counting
+step still allows failure.
+
+**Verification.** Lean proves the geometric contraction,
+transport back from its complete colouring and the descent.
+The inherited finite arc and wheel checks remain computer
+steps. This proof adds no colouring table and assumes no
+classical configuration certificates.
 
 ### When can all the useful choices coexist?
 

@@ -91,6 +91,7 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.ShortBoundaryThreeLargePieces
 import MettapediaFourColor.ShortBoundaryMass
 import MettapediaFourColor.StraightPoleMassGain
 import MettapediaFourColor.ShortBoundaryDeficit
@@ -5347,6 +5348,75 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing joint loss construction {n}"
   logInfo m!"three_gain verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Arbitrary degrees at three large vertices"
+    [``Port.Height.Flood.field_core,
+     ``Port.Height.Flood.CrowdedOn.three,
+     ``Port.Height.Flood.EraseLow.five,
+     ``Straight.Surround.erased_field,
+     ``Straight.Surround.wheels_erased,
+     ``Straight.Surround.arc_erased,
+     ``Straight.Sphere.erased_tait,
+     ``FourColor.FanHoleStar.distinct_boundary,
+     ``FourColor.FanHoleStar.rim_step,
+     ``FourColor.FanHoleStar.no_duplicate,
+     ``FourColor.FanHoleStar.lift_source,
+     ``FourColor.FanHoleStar.fill_injective,
+     ``FourColor.FanHoleStar.degree_off_root,
+     ``FourColor.FanHoleStar.fill_bound,
+     ``FourColor.FanHoleStar.fill_drop,
+     ``FourColor.ShortBoundary.two_sides,
+     ``FourColor.ShortBoundary.erasure,
+     ``FourColor.ShortBoundary.large_map,
+     ``FourColor.ShortBoundary.erase_map,
+     ``FourColor.ShortBoundary.erase_reduced,
+     ``FourColor.ShortBoundary.large_below,
+     ``FourColor.ShortBoundary.FewerDarts.boundary,
+     ``FourColor.ShortBoundary.three_large_descent,
+     ``FourColor.ShortBoundary.three_large_colourable,
+     ``FourColor.ShortBoundary.three_large_pieces_colourable]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied, ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.budget_tait, ``FourColor.ShortBoundary.forest_original,
+     ``Straight.Sphere.narrow_colour, ``FourColor.ShortBoundary.narrow_original,
+     ``Straight.Sphere.six_profiles,  ``FourColor.ShortBoundary.short_original,
+     ``Straight.Sphere.five_apart_gain, ``Straight.Sphere.five_apart_colour,
+     ``FourColor.ShortBoundary.five_apart_original,
+     ``Straight.Sphere.three_tait, ``FourColor.ShortBoundary.three_colourable,
+     ``FourColor.ShortBoundary.uncrowded_three, ``Straight.Sphere.mass_colour]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``FourColor.ShortBoundary.three_large_colourable]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``FourColor.ShortBoundary.erasure,
+      ``FourColor.ShortBoundary.erase_reduced,
+      ``FourColor.FanHoleStar.fill_drop,
+      ``FourColor.FanHoleStar.fill_bound,
+      ``FourColor.FanHoleStar.no_duplicate,
+      ``FourColor.FanHoleStar.edge_preserved_away,
+      ``Port.Height.Flood.EraseLow.five,
+      ``Straight.Sphere.mass_needed,
+      ``Straight.Surround.wheels_erased,
+      ``Straight.Surround.arc_erased] do
+    unless seen.contains n do
+      throwError m!"Missing three large vertices construction {n}"
+  logInfo m!"three_large_colourable verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"
