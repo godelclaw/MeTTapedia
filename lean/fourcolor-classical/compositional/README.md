@@ -249,6 +249,8 @@ now supplies the inputs to the matching problem.
 * [Why twelve pentagons need direct contact](#why-twelve-pentagons-need-direct-contact)
   counts the last positions of two-step contacts. A strip of four
   triangles rules out adjacent end marks.
+* [Why one pair of links suffices with six large vertices](#why-one-pair-of-links-suffices-with-six-large-vertices)
+  follows a hexagon's demand across a shared pentagon.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -10240,6 +10242,75 @@ of the closure procedure, not switches in a repair. The arithmetic
 above is independent of that computation.
 [Micromath](../../../tools/fourcolor/micromath/embedded/README.md#spacing-contacts)
 checks the five- and seven-site counts separately.
+
+### Why one pair of links suffices with six large vertices
+
+Here a vertex is **large** if its degree is at least seven. If the
+triangulation has six large vertices and one touches two of the others,
+[it has a four-colouring](../MettapediaFourColor/ShortBoundaryForty.lean).
+The two neighbours need not touch each other. No upper bound on
+their degrees or on the number of smaller vertices is required.
+
+#### Follow a payment across one more corner
+
+Take a large centre A with consecutive neighbours p, y, z. Suppose p
+has degree five, y has degree six, and a bare pentagon b touches y.
+Look at the six neighbours of y. The positions of p and b are
+[opposite](../MettapediaFourColor/StraightPoleOppositeTips.lean).
+Adjacency would put another pentagon beside b, and separation by
+just one position gives the capped wheel. Thus b also touches z,
+so z has degree six.
+
+If A were the only large neighbour of y, the existing six-site
+opening would repair this corner. A second large neighbour cannot
+sit beside b. Its only possible position also touches p.
+Thus [both y and p are shared](../MettapediaFourColor/StraightPoleFlankNeedsTwo.lean).
+At y the payment is at most one unit. At p at least five units
+are saved.
+
+If A has no large neighbour, credit one unit from p to y. Even
+two such requests use only two of the five units. The earlier floor
+at p was zero, because p touches a hexagon along the rim.
+[Summing around the rim](../MettapediaFourColor/StraightPoleFlankSum.lean)
+cancels the credits. A hexagon now counts for ten units saved
+when beside a pentagon and eight otherwise.
+
+#### Why forty
+
+When A touches another large vertex, leave the credits in place
+at p. The hexagon beside it counts for nine when the other flank
+is a hexagon, ten otherwise. The earlier estimate already suffices
+at degree nine and above. For degree seven, a total below forty
+leaves five previously repaired strings opposite the large
+neighbour. For degree eight it leaves none.
+[Micromath](../../../tools/fourcolor/micromath/embedded/README.md#hexagons-beside-pentagons)
+checks these two small arithmetic steps. Lean checks the strings
+and their use in actual maps.
+
+When A has no large neighbour, two consecutive hexagons improve
+the old estimate by at least four. Without consecutive hexagons
+the old estimate is a multiple of five. Thus a total below forty
+would force the old estimate down to at most thirty-five.
+The old short-rim alternatives now give either an opening or a
+run of three pentagons whose shared end saves another five units.
+This proves the [forty-unit lower bound](../MettapediaFourColor/StraightPoleForty.lean).
+
+#### Keep the bound through induction
+
+The [fee](../MettapediaFourColor/StraightPoleAffordable.lean) for a
+large vertex with 0, 1, 2, 3, 4, or at least 5 large neighbours
+is now 20, 20, 17, 12, 6, or 0 respectively. A failure requires a
+total of at least 120. Test every subset using its internal degrees.
+This property survives a reduction because links between surviving
+large vertices persist and extra links can only lower the fees.
+
+With six large vertices, every proper subset costs at most 100.
+Two links at one centre bring the whole set down to at most 117.
+The result follows by strict dart descent. For the
+[residual implication](../MettapediaFourColor/StraightPoleFortyRemaining.lean)
+the only possible failure at six has a matching and isolated
+vertices as its large-vertex graph. All six must save exactly forty,
+since a single extra unit would break the global budget.
 
 ### When can all the useful choices coexist?
 

@@ -91,6 +91,8 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.ShortBoundaryForty
+import MettapediaFourColor.StraightPoleFortyRemaining
 import MettapediaFourColor.ShortBoundaryStair
 import MettapediaFourColor.StraightPoleStairRemaining
 import MettapediaFourColor.ShortBoundaryThirty
@@ -6434,6 +6436,105 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing strip spacing construction {n}"
   logInfo m!"Straight.Sphere.stair_iff verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Forty units per large vertex"
+    [``Straight.Surround.opposite_tips,
+     ``Straight.Surround.no_hex_chord,
+     ``Straight.Surround.flank_needs_two,
+     ``Straight.Surround.flank_pay,
+     ``Straight.Surround.hex_eight,
+     ``Straight.Surround.flank_transfer,
+     ``Straight.Surround.flank_rim,
+     ``Straight.Surround.flank_cap,
+     ``Straight.Surround.seven_flank_check,
+     ``Straight.Surround.seven_flank,
+     ``Straight.Surround.eight_flank_check,
+     ``Straight.Surround.eight_flank,
+     ``Straight.Surround.forty_lone,
+     ``Straight.Surround.hex_step,
+     ``Straight.Surround.lone_old_floor,
+     ``Straight.Surround.triple_forty,
+     ``Straight.Surround.save_forty,
+     ``Straight.Surround.forty_point,
+     ``Straight.Surround.forty_quota,
+     ``Straight.Surround.six_tight,
+     ``Straight.Sphere.guards_of_erase,
+     ``Straight.Sphere.fortyFee_tait,
+     ``Straight.Surround.fortyFee_anti,
+     ``Straight.Surround.Affordable.of_within,
+     ``Straight.Surround.fortyFee_needed,
+     ``Straight.Surround.affordable_six,
+     ``FourColor.ShortBoundary.forty_image,
+     ``FourColor.ShortBoundary.affordable_kept,
+     ``FourColor.ShortBoundary.affordable_reduced,
+     ``FourColor.ShortBoundary.affordable_descent,
+     ``FourColor.ShortBoundary.affordable_colourable,
+     ``FourColor.ShortBoundary.six_with_pair]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied, ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.budget_tait, ``FourColor.ShortBoundary.forest_original,
+     ``Straight.Sphere.narrow_colour, ``FourColor.ShortBoundary.narrow_original,
+     ``Straight.Sphere.six_profiles,  ``FourColor.ShortBoundary.short_original,
+     ``Straight.Sphere.five_apart_gain, ``Straight.Sphere.five_apart_colour,
+     ``FourColor.ShortBoundary.five_apart_original,
+     ``Straight.Sphere.five_gain, ``FourColor.ShortBoundary.budget_colourable,
+     ``FourColor.ShortBoundary.five_large_colourable]
+
+run_cmd do
+  checkRepairRoots "Forty-unit residual equivalence"
+    [``Straight.Sphere.forty_iff, ``Straight.Sphere.onePair_of_forty]
+    [``FourColor.Hypermap.MinimalCounterExample.minimal, ``Port.Dual.Moment.Native.impossible,
+     ``Straight.Strip.paint, ``Port.Region.supply, ``single_of_minimal]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``FourColor.ShortBoundary.six_with_pair]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Surround.save_forty,
+      ``Straight.Sphere.guards_of_erase,
+      ``Straight.Surround.fortyFee_needed,
+      ``FourColor.ShortBoundary.erasure_edges,
+      ``FourColor.ShortBoundary.affordable_kept,
+      ``FourColor.ShortBoundary.affordable_descent,
+      ``Straight.Sphere.no_pentagon_tip,
+      ``Straight.Sphere.no_partner] do
+    unless seen.contains n do
+      throwError m!"Missing forty-unit construction {n}"
+  logInfo m!"FourColor.ShortBoundary.six_with_pair verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.forty_iff]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Surround.six_tight,
+      ``Straight.Sphere.stair_iff,
+      ``Straight.Surround.fortyFee_needed] do
+    unless seen.contains n do
+      throwError m!"Missing forty-unit construction {n}"
+  logInfo m!"Straight.Sphere.forty_iff verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

@@ -4796,3 +4796,23 @@ Median check time over five runs was 3.44 ms in the newer
 environment. [Lean](../../../../lean/fourcolor-classical/compositional/README.md#why-twelve-pentagons-need-direct-contact)
 justifies the excluded pattern using a four-triangle strip
 and proves the general count at arbitrary degree.
+
+### Hexagons beside pentagons
+
+Run `python3 -B flank_rate.py MICROMATH CURRICULUM DK OUTPUT`.
+The [flank tests](flank_rate.py) mark the last neighbour as large
+and encode each remaining degree as five, six, or at least seven.
+At degree seven a total below forty forces one of the strings
+655655, 556556, 556655, 556555, or 555655. At degree eight the
+total is always at least forty. Dropping the first string breaks
+the test. Readback checks both operands against direct arithmetic
+on all 16,384 assignments of the longer input, including redundant
+encodings, and verifies independence of the padding bits.
+
+The two proofs use 86,159 and 113,579 instructions before export.
+The Dedukti join yields 199,749 instructions, 1,923,566 bytes raw,
+and 1,519,122 bytes with Zstandard. Two generations gave identical
+proof bytes. Both checkers accepted the result. Median checking
+time over five runs was 10.32 ms. The geometric reason for the
+payments and the colouring argument are in
+[Lean](../../../../lean/fourcolor-classical/compositional/README.md#why-one-pair-of-links-suffices-with-six-large-vertices).

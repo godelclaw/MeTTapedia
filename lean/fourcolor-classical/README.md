@@ -208,6 +208,10 @@ next to a vertex of degree at least eight or to a seven with a
 large neighbour. The estimate needs no separation of the large
 vertices. Its application on the original triangulation uses the
 smaller-map hypothesis.
+[A stronger allowance](compositional/README.md#why-one-pair-of-links-suffices-with-six-large-vertices)
+gives a complete induction when there are six large vertices and
+one is adjacent to two others. In the remaining six-vertex case
+all six would have to attain the same charge bound exactly.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared
