@@ -258,6 +258,8 @@ now supplies the inputs to the matching problem.
   combines the two balances and reaches seven large vertices per piece.
 * [How to move a boundary before repairing it](#how-to-move-a-boundary-before-repairing-it)
   uses a degree test at adjacent sevens and one shared restoration colour.
+* [Why one calculation covers both orientations and shorter rims](#why-one-calculation-covers-both-orientations-and-shorter-rims)
+  proves a second adjacent-sevens rule with only two specified pentagons.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -10628,6 +10630,67 @@ The [residual equivalence](../MettapediaFourColor/StraightPoleWithoutRich.lean)
 now allows this pair to be excluded from a remaining obstruction.
 It does not assert that every obstruction has such a pair. The
 classical coverage and repair counts are unchanged.
+
+### Why one calculation covers both orientations and shorter rims
+
+Consider the following two triangles, with the displayed degrees.
+The triangles share the edge Bp.
+
+    A(7) -------- B(7)
+        \        /    \
+         \      /      \
+          p(5) -------- t(5)
+
+Suppose the five other neighbours of A each have degree five or six.
+There is no further degree bound at B. Under the same native
+hypotheses and smaller-map input as the preceding pair test, this
+[configuration suffices](../MettapediaFourColor/StraightPoleTipGain.lean).
+In particular, no restriction on the other large vertices of the
+map is needed. The assertion uses the two triangles and the
+neighbour bounds together.
+
+Start with the link of A in order p,B,6,6,6,6,6. The outside vertex
+across pB is t, since an edge in this geometry has at most two
+[common neighbours](../MettapediaFourColor/StraightPoleSharedTip.lean).
+Move at t by the preceding rule. Here is the **computer step** in Lean.
+[One calculation](../MettapediaFourColor/LocalPortTernarySeamSeven.lean)
+verifies seven sweeps on a fourteen-position rim. The intermediate
+numbers are computed during elaboration. The kernel checks their
+defining equalities.
+
+Two mathematical operations extend the result.
+
+* **Reflect.** Read the boundary backwards. A cut has the same two
+  changes of side in the reversed order, up to exchanging the two
+  sides. This follows by starting at one place and walking around
+  the cycle. [Reflecting the cut](../MettapediaFourColor/LocalPortRimReverse.lean)
+  keeps the same underlying exterior. The proof transports whole
+  exchanges and the restoration colour, then reads the wheel
+  colours in reverse. The
+  [other orientation](../MettapediaFourColor/LocalPortTernaryOtherSeven.lean)
+  needs only a check of the slot correspondence.
+* **Shorten.** Each free pentagon contributes one rim edge instead
+  of two. Insert the missing places temporarily. Use the existing
+  insertion theorem to extend the field and restrict its exchanges.
+  Each retained sector is contained in the old one. At the moving
+  position both [incident edges survive](../MettapediaFourColor/LocalPortRimFlanks.lean).
+  The same restoration colour avoids the same two neighbours and
+  the same exterior colour. Check properness of the remaining rim
+  on the actual exterior before invoking the continuation.
+  This guard matters because deleting an entry from an abstract
+  proper word can put equal colours side by side.
+
+The [degree test](../MettapediaFourColor/StraightPoleTipSupply.lean)
+therefore covers all 32 degree assignments and both orientations.
+These are applications of one law. The proof never assumes that
+each assignment occurs or that these assignments correspond to
+distinct classical certificates.
+
+[Micromath](../../../tools/fourcolor/micromath/embedded/README.md#when-a-restoration-survives-shortening)
+checks when the forbidden colours permit this transfer for every
+continuation. Lean proves which edges survive, the full exchanges
+and the [residual equivalence](../MettapediaFourColor/StraightPoleWithoutTip.lean).
+The remaining class need not supply these triangles.
 
 ### When can all the useful choices coexist?
 

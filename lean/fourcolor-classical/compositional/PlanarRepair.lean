@@ -91,6 +91,7 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.StraightPoleWithoutTip
 import MettapediaFourColor.StraightPoleWithoutRich
 import MettapediaFourColor.ShortBoundarySevenLargePieces
 import MettapediaFourColor.StraightPoleEightLargeRemaining
@@ -6943,6 +6944,105 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing seam construction {n}"
   logInfo m!"Straight.Sphere.without_rich_iff verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Shortening and reflecting a moved seam"
+    [``Port.Dual.RimStep.put_read,
+     ``Port.Dual.RimStep.Flanks.project,
+     ``Port.Dual.RimStep.Flanks.restore,
+     ``Port.Dual.RimStep.Flanks.shorten,
+     ``Port.Wheel.Row.slot_before,
+     ``Port.Wheel.Row.slot_after,
+     ``Port.Wheel.Row.edges_at,
+     ``Port.Wheel.Row.via_short,
+     ``Port.Wheel.Parallel.Ternary.seamSeven_order,
+     ``Port.Wheel.Parallel.Ternary.seamSeven_via,
+     ``Port.Wheel.Layout.short_fit,
+     ``Port.Wheel.Layout.short_colour,
+     ``Port.Wheel.Layout.shorten,
+     ``Port.Dual.RimStep.same_jumps,
+     ``Port.Dual.RimStep.flip_side,
+     ``Port.Dual.RimStep.flip_cut,
+     ``Port.Dual.RimStep.flip_proper,
+     ``Port.Dual.RimStep.flip_reach,
+     ``Port.Dual.RimStep.flip_put,
+     ``Port.Dual.RimStep.flip_lift,
+     ``Port.Dual.RimStep.flip_rule,
+     ``Port.Wheel.Layout.reflected,
+     ``Port.Wheel.Layout.flip_via,
+     ``Port.Wheel.Parallel.Ternary.otherSeven_order,
+     ``Port.Wheel.Parallel.Ternary.otherSeven_via,
+     ``Straight.Surround.second_side,
+     ``Straight.Surround.private_side,
+     ``Straight.Surround.shared_supplies,
+     ``Straight.Sphere.short_move_tait,
+     ``Straight.Sphere.shared_tip_tait,
+     ``Straight.Sphere.shared_tip_gain]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied, ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.budget_tait, ``FourColor.ShortBoundary.forest_original,
+     ``Straight.Sphere.narrow_colour, ``FourColor.ShortBoundary.narrow_original,
+     ``Straight.Sphere.six_profiles,  ``FourColor.ShortBoundary.short_original,
+     ``Straight.Sphere.five_apart_gain, ``Straight.Sphere.five_apart_colour,
+     ``FourColor.ShortBoundary.five_apart_original,
+     ``Straight.Sphere.seven_large_gain, ``FourColor.ShortBoundary.seven_large_colourable, ``Straight.Sphere.rich_gain]
+
+run_cmd do
+  checkRepairRoots "Shared-tip residual equivalence"
+    [``Straight.Sphere.without_shared_tip_iff, ``Straight.Sphere.onePair_of_without_shared_tip]
+    [``FourColor.Hypermap.MinimalCounterExample.minimal, ``Port.Dual.Moment.Native.impossible,
+     ``Straight.Strip.paint, ``Port.Region.supply, ``single_of_minimal]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.shared_tip_gain]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.short_move_tait,
+      ``Straight.Sphere.erase_single,
+      ``Straight.Surround.shared_supplies,
+      ``Straight.Surround.private_side,
+      ``Port.Wheel.Layout.short_colour,
+      ``Port.Wheel.Layout.shorten,
+      ``Port.Wheel.Row.via_short,
+      ``Port.Dual.RimStep.flip_cut,
+      ``Port.Wheel.Layout.flip_via,
+      ``Port.Wheel.Parallel.Ternary.seamSeven_via,
+      ``Port.Wheel.Parallel.Ternary.otherSeven_via] do
+    unless seen.contains n do
+      throwError m!"Missing rim restriction construction {n}"
+  logInfo m!"Straight.Sphere.shared_tip_gain verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.without_shared_tip_iff]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.without_rich_iff,
+      ``Straight.Sphere.shared_tip_gain] do
+    unless seen.contains n do
+      throwError m!"Missing rim restriction construction {n}"
+  logInfo m!"Straight.Sphere.without_shared_tip_iff verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

@@ -4882,3 +4882,27 @@ in the newer environment. This is a finite identity for an arbitrary
 relation. [Lean](../../../../lean/fourcolor-classical/compositional/README.md#how-to-move-a-boundary-before-repairing-it)
 supplies an actual single moving position and proves the full
 exterior reconstruction and pair application.
+
+### When a restoration survives shortening
+
+Run `python3 -B rim_shortening.py MICROMATH CURRICULUM DK OUTPUT`.
+The [two laws](rim_shortening.py) use four sets of colours. F and G
+are forbidden before and after the change. P and Q allow a restored
+colour to pass the continuation. If G is contained in F and P is
+contained in Q, a colour in P outside F is still in Q outside G.
+Conversely, if G contains a colour outside F, take both continuations
+to be the difference G minus F. The old test succeeds and the new
+one fails. Thus containment of forbidden sets is exact for transfer
+under every relaxation of the continuation.
+
+Readback checks both operands for all 65,536 quadruples of sets,
+including all settings of the four unused bits. The failing control
+changes a flank so that the only usable colour is lost.
+[Lean](../../../../lean/fourcolor-classical/compositional/README.md#why-one-calculation-covers-both-orientations-and-shorter-rims)
+proves that the two incident edges stay fixed in the wheel application.
+
+The two modules cost 10,149 and 11,965 instructions before export.
+The linked proof has 22,125 instructions, 209,215 raw bytes and
+139,169 bytes with Zstandard. Two generations gave identical proof
+bytes, accepted by both checkers. Five checks gave a median 1.77 ms
+in the newer environment.

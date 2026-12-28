@@ -225,6 +225,10 @@ also handles adjacent sevens with two shared hexagons and enough
 private pentagons. This is a local reduction in the remaining
 internally six-connected case, with no bound on the number of large
 vertices.
+[One rim calculation](compositional/README.md#why-one-calculation-covers-both-orientations-and-shorter-rims)
+also handles a shared pentagon and a second pentagon across one
+edge. It covers both orientations and every assignment of five or
+six to five free neighbours.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared
