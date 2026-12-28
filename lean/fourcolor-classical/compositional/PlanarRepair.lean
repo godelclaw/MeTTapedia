@@ -91,6 +91,8 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.ShortBoundaryPairing
+import MettapediaFourColor.StraightPolePairingRemaining
 import MettapediaFourColor.ShortBoundaryEndpoints
 import MettapediaFourColor.StraightPoleEndpointsRemaining
 import MettapediaFourColor.ShortBoundaryTrimmed
@@ -9616,6 +9618,125 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing end accounting construction {n}"
   logInfo m!"Straight.Sphere.endpoints_iff verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Pairing the shared claims"
+    [``Port.Wheel.Parallel.Ternary.runNine_order,
+     ``Port.Wheel.Parallel.Ternary.runNine_test,
+     ``Port.Wheel.Parallel.Ternary.runNine_repair,
+     ``Port.Wheel.Parallel.Ternary.runTen_order,
+     ``Port.Wheel.Parallel.Ternary.runTen_test,
+     ``Port.Wheel.Parallel.Ternary.runTen_repair,
+     ``Straight.Surround.Incidence.domino_free,
+     ``Straight.Surround.Incidence.paired_once,
+     ``Straight.Surround.Incidence.paired_middle,
+     ``Straight.Surround.Incidence.domino_count,
+     ``Straight.Surround.Incidence.packed_trim,
+     ``Straight.Surround.Incidence.rim_pairing,
+     ``Straight.Surround.Incidence.decagon_words,
+     ``Straight.Surround.Incidence.anchor_four,
+     ``Straight.Surround.Incidence.decagon_load,
+     ``Straight.Surround.Incidence.pair_payment,
+     ``Straight.Surround.Incidence.pairedBill_bound,
+     ``Straight.Surround.Incidence.pairing_gap,
+     ``Straight.Surround.Incidence.pairedBill_map,
+     ``Straight.Surround.Incidence.pairBudget_map,
+     ``Straight.Surround.Incidence.paired_charge,
+     ``Straight.Surround.Incidence.few_exposed,
+     ``Straight.Surround.Incidence.independent_rims,
+     ``Straight.Sphere.pairing_tait,
+     ``Straight.Sphere.pairing_gain,
+     ``FourColor.ShortBoundary.pairing_original,
+     ``FourColor.ShortBoundary.few_exposed_original,
+     ``FourColor.ShortBoundary.independent_rims_original]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied, ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.budget_tait, ``FourColor.ShortBoundary.forest_original,
+     ``Straight.Sphere.narrow_colour, ``FourColor.ShortBoundary.narrow_original,
+     ``Straight.Sphere.six_profiles,  ``FourColor.ShortBoundary.short_original,
+     ``Straight.Sphere.five_apart_gain, ``Straight.Sphere.five_apart_colour,
+     ``FourColor.ShortBoundary.five_apart_original]
+
+run_cmd do
+  checkRepairRoots "Pairing residual equivalence"
+    [``Straight.Sphere.pairing_iff, ``Straight.Sphere.onePair_of_pairing]
+    [``FourColor.Hypermap.MinimalCounterExample.minimal, ``Port.Dual.Moment.Native.impossible,
+     ``Straight.Strip.paint, ``Port.Region.supply, ``single_of_minimal]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``FourColor.ShortBoundary.independent_rims_original]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``FourColor.ShortBoundary.pairing_original,
+      ``Straight.Sphere.pairing_tait,
+      ``Straight.Sphere.strip_rules,
+      ``Straight.Surround.Incidence.pairBudget_map,
+      ``Straight.Surround.Incidence.independent_rims,
+      ``Straight.Surround.Incidence.pairing_gap,
+      ``Straight.Surround.Incidence.pair_payment,
+      ``Straight.Surround.Incidence.decagon_words,
+      ``Straight.Surround.Incidence.packed_trim,
+      ``Straight.Surround.Incidence.domino_count,
+      ``Straight.Surround.Incidence.paired_once,
+      ``Straight.Surround.Incidence.paired_middle,
+      ``Port.Wheel.Parallel.Ternary.runNine_repair,
+      ``Port.Wheel.Parallel.Ternary.runTen_repair] do
+    unless seen.contains n do
+      throwError m!"Missing disjoint pairing construction {n}"
+  logInfo m!"FourColor.ShortBoundary.independent_rims_original verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.pairing_gain]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.pairing_tait,
+      ``Straight.Sphere.erase_single,
+      ``Straight.Surround.Incidence.pairing_gap,
+      ``Straight.Surround.Incidence.pair_payment] do
+    unless seen.contains n do
+      throwError m!"Missing disjoint pairing construction {n}"
+  logInfo m!"Straight.Sphere.pairing_gain verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.pairing_iff]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.endpoints_iff,
+      ``Straight.Surround.Incidence.pairing_gap,
+      ``Straight.Surround.Incidence.few_exposed] do
+    unless seen.contains n do
+      throwError m!"Missing disjoint pairing construction {n}"
+  logInfo m!"Straight.Sphere.pairing_iff verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

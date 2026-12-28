@@ -303,6 +303,8 @@ now supplies the inputs to the matching problem.
   uses the same wheel repair on a smaller set of claims and locates four necessary sites.
 * [Counting the ends of runs](#counting-the-ends-of-runs)
   handles unbounded runs and identifies the precise branches needing extra credit.
+* [Pairing shared pentagons](#pairing-shared-pentagons)
+  removes the bound on double middles when large vertices are independent.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -12359,6 +12361,80 @@ checks the three local counting rules. Lean proves their
 geometric application, the simultaneous sum and reconstruction.
 The argument supplies a sufficient condition and leaves the
 classical proof unchanged.
+
+### Pairing shared pentagons
+
+The [new sufficient condition](../MettapediaFourColor/ShortBoundaryPairing.lean)
+on the [same reduced spheres](#overlapping-rims), with the same
+exterior hypothesis, has **no bound on double middles**.
+
+* Large vertices are pairwise nonadjacent.
+* At large vertices of degrees nine through seventeen, no rim
+  hexagon is [contested](#trimming-triples).
+
+No distance beyond nonadjacency is required between large vertices.
+We can even allow exceptions. Start with the difficult sites of the
+[trimming test](#trimming-triples). Drop each site of degree at least
+nine whose rim has neither large vertices nor contested hexagons,
+provided no pentagon on that rim has two adjacent large neighbours.
+At most three remaining sites suffice. The
+[signed sum](../MettapediaFourColor/StraightPolePairedBill.lean)
+also keeps savings elsewhere, such as at very large degrees.
+
+#### Why rounding down is legitimate
+
+Read the rim of a large vertex a eligible for the new bound.
+Write F for the number of pentagons and U for those with no
+other large neighbour. Mark an edge between successive pentagons
+when a second large vertex sees both endpoints. Let P count the
+marked edges.
+
+    Rim at a          x --- y --- z
+    Neighbours of y   a  z  v  w  x  (a)
+
+When x and z are pentagons the flank law forces a second large
+neighbour at y. A hexagon at y would be contested. Thus y is a
+pentagon and one of v, w is large. This marks at least one of
+the two edges. In fact the [marked edges are disjoint](../MettapediaFourColor/StraightPoleDomino.lean).
+The other common neighbour across each edge is determined by
+the facial triangles. Two marks at y would make both v and w
+large, yet they are adjacent.
+
+Write K for the pentagons without another pentagon two steps
+ahead. Each of the F−K remaining positions starts a triple, and
+each marked edge can cover at most two such starts. Its two
+endpoints are shared. Consequently
+
+    F−K ≤ 2P ≤ F−U
+    F+U ≤ 2(F−P) ≤ F+K.
+
+This is why one may round (F+K)/2 **down** before charging six
+units per pair. For L distinct bare arrivals the
+[five-position clearance](../MettapediaFourColor/StraightPoleTrimPayment.lean)
+gives F+K+2L ≤ d. Count a pentagon two steps ahead, a retained
+position here, and a last-visit mark one or two steps ahead.
+At most one of these four events can occur. Sum around the rim.
+
+Thus 3(F+U)+2L ≤ 6⌊d/2⌋. This pays within 6(d−6) from
+degree eleven onward. At nine and ten the earlier argument
+handles rims with no run of four pentagons. Anchor such a run
+at positions 0 through 3. At nine it already gives a repair.
+At ten, a rotated pattern with pentagons at 0,1,2,3,6,7 gives
+a repair. In its absence the [six remaining bits](../MettapediaFourColor/StraightPoleDecagonWords.lean)
+give F+K ≤ 9, improving to 7 if there is a bare arrival. With
+F+K+2L ≤ 10 this fits the available 24 units.
+
+**Computer checks.** Lean checks the six-bit split and the two
+repairs on fourteen boundary positions, at
+[nine](../MettapediaFourColor/LocalPortTernaryRunNine.lean)
+and [ten](../MettapediaFourColor/LocalPortTernaryRunTen.lean),
+in addition to the earlier finite work.
+[Micromath](../../../tools/fourcolor/micromath/embedded/README.md#disjoint-rim-pairs)
+checks three local counting inequalities. Lean proves the
+geometric hypotheses, the sums, [reconstruction](../MettapediaFourColor/StraightPolePairingGain.lean)
+and the [residual equivalence](../MettapediaFourColor/StraightPolePairingRemaining.lean).
+Universal coverage still requires dealing with four or more
+exceptional rims when the earlier tests and the signed sum fail.
 
 ### When can all the useful choices coexist?
 

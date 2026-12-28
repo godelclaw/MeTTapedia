@@ -5318,3 +5318,21 @@ bytes, or 266,694 bytes with Zstandard. Both checkers accepted the
 proof. The migrated median was 2.69 ms over five checks.
 [Lean](../../../../lean/fourcolor-classical/compositional/README.md#counting-the-ends-of-runs)
 proves the hypotheses from geometry and the global counting theorem.
+
+### Disjoint rim pairs
+
+Run `python3 -B pair_claims.py MICROMATH CURRICULUM DK OUTPUT`.
+The [three implications](pair_claims.py) bound incident paired
+edges together with a private claim, account for a dropped first
+position using one of two edges, and reserve two slots per mark.
+Each uses four of the ten input bits. Readback compares both
+operands over all 1,024 assignments including the unused bits.
+Removing disjointness, dropping the triple condition, or allowing
+successive marks invalidates the corresponding implication.
+Each limit is tight.
+
+Dedukti checked the join. The two lowerings gave identical proofs,
+21,209 instructions, 200,759 bytes or 129,399 with Zstandard.
+Both checkers accepted the proof. The migrated median over five
+checks was 1.78 ms. [Lean](../../../../lean/fourcolor-classical/compositional/README.md#pairing-shared-pentagons)
+supplies the geometry and proves the full cyclic bounds.

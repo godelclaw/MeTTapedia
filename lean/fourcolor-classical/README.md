@@ -294,6 +294,8 @@ give two further degree bounds without assuming that large centres are separated
 allows three exceptional large vertices and an arbitrary number of other large rims under local conditions.
 [Counting the ends of runs](compositional/README.md#counting-the-ends-of-runs)
 removes the length limit on pentagon runs and locates a remaining obstruction at paired large rims.
+[Pairing shared pentagons](compositional/README.md#pairing-shared-pentagons)
+allows unbounded overlap at pentagons on independent large rims under the hexagon condition.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared
