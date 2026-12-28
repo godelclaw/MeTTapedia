@@ -215,6 +215,7 @@ ADDITIONS = {
     "AdviceDiagonalAudit.lean": 10,
     "DecisionObserverAudit.lean": 52,
     "ObserverDensityAudit.lean": 55,
+    "OrderDisclosureAudit.lean": 82,
 }
 
 
