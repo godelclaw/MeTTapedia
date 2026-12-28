@@ -91,6 +91,7 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.ShortBoundaryOpening
 import MettapediaFourColor.ShortBoundaryFiveLargePieces
 import MettapediaFourColor.StraightPoleSixGain
 import MettapediaFourColor.ShortBoundaryFourLargePieces
@@ -5646,6 +5647,178 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing five large vertices construction {n}"
   logInfo m!"Straight.Sphere.five_gain verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Arbitrary retained sets and the large-neighbour budget"
+    [``Port.Wheel.MultiArc.Plan.fit,
+     ``Port.Wheel.MultiArc.owner,
+     ``Port.Wheel.MultiArc.read_bound,
+     ``Port.Wheel.MultiArc.word_slot,
+     ``Port.Wheel.MultiArc.word_pin,
+     ``Port.Wheel.MultiArc.word_first,
+     ``Port.Wheel.MultiArc.word_leaf,
+     ``Port.Wheel.MultiArc.word_injective,
+     ``Port.Wheel.MultiArc.word_mem,
+     ``Port.Wheel.MultiArc.subset,
+     ``Port.Wheel.MultiArc.hidden_iff,
+     ``Port.Wheel.MultiArc.visible,
+     ``Port.Wheel.MultiArc.at_pin,
+     ``Port.Wheel.MultiArc.read,
+     ``Port.Wheel.MultiArc.off,
+     ``Port.Wheel.MultiArc.distinct,
+     ``Port.Wheel.MultiArc.left_turn,
+     ``Port.Wheel.MultiArc.right_turn,
+     ``Port.Wheel.MultiArc.step_turn,
+     ``Port.Wheel.MultiArc.hub_turn,
+     ``Port.Wheel.MultiArc.pin_end,
+     ``Port.Wheel.MultiArc.pin_first,
+     ``Port.Wheel.MultiArc.pin_next,
+     ``Port.Wheel.MultiArc.forward,
+     ``Port.Wheel.MultiArc.ends,
+     ``Port.Wheel.MultiArc.backward,
+     ``Port.Wheel.MultiArc.proper,
+     ``Port.Wheel.MultiArc.restore,
+     ``Port.Wheel.MultiArc.run,
+     ``Port.Height.Flood.multi_inside,
+     ``Port.Height.Flood.multi_divides,
+     ``Straight.Surround.low_open_of_erase,
+     ``Straight.Surround.multi_route,
+     ``Port.Wheel.Parallel.Ternary.read_choice,
+     ``Port.Wheel.Parallel.Ternary.read_mixed,
+     ``Port.Wheel.Parallel.Ternary.close_mixed,
+     ``Port.Wheel.Parallel.Ternary.touching_sound,
+     ``Port.Wheel.Parallel.Ternary.touching_repair,
+     ``Port.Wheel.Parallel.Ternary.Window.works,
+     ``Port.Wheel.Parallel.Ternary.Window.twoRuns_works,
+     ``Port.Wheel.Parallel.Ternary.Window.splitFan_works,
+     ``Port.Wheel.Parallel.Ternary.Window.shortFan_works,
+     ``Port.Wheel.Parallel.Ternary.Window.fourFan_works,
+     ``Straight.Surround.window_route,
+     ``Straight.Surround.window_field,
+     ``Straight.Sphere.multi_disks,
+     ``Straight.Sphere.low_open_single,
+     ``Straight.Sphere.window_tait,
+     ``Straight.Sphere.window_of_erase,
+     ``Straight.Sphere.window_gain,
+     ``Straight.Surround.credit_at,
+     ``Straight.Surround.credit_rim,
+     ``Straight.Surround.two_ends,
+     ``Straight.Surround.split_check,
+     ``Straight.Surround.split_floor,
+     ``Straight.Surround.rotate_window,
+     ``Straight.Surround.split_window,
+     ``Straight.Surround.large_read,
+     ``Straight.Surround.quota_long,
+     ``Straight.Surround.save_quota,
+     ``Straight.Surround.quota_account,
+     ``Straight.Surround.rimCapacity_limit,
+     ``Straight.Surround.rimCapacity_of_pairs,
+     ``Straight.Sphere.rimCapacity_needed,
+     ``Straight.Sphere.rimCapacity_tait,
+     ``Straight.Sphere.sparse_needed,
+     ``Straight.Sphere.dispersed_gain,
+     ``Straight.Sphere.sparse_gain,
+     ``Straight.Sphere.clustered_gain,
+     ``Straight.Sphere.dispersed_iff,
+     ``Straight.Sphere.onePair_of_dispersed,
+     ``Straight.Surround.two_runs_window,
+     ``Straight.Surround.short_window,
+     ``Straight.Surround.four_window,
+     ``Straight.Surround.crowded_window,
+     ``Straight.Sphere.crowded_gain,
+     ``FourColor.ShortBoundary.opening_reduced]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied, ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.budget_tait, ``FourColor.ShortBoundary.forest_original,
+     ``Straight.Sphere.narrow_colour, ``FourColor.ShortBoundary.narrow_original,
+     ``Straight.Sphere.six_profiles,  ``FourColor.ShortBoundary.short_original,
+     ``Straight.Sphere.five_apart_gain, ``Straight.Sphere.five_apart_colour,
+     ``FourColor.ShortBoundary.five_apart_original,
+     ``Straight.Sphere.five_gain, ``Straight.Sphere.five_tait,
+     ``FourColor.ShortBoundary.four_large_colourable]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.dispersed_gain]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.rimCapacity_needed,
+      ``Straight.Surround.save_quota,
+      ``Straight.Surround.split_window,
+      ``Port.Wheel.Parallel.Ternary.Window.splitFan_works,
+      ``Straight.Surround.split_check,
+      ``Straight.Surround.credit_rim,
+      ``Straight.Surround.two_ends,
+      ``Straight.Surround.save_thirty_seven,
+      ``Port.Height.Flood.multi_divides,
+      ``Port.Wheel.MultiArc.backward,
+      ``Port.Wheel.MultiArc.forward,
+      ``Port.Wheel.MultiArc.restore,
+      ``Port.Wheel.MultiArc.Plan.fit,
+      ``Straight.Surround.multi_route,
+      ``Straight.Sphere.low_open_single] do
+    unless seen.contains n do
+      throwError m!"Missing rim construction {n}"
+  logInfo m!"Straight.Sphere.dispersed_gain verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.crowded_gain]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Surround.crowded_window,
+      ``Port.Wheel.Parallel.Ternary.Window.twoRuns_works,
+      ``Port.Wheel.Parallel.Ternary.Window.shortFan_works,
+      ``Port.Wheel.Parallel.Ternary.Window.fourFan_works,
+      ``Port.Wheel.Parallel.Ternary.touching_repair,
+      ``Port.Wheel.MultiArc.restore,
+      ``Straight.Surround.multi_route,
+      ``Straight.Sphere.low_open_single] do
+    unless seen.contains n do
+      throwError m!"Missing rim construction {n}"
+  logInfo m!"Straight.Sphere.crowded_gain verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``FourColor.ShortBoundary.opening_reduced]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Surround.low_open_of_erase,
+      ``Port.Height.Flood.EraseLow.outside,
+      ``Straight.Sphere.window_of_erase,
+      ``Port.Wheel.MultiArc.restore,
+      ``Straight.Sphere.rimCapacity_tait,
+      ``Straight.Surround.split_check] do
+    unless seen.contains n do
+      throwError m!"Missing rim construction {n}"
+  logInfo m!"FourColor.ShortBoundary.opening_reduced verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

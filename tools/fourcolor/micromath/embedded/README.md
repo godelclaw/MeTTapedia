@@ -4669,3 +4669,25 @@ challenge bytes.
 [Lean](../../../../lean/fourcolor-classical/compositional/README.md#when-two-hexagons-ask-for-help)
 proves how the adjacent requests constrain one another, the
 charge estimates, the exchange tests and actual reconstruction.
+
+### Large-neighbour budget
+
+Run `python3 -B rim_capacity.py MICROMATH CURRICULUM DK OUTPUT`.
+The [two laws](rim_capacity.py) account for transfers on a
+three-position link segment and detect the two possible
+placements of the split fan at a seven-valent vertex. In the
+first, the saved amount has four bits. Its full permitted
+range in the argument is zero through ten. In the second, fix
+one large neighbour and use two bits per remaining position.
+The readback compares both operands with integer calculations
+on 4,096 assignments and checks independence of the unused
+inputs. Dropping one placement fails the negative control.
+
+Two runs gave the same proof with 240,155 instructions,
+2,333,512 bytes raw and 1,845,156 bytes with Zstandard. The
+last five checks had a median of 12.50 ms. Dedukti checked
+the join and both Micromath checkers accepted the stream.
+These numbers concern the two implications only.
+[Lean](../../../../lean/fourcolor-classical/compositional/README.md#keeping-several-neighbours)
+supplies the cyclic sum, the actual exchange and reconstruction
+and the application to a spherical map.

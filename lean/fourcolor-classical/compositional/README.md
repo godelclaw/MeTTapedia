@@ -230,6 +230,9 @@ now supplies the inputs to the matching problem.
 * [When two hexagons ask for help](#when-two-hexagons-ask-for-help)
   proves the five-large-vertex bound. The exterior supply
   argument works for arbitrarily many large vertices.
+* [Keeping several neighbours](#keeping-several-neighbours)
+  reconstructs the whole wheel on one exterior. The new
+  budget counts large neighbours even in arbitrarily large clusters.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -9685,6 +9688,122 @@ geometric application, retains one complete exterior colouring
 through each exchange and verifies strict descent. The
 [unrestricted gain problem](../MettapediaFourColor/StraightPoleSixGain.lean)
 still requires progress with six or more large vertices.
+
+### Keeping several neighbours
+
+A high degree can make a short boundary calculation quite
+long. Keep that vertex in the exterior instead. Its neighbours
+outside the wheel still see it, and they take part in the same
+colour exchanges. The cost on our boundary is just one vertex
+and, if the previous petal was removed, one incoming corner.
+
+#### The joint law
+
+Choose any subset of the neighbours of a hub. Keep them,
+remove the hub and remove the remaining neighbours. In the
+reduced spherical geometry the removed zone is connected
+through the hub. Read the new perimeter in order.
+
+* A removed neighbour of degree d contributes d − 4 steps.
+  Its new colour must avoid all d − 3 colours read along
+  those steps, including the two ends.
+* At a retained neighbour the colour must equal the actual
+  colour there. Consecutive retained neighbours meet directly.
+* Consecutive rim colours differ and some colour is absent
+  from the rim. Give that colour to the hub.
+
+The [forward](../MettapediaFourColor/LocalPortMultiArcForward.lean)
+and [reverse](../MettapediaFourColor/LocalPortMultiArcBackward.lean)
+corner proofs identify this word with the boundary of the
+actual deleted zone. [Planarity](../MettapediaFourColor/LocalPortFloodMultiArc.lean)
+allows exchanges on the exterior. If the word test succeeds,
+[one route and a single colouring](../MettapediaFourColor/StraightPoleMultiArc.lean)
+work for all the holes together. The final filling preserves
+the entire resulting exterior. One removed low petal suffices
+for supply from the smaller-map hypothesis. In the residual
+problem the given edge fields supply the same start.
+
+#### Where the law works
+
+A dot below means a retained vertex of **any degree**. The
+centre has degree equal to the row length.
+
+    .555..          three pentagons
+    .5555..         four pentagons
+    .55655.         two pairs separated by a hexagon
+    .555.555        two runs separated by opposite retained vertices
+
+Hence a vertex of degree six through eight with at most one
+neighbour other than a pentagon always gives a repair. Put
+that neighbour at the first dot. [The proof](../MettapediaFourColor/StraightPoleCrowdedWindow.lean)
+also accepts each displayed arrangement up to rotation.
+
+Shortening both runs in the last row gives **.55.55**.
+The [boundary game](../../../tools/fourcolor/constructive/opposite_retained.py)
+now stalls. The two retained vertices occupy positions 1 and
+5 of an eight-cycle numbered from zero. Among 274 proper words
+up to colour permutation, 183 fail to fill directly. The
+successive unresolved counts are 151, 135 and 127. For each
+of these last words and each pairing of colours, the opponent
+has a noncrossing matching of transition gaps keeping every
+combination of paired interval flips within the set. This
+opponent can change the matching after each move. Realizing
+all those responses on one fixed exterior remains unproved.
+
+#### How much of a large cluster can matter
+
+Call a vertex large if its degree exceeds six. At a large
+vertex of degree d, write m for the number of large neighbours.
+Let b count low neighbours next to a large one in this link,
+counting each low neighbour once. Let B be the sum of unused
+units from the preceding argument. Under failed repairs,
+
+    3B ≥ 10d + 20m + 5b.
+
+To check the inequality, start each position with three times
+its [local lower bound](../MettapediaFourColor/StraightPoleFloorSum.lean).
+Move ten units **from each hexagon to each adjacent pentagon**
+in the link. A large position keeps thirty. A pentagon with
+no hexagonal flank gets at least fifteen, since it is shared.
+With a hexagonal flank it gets at least ten, plus fifteen
+from its own account if it also borders a large vertex. A hexagon keeps
+at least ten even with two pentagonal flanks. Next to a large
+vertex it starts with at least 27 and gives away at most ten.
+[Summing](../MettapediaFourColor/StraightPoleRunCredit.lean)
+cancels the transfers. Cut at a large neighbour. If two or
+more low neighbours remain, the first and last give b ≥ 2.
+
+Combine this with the earlier bound B ≥ 37. For d ≥ 8 the
+inequality gives the following table. At d = 7 with m ≥ 2,
+the only way for the local bounds to fall short is two
+adjacent large vertices bracketing **55 6 55**. This is the
+[split fan](../MettapediaFourColor/StraightPoleSplitFloor.lean)
+above.
+
+| m | 0 or 1 | 2 | 3 | 4 | 5 or more |
+|---|---:|---:|---:|---:|---:|
+| Guaranteed B | 37 | 43 | 48 | 54 | 60 |
+| Maximum contribution to 60 − B | 23 | 17 | 12 | 6 | 0 |
+
+Euler requires at least 120 in total. So failure requires
+at least six large vertices with at most four large neighbours
+each. If every large vertex has at least two large neighbours,
+at least eight are required, since seven times 17 is only 119.
+There is no bound here on how many other large vertices occur.
+
+**Scope.** [The residual gain theorem](../MettapediaFourColor/StraightPoleDispersed.lean)
+needs no new induction hypothesis. [The reduced-core version](../MettapediaFourColor/ShortBoundaryOpening.lean)
+takes the full smaller-sphere hypothesis. Closure of the
+degree budget under descent is open. The unconditional
+induction still covers five large vertices per maximal piece.
+The remaining selection problem includes maps reaching the
+120 threshold and avoiding all the proved windows.
+
+**Computer steps.** Lean checks the four boundary exchange
+tests, the three-degree inequality and the seven-position
+classification. [Micromath](../../../tools/fourcolor/micromath/embedded/README.md#large-neighbour-budget)
+checks the local inequality and the classification. The
+opposite-pair obstruction is a separate Python calculation.
 
 ### When can all the useful choices coexist?
 

@@ -177,6 +177,11 @@ the tight case.
 extends the induction to five vertices above degree six per
 maximal piece. Two adjacent hexagons between pentagons cannot
 both require full payment under failed repairs.
+[Keeping several neighbours](compositional/README.md#keeping-several-neighbours)
+lets any set of rim vertices remain in one exterior. Under the
+residual hypotheses a failure requires at least six large vertices
+each with at most four large neighbours, regardless of the total
+number of large vertices.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared
