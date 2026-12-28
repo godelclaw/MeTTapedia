@@ -5401,3 +5401,25 @@ lowerings emitted the same 108,566 instructions, 1,031,008 bytes
 raw or 797,374 bytes with zstd level 3. Five stock replays gave
 median times of 6.22 and 6.03 ms. Lean proves the connectivity,
 size inequality, whole-component moves and restoration.
+
+### Shared binary choices
+
+Run `python3 -B shared_bit.py MICROMATH CURRICULUM DK OUTPUT`.
+The [two laws](shared_bit.py) address distinct parts of
+[coordinated switching](../../../../lean/fourcolor-classical/compositional/README.md#paths-and-barriers-for-shared-switches).
+On a proper edge, allowing a nonzero translation at each end
+preserves properness and the edges of that difference if the
+bits agree on every edge of that difference. For two arbitrary
+binary relations with one common bit, require both outer choices
+to have support and forbid contradictory demands on the bit.
+Choose zero if both relations permit it, otherwise one. Both
+relations then hold for this very same value.
+
+Readback checks the guards and conclusions on 1,024 inputs.
+Dropping the common-component rule or testing the two supports
+alone fails. Dedukti checks the join. Stock and independent
+checkers accept the proof and reject the false target. Both
+lowerings emitted byte-identical streams of 26,021 instructions,
+246,900 raw bytes or 170,820 with zstd level 3. Median stock
+check times over five runs were 2.03 and 2.09 ms. The arbitrary
+graph argument and the geometric application are in Lean.

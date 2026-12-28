@@ -311,6 +311,8 @@ now supplies the inputs to the matching problem.
   forces all 27 normalized words and six actual contacts if repair fails.
 * [A fill or a new stripe in three switches](#a-fill-or-a-new-stripe-in-three-switches)
   counts twelve connected subgraphs and exhibits a sharp example.
+* [Paths and barriers for shared switches](#paths-and-barriers-for-shared-switches)
+  reconstructs one joint choice from binary implications.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -12785,6 +12787,114 @@ at every such triangle. The same 33-pentagon threshold applies when
 pentagons touch only fives and sevens. [Universal gain](../MettapediaFourColor/StraightPoleReturnRemaining.lean)
 still requires an escape from possible cycles of distinct stripes,
 or progress elsewhere. A change of stripe alone gives no descent.
+
+### Paths and barriers for shared switches
+
+On the six-site exterior of a pentagon triangle start with the
+alternating boundary 010101. Pick any nonzero Klein difference
+$d$. A switch with this difference interchanges the two colours
+of a whole component. The two complementary colour pairs give
+the same difference.
+
+Here is a [test for a batch of switches](../MettapediaFourColor/LocalPortThreeFivesRephase.lean).
+It makes one choice per component, leaves all six sites fixed
+and then needs at most three individual switches. Either of
+two geometric proposals suffices. Use the unused colours $a,b$
+in either order and two distinct corners $i,j$.
+
+* **Path.** Specify a path joining the corners. Require every
+  path edge to have difference $a$ after the batch. The corners
+  then lie on one $0a$ component. A disk cut separates some of
+  the midpoints in the complementary pair. A switch there gives
+  unequal midpoints with all three corners still equal.
+* **Barriers.** Specify two vertex sets $U,V$ containing $i,j$
+  respectively. They may overlap. Require that no $0a$ or
+  complementary edge leaves $U$, and likewise for difference
+  $b$ and $V$. Forbid an edge from a site of colour $a$ in $U$
+  to a site of colour $b$ in $V$. This removes one of the six
+  required directed contacts. If the corners stay separate,
+  changing corner $i$ cannot create the required connection
+  from $j$ to the third corner. So we can give all three corners
+  different colours while retaining the same midpoint colour.
+
+The [embedded theorem](../MettapediaFourColor/StraightPoleTriangleRephase.lean)
+obtains the order from the rotation and restores the three deleted
+vertices from the final field. There is no bound here on component
+size, the number of components selected or the length of the path.
+
+#### How to choose all switches at once
+
+Give every vertex one bit. Equal bits on each old difference-$d$
+edge make this a single switch decision on each whole component.
+Pin the six rim bits to zero. Read a proposed new colour by adding
+$d$ precisely where the bit is set. Every condition above now
+concerns at most two bits on one edge. Forbid each pair of bit
+values that violates it.
+
+Forbidding $x,y$ together says both $x$ implies the opposite of
+$y$ and $y$ implies the opposite of $x$. Follow these arrows.
+The [binary implication criterion](../MettapediaFourColor/LocalPortThreeFivesBinary.lean)
+is the usual 2-SAT argument. A choice is impossible if some bit
+has paths from zero to one and back. Conversely take a consistent
+set closed under arrows, initially empty. For a new bit pick a
+value that cannot reach its opposite and include everything it
+reaches. A collision with an old choice would already have forced
+the opposite by reversing and negating the path. A collision
+between two new choices would give a path to the opposite of
+the chosen value. This proves sufficiency by induction.
+
+For each fixed proposal this criterion is exact. It also loses
+nothing in describing these two ways to escape. If a batch links
+two corners, take a path in that component. If a contact is
+missing, use the actual two components for $U,V$. Thus failure
+forces [opposing implications](../MettapediaFourColor/StraightPolePhaseGain.lean)
+for every such proposal at both inequivalent stripes in the
+previous result. Finding the path or barriers is a separate
+geometric problem. [The remaining gain statement](../MettapediaFourColor/StraightPolePhaseRemaining.lean)
+also includes maps without a pentagon triangle.
+
+#### Why the midpoint colour matters
+
+On a [49-vertex sphere](../../../tools/fourcolor/constructive/phase_contacts.py)
+freeze the entire colour class 1. Its removal leaves three
+groups of triangles and the three tips. Within each group the
+triangles meet along edges, so a first triangle determines the
+rest using three colours. The tip sees two different colours
+and must take the third. Write the three roles in group $i$ as
+$(t_i,p_i,q_i)$, with $t_i$ the tip. They are a permutation of
+the three remaining colours. Between any two groups the only
+constraints are
+
+    p_i differs from q_j      q_i differs from p_j.
+
+Thus two groups must agree in the $p$ position or in the $q$
+position. If some two disagree in $p$, both have the same $q$
+and the third must have that $q$ too. Otherwise all three agree
+in $p$. In either case the three tips cannot be rainbow.
+With equal midpoints this prevents a fill. This explains the
+obstruction for **every** colouring fixing the class. Allowing
+a change of that class gives a fill in two switches.
+
+**Computer checks.** The replay constructs the triangulations,
+checks vertex links, Euler counts, short separators and complete
+colourings, and checks the triangle groups and their joins on the
+49-vertex sphere. It reaches 42 fields with the frozen class, two
+for each of the 21 non-rainbow tip assignments. Three further
+checks separate the scope of the tests.
+
+* On 61 vertices the two sets $U=\{0,6\}$ and $V=\{4,18\}$
+  suffice after changing one component. The tips stay separate.
+* On 88 vertices no single switch fixing the rim joins two
+  corners. Switching two components of the same difference
+  joins them along a 16-edge path. All six contacts survive.
+* On 64 vertices the only available off-rim component exchanges
+  the names of the two unused colours. Neither test succeeds
+  from this start, although three individual switches fill.
+
+[Micromath](../../../tools/fourcolor/micromath/embedded/README.md#shared-binary-choices)
+checks the edge identity and exact elimination of one common
+choice. Lean handles arbitrary implication paths, simultaneous
+selection, the embedded moves and the gain consumer.
 
 ### When can all the useful choices coexist?
 

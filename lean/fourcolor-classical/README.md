@@ -305,6 +305,9 @@ a proof of the contact edges forced by changing a single component.
 [Three switches](compositional/README.md#a-fill-or-a-new-stripe-in-three-switches)
 suffice to fill a triangle of pentagons from an alternating exterior
 or to return to the identical rim with a new equality pattern.
+[Shared switches](compositional/README.md#paths-and-barriers-for-shared-switches)
+use binary implications to test a proposed path or pair of barriers
+and reconstruct a single exterior colouring.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared

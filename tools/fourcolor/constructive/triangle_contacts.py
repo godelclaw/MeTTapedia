@@ -202,6 +202,7 @@ def reroute():
     assert f[:6] == (2, 0, 3, 1, 3, 1)
     assert (1, 2, 0) in fills(f) and proper(sphere, f + (1, 2, 0))
     print("64 vertices, shortest inequivalent return and shortest fill both use three switches")
+    return g, c
 
 
 def replay():
