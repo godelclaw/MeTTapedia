@@ -123,3 +123,59 @@ lake env python3 -B ../../tools/witness-rigidity/compatible/priced/audit.py
 ```
 
 Run `python3 -B intervene.py` in this directory. The script tests every nonconstant monotone three-bit test and every four-bit response to the three inputs and the exposed bit. Of 123,392 cases with a strict certificate and varying output, 91,416 need a correction. For 846 cases the forced-bit experiment with both settings still misses an essential original input if the test is omitted from the demand. The script also checks the maximum number of drops up to nine pairs.
+
+## Every vote threshold has the same guarantee
+
+Let $f$ depend on all $m$ input bits with $f(0)=0$ and $f(1)=1$. Take $b\ge 2^q$ disjoint copies. For any $1\le t\le b$, output whether at least $t$ copies accept. From a circuit for this single bit with $s$ binary gates and at most $q$ NOT gates, there exists a monotone circuit computing a single copy with at most
+
+$$
+s-(b-1)m
+$$
+
+binary gates. The same seed need not be monotone in the hypotheses. For nonmonotone seeds the consequence is impossibility in the indicated negation budget. Majority, ties included or excluded, needs no special treatment.
+
+The OR theorem alone gives this budget directly when at least $2^q$ copies remain after fixing $t-1$ positive votes. Its dual handles the opposite tail. At $b=2^q$ these arguments leave every interior threshold untreated. The key is to let the surviving test depend on the input which forced the negation.
+
+### An additive law for integer scores
+
+A score has a least and greatest input in the observation order, with respective values $0$ and $c>0$, and takes values in $[0,c]$. From a point of value $v$ one must be able to move upwards to each value between $v$ and $c$. The score may decrease along other comparisons. Every nontrivial threshold must need the same $m$ varying input signals, with at most $m$ signals provided. For a Boolean vote the two endpoints already give the reachability property.
+
+Suppose every nontrivial cut of each of two independent scores needs binary excess at least $r$ under a budget of $q$ NOTs. Every cut of their sum needs the same excess under a budget of $q+1$ NOTs. The two capacities $a,b$ and the widths may differ. The sum meets the hypotheses again. To see essentiality, fix one side at a score making the requested threshold a nontrivial cut of the other side. Repeat in the opposite direction. The two sets of varying signals are disjoint.
+
+* For $t\le a$, put the second score at its bottom. On rejection raise the first score to exactly $t-1$, staying above its previous input. The second score can now vary freely, with threshold one. Apply the one-sided disjunction argument. For $t\le b$ the roles can be reversed.
+* For $t>a,b$, put the second score at its top. At each acceptance of this test, the first value $v$ has $1\le t-v\le b$. Vary the second score freely below this point. Complementing the input observations and output and interchanging AND with OR preserves both costs and converts this to the preceding order criterion.
+
+Iterating gives the vote theorem. Surplus votes can be adjoined one at a time by restricting back to a suitable threshold of the previous sum. The seed can also be a sum with a different excess bound on each component, using their minimum.
+
+### Sharp for every threshold
+
+Take $f(a,b,c)=(a\land\neg b)\lor c$. For each $d\ge1$ and every $1\le t\le d$, the threshold of $d$ copies admits a circuit with at most $q$ NOTs exactly when $d<2^q$. The number of middle bits already set gives $d+1$ phases. In a phase, two comparable inputs agree on those bits, so every vote respects their order.
+
+For the converse, process the copies in order, starting at index zero. Just before step $i$ the first bits are set at indices $j<t$ or $j\le i$, middle bits at $j<i$, last bits at $j<\min(i,t-1)$. Exactly $t$ votes are on. Turn on middle bit $i$. The vote count drops by one. The state before the next step dominates the current one. This produces $d$ strict output drops on one increasing chain, including at the two extreme thresholds.
+
+### The reachability hypothesis matters
+
+With the first coordinate in the low bit, use the three-bit tables
+
+```text
+A = 0 2 0 0 1 2 2 2
+B = 0 1 0 0 1 1 1 1
+```
+
+All three individual nontrivial cuts depend on all three input bits and have one drop. But at index 3, score A has value zero and can only reach zero or two by moving upwards. For the sum, the maximum drop counts at thresholds 1, 2 and 3 are respectively 2, 1 and 2. At threshold two a phase bit is $(x_1\land x_2)\lor(x_3\land y_2)$ with coordinates numbered from one. Indeed, writing $p$ for this phase, the test is
+$
+(x_3\land(x_1\lor x_2\lor y_3))\lor(\neg p\land(x_1\lor(x_3\land y_1))).
+$
+Neither individual score admits any monotone circuit at a nontrivial threshold. Their middle aggregate admits a one-NOT circuit.
+
+### Checking the threshold results
+
+In `ThresholdCost`, `cost_dual` and `fall_at` give the dual step. `essential_sum` and [`robust_sum`](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ThresholdCostCuts.lean) prove closure. `batch_hard` and `extract_vote` give the arbitrary copy count. `exact_threshold` proves sharpness.
+
+```sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.ThresholdCostExact
+lake env python3 -B ../../tools/witness-rigidity/replay.py ThresholdCostAudit
+lake env python3 -B ../../tools/witness-rigidity/compatible/priced/audit.py
+```
+
+Run `python3 -B threshold.py` in this directory. The script checks the reachability example on all 64 inputs. For all 64 three-bit seeds with the specified endpoints, from one to seven copies and all thresholds it computes the largest number of drops directly by dynamic programming. It groups states up to copy permutations and cross-checks the labelled computation through three copies. Each of the 46 nonmonotone seeds gives one drop per copy for every tested threshold.
