@@ -5211,3 +5211,30 @@ Both checkers accepted them. The migrated run took a median of
 2.52 ms over five checks. [Lean](../../../../lean/fourcolor-classical/compositional/README.md#disjoint-large-stars)
 derives the spacing rules from the actual repairs, sums over an
 arbitrary rim and proves the spherical colouring result.
+
+### Overlapping rims
+
+Run `python3 -B overlap_count.py MICROMATH CURRICULUM DK OUTPUT`.
+The [three implications](overlap_count.py) concern one slot of a
+rim with two kinds of claims, the four cyclic distances between
+a pair of marked positions on an octagon and the arithmetic of
+the Euler shortfall.
+
+For the third implication take A to be the number of neighbours
+other than pentagons, B the number of shared pentagons and C the
+space remaining after reserving one slot per unshared pentagon
+and two per arriving bare pentagon. Encode A in four bits,
+saturating at eight or above, and keep only the nonzero flags
+of B and C. These substitutions give a lower bound on 5A+2B+C.
+At A=7 require at least one flag. The implication bounds
+36−5A−2B−C by six times the clipped score. [Lean](../../../../lean/fourcolor-classical/compositional/README.md#overlapping-rims)
+proves the exact unbounded arithmetic, including the parity premise,
+and supplies the geometry.
+
+Both operands were read back on all 1,024 binary inputs per law.
+Omitting the private-slot condition, the opposite distance or the
+parity premise invalidates the corresponding conclusion. Each
+bound is attained. Dedukti checked the join. The two lowerings
+produced identical streams of 40,485 instructions, 381,541 bytes
+or 266,659 bytes with Zstandard. Both checkers accepted the stream.
+Median check time over five runs on the migrated build was 2.75 ms.

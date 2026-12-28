@@ -283,6 +283,9 @@ and up to five exceptional large vertices anywhere on the sphere.
 [Disjoint large stars](compositional/README.md#disjoint-large-stars)
 give a second criterion on reduced spheres. Every pair of large vertices
 may be as close as distance three, regardless of how many there are.
+[Overlapping rims](compositional/README.md#overlapping-rims)
+allow common neighbours under an exterior colouring condition.
+A local score below twelve in total forces a repair.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared

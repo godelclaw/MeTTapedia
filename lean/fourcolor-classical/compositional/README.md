@@ -293,6 +293,8 @@ now supplies the inputs to the matching problem.
   combines overlapping stars, independent sets and isolated exceptions.
 * [Disjoint large stars](#disjoint-large-stars)
   permits arbitrarily many large vertices and unrestricted degrees on a reduced sphere.
+* [Overlapping rims](#overlapping-rims)
+  permits shared neighbours and counts the pentagons each large vertex sees.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -11978,6 +11980,77 @@ the exchanges and the global count.
 checks the local count independently. The [remaining gain problem](../MettapediaFourColor/StraightPoleIntersectRemaining.lean)
 now requires a vertex seeing two large neighbours. The classical
 assembly is unchanged.
+
+### Overlapping rims
+
+[Four-colour a reduced sphere](../MettapediaFourColor/ShortBoundaryIncidence.lean)
+as defined under [disjoint large stars](#disjoint-large-stars).
+This time allow common neighbours. The following two conditions suffice.
+
+* In any nonempty collection of large vertices, some member a has
+  at most one other member within two steps, or at most one neighbour
+  adjacent to another member. This is the negation of
+  [CrowdedHigh](../MettapediaFourColor/LocalPortFloodCrowded.lean).
+  It supplies a starting colouring on the exterior. For example, the
+  graph linking large vertices within two steps may be a forest.
+* At a large vertex of degree d, count the F pentagons on its rim.
+  Score zero if d is seven or eight and there is no adjacent large
+  vertex. Otherwise score F+7−d clipped to the interval from zero
+  to six. The sum of the scores must be **less than twelve**.
+
+In particular, arbitrarily many pairwise nonadjacent heptagons and
+octagons are allowed if the first condition holds and no degree
+exceeds eight. Higher degrees with at least seven non-pentagon
+neighbours also cost zero. For the [native improvement theorem](../MettapediaFourColor/StraightPoleIncidenceGain.lean),
+the given single-edge witnesses replace the first condition entirely.
+
+#### Why the sum works
+
+Suppose no repair works. Give each pentagon six units.
+
+1. A direct pentagon with one large neighbour sends it six.
+   If shared, send three to **each** large neighbour. A bare
+   pentagon sends two to each large vertex within two steps.
+   There are at least three, since each hexagon around it has
+   a large neighbour and no large vertex can account for three
+   consecutive positions or two nonconsecutive ones.
+2. On one large rim let U count the unshared direct pentagons
+   and L the distinct bare pentagons arriving. The bill is
+   2L+3(F+U). [Mark](../MettapediaFourColor/StraightPolePackedSite.lean)
+   a last position for each arrival, where the hexagon touches
+   that pentagon and the next vertex does not. No two different
+   arrivals use the same position. The short strip excludes
+   successive marks. An unshared direct pentagon cannot occupy
+   a marked position or immediately precede it. In the latter
+   case the hexagon would see two opposite pentagons and the
+   [two flanks](../MettapediaFourColor/StraightPoleLastRules.lean)
+   of the direct one would both have to be large. Thus 2L+U ≤ d.
+3. Set A=d−F, B=F−U and C=d−U−2L. Subtract the ordinary Euler
+   allowance 6(d−6) from the bill. The exact difference is
+
+       36 − 5A − 2B − C.
+
+   This is nonpositive for A ≥ 8. At A=7, either B is positive
+   or C is odd, so it is still nonpositive. For A ≤ 6 it is at
+   most six times the clipped score. In the zero-score exception
+   a heptagon permits no pentagon and an octagon permits at most
+   one. The [four distances](../MettapediaFourColor/StraightPoleOctagon.lean)
+   for two positions exhaust the octagon up to rotation and reversal.
+   Thus A ≥ 7 there too.
+4. Euler leaves exactly twelve more pentagons than the sum of d−6
+   over the large vertices. The [excess](../MettapediaFourColor/StraightPoleEulerDeficit.lean)
+   therefore has to sum to at least 72 sixths, forcing a score
+   of at least twelve. This contradicts the hypothesis.
+
+**Computer checks.** The count is by hand. The four octagon repairs
+use finite boundary closure on 14 sites. The three new distances
+use the same [verified update](../MettapediaFourColor/LocalPortTernaryStageRule.lean)
+through nine rounds. [Micromath](../../../tools/fourcolor/micromath/embedded/README.md#overlapping-rims)
+checks the slot inequality, pair coverage and clipped arithmetic.
+Lean supplies the geometric and witness arguments. The
+[remaining gain problem](../MettapediaFourColor/StraightPoleIncidenceRemaining.lean)
+keeps both lower bounds. They are necessary conditions for failure,
+not an example of failure. No classical certificate is removed.
 
 ### When can all the useful choices coexist?
 

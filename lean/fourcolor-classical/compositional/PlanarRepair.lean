@@ -91,6 +91,8 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.ShortBoundaryIncidence
+import MettapediaFourColor.StraightPoleIncidenceRemaining
 import MettapediaFourColor.ShortBoundaryDisjoint
 import MettapediaFourColor.StraightPoleIntersectRemaining
 import MettapediaFourColor.ShortBoundaryMixedPieces
@@ -8967,6 +8969,127 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing disjoint construction {n}"
   logInfo m!"Straight.Sphere.intersect_iff verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Overlapping rims and the Euler deficit"
+    [``Port.Wheel.Parallel.Ternary.advance,
+     ``Port.Wheel.Parallel.Ternary.spacingTwo_order,
+     ``Port.Wheel.Parallel.Ternary.spacingTwo_test,
+     ``Port.Wheel.Parallel.Ternary.spacingTwo_repair,
+     ``Port.Wheel.Parallel.Ternary.spacingThree_order,
+     ``Port.Wheel.Parallel.Ternary.spacingThree_test,
+     ``Port.Wheel.Parallel.Ternary.spacingThree_repair,
+     ``Port.Wheel.Parallel.Ternary.spacingFour_order,
+     ``Port.Wheel.Parallel.Ternary.spacingFour_test,
+     ``Port.Wheel.Parallel.Ternary.spacingFour_repair,
+     ``Straight.Surround.bare_forces_joint,
+     ``Straight.Sphere.last_rules,
+     ``Straight.Surround.Incidence.clear_pair,
+     ``Straight.Surround.Incidence.packed,
+     ``Straight.Surround.Incidence.read_units,
+     ``Straight.Surround.Incidence.six_units,
+     ``Straight.Surround.Incidence.unit_demand,
+     ``Straight.Surround.Incidence.two_marks,
+     ``Straight.Surround.Incidence.sparse_small,
+     ``Straight.Surround.Incidence.inc_bounds,
+     ``Straight.Surround.Incidence.ceiling,
+     ``Straight.Surround.Incidence.excess_le,
+     ``Straight.Surround.Incidence.payment,
+     ``Straight.Surround.Incidence.seventy_two,
+     ``Straight.Surround.Incidence.twelve,
+     ``Straight.Surround.Incidence.protected_sum,
+     ``Straight.Surround.Incidence.exposed_map,
+     ``Straight.Surround.Incidence.total_map,
+     ``Straight.Sphere.exposed_tait,
+     ``Straight.Sphere.exposed_gain,
+     ``FourColor.ShortBoundary.incidence_original,
+     ``FourColor.ShortBoundary.protected_original,
+     ``FourColor.ShortBoundary.uncrowded_octagons]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied, ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.budget_tait, ``FourColor.ShortBoundary.forest_original,
+     ``Straight.Sphere.narrow_colour, ``FourColor.ShortBoundary.narrow_original,
+     ``Straight.Sphere.six_profiles,  ``FourColor.ShortBoundary.short_original,
+     ``Straight.Sphere.five_apart_gain, ``Straight.Sphere.five_apart_colour,
+     ``FourColor.ShortBoundary.five_apart_original]
+
+run_cmd do
+  checkRepairRoots "Exposure residual equivalence"
+    [``Straight.Sphere.incidence_iff, ``Straight.Sphere.onePair_of_incidence]
+    [``FourColor.Hypermap.MinimalCounterExample.minimal, ``Port.Dual.Moment.Native.impossible,
+     ``Straight.Strip.paint, ``Port.Region.supply, ``single_of_minimal]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``FourColor.ShortBoundary.uncrowded_octagons]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``FourColor.ShortBoundary.incidence_original,
+      ``Straight.Sphere.exposed_tait,
+      ``Straight.Sphere.last_rules,
+      ``Straight.Surround.bare_forces_joint,
+      ``Straight.Surround.Incidence.packed,
+      ``Straight.Surround.Incidence.unit_demand,
+      ``Straight.Surround.Incidence.seventy_two,
+      ``Straight.Surround.Incidence.two_marks,
+      ``Port.Wheel.Parallel.Ternary.advance,
+      ``Port.Wheel.Parallel.Ternary.pairedEight_repair,
+      ``Port.Wheel.Parallel.Ternary.spacingTwo_repair,
+      ``Port.Wheel.Parallel.Ternary.spacingThree_repair,
+      ``Port.Wheel.Parallel.Ternary.spacingFour_repair] do
+    unless seen.contains n do
+      throwError m!"Missing overlapping construction {n}"
+  logInfo m!"FourColor.ShortBoundary.uncrowded_octagons verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.exposed_gain]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.exposed_tait,
+      ``Straight.Sphere.erase_single,
+      ``Straight.Surround.Incidence.twelve] do
+    unless seen.contains n do
+      throwError m!"Missing overlapping construction {n}"
+  logInfo m!"Straight.Sphere.exposed_gain verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.incidence_iff]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.intersect_iff,
+      ``Straight.Surround.Incidence.twelve] do
+    unless seen.contains n do
+      throwError m!"Missing overlapping construction {n}"
+  logInfo m!"Straight.Sphere.incidence_iff verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"
