@@ -46,6 +46,18 @@ def FewerWithEdges (G : SimpleGraph V) : Prop :=
     SphericalSixStarSupply.Sphere K r → Nat.card K.Dart < Nat.card G.Dart →
     KeepsLarge G K → K.Colorable 4
 
+/-- Retain the same vertex map both for large vertices and for the
+closed neighbourhoods of potential centres of arbitrary degree. -/
+def FewerWithStars (G : SimpleGraph V) : Prop :=
+  ∀ {W : Type} [Fintype W] [DecidableEq W] (K : SimpleGraph W) (r : Data K),
+    SphericalSixStarSupply.Sphere K r → Nat.card K.Dart < Nat.card G.Dart →
+    ∀ j : W ↪ V, (∀ v, 7 ≤ (K.neighborSet v).ncard → 7 ≤ (G.neighborSet (j v)).ncard) →
+      KeepsLargeEdges G K j → Tracks G K j → K.Colorable 4
+
+omit [Fintype V] [DecidableEq V] in
+theorem FewerWithStars.cut (h : FewerWithStars G) : StarSmaller G :=
+  fun K r s lt j bound edges => h K r s lt j (fun v high => high.trans (bound v)) edges
+
 omit [DecidableEq V] in
 theorem large_kept {W : Type} [Fintype W] {K : SimpleGraph W} (kept : KeepsLarge G K) :
     (LargeFaces K).card ≤ (LargeFaces G).card := by
@@ -74,7 +86,7 @@ theorem two_sides : Sides G := by
     rcases third rotation sphere core h g f.symm with q|q <;> grind
 
 include sphere core in
-theorem erasure_edges (smaller : FewerWithEdges G) : EraseLow G := by
+theorem erasure_stars (smaller : FewerWithStars G) : EraseLow G := by
   intro a i high ai low
   let d : G.Dart := ⟨(i,a),ai.symm⟩
   let n := G.degree i
@@ -102,8 +114,10 @@ theorem erasure_edges (smaller : FewerWithEdges G) : EraseLow G := by
   have big : 7 ≤ EulerianSphere.degree (R) (neighbour (n := n) (R) d 0) := by
     rw [EulerianSimpleColouring.degree]
     exact high
-  have bound : KeepsLarge G K := by
-    refine ⟨⟨Subtype.val,Subtype.val_injective⟩,?_,?_⟩
+  let j : FillVertex (R) d ↪ V := ⟨Subtype.val,Subtype.val_injective⟩
+  have bound : (∀ v, 7 ≤ (K.neighborSet v).ncard → 7 ≤ (G.neighborSet (j v)).ncard) ∧
+      KeepsLargeEdges G K j := by
+    refine ⟨?_,?_⟩
     · intro v high
       change 7 ≤ (G.neighborSet v.val).ncard
       rw [ncardDegree] at high ⊢
@@ -123,7 +137,17 @@ theorem erasure_edges (smaller : FewerWithEdges G) : EraseLow G := by
     fill_drop (R) d geom arity allowed bd ep
   obtain ⟨c⟩ := smaller K (graphData T ep)
     (SimpleSphericalBacking.sphere T (sphere_filled (R) d geom arity allowed bd) ep)
-    (by omega) bound
+    (by omega) j bound.1 bound.2 (by
+      intro u
+      left
+      refine ⟨vertexLabel (n := n) (R) d u,fun x _ m => ?_⟩
+      have fix : vertexLabel (n := n) (R) d (j x) = x := Subtype.ext (label_retained (R) d x)
+      rcases m with rfl|e
+      · exact Or.inl fix
+      let t : G.Dart := ⟨(u,j x),e⟩
+      have near : Near K (vertexLabel (n := n) (R) d u) (vertexLabel (n := n) (R) d (j x)) :=
+        dart_edge_or_equal (R) d geom arity allowed bd t
+      rwa [fix] at near)
   let code := (Fintype.equivFinOfCardEq (show Fintype.card Ink = 4 by decide)).symm
   refine ⟨fun x => code (c (vertexLabel (n := n) (R) d x)),?_⟩
   intro x y xy l r
@@ -131,6 +155,11 @@ theorem erasure_edges (smaller : FewerWithEdges G) : EraseLow G := by
     rwa [EulerianSimpleColouring.primal]
   have after := edge_preserved_away (R) d geom arity allowed bd l r before
   exact code.injective.ne (c.valid after)
+
+include sphere core in
+theorem erasure_edges (smaller : FewerWithEdges G) : EraseLow G :=
+  erasure_stars rotation sphere core (fun K r s lt j high keep _ =>
+    smaller K r s lt ⟨j,high,keep⟩)
 
 include sphere core in
 theorem erasure (smaller : FewerDarts G) : EraseLow G :=

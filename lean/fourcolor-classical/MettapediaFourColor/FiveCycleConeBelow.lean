@@ -40,7 +40,7 @@ local notation "trace₀" => Side (G.induce ((shore) : Set V)) (u)
 
 variable (low : ∀ v, 5 ≤ G.degree v)
     (selected : Nonempty {f // side f}) (other : Nonempty {f // ¬ side f})
-    (ih : EdgeSmaller G)
+    (ih : StarSmaller G)
 
 theorem steps (i : Fin 5) : (G.induce ((shore) : Set V)).Adj (u i) (u (i+1)) :=
   C.map_adj_iff.mpr (by fin_cases i <;> decide)
@@ -86,6 +86,53 @@ theorem cone_keeps {j : NativeDiskCone.Vertex (S) ↪ V}
   exact (NativeDiskCone.old_adj (S) x y).mpr
     ((FiveCycleNativeDisk.graphIso rotation sphere C side cut).map_rel_iff.mp h)
 
+include sphere C cut in
+theorem five_fringe : Fringe G (⟨Subtype.val,Subtype.val_injective⟩ :
+    NativeFaceSideRotation.Vertex (R) side ↪ V) := by
+  let walk := InducedFiveCycleShores.walk C
+  have split := FiveCycleNativeDisk.graph_cut rotation C side cut
+  refine fringe_shore (CycleFaceShores.cover rotation sphere walk side) ?_
+    (fun ⦃_ _⦄ => CycleFaceShores.no_cross rotation sphere walk side split) ?_
+  · rw [CycleFaceShores.intersection rotation sphere walk side split,
+      show CycleFaceShores.rim walk = _ from InducedFiveCycleShores.rim C]
+    exact Finset.card_image_le.trans (by simp)
+  intro x
+  let e := FiveCycleNativeDisk.graphIso rotation sphere C side cut
+  exact ⟨fun m => ⟨e.symm ⟨x,m⟩,rfl⟩,by rintro ⟨y,rfl⟩; exact (e y).property⟩
+
+include sphere in
+theorem restricted_fringe {j : NativeDiskCone.Vertex (S) ↪ V}
+    (value : ∀ w, j (NativeDiskCone.old (S) w) = w.val)
+    {U : Type} (k : U ↪ NativeDiskCone.Vertex (S))
+    (off : ∀ x, k x ≠ NativeDiskCone.apex (S))
+    (small : ∀ w, w ≠ NativeDiskCone.apex (S) → (∃ x, k x = w) ∨ (H).degree w ≤ 4) :
+    Fringe G (k.trans j) := by
+  intro a
+  rcases five_fringe rotation sphere C side cut a with ⟨w,rfl⟩|⟨E,size,all⟩
+  · have ne := NativeDiskCone.old_ne_apex (S) w
+    rcases small _ ne with ⟨x,h⟩|bound
+    · exact .inl ⟨x,(congrArg j h).trans (value w)⟩
+    by_cases kept : ∃ x, k x = NativeDiskCone.old (S) w
+    · obtain ⟨x,h⟩ := kept
+      exact .inl ⟨x,(congrArg j h).trans (value w)⟩
+    right
+    refine ⟨((H).neighborFinset (NativeDiskCone.old (S) w)).map j,?_,?_⟩
+    · rw [Finset.card_map,SimpleGraph.card_neighborFinset_eq_degree]
+      exact bound.trans (by decide)
+    intro x h
+    change Near G w.val (j (k x)) at h
+    rw [← value w] at h
+    rcases h with eq|e
+    · exact (kept ⟨x,j.injective eq.symm⟩).elim
+    exact Finset.mem_map.mpr ⟨k x,(SimpleGraph.mem_neighborFinset _ _ _).mpr
+      (cone_keeps rotation sphere C side cut value ne (off x) e),rfl⟩
+  right
+  refine ⟨E,size,fun x => ?_⟩
+  obtain ⟨w,eq⟩ := (NativeDiskCone.exhaustive (S) (k x)).resolve_right (off x)
+  change Near G a (j (k x)) → j (k x) ∈ E
+  rw [← eq,value]
+  exact all w
+
 include sphere cut low selected other ih in
 theorem cone_state (unfilled : ¬ ∃ v, G.degree v = 5 ∧ ∀ i, G.Adj v (C i)) :
     ∃ i, A trace₀ i := by
@@ -102,6 +149,20 @@ theorem cone_state (unfilled : ¬ ∃ v, G.degree v = 5 ∧ ∀ i, G.Adj v (C i)
     omega
   obtain ⟨a⟩ := ih _ _ (FiveCycleNativeCone.spherical rotation sphere C side cut) strict j below
     (fun x y hx hy => cone_keeps rotation sphere C side cut value (off x hx) (off y hy))
+    (by
+      intro centre
+      rcases five_fringe rotation sphere C side cut centre with ⟨w,rfl⟩|⟨E,size,all⟩
+      · left
+        refine ⟨NativeDiskCone.old (S) w,fun x high h => ?_⟩
+        change Near G w.val (j x) at h
+        rw [← value w] at h
+        exact Or.imp (fun e => j.injective e) (cone_keeps rotation sphere C side cut value
+          (NativeDiskCone.old_ne_apex (S) w) (off x high)) h
+      right
+      refine ⟨E,size,fun x high => ?_⟩
+      obtain ⟨w,rfl⟩ := (NativeDiskCone.exhaustive (S) x).resolve_right (off x high)
+      rw [value]
+      exact all w)
   let palette : Fin 4 ↪ Color :=
     (Fintype.equivFinOfCardEq (by decide : Fintype.card Color = 4)).symm.toEmbedding
   let k := (H).recolorOfEmbedding palette a

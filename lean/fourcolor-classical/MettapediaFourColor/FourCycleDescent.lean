@@ -40,7 +40,7 @@ local notation "pt" => QuadrilateralFillingDegrees.point (X) disk₀ simple₀ f
 
 
 include sphere C in
-theorem four_cycle (low : ∀ v, 3 ≤ G.degree v) (ih : EdgeSmaller G) : G.Colorable 4 := by
+theorem four_cycle (low : ∀ v, 3 ≤ G.degree v) (ih : StarSmaller G) : G.Colorable 4 := by
   obtain ⟨left,_width,separates,inside,outside⟩ :=
     NativeSphericalCycleCut.exists_cut rotation sphere
       (fun v => (low v).trans_eq (G.degree_instance_independent v _ _))

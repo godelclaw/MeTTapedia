@@ -29,7 +29,7 @@ def Smaller {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     (S : RotationSystem.{0, 0, 0} U F), Geometry S → Nat.card S.D < Nat.card R.D →
       ∀ e : U ↪ V, (∀ v, degree S v ≤ degree R (e v)) →
         (∀ x y, (rotationPrimalGraph R).Adj (e x) (e y) → (rotationPrimalGraph S).Adj x y) →
-        (rotationPrimalGraph S).Colorable 4
+        FourCycleDescent.Fringe (rotationPrimalGraph R) e → (rotationPrimalGraph S).Colorable 4
 
 variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
   (R : RotationSystem.{0, 0, 0} V E) (a b : R.D)
@@ -66,6 +66,18 @@ theorem raw_colour (smaller : Smaller R) :
       exact Finset.card_le_card sub)
     (fun x y => (NativeParallelCapFrame.adjacency R a b source target geometry side separates
       F point x y).mpr)
+    (by
+      have c := shore_split R a b source target geometry side separates
+      refine FourCycleDescent.fringe_shore c.cover (c.small.trans (by decide)) c.edges ?_
+      let f := NativeParallelCapGeometry.graphIso R a b source target geometry side separates
+      let g := rawLabels R a b geometry side separates F
+      intro x
+      refine ⟨fun m => ⟨g.symm (f.symm ⟨x,m⟩),?_⟩,?_⟩
+      · change (g (g.symm _)).val = _
+        rw [g.apply_symm_apply]
+        rfl
+      rintro ⟨y,rfl⟩
+      exact (f (g y)).property)
   obtain ⟨whole,_⟩ := NativeRotationFacialNormalization.reconstruct raw F
     (NativeParallelCapGeometry.cyclic R a b geometry side separates) point colour.some
   exact ⟨whole⟩

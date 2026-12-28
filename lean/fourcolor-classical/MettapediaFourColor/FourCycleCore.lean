@@ -36,7 +36,7 @@ def Core (H : SimpleGraph V) : Prop :=
   (∀ v, 5 ≤ H.degree v) ∧ ∃ v, 7 ≤ H.degree v
 
 include sphere in
-theorem core_edges (ih : EdgeSmaller G) (no : ¬G.Colorable 4) : Core G := by
+theorem core_stars (ih : StarSmaller G) (no : ¬G.Colorable 4) : Core G := by
   have large : 4 < Fintype.card V := by
     by_contra! h
     exact no (SimpleGraph.Colorable.mono h G.colorable_of_fintype)
@@ -63,6 +63,10 @@ theorem core_edges (ih : EdgeSmaller G) (no : ¬G.Colorable 4) : Core G := by
   have lo := five v
   have hi := upper v
   omega
+
+include sphere in
+theorem core_edges (ih : EdgeSmaller G) (no : ¬G.Colorable 4) : Core G :=
+  core_stars rotation sphere ih.with_stars no
 
 include sphere in
 theorem core (ih : Smaller G) (no : ¬G.Colorable 4) : Core G :=

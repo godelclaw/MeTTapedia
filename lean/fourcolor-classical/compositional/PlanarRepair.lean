@@ -91,6 +91,8 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.StraightPoleCentreRemaining
+import MettapediaFourColor.ShortBoundaryCentrePieces
 import MettapediaFourColor.StraightPoleEndRemaining
 import MettapediaFourColor.StraightPoleClusterRemaining
 import MettapediaFourColor.ShortBoundaryChoicePieces
@@ -3625,7 +3627,7 @@ run_cmd do
     [``FourColor.FourCycleDescent.simple,
      ``FourColor.FourCycleDescent.degree_le,
      ``FourColor.FourCycleDescent.ncardDegree,
-     ``FourColor.FourCycleDescent.EdgeSmaller.native,
+     ``FourColor.FourCycleDescent.StarSmaller.native,
      ``FourColor.FourCycleDescent.fill,
      ``FourColor.FourCycleDescent.four_cycle,
      ``FourColor.FourCycleDescent.induced_below,
@@ -3696,7 +3698,7 @@ run_cmd do
      ``FourColor.DegreeParallel.supplied,
      ``FourColor.DegreeParallel.simple_or_colourable,
      ``FourColor.FourCycleDescent.smaller_rotation,
-     ``FourColor.FourCycleDescent.EdgeSmaller.on_rotation,
+     ``FourColor.FourCycleDescent.StarSmaller.on_rotation,
      ``FourColor.PairHoleStar.fourth_corner,
      ``FourColor.PairHoleStar.first_corner,
      ``FourColor.PairHoleStar.raised,
@@ -5850,7 +5852,7 @@ run_cmd do
   checkRepairRoots "Large-vertex adjacencies through cuts, folds and contraction"
     [``FourColor.FourCycleDescent.Smaller.with_edges,
      ``FourColor.FourCycleDescent.ncardDegree,
-     ``FourColor.FourCycleDescent.EdgeSmaller.native,
+     ``FourColor.FourCycleDescent.StarSmaller.native,
      ``FourColor.FourCycleDescent.fill,
      ``FourColor.FourCycleDescent.induced_degree_le,
      ``FourColor.FourCycleDescent.induced_below,
@@ -5865,7 +5867,7 @@ run_cmd do
      ``FourColor.DegreeParallel.supplied,
      ``FourColor.DegreeParallel.simple_or_colourable,
      ``FourColor.FourCycleDescent.smaller_rotation,
-     ``FourColor.FourCycleDescent.EdgeSmaller.on_rotation,
+     ``FourColor.FourCycleDescent.StarSmaller.on_rotation,
      ``FourColor.FiveCycleChoice.steps,
      ``FourColor.FiveCycleChoice.cap_embedding,
      ``FourColor.FiveCycleChoice.cone_keeps,
@@ -7735,6 +7737,119 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing end count construction {n}"
   logInfo m!"Straight.Sphere.end_counts_iff verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "One centre and three exceptional vertices"
+    [``Straight.Surround.Centre.low_price,
+     ``Straight.Surround.Centre.one_flank,
+     ``Straight.Surround.Centre.two_flanks,
+     ``Straight.Surround.Centre.at_middle,
+     ``Straight.Surround.Centre.cyclic,
+     ``Straight.Surround.Centre.price_total,
+     ``Straight.Surround.Centre.pay,
+     ``Straight.Surround.Centre.split_bill,
+     ``Straight.Surround.Centre.across,
+     ``Straight.Surround.Centre.outside_four,
+     ``Straight.Surround.Centre.six_link,
+     ``Straight.Surround.Centre.high_next,
+     ``Straight.Surround.Centre.around_six,
+     ``Straight.Surround.Centre.force_six,
+     ``Straight.Surround.Centre.spread,
+     ``Straight.Sphere.hub_tait,
+     ``Straight.Sphere.hub_gain,
+     ``FourColor.FourCycleDescent.Fringe.tracks,
+     ``FourColor.FourCycleDescent.Fringe.comp,
+     ``FourColor.FourCycleDescent.Fringe.relabel,
+     ``FourColor.FourCycleDescent.outside_shore,
+     ``FourColor.FourCycleDescent.fringe_shore,
+     ``FourColor.ShortBoundary.hub_kept,
+     ``FourColor.ShortBoundary.hub_reduced,
+     ``FourColor.ShortBoundary.hub_descent,
+     ``FourColor.ShortBoundary.hub_colourable,
+     ``FourColor.ShortBoundary.centre_pieces_colourable]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied, ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.budget_tait, ``FourColor.ShortBoundary.forest_original,
+     ``Straight.Sphere.narrow_colour, ``FourColor.ShortBoundary.narrow_original,
+     ``Straight.Sphere.six_profiles,  ``FourColor.ShortBoundary.short_original,
+     ``Straight.Sphere.five_apart_gain, ``Straight.Sphere.five_apart_colour,
+     ``FourColor.ShortBoundary.five_apart_original,
+     ``Straight.Sphere.three_choices_gain]
+
+run_cmd do
+  checkRepairRoots "One centre residual equivalence"
+    [``Straight.Sphere.beyond_centre_iff, ``Straight.Sphere.onePair_of_beyond_centre]
+    [``FourColor.Hypermap.MinimalCounterExample.minimal, ``Port.Dual.Moment.Native.impossible,
+     ``Straight.Strip.paint, ``Port.Region.supply, ``single_of_minimal]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.hub_gain]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Surround.Centre.pay,
+      ``Straight.Surround.Centre.force_six,
+      ``Straight.Surround.Centre.around_six,
+      ``Straight.Sphere.hub_tait] do
+    unless seen.contains n do
+      throwError m!"Missing centre construction {n}"
+  logInfo m!"Straight.Sphere.hub_gain verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.beyond_centre_iff]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.end_counts_iff,
+      ``Straight.Sphere.hub_gain] do
+    unless seen.contains n do
+      throwError m!"Missing centre construction {n}"
+  logInfo m!"Straight.Sphere.beyond_centre_iff verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``FourColor.ShortBoundary.hub_colourable]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``FourColor.FourCycleDescent.core_stars,
+      ``FourColor.ShortBoundary.caps_stars,
+      ``FourColor.ShortBoundary.erasure_stars,
+      ``FourColor.ShortBoundary.faithful_tracks,
+      ``FourColor.FiveCycleChoice.restricted_fringe,
+      ``FourColor.FourCycleDescent.Fringe.comp,
+      ``FourColor.ShortBoundary.hub_kept,
+      ``Straight.Sphere.hub_tait,
+      ``FourColor.ShortBoundary.eight_large_colourable] do
+    unless seen.contains n do
+      throwError m!"Missing centre construction {n}"
+  logInfo m!"FourColor.ShortBoundary.hub_colourable verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

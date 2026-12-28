@@ -252,6 +252,11 @@ bounds how much each cluster can contribute. When pentagons
 touch only pentagons and heptagons, a remaining obstruction
 needs at least twenty large faces and eight distinct clusters
 of three or four pentagons.
+[A single centre](compositional/README.md#one-centre-and-three-exceptions)
+can account for an unbounded number of large neighbours. A
+spherical triangulation is four-colourable if all but at most
+three vertices of degree at least seven are the centre or
+adjacent to it. The centre itself may have any degree.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared

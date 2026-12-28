@@ -1,4 +1,4 @@
-import MettapediaFourColor.FourCycleDegreeDescent
+import MettapediaFourColor.StarImage
 
 /-!
 # A smaller simple sphere on retained vertices for either diagonal
@@ -67,6 +67,17 @@ def EdgeSmaller {U : Type} (A : SimpleGraph U) : Prop :=
     (∀ v, (B.neighborSet v).ncard ≤ (A.neighborSet (e v)).ncard) →
     KeepsLargeEdges A B e → B.Colorable 4
 
+/-- Large neighbours of a lost centre stay on a short boundary. -/
+def StarSmaller {U : Type} (A : SimpleGraph U) : Prop :=
+  ∀ {W : Type} [Fintype W] [DecidableEq W] (B : SimpleGraph W)
+    (r : Data B), SphericalSixStarSupply.Sphere B r →
+    Nat.card B.Dart < Nat.card A.Dart → ∀ e : W ↪ U,
+    (∀ v, (B.neighborSet v).ncard ≤ (A.neighborSet (e v)).ncard) →
+    KeepsLargeEdges A B e → Tracks A B e → B.Colorable 4
+
+theorem EdgeSmaller.with_stars {U : Type} {A : SimpleGraph U} (h : EdgeSmaller A) :
+    StarSmaller A := fun B t s l e bound keep _ => h B t s l e bound keep
+
 theorem Smaller.with_edges {U : Type} {A : SimpleGraph U} (h : Smaller A) : EdgeSmaller A :=
   fun B t s l e bound _ => h B t s l ⟨e,bound⟩
 
@@ -78,11 +89,12 @@ theorem ncardDegree {U : Type} (A : SimpleGraph U) (x : U)
   rw [← Set.fintypeCard_eq_ncard, card_neighborSet_eq_degree]
 
 omit [DecidableEq V] in
-theorem EdgeSmaller.native {U F : Type} [Fintype U] [DecidableEq U] [Fintype F] [DecidableEq F]
-    (ih : EdgeSmaller G) (r : RotationSystem.{0, 0, 0} U F)
+theorem StarSmaller.native {U F : Type} [Fintype U] [DecidableEq U] [Fintype F] [DecidableEq F]
+    (ih : StarSmaller G) (r : RotationSystem.{0, 0, 0} U F)
     (sm : NativeSimpleCore.Simple r) (geo : Geometry r)
     (strict : Nat.card r.D < Nat.card G.Dart)
     {Y : Type} (e : U ≃ Y) (j : Y ↪ V)
+    (fringe : Fringe G j)
     (bounds : ∀ y, degree r (e.symm y) ≤ G.degree (j y))
     (keep : ∀ x y, G.Adj (j (e x)) (j (e y)) → (rotationPrimalGraph r).Adj x y) :
     Nonempty ((rotationPrimalGraph r).Coloring Color) := by
@@ -97,18 +109,33 @@ theorem EdgeSmaller.native {U F : Type} [Fintype U] [DecidableEq U] [Fintype F] 
     exact l
   obtain ⟨c⟩ := ih _ (NativeSimpleRealization.data r sm)
     (NativeSimpleRealization.sphere r sm geo) less (e.toEmbedding.trans j) m
-    (fun x y _ _ => keep x y)
+    (fun x y _ _ => keep x y) ((fringe.relabel e).tracks keep)
   let palette : Fin 4 ↪ Color :=
     (Fintype.equivFinOfCardEq (by decide : Fintype.card Color = 4)).symm.toEmbedding
   exact ⟨(rotationPrimalGraph r).recolorOfEmbedding palette c⟩
 
+include sphere C cut in
+theorem four_fringe : Fringe G (⟨Subtype.val,Subtype.val_injective⟩ :
+    NativeFaceSideRotation.Vertex (R) side ↪ V) := by
+  let walk := InducedFourCycleShores.walk C
+  have split := FourCycleNativeDisk.graph_cut rotation C side cut
+  refine fringe_shore (CycleFaceShores.cover rotation sphere walk side) ?_
+    (fun ⦃_ _⦄ => CycleFaceShores.no_cross rotation sphere walk side split) ?_
+  · rw [CycleFaceShores.intersection rotation sphere walk side split,
+      show CycleFaceShores.rim walk = _ from InducedFourCycleShores.rim C]
+    exact Finset.card_image_le.trans (by simp)
+  intro x
+  let e := FourCycleNativeDisk.graphIso rotation sphere C side cut
+  exact ⟨fun m => ⟨e.symm ⟨x,m⟩,rfl⟩,by rintro ⟨y,rfl⟩; exact (e y).property⟩
+
 theorem fill (minimum : ∀ v, 3 ≤ G.degree v)
     (selected : Nonempty {f // side f}) (other : Nonempty {f // ¬ side f})
-    (ih : EdgeSmaller G) (i : Fin 4) : Nonempty ((rotationPrimalGraph (T i)).Coloring Color) :=
-  EdgeSmaller.native (Y := NativeFaceSideRotation.Vertex (R) side) ih (T i)
+    (ih : StarSmaller G) (i : Fin 4) : Nonempty ((rotationPrimalGraph (T i)).Coloring Color) :=
+  StarSmaller.native (Y := NativeFaceSideRotation.Vertex (R) side) ih (T i)
     (simple rotation sphere C side cut i) (geometry rotation sphere C side cut i)
     (strict_darts rotation sphere C side cut minimum selected other i)
-    (labels (o i)) ⟨Subtype.val,Subtype.val_injective⟩ (degree_le rotation sphere C side cut i)
+    (labels (o i)) ⟨Subtype.val,Subtype.val_injective⟩ (four_fringe rotation sphere C side cut)
+    (degree_le rotation sphere C side cut i)
     (by
       intro x y adj
       apply (NativeQuadrilateralGraph.iso (X) disk₀ simple₀ four₀ (o i)).map_rel_iff.mp

@@ -39,17 +39,28 @@ theorem induced_below [Finite V] (G : SimpleGraph V) (s : Finset V) :
     Below G (G.induce (s : Set V)) :=
   ⟨⟨Subtype.val,Subtype.val_injective⟩,induced_degree_le G s⟩
 
+theorem induced_tracks {s t : Finset V} (cover : s ∪ t = Finset.univ)
+    (small : (s ∩ t).card ≤ 3)
+    (edges : ∀ ⦃u v⦄, u ∈ s → u ∉ t → v ∈ t → v ∉ s → ¬G.Adj u v) :
+    Tracks G (G.induce (s : Set V)) ⟨Subtype.val,Subtype.val_injective⟩ := by
+  refine Fringe.tracks (fringe_shore cover (small.trans (by decide)) edges ?_) (fun _ _ h => h)
+  exact fun v => ⟨fun m => ⟨⟨v,m⟩,rfl⟩,by rintro ⟨u,rfl⟩; exact u.property⟩
+
 theorem clique {left right : Finset V} (c : NativeCut G rotation left right)
-    (ih : EdgeSmaller G) : G.Colorable 4 := by
+    (ih : StarSmaller G) : G.Colorable 4 := by
   obtain ⟨a⟩ := ih _ _ c.sphereLeft (by simpa only [Nat.card_eq_fintype_card] using c.strictLeft)
     ⟨Subtype.val,Subtype.val_injective⟩ (induced_degree_le G left) (fun _ _ _ _ h => h)
+    (induced_tracks c.split.cover c.split.small c.split.edges)
   obtain ⟨b⟩ := ih _ _ c.sphereRight (by simpa only [Nat.card_eq_fintype_card] using c.strictRight)
     ⟨Subtype.val,Subtype.val_injective⟩ (induced_degree_le G right) (fun _ _ _ _ h => h)
+    (induced_tracks (t := left) (by rw [Finset.union_comm]; exact c.split.cover)
+      (by rw [Finset.inter_comm]; exact c.split.small)
+      (fun ⦃_ _⦄ hu nu hv nv e => c.split.edges hv nv hu nu e.symm))
   obtain ⟨_,field,_,_⟩ := reconstruct G rotation c a b
   exact ⟨field⟩
 
 include sphere in
-theorem no_cut (ih : EdgeSmaller G) (no : ¬ G.Colorable 4) : IsAtom G Finset.univ := by
+theorem no_cut (ih : StarSmaller G) (no : ¬ G.Colorable 4) : IsAtom G Finset.univ := by
   rintro ⟨left,right,split⟩
   exact no (clique rotation (cut_of_split G rotation sphere split) ih)
 

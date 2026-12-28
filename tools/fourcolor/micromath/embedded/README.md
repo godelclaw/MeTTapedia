@@ -5051,3 +5051,21 @@ Zstandard bytes. Median check time over five replays was 3.5 ms.
 [Lean](../../../../lean/fourcolor-classical/compositional/README.md#eight-pentagon-clusters)
 proves the hypotheses from geometry, prevents duplicate charges,
 and proves the count for arbitrary degrees.
+
+### Prices on a cyclic rim
+
+Run `python3 -B centre_price.py MICROMATH CURRICULUM DK OUTPUT`.
+The [generator](centre_price.py) checks the three-position bill
+inequality at the least permitted price, and proves that equality
+requires identical flank flags and at least one mark among the
+three sites. It reads back both operands for all 1,024 assignments
+of three flags and seven binary digits of the bill. Without the
+two-flank ceiling, a marked centre with two marked flanks and a
+bill of 51 breaks the inequality.
+
+Both lowerings emitted the same proof at 70,856 instructions,
+670,763 bytes and 478,962 Zstandard bytes. Both checkers accepted
+it. The median of five checks was 4.1 ms in the migrated environment.
+[Lean](../../../../lean/fourcolor-classical/compositional/README.md#one-centre-and-three-exceptions)
+proves that the hypotheses hold and that the flank terms cancel
+for every rim length.

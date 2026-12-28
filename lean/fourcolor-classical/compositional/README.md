@@ -274,6 +274,9 @@ now supplies the inputs to the matching problem.
 * [Eight pentagon clusters](#eight-pentagon-clusters)
   and twenty large faces are necessary if pentagons touch
   only pentagons and heptagons and every repair fails.
+* [One centre and three exceptions](#one-centre-and-three-exceptions)
+  permits arbitrarily many large vertices and proves how the
+  condition passes through cuts and hole fillings.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -11195,6 +11198,88 @@ retains the two inequalities in the general gain problem.
 checks the local arithmetic. The computer checks used for the
 two-end and branch repairs are still required. Many separated
 small clusters can satisfy both inequalities.
+
+### One centre and three exceptions
+
+Call a vertex large if its degree is at least seven. Suppose
+some vertex a of a finite simple spherical triangulation has
+at most three large vertices outside its closed neighbourhood.
+Then [the triangulation has a four-colouring](../MettapediaFourColor/ShortBoundaryCentre.lean).
+There is no bound on the number, sizes or mutual contacts of
+the large neighbours. In particular a can itself be small.
+The [assembly theorem](../MettapediaFourColor/ShortBoundaryCentrePieces.lean)
+also allows a separate choice of centre in each maximal piece
+after triangle splits, alongside the earlier base classes.
+
+#### Why the neighbours pay for each other
+
+In the reduced geometry, suppose every available repair fails.
+Write V(x) for the weighted price and B(x) for the positive part
+of 300 − V(x) on large vertices. Set B(x) to zero elsewhere.
+The [global inequality](../MettapediaFourColor/StraightPoleWeighted.lean)
+gives a total deficit of at least 600 before discarding negative
+terms. Each large vertex has B(x) at most 75.
+
+First take a large centre a. Mark the large vertices on its rim.
+At each rim position x write m(x) for the mark, zero or one, and
+k for the number of marks immediately to its left and right.
+Assign x the price
+
+    P(x) = 20 (1 + m(x)) + nominal(x).
+
+Here nominal is zero on a pentagon with just one large neighbour,
+five on other pentagons and ten elsewhere. The existing price
+bound gives ∑ P(x) ≤ V(a). At every position
+
+    2 B(x) + 25 k ≤ 2 P(x) + 50 m(x).
+
+To check it, an unmarked vertex costs nothing. With a marked
+flank it touches at least two large vertices, so P(x) ≥ 25.
+A marked x has P(x) = 50. For k equal to zero, one or two the
+[respective ceilings](../MettapediaFourColor/StraightPoleCentreTransfer.lean)
+on B(x) are 75, 60 and 50. One flank supplies two adjacent large
+neighbours of x, namely a and the flank. Two flanks give at least
+three distinct large neighbours of x.
+
+Sum around the rim. Each mark occurs twice as a flank. The extra
+terms cancel and the entire rim bill fits inside V(a). Subtracting
+the centre and its neighbours from the global deficit leaves
+[at least 300 outside](../MettapediaFourColor/StraightPoleCentreBill.lean).
+Three exceptions can pay at most 225.
+
+For a small centre there must already be at least nine large
+vertices by the eight-vertex theorem. The only possible case is
+six large neighbours around a degree-six centre and three large
+exceptions. Each neighbour sees a consecutive large, six, large
+triple. The [link estimate](../MettapediaFourColor/StraightPoleCentreSix.lean)
+bounds its bill by 62. This gives at most 6 × 62 + 3 × 75 = 597.
+
+#### What happens when the centre disappears
+
+A cut that drops a vertex can retain neighbours of that vertex
+only on the common boundary. This [alternative](../MettapediaFourColor/StarImage.lean)
+persists through further cuts. A cone apex has degree five and
+cannot become a new large vertex. If a pair fold loses an old
+vertex, its degree in the cone was at most four. The operation
+erasing a low vertex into a large one [transports its neighbourhood](../MettapediaFourColor/ShortBoundaryErase.lean)
+to the image vertex, allowing equality on the collapsed edge.
+
+Consequently either a centre still covers all but three surviving
+large vertices, or there are at most five boundary vertices plus
+the three exceptions. In the latter case the eight-vertex theorem
+applies immediately. Each recursive call has fewer darts. Complete
+colourings of the smaller spheres feed the existing reconstruction
+maps.
+
+**Scope and computer checks.** The proof uses the earlier finite
+wheel repairs and price tests. The six-centre estimate checks
+81 assignments for the other four positions of a seven-cycle.
+[Micromath](../../../tools/fourcolor/micromath/embedded/README.md#prices-on-a-cyclic-rim)
+checks the three-position inequality and its equality condition.
+Lean handles the arbitrary rim, the cuts and the induction.
+[Residual gain](../MettapediaFourColor/StraightPoleCentreRemaining.lean)
+still requires an argument when every vertex misses four or more
+large vertices outside its closed neighbourhood.
 
 ### When can all the useful choices coexist?
 

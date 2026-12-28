@@ -55,6 +55,42 @@ theorem budget_kept (kept : KeepsLarge G K) (h : WithinBudget G) : WithinBudget 
   exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,(bound _ (large y hy)).trans_eq (ncardDegree G _)⟩
 
 omit [DecidableEq V] [Fintype W] in
+theorem faithful_neighbours (f : K →g G) (inj : Function.Injective f)
+    (degree : ∀ a, K.degree a = G.degree (f a)) (x : W) :
+    (K.neighborFinset x).map ⟨f,inj⟩ = G.neighborFinset (f x) := by
+  apply Finset.eq_of_subset_of_card_le
+  · intro z hz
+    obtain ⟨t,ht,rfl⟩ := Finset.mem_map.mp hz
+    exact (G.mem_neighborFinset _ _).mpr (f.map_adj ((K.mem_neighborFinset _ _).mp ht))
+  rw [Finset.card_map,card_neighborFinset_eq_degree,card_neighborFinset_eq_degree,degree]
+
+omit [DecidableEq V] [Fintype W] in
+theorem faithful_tracks (f : K →g G) (inj : Function.Injective f)
+    (degree : ∀ a, K.degree a = G.degree (f a)) : Tracks G K ⟨f,inj⟩ := by
+  let j : W ↪ V := ⟨f,inj⟩
+  intro a
+  by_cases inside : ∃ b, j b = a
+  · obtain ⟨b,rfl⟩ := inside
+    left
+    refine ⟨b,fun x _ h => ?_⟩
+    rcases h with eq|e
+    · exact .inl (j.injective eq)
+    have m : j x ∈ (K.neighborFinset b).map ⟨f,inj⟩ := by
+      rw [faithful_neighbours f inj degree]
+      exact (G.mem_neighborFinset _ _).mpr e
+    obtain ⟨z,hz,h⟩ := Finset.mem_map.mp m
+    exact .inr ((j.injective h) ▸ (K.mem_neighborFinset _ _).mp hz)
+  right
+  refine ⟨∅,by simp,fun x _ h => False.elim (inside ?_)⟩
+  rcases h with eq|e
+  · exact ⟨x,eq.symm⟩
+  have m : a ∈ (K.neighborFinset x).map ⟨f,inj⟩ := by
+    rw [faithful_neighbours f inj degree]
+    exact (G.mem_neighborFinset _ _).mpr e.symm
+  obtain ⟨z,_,hz⟩ := Finset.mem_map.mp m
+  exact ⟨z,hz⟩
+
+omit [DecidableEq V] [Fintype W] in
 /-- Injection and equality of degrees leave no room to lose an edge. -/
 theorem faithful_stars (f : K →g G) (inj : Function.Injective f)
     (degree : ∀ a, K.degree a = G.degree (f a)) : KeepsLarge G K := by
@@ -64,12 +100,7 @@ theorem faithful_stars (f : K →g G) (inj : Function.Injective f)
     rw [ncardDegree] at high ⊢
     exact high.trans_eq (degree x)
   intro x y _ _ adj
-  have eq : (K.neighborFinset x).map j = G.neighborFinset (f x) := by
-    apply Finset.eq_of_subset_of_card_le
-    · intro z hz
-      obtain ⟨t,ht,rfl⟩ := Finset.mem_map.mp hz
-      exact (G.mem_neighborFinset _ _).mpr (f.map_adj ((K.mem_neighborFinset _ _).mp ht))
-    rw [Finset.card_map,card_neighborFinset_eq_degree,card_neighborFinset_eq_degree,degree]
+  have eq := faithful_neighbours f inj degree x
   have m : j y ∈ (K.neighborFinset x).map j := by
     rw [eq]
     exact (G.mem_neighborFinset _ _).mpr adj

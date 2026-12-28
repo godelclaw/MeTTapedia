@@ -41,7 +41,7 @@ local notation "trace₀" => Side (G.induce ((shore) : Set V)) (u)
 
 variable (low : ∀ v, 5 ≤ G.degree v)
     (selected : Nonempty {f // side f}) (other : Nonempty {f // ¬ side f})
-    (ih : EdgeSmaller G)
+    (ih : StarSmaller G)
 
 open FiveCyclePairFillings
 
@@ -76,7 +76,25 @@ theorem pair_state (i : Fin 5) (first : (H).degree (p (i - 1)) ≤ 4)
       (FiveCyclePairFillings.map rotation sphere C side cut low r)).Coloring Color) := by
     refine ih.on_rotation _ (spherical rotation sphere C side cut low r)
       (strict_darts rotation sphere C side cut low selected other r)
-      ⟨fun v => j v.val, j.injective.comp Subtype.val_injective⟩ (fun v => ?_) ?_
+      ⟨fun v => j v.val, j.injective.comp Subtype.val_injective⟩ (fun v => ?_) ?_ ?_
+    case refine_3 =>
+      refine restricted_fringe rotation sphere C side cut value
+        ⟨Subtype.val,Subtype.val_injective⟩ ?_ ?_
+      · intro x
+        rw [← at_apex rotation sphere C side cut r]
+        exact PairHoleStar.avoids (T) (d r) (geo) (five rotation sphere C side cut r)
+          (simple rotation sphere C side cut r) x
+      intro w ne
+      by_cases end₃ : w = PairHoleStar.neighbour (T) (d r) 3
+      · right
+        rw [end₃]
+        rwa [EulerianSimpleColouring.degree] at b
+      left
+      refine ⟨⟨w,?_,?_⟩,rfl⟩
+      · rw [PairHoleStar.next_at,at_apex rotation sphere C side cut r]
+        exact ne
+      rw [PairHoleStar.neighbour_two]
+      exact end₃
     · have result := PairHoleStar.bound (T) (d r) (geo) (five rotation sphere C side cut r)
         (simple rotation sphere C side cut r) (minimum rotation sphere C side cut low)
         (nonadjacent rotation sphere C side cut r) a b v

@@ -38,7 +38,7 @@ local notation "trace₀" => Side (G.induce ((shore) : Set V)) (u)
 
 variable (low : ∀ v, 5 ≤ G.degree v)
     (selected : Nonempty {f // side f}) (other : Nonempty {f // ¬ side f})
-    (ih : EdgeSmaller G)
+    (ih : StarSmaller G)
 
 open FiveCycleFanFillings
 
@@ -82,7 +82,11 @@ theorem fan_state (i : Fin 5) (room : (H).degree (p i) + 1 ≤ G.degree (C i)) :
     refine ih.on_rotation _ (spherical rotation sphere C side cut i)
       (strict_darts rotation sphere C side cut (fun v => (by decide : 3 ≤ 5).trans (low v))
         selected other i)
-      ⟨fun v => j v.val, j.injective.comp Subtype.val_injective⟩ (fun v => ?_) ?_
+      ⟨fun v => j v.val, j.injective.comp Subtype.val_injective⟩ (fun v => ?_) ?_ ?_
+    case refine_3 =>
+      exact restricted_fringe rotation sphere C side cut value
+        ⟨Subtype.val,Subtype.val_injective⟩ (fun x => x.property)
+        (fun w h => .inl ⟨⟨w,h⟩,rfl⟩)
     · exact (fan_bound rotation sphere C side cut i room j value bound v).trans_eq
         (G.degree_instance_independent _ _ _)
     intro x y h

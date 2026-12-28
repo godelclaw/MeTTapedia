@@ -29,7 +29,7 @@ local notation "trace₀" => Side (G.induce ((shore) : Set V)) (u)
 
 variable (low : ∀ v, 5 ≤ G.degree v)
     (selected : Nonempty {f // side f}) (other : Nonempty {f // ¬ side f})
-    (ih : EdgeSmaller G)
+    (ih : StarSmaller G)
 
 local notation "op" => (fun f => ¬ side f)
 local notation "rev" => FiveCycleNativeDegreeSum.reverseCut rotation C side cut
