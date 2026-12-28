@@ -380,3 +380,88 @@ theorem model_balance_across_restart (before after : List Instruction)
 #print axioms model_balance_across_restart
 
 end Mettapedia.Machines.IterController.CheckedTask
+
+namespace Mettapedia.Machines.IterController.Suspension
+
+/-! The owner sends a request and keeps a continuation. A reply is allowed
+to finish that occurrence even if the original grant has expired. We
+observe both the returned answer and the remaining account. The request
+identity and the classification of the verdict belong to the owner. -/
+
+variable {α : Type}
+
+/-- What crosses a wait. The function can close over the prior burst flag
+or the remaining attempts. -/
+abbrev Pending (α : Type) := (Verdict → α) × Layers
+
+def complete (o : Operation) (p : Pending α) (v : Verdict) : Option (α × Layers) :=
+  (step (.report o v) {p.2 with grants := []}).map fun result => (p.1 v, result.2)
+
+/-- The report sees one outcome. Agreement there imposes exactly one
+equation on the continuation. Older receipts and funds remain observable. -/
+theorem complete_iff (o : Operation) (p : Pending α) (v : Verdict) (a : α)
+    (tail : List Operation) (past : List Mark) :
+    complete o p v = some (a, ⟨[], tail, .result o v :: past⟩) ↔
+      p.1 v = a ∧ p.2.funds = tail ∧ p.2.history = .sent o :: past := by
+  rcases p with ⟨k, g, f, h⟩
+  cases h with
+  | nil => simp [complete, step]
+  | cons m ms =>
+    cases m <;> simp [complete, step, and_assoc, and_left_comm, and_comm]
+
+/-- A handoff can forget permission to issue. What it must preserve to
+agree for every possible reply is exactly the continuation, the unspent
+tail and the history including this reservation. -/
+theorem handoff_iff (o : Operation) (p : Pending α) (k : Verdict → α)
+    (tail : List Operation) (past : List Mark) :
+    (∀ v, complete o p v = some (k v, ⟨[], tail, .result o v :: past⟩)) ↔
+      p.1 = k ∧ p.2.funds = tail ∧ p.2.history = .sent o :: past := by
+  simp only [complete_iff]
+  exact ⟨fun h => ⟨funext fun v => (h v).1, (h .returned).2⟩,
+    fun ⟨same, rest⟩ v => ⟨congrFun same v, rest⟩⟩
+
+def issueAndWait (o : Operation) (k : Verdict → α) (s : Layers)
+    (park : Pending α → Pending α) (v : Verdict) : Option (α × Layers) := do
+  let (_, held) ← step (.issue o) s
+  complete o (park (k, held)) v
+
+/-- Compose through an arbitrary handoff. A grant without the correct
+credit, a lost tail and a changed answer each defeat this specification. -/
+theorem compose_iff (o : Operation) (k : Verdict → α) (s : Layers)
+    (park : Pending α → Pending α) :
+    let resumed := park (k, {s with funds := s.funds.tail, history := .sent o :: s.history})
+    (∀ v, issueAndWait o k s park v =
+      some (k v, ⟨[], s.funds.tail, .result o v :: s.history⟩)) ↔
+      s.grants.head? = some (.spend o) ∧ s.funds.head? = some o ∧
+        resumed.1 = k ∧ resumed.2.funds = s.funds.tail ∧
+        resumed.2.history = .sent o :: s.history := by
+  dsimp only
+  by_cases ok : s.grants.head? = some (.spend o) ∧ s.funds.head? = some o
+  · have issued : step (.issue o) s =
+        some (.issued o, {s with funds := s.funds.tail, history := .sent o :: s.history}) := by
+      simp [step, ok]
+    simp only [issueAndWait, issued, ok.1, ok.2, true_and]
+    exact handoff_iff o (park (k, {s with funds := s.funds.tail, history := .sent o :: s.history}))
+        k s.funds.tail s.history
+  · have refused : step (.issue o) s = none := by simp [step, ok]
+    exact ⟨fun h => by simpa [issueAndWait, refused] using h .returned,
+      fun h => (ok ⟨h.1, h.2.1⟩).elim⟩
+
+/-- Keeping only the pending receipt passes a test with an empty history.
+The first older receipt separates it from the correct handoff. -/
+theorem head_only_iff (o : Operation) (k : Verdict → α)
+    (g : List Grant) (tail : List Operation) (past : List Mark) :
+    let s : Layers := ⟨.spend o :: g, o :: tail, past⟩
+    let drop : Pending α → Pending α := fun p => (p.1, {p.2 with history := p.2.history.take 1})
+    (∀ v, issueAndWait o k s drop v = some (k v, ⟨[], tail, .result o v :: past⟩)) ↔
+      past = [] := by
+  dsimp only
+  simp [issueAndWait, step, complete, eq_comm]
+  exact ⟨fun h => h .uncertain, fun h _ => h⟩
+
+#print axioms complete_iff
+#print axioms handoff_iff
+#print axioms compose_iff
+#print axioms head_only_iff
+
+end Mettapedia.Machines.IterController.Suspension

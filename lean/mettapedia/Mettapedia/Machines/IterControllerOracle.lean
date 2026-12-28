@@ -1,7 +1,7 @@
 module
 
-public import Mettapedia.Machines.IterController
-meta import Mettapedia.Machines.IterController
+public import Mettapedia.Machines.IterBehavior
+meta import Mettapedia.Machines.IterBehavior
 
 /-!
 # Closed one-step examples for comparing the executable controller
@@ -10,6 +10,7 @@ Print one JSON array per case. Tags are fixed constructors. The first
 four entries describe a request and its three layers. The fifth is the result
 of the proved step function. The last lists all undecorated successors. Run this
 module with Lean and pass its output to the native comparison script.
+With the argument `handoffs`, print complete tool exchanges instead.
 -/
 
 @[expose] public section
@@ -139,9 +140,27 @@ def cases (carry : Layers) : List String := Id.run do
         result := row (.report o v) {carry with history := hs ++ carry.history} :: result
   return result.reverse
 
+/-- Model a decoded object and the capability held for its proposed tool.
+Closures stay in the calculus. Only the arguments and final observations
+are exchanged with the comparison script. -/
+def handoffs : IO Unit := do
+  for (nop, prior) in bits.flatMap (fun n => bits.map (n, ·)) do
+    for v in verdicts do
+      for credit in [[], [.tool], [.tool, .tool], [.model], [.tool, .turn, .model]] do
+        for keys in [[], [.spend .model], [.ack .job], [.spend .tool], [.spend .tool, .ack .mail]] do
+          for past in [[], [.edited true], [.result .tool .returned, .booked true false],
+                       [.sent .model, .result .turn .fault]] do
+            let s : Layers := ⟨keys, credit, past⟩
+            let k : Verdict → Bool := fun x => prior || (nop && decide (x = .returned))
+            let expected := match Suspension.issueAndWait .tool k s id v with
+              | none => node (if keys.head? = some (.spend .tool) then "Refused" else "UnknownTool")
+              | some (fresh, t) => node "Granted" [bit fresh, purse t.funds, history t.history]
+            IO.println (arr [bit nop, bit prior, verdict v, grants keys, purse credit, history past, expected])
+
 end IterOracle
 
-def main : IO Unit := do
+def main (args : List String) : IO Unit := do
+  if args == ["handoffs"] then return ← IterOracle.handoffs
   let tail : Layers := ⟨[.spend .tool, .ack .mail], [.model, .tool], [.edited false, .booked true false]⟩
   for row in IterOracle.cases {} ++ IterOracle.cases tail do
     IO.println row
