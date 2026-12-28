@@ -224,6 +224,9 @@ now supplies the inputs to the matching problem.
 * [Contract toward a large vertex](#contract-toward-a-large-vertex)
   closes the induction for up to three large vertices per piece.
   Their degrees and pairwise distances are unrestricted.
+* [Why four large vertices suffice](#why-four-large-vertices-suffice)
+  reads the demand at each hexagon. The equality case on a
+  nine-position rim forces three copies of the same block.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -9497,6 +9500,85 @@ transport back from its complete colouring and the descent.
 The inherited finite arc and wheel checks remain computer
 steps. This proof adds no colouring table and assumes no
 classical configuration certificates.
+
+### Why four large vertices suffice
+
+**Theorem.** Every finite simple connected spherical
+triangulation with [at most four vertices of degree above six](../MettapediaFourColor/ShortBoundaryFourLarge.lean)
+is four-colourable. The count can also be taken
+[inside each maximal piece](../MettapediaFourColor/ShortBoundaryFourLargePieces.lean).
+No distances or upper bounds on degrees are prescribed.
+
+In a reduced core with four large vertices the contraction
+argument already supplies all required exterior colourings.
+Euler leaves at most 60h − 120 units unused across h large
+vertices under failed repairs. For h = 4 that is just 30 per
+vertex on average. We prove that **every** large vertex leaves
+at least 31, or a repair succeeds.
+
+#### Pay only the actual demand
+
+[Cap each payment](../MettapediaFourColor/StraightPoleSpend.lean)
+at the recipient's total demand. This still pays the bill.
+Read three consecutive positions around a large vertex. Write
+p, y, q for their pentagon indicators and L for unused units
+at the middle position.
+
+* If y = 0, then L ≥ 6 + 2p + 2q. A large neighbour leaves ten.
+  For a hexagon, place the large centre at position zero on the
+  hexagon's own link. Only positions 2, 3 and 4 can request help.
+  A pentagonal flank rules out the nearer end, leaving
+  [at most one request](../MettapediaFourColor/StraightPoleOneFlank.lean).
+  With two pentagonal flanks, the exposed repair forces a second
+  large vertex in positions 2 through 4. This [rules out position 3](../MettapediaFourColor/StraightPoleTwoFlanks.lean)
+  as well.
+* If p = y = q = 1, the middle pentagon touches two large
+  vertices or repairs. It leaves at least five.
+
+These two observations give the
+[local estimates](../MettapediaFourColor/StraightPoleSpare.lean)
+
+    L + 8y ≥ 6 + 2(p + q)
+    S = 3L + 20y − 10(1 + p + q) ≥ 0.
+
+Equality S = 0 requires p + y + q = 2. On summing around a rim
+of length d with f pentagons and total unused units B we obtain
+
+    B + 4f ≥ 6d                 3B = 10d + sum of S.
+
+#### What can leave at most thirty?
+
+The second estimate forces d ≤ 9. There is no large neighbour.
+Indeed, a large neighbour contributes S = 20 − 10(p + q).
+Its two flanks each see both large vertices and each contribute
+at least seven, or fifteen for a pentagon. [The three contributions](../MettapediaFourColor/StraightPoleTouchMargin.lean)
+already total at least thirty, forcing 3B ≥ 100 even at d = 7.
+
+* **Seven.** The first estimate forces at least one pentagon.
+  The existing seven-position repair applies.
+* **Eight.** We need at least five pentagons. Consider two
+  adjacent positions together with their two opposites. Some
+  such group has at least three pentagons since each position
+  occurs four times in the eight groups. These positions
+  [suffice for an octagon repair](../MettapediaFourColor/StraightPoleEightWindow.lean).
+* **Nine.** All margins vanish. Subtract the counts in two
+  successive triples to see that the first and fourth flags
+  agree. Up to rotation the degrees are forced.
+
+      5 5 6 | 5 5 6 | 5 5 6
+
+  [One twelve-position boundary calculation](../MettapediaFourColor/LocalPortTernaryTripleNine.lean)
+  handles this wheel. Lean checks four sweeps of the exchange
+  test and [aligns the actual positions](../MettapediaFourColor/StraightPoleNineWindow.lean).
+
+**Scope of computation.** The finite wheel exchange tests are
+computer steps. The inequalities, periodicity and induction
+above admit direct hand checks. The [Micromath replay](../../../tools/fourcolor/micromath/embedded/README.md#rim-margin)
+checks the arithmetic and two short cyclic implications.
+Lean carries the geometry, the complete witness and strict
+dart descent. The [general residual theorem](../MettapediaFourColor/StraightPoleFiveGain.lean)
+still requires an improvement on the remaining inputs with
+five or more large vertices.
 
 ### When can all the useful choices coexist?
 

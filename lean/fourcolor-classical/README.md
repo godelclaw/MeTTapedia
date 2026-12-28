@@ -169,6 +169,10 @@ problem by counting the two flanks of each rim vertex.
 supplies the exterior colourings by induction. Every simple
 spherical triangulation with at most three vertices of degree
 above six per maximal piece has a complete four-colouring.
+[Why four large vertices suffice](compositional/README.md#why-four-large-vertices-suffice)
+extends the induction to four vertices above degree six in
+each maximal piece. A rim count forces a periodic repair in
+the tight case.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared

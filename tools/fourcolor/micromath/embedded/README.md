@@ -4619,3 +4619,28 @@ the same stream of 26,584 instructions and 251,007 bytes,
 170,297 bytes with Zstandard. Both checkers accepted it.
 The second run took a median 2.15 ms over five checks.
 Lean supplies the geometric repair and cyclic summation.
+
+### Rim margin
+
+Run `python3 -B rim_margin.py MICROMATH CURRICULUM DK OUTPUT`.
+The [three laws](rim_margin.py) check both local estimates
+and the necessary equality condition, the opposite pairs on
+an eight-position rim and the forced periodic marks on a
+nine-position rim. The local arithmetic uses three pentagon
+flags and a four-bit unused amount. Readback checks both sides
+of each implication on all 1,024 inputs against direct integer
+arithmetic. Dropping the shared pentagon condition fails the
+control.
+
+Dedukti checked the joins and both checkers accepted the
+linked stream. Two runs produced 39,943 instructions and
+377,212 bytes, or 265,199 bytes with Zstandard. The second
+median over five checks was 2.90 ms. Comparing binary
+thresholds instead of counting repeated copies of bits
+reduced the initial 260,857 instructions. This changes
+the challenge encoding. It carries no claim of shorter
+proofs for a fixed challenge.
+
+[Lean](../../../../lean/fourcolor-classical/compositional/README.md#why-four-large-vertices-suffice)
+supplies the geometric hypotheses, cyclic summation and wheel
+repairs.

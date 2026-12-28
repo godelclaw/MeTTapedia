@@ -91,6 +91,8 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.ShortBoundaryFourLargePieces
+import MettapediaFourColor.StraightPoleFiveGain
 import MettapediaFourColor.ShortBoundaryThreeLargePieces
 import MettapediaFourColor.ShortBoundaryMass
 import MettapediaFourColor.StraightPoleMassGain
@@ -5417,6 +5419,105 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing three large vertices construction {n}"
   logInfo m!"three_large_colourable verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Four large vertices and exact equality on a nine-position rim"
+    [``Port.Wheel.Parallel.Ternary.tripleNine_order,
+     ``Port.Wheel.Parallel.Ternary.tripleNine_test,
+     ``Port.Wheel.Parallel.Ternary.tripleNine_repair,
+     ``Straight.Surround.loss_le_save,
+     ``Straight.Surround.spent,
+     ``Straight.Surround.enough,
+     ``Straight.Surround.save_budget,
+     ``Straight.Surround.one_flank,
+     ``Straight.Surround.two_flanks,
+     ``Straight.Surround.pent_le,
+     ``Straight.Surround.save_hex,
+     ``Straight.Surround.save_at,
+     ``Straight.Surround.LocalSave.basic,
+     ``Straight.Surround.LocalSave.next,
+     ``Straight.Surround.large_flank,
+     ``Straight.Surround.large_centre,
+     ``Straight.Surround.Windows.totals,
+     ``Straight.Surround.Windows.tight,
+     ``Straight.Surround.rim_windows,
+     ``Straight.Surround.touch_margin,
+     ``Straight.Surround.eight_window,
+     ``Straight.Surround.eight_fit,
+     ``Straight.Surround.nine_window,
+     ``Straight.Surround.nine_fit,
+     ``Straight.Surround.save_rim,
+     ``Straight.Sphere.five_needed,
+     ``Straight.Sphere.four_tait,
+     ``FourColor.ShortBoundary.four_reduced,
+     ``FourColor.ShortBoundary.descent_by_large_count,
+     ``FourColor.ShortBoundary.four_large_colourable,
+     ``FourColor.ShortBoundary.four_large_pieces_colourable,
+     ``Straight.Sphere.four_gain,
+     ``Straight.Sphere.five_iff,
+     ``Straight.Sphere.onePair_of_five]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied, ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.budget_tait, ``FourColor.ShortBoundary.forest_original,
+     ``Straight.Sphere.narrow_colour, ``FourColor.ShortBoundary.narrow_original,
+     ``Straight.Sphere.six_profiles,  ``FourColor.ShortBoundary.short_original,
+     ``Straight.Sphere.five_apart_gain, ``Straight.Sphere.five_apart_colour,
+     ``FourColor.ShortBoundary.five_apart_original,
+     ``Straight.Sphere.three_tait, ``FourColor.ShortBoundary.three_colourable,
+     ``FourColor.ShortBoundary.three_large_colourable, ``Straight.Sphere.erased_tait]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``FourColor.ShortBoundary.four_large_colourable]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``FourColor.ShortBoundary.erasure,
+      ``FourColor.ShortBoundary.descent_by_large_count,
+      ``Port.Height.Flood.EraseLow.five,
+      ``Straight.Sphere.five_needed,
+      ``Straight.Surround.save_budget,
+      ``Straight.Surround.touch_margin,
+      ``Straight.Surround.eight_fit,
+      ``Straight.Surround.nine_fit,
+      ``Port.Wheel.Parallel.Ternary.tripleNine_repair,
+      ``Straight.Surround.two_flanks] do
+    unless seen.contains n do
+      throwError m!"Missing four large vertices construction {n}"
+  logInfo m!"four_large_colourable verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.four_gain]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.five_needed,
+      ``Straight.Sphere.protected_rims,
+      ``Straight.Surround.save_rim,
+      ``Straight.Surround.one_flank,
+      ``Straight.Surround.two_flanks] do
+    unless seen.contains n do
+      throwError m!"Missing four large vertices construction {n}"
+  logInfo m!"Straight.Sphere.four_gain verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"
