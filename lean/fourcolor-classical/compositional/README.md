@@ -299,6 +299,8 @@ now supplies the inputs to the matching problem.
   combines distant centres of arbitrary degree with overlapping smaller rims.
 * [Paying for shared hexagons](#paying-for-shared-hexagons)
   counts the junctions that can incur extra cost and keeps savings elsewhere.
+* [Trimming triples](#trimming-triples)
+  uses the same wheel repair on a smaller set of claims and locates four necessary sites.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -12194,6 +12196,74 @@ adds both necessary inequalities to the remaining problem.
 checks the two local accounting rules. The sum is by hand and the
 earlier finite strip and rim repairs still use computer verification.
 Universal supply is open. The classical ledger is unchanged.
+
+### Trimming triples
+
+Consider the [same reduced sphere and exterior condition](#overlapping-rims).
+A large vertex a with **no large neighbour** can pay for its rim
+whenever the following two features are absent.
+
+* Four consecutive pentagons on the rim.
+* A contested hexagon t on the rim. It sees another large vertex and
+  at least one of its rim neighbours is a pentagon. In addition,
+  either both its rim neighbours are pentagons or a bare pentagon
+  touches t or one of its two rim neighbours.
+
+The conditions only matter at degrees nine through seventeen.
+They allow overlap at pentagons and at other hexagons.
+In fact the [colouring theorem](../MettapediaFourColor/ShortBoundaryTrimmed.lean)
+allows **up to three exceptions**, even adjacent ones. To count
+exceptions, first set aside every site that can already pay under
+[the preceding test](#paying-for-shared-hexagons). In particular
+this removes sites with d+2H ≥ 18, d ≥ 12+J or d ≥ F+7.
+
+#### Why three pentagons can count as two
+
+Here is a rim with a run x, y, z. Suppose the repairs fail.
+Two pentagons two positions apart force a second large neighbour
+at their middle site. A hexagon there would be contested, so the
+middle is a pentagon. Thus every pair two positions apart is part
+of a triple. Different triples are disjoint since four consecutive
+pentagons are excluded.
+
+The [five neighbours of y](../MettapediaFourColor/StraightPoleTripleEnd.lean)
+occur in the following cyclic order, up to reflection.
+
+    a   z   v   w   x   (a)
+
+One of v and w is large. In the first case z is shared, in the
+second x is shared. Together with y this gives two shared claims.
+So the triple costs at most 3+3+6 = 12 units.
+
+Remove the first position of every triple **from the count**.
+No vertex or edge is removed from the map. The remaining K claims
+satisfy F+U ≤ 2K and no two are two positions apart. The
+[fitted wheel](../MettapediaFourColor/StraightPoleSubsetBound.lean)
+only requires the selected positions to be pentagons. Its other
+low positions may still be pentagons, so the bound K ≤ d−6
+continues to hold.
+
+For each last visit, the [same five positions](../MettapediaFourColor/StraightPoleClearZone.lean)
+are free of claims as in the separated case. An adjacent claim
+would force the marked hexagon itself to be contested. A claim
+two positions away would need a contested intervening hexagon by
+the strip argument, read from either side. Hence the earlier
+spacing and short-arc argument gives 3K+L ≤ 3(d−6) for d ≥ 9.
+The bill of 3(F+U)+2L fits.
+
+Finally, each remaining site costs at most eighteen extra units.
+For d ≥ 9 this follows from 2(18−d−2H). For seven and eight the
+site must touch another large vertex to have any excess, so H ≥ 1
+gives the same bound. Three sites can therefore pay at most 54 of
+the required 72 units. The [native remaining problem](../MettapediaFourColor/StraightPoleTrimmedRemaining.lean)
+requires at least four candidates and keeps the full signed sum.
+
+**Computer checks.** The selection and payment argument is by hand.
+[Micromath](../../../tools/fourcolor/micromath/embedded/README.md#trimming-triples)
+checks the two local selection laws. Lean handles cyclic order,
+the global inequality and reconstruction. The wheel and strip
+repairs still use their earlier finite checks. The universal
+implication and the classical ledger are unchanged.
 
 ### When can all the useful choices coexist?
 

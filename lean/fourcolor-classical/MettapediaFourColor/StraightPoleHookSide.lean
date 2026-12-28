@@ -30,7 +30,7 @@ open Port.Dual.Moment ExceptionalCoreCollision BentStrip Fin.NatCast
 variable {s e : W}
 
 include geo in
-theorem hook_side (h : HookRule R) (cov : Covered G) (sep : SoloAt G a)
+theorem hook_side_at (h : HookRule R) (cov : Covered G) (free : ¬JointAt G t)
     (high : 7 ≤ G.degree a) (hp : BareFive G p) (zp : G.Adj z p)
     (left : ¬G.Adj c p) (right : ¬G.Adj t p) (dt : G.degree t = 6)
     (prev : Corner R a c z) (step : Corner R a z t) (next : Corner R a t e) :
@@ -61,7 +61,16 @@ theorem hook_side (h : HookRule R) (cov : Covered G) (sep : SoloAt G a)
     funext i; fin_cases i <;> rfl
   have r := row.add 3
   rw [shift] at r
-  exact fun de => hook_turn geo h sep high hp r dz dy dt de step next
+  exact fun de => hook_turn_free geo h free high hp r dz dy dt de step next
+
+include geo in
+theorem hook_side (h : HookRule R) (cov : Covered G) (sep : SoloAt G a)
+    (high : 7 ≤ G.degree a) (hp : BareFive G p) (zp : G.Adj z p)
+    (left : ¬G.Adj c p) (right : ¬G.Adj t p) (dt : G.degree t = 6)
+    (prev : Corner R a c z) (step : Corner R a z t) (next : Corner R a t e) :
+    G.degree e ≠ 5 :=
+  hook_side_at geo h cov (sep.not_joint high step.2.1.symm) high hp zp
+    left right dt prev step next
 
 end
 end FourColor.Augment.Local.Straight.Surround

@@ -5279,3 +5279,23 @@ are tight. Dedukti checked the join. The two lowerings gave the
 same proof with 25,235 instructions and 237,755 bytes, or 168,069
 bytes with Zstandard. Both checkers accepted it. The median of
 five checks on the migrated build was 1.96 ms.
+
+### Trimming triples
+
+Run `python3 -B trim_triples.py MICROMATH CURRICULUM DK OUTPUT`.
+The [first law](trim_triples.py) considers five consecutive rim
+positions. A triple takes a unit at its middle and one at its
+first end if shared, or its other end otherwise. No position can
+pay twice or pay while private. The second law checks that omitting
+the first site of each triple eliminates distance-two pairs and
+accounts for exactly two units per dropped site. These are units
+of the count F+U, each worth three units of the geometric bill.
+
+Both operands were read back on all 1,024 binary inputs per law.
+Allowing both ends to be private breaks the first bound. Dropping
+the selection rule breaks the second. Dedukti checked the join.
+Both lowerings produced the same 25,837 instructions and 244,554
+bytes, or 157,367 bytes with Zstandard. Both checkers accepted the
+proof. The migrated median was 1.98 ms over five checks.
+[Lean](../../../../lean/fourcolor-classical/compositional/README.md#trimming-triples)
+supplies the geometric hypotheses, cyclic sum and colouring proof.
