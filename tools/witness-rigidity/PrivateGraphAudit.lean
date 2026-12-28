@@ -1,0 +1,27 @@
+import Mettapedia.Combinatorics.WitnessRigidity.PrivateGraph
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.amplification
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.half
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.cover
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.private_cover
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.exhausts_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.private_lower
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.lower
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.basis_invariant
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.dual
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.reflect_flip
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.reflect_swap
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.mirror_flip
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.mirror_injective
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.mirror_private
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.upper
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.from_basis
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.anchor_columns
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.frequent_symbol
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.cube_columns
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.exposed_free
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.fails_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.positive
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.negative
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.graph_selector
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.preserve_failure

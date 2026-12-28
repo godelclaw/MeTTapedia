@@ -50,3 +50,36 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/faces/memory
 ~~~
 
 The control checks 294 choices of directions and 77,844 weight tables. It computes the largest triangular pattern by adding a word whenever it has a continuation missing all earlier words. It separately checks unpriced privacy, unique cheapest points and complete marginal signatures over cyclic groups of order two and four.
+
+## How many filters can obstruct decoding?
+
+Let $N=q^a$. A column **exposes** a word on a face when the word is its only member on that face. Call a list exhaustive when every word is exposed on some allowed face by some column. Assume $H$ is nonempty and let $T$ be the fewest columns in an exhaustive list. Write $l=\lceil\log_2 N\rceil$.
+
+$$
+\frac{N}{B}\le\frac{N}{W}\le T
+\le (l+1)\left\lceil\frac{N}{W}\right\rceil
+\le (a+1)(l+1)\left\lceil\frac{N}{B}\right\rceil .
+$$
+
+Indeed $T$ is the minimum number of unpriced private families needed to cover the cube. The exposed words of any column form such a family. Conversely every such family works as a column, including after any fixed injective recoding. If the columns overlap, assigning each point to just one of them preserves privacy.
+
+For the upper bound translate a largest private family by coordinate permutations. Number the symbols cyclically and use $z\mapsto -c-z$ in each position. Every word belongs to exactly $W$ translates counting shifts with multiplicity. For $mW\ge N$ a block of $m$ independent uniform shifts misses a specified word with probability at most one half, since $2(N-W)^m\le N^m$. There are at most $2^l$ words, so some $l+1$ blocks suffice. This is the usual probabilistic covering argument. [PrivateChoice](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrivateChoice.lean) gives an integer proof.
+[PrivateColor](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrivateColor.lean) and [PrivateTranslate](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrivateTranslate.lean) prove the equivalence and inequalities.
+
+An alternative upper bound uses a collection of centers $b$ with the sets $B_b$ covering the cube. Use one column for each exact distance from each center. A word agreeing with the center on all free positions is the unique nearest point of that face. In particular, if all $t$-element free sets are available, $t\ge1$ and $(t-1)q<a$, constant centers suffice by pigeonhole. This gives $q(a+1)$ columns in [PrivateLayer](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrivateLayer.lean).
+
+### Applying the criterion to graph inputs
+
+For the [graph construction](../gap/README.md), take $H$ to consist of the directed conflict sets of all vertex selections with more than $g$ conflicts. The ratio $B/N$ has a direct probability interpretation. Mark each arc independently with probability $1/q$. What is the chance that the marked arcs contain **all** arcs of some vertex-induced subgraph with more than $g$ arcs? That probability is exactly $B/N$, since a uniform word matches the reference independently on the marked positions.
+
+Exhaustion is equivalent to failure of the graph decoder for every possible designated labeling. In particular $KB<N$ guarantees a suitable labeling against any given $K$ columns. A polynomial reciprocal probability gives a polynomial obstruction list when $a$ and $l$ are polynomial. One can append any valid list to the obstruction list to ensure coverage on all satisfiable inputs without restoring the decoder. This distinguishes failure of this particular transfer from the complexity of finding a successful index.
+
+[PrivateDirections](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrivateDirections.lean) gives the finite bounds. [PrivateGraph](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrivateGraph.lean) transfers the positive criterion to the state lower bound and proves the append law for negative instances.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.PrivateGraph
+lake env python3 -B ../../tools/witness-rigidity/replay.py PrivateGraphAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/faces/cover.py
+~~~
+
+The control checks 294 families of directions by enumerating every filter and comparing the resulting minimum cover with a direct partition computation. It also checks 9,671 word and threshold combinations for layers. All finite cover numbers in this small sample equal the rounded lower bound. This observation alone does not establish a general equality.
