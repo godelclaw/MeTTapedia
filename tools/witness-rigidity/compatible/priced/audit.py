@@ -209,6 +209,8 @@ ADDITIONS = {
     "WitnessCountAudit.lean": 109,
     "BooleanSliceAudit.lean": 158,
     "CoincidentAudit.lean": 55,
+    "ExtensionQueriesAudit.lean": 57,
+    "ReadPartitionAudit.lean": 16,
 }
 
 
