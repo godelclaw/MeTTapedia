@@ -311,6 +311,8 @@ and reconstruct a single exterior colouring.
 [Binary cuts](compositional/README.md#a-distance-law-for-component-switches)
 encode both exact reachability and the number of rounds when each
 round can switch arbitrarily many components of one difference.
+[Reversible switches](compositional/README.md#reversible-diameter-switches)
+on six sites force intersecting paths if no colouring in a class fills.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared

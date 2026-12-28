@@ -315,6 +315,8 @@ now supplies the inputs to the matching problem.
   reconstructs one joint choice from binary implications.
 * [A distance law for component switches](#a-distance-law-for-component-switches)
   gives an exact binary description of whole Kempe classes and repairs.
+* [Reversible diameter switches](#reversible-diameter-switches)
+  force two paths through a common interior vertex in a trapped class.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -12976,6 +12978,95 @@ successful first direction, checking each switched component.
 This is a lower bound for those starts alone.
 [Micromath](../../../tools/fourcolor/micromath/embedded/README.md#prescribing-a-second-coordinate)
 checks the edge algebra. The graph and spherical results are in Lean.
+
+### Reversible diameter switches
+
+Delete a triangle of pentagons as in [the six-site argument](#six-sites-around-three-pentagons).
+Suppose a whole class of exterior colourings fails to fill. We can
+reach the rim word **012012**. A diameter joins opposite sites
+of the same colour. Call it linked if there is a path between
+them using that colour and 3. We prove two properties in this
+single class.
+
+* For any one diameter, exactly half the fields with this rim
+  have it linked. There is a [reversible six-switch circuit](../MettapediaFourColor/LocalPortDiameterToggle.lean)
+  toggling its status and returning to the same rim. The other
+  diameters can change at the same time.
+* From **any** of these fields we can [reach two linked
+  diameters](../MettapediaFourColor/LocalPortDiameterVisits.lean)
+  in at most 12n + 6 switches, with n the number of vertices
+  including the three hidden ones. We can instead reach two
+  unlinked diameters with the same bound. The bound starts at
+  012012 and counts one successful route. Finding it may cost more.
+
+#### The six switches by hand
+
+Use sites 0 through 5. For difference d split the colours into
+pairs x and x XOR d. Each pair occupies two runs on the rim.
+Sites i and k represent the two runs of one pair, j and l those
+of the other. Switch the whole component at i. The two right
+columns show what switching at j would give if j and l were
+separate, reading the row forward or backward respectively.
+
+    source  target   d   i k   j l     forward    backward
+    012012  312012   3   0 3   1 4       -        321012
+    312012  212013   1   0 2   1 3     302012     202013
+    212013  012013   2   0 2   1 4     232013     032013
+    012013  021013   3   1 4   0 3     312010     321010
+    021013  021012   1   5 1   0 2     121013     121012
+    021012  012012   3   1 4   0 3     321012       -
+
+Start at the top if sites 0 and 3 are unlinked, so i and k
+are separate. If linked, start at the bottom and read upward.
+In this case j and l are connected. In every subsequent row
+j and l must be connected too. Otherwise the indicated word
+would be obtainable, violating the six-site language. The two
+pairs occupy alternating runs. Disjoint paths across the disk
+cannot connect both pairs, so i and k are separate. The switch
+at i affects exactly its own run on the rim.
+
+In the last forward row the link 0 to 3 survives, since the
+difference stays the same during the switch. In the last
+backward row sites 0 and 3 remain separate for the same reason.
+Reversing the switches recovers the entire field. Rotate the
+indices by two and cycle the colour names 0,1,2 to obtain the
+other two circuits. [Conjugation](../MettapediaFourColor/LocalPortDiameterLength.lean)
+adds no moves.
+
+#### Why two links must occur together
+
+Suppose we never see two linked diameters. Choose two of the
+unlinked ones and branch on which to toggle. In the new field
+the single linked diameter identifies our last choice. Its
+inverse recovers the predecessor. Thus all branches at each
+depth end at different fields. At depth 2n + 1 there would be
+more than 4^n fields. This [doubling argument](../MettapediaFourColor/LocalPortDiameterSearch.lean)
+also works with the roles reversed.
+
+Any paths witnessing the two links have alternating ends, so
+[they meet](../MettapediaFourColor/LocalPortDiameterJunction.lean).
+Their only common colour is 3, absent from the rim. This supplies
+a shared interior vertex even if we choose the two paths after
+seeing the field. In the [native residual problem](../MettapediaFourColor/StraightPoleDiameterGain.lean)
+where pentagons meet only fives and sevens, at most 32 distinct
+pentagons supporting such a junction suffices for strict gain.
+[Universal supply](../MettapediaFourColor/StraightPoleDiameterRemaining.lean)
+remains open.
+
+**Limit of the converse.** In an [88-vertex sphere](../../../tools/fourcolor/constructive/diameter_switches.py)
+all three circuits work from one field. With diameters ordered
+by sites 0,2,4, the initial links are 011. Their three images
+are 100, 000, 000. Each circuit runs backwards through the very
+same fields. Yet switching the component at site 0 first with
+1 and then with 3 gives 302012. The three centres take 1,3,0.
+Even testing every circuit at one field misses this escape.
+
+**Computer checks.** Lean verifies the finite rim arithmetic,
+the geometry and the argument for arbitrary finite exteriors.
+[Micromath](../../../tools/fourcolor/micromath/embedded/README.md#diameter-switches)
+checks the two rim rules. The 88-vertex example is a separate
+Python replay, including the spherical embedding, short cycles,
+all intermediate fields and the final full colouring.
 
 ### When can all the useful choices coexist?
 

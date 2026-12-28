@@ -5443,3 +5443,23 @@ stock times over five checks were 7.82 and 7.75 ms.
 [Lean](../../../../lean/fourcolor-classical/compositional/README.md#a-distance-law-for-component-switches)
 proves that the changed vertices are whole components, the exact
 round count, the odd-walk criterion and the application on spheres.
+
+### Diameter switches
+
+Run `python3 -B diameter.py MICROMATH CURRICULUM DK OUTPUT`.
+The [two laws](diameter.py) use four bits for a directed row
+and six for membership of the switched component on the rim.
+There are six rows and their reverses. From an intermediate word,
+separating the two runs of the complementary pair gives a word
+outside the required language. On every row, switching the
+indicated run while missing its opposite gives the next word.
+
+Readback checks both statements on all 1,024 inputs and detects
+the missing guards. Dedukti checks composition. Both checkers accept
+the linked proof and reject the false target. Two lowerings gave
+identical streams of 94,172 instructions, 891,472 bytes or 672,178
+bytes with zstd level 3. Median stock checks took 5.80 and 5.34 ms.
+[Lean](../../../../lean/fourcolor-classical/compositional/README.md#reversible-diameter-switches)
+proves that the disk supplies the separation, that the six
+steps invert on whole fields and that a pair of linked diameters
+can be reached using linearly many switches in a trapped class.

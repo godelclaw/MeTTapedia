@@ -91,6 +91,7 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.StraightPoleDiameterRemaining
 import MettapediaFourColor.StraightPoleBatchRemaining
 import MettapediaFourColor.StraightPolePhaseRemaining
 import MettapediaFourColor.StraightPoleReturnRemaining
@@ -10393,6 +10394,150 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing cut path construction {n}"
   logInfo m!"Straight.Sphere.batch_iff verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Reversible diameter switches"
+    [``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.along,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.intersect,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.next_link,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.block_link,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.read_change,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.force,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.reply,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.checks,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.unplay,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.tick,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.travel,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.rev_checks,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.reverse_travel,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.toggle,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.main_axis,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.Toggle.pull,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.arena_rot,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.spin_three,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.spin_route,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.spin_home,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.spin_back,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.spin_chains,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.third_axis,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.second_axis,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.Growth.choices,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.Growth.stays,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.Growth.recover,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.Growth.doubles,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.Growth.growth,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.Growth.find_pair,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.motion_six,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.spin_step,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.spin_six,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.warp_six,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.six_steps,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.itinerary,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.toggles,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.gaps,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.two_links,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.selected,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.junction,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.Toggle.balance,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.balanced,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.visits,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.from_class,
+     ``Straight.Surround.triangle_visits,
+     ``Straight.Surround.junction_supply,
+     ``Straight.Surround.at_junction,
+     ``Straight.Sphere.diameter_supply,
+     ``Straight.Sphere.junction_deficit,
+     ``Straight.Sphere.diameter_gain,
+     ``Straight.Sphere.few_junctions_gain]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied, ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.budget_tait, ``FourColor.ShortBoundary.forest_original,
+     ``Straight.Sphere.narrow_colour, ``FourColor.ShortBoundary.narrow_original,
+     ``Straight.Sphere.six_profiles,  ``FourColor.ShortBoundary.short_original,
+     ``Straight.Sphere.five_apart_gain, ``Straight.Sphere.five_apart_colour,
+     ``FourColor.ShortBoundary.five_apart_original]
+
+run_cmd do
+  checkRepairRoots "Diameter residual equivalence"
+    [``Straight.Sphere.diameter_iff, ``Straight.Sphere.onePair_of_diameter]
+    [``FourColor.Hypermap.MinimalCounterExample.minimal, ``Port.Dual.Moment.Native.impossible,
+     ``Straight.Strip.paint, ``Port.Region.supply, ``single_of_minimal]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Surround.triangle_visits]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Surround.triangle_disk_alternative,
+      ``Port.Wheel.Parallel.Ternary.ThreeFives.exact_class,
+      ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.visits,
+      ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.two_links,
+      ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.junction,
+      ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.intersect,
+      ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.travel,
+      ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.reverse_travel,
+      ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.toggle,
+      ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.warp_six,
+      ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.Growth.find_pair,
+      ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.Growth.recover,
+      ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.Growth.doubles] do
+    unless seen.contains n do
+      throwError m!"Missing diameter construction {n}"
+  logInfo m!"Straight.Surround.triangle_visits verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.few_junctions_gain]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.diameter_supply,
+      ``Straight.Surround.triangle_visits,
+      ``Straight.Sphere.erase_single,
+      ``Straight.Surround.at_junction] do
+    unless seen.contains n do
+      throwError m!"Missing diameter construction {n}"
+  logInfo m!"Straight.Sphere.few_junctions_gain verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.diameter_iff]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.leaf_iff,
+      ``Straight.Sphere.diameter_supply,
+      ``Straight.Sphere.batch_supply,
+      ``Straight.Surround.triangle_visits,
+      ``Port.Wheel.Parallel.Ternary.ThreeFives.Diameter.Growth.find_pair] do
+    unless seen.contains n do
+      throwError m!"Missing diameter construction {n}"
+  logInfo m!"Straight.Sphere.diameter_iff verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"
