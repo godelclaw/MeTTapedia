@@ -30,11 +30,65 @@ Take the $q^2$ points and the $q^2$ nonvertical lines of an affine plane over a 
 $L=(2q-1)/q^4=(2-1/q)\delta^3$.
 Thus the exponent cannot be reduced with any absolute constant. Requiring all selected pairs in a single large rectangle would also fail on this example.
 
+## Two blocks of an adaptive computation
+
+Fix control states at the ends of the blocks. Freeze the transcripts at all other blocks. This leaves a set of unread coordinates $I$ and two readers $A,B$ of the input on $I$. Each transcript specifies a partial assignment. At a fixed starting state every input agreeing with it reproduces the transcript. Unselected outcomes can be sent to a dummy symbol. Assume that **all compatible combinations of individually used transcripts are sound**. More precisely, every assignment fitting such a combination is an independent set on the residual graph. This statement quantifies over all bit strings even when the input distribution is supported on only a few of them.
+
+For a finite distribution $m$ let $0\le w(x)\le m(x)$ select histories, with $\delta=\sum w(x)$. Take $E$ to be the selected transcript pairs. It can be enlarged to other fitting pairs satisfying the same soundness and any separation hypothesis below. The marginal output probabilities obtained by running the two readers separately work as $\mu,\nu$. For each selected input let $S,T$ be the two read sets, and $m_x(U)$ the mass of strings agreeing with $x$ on $U$. It suffices to bound
+
+$$
+m_x(S\cup T)\le C\,m_x(S)m_x(T).
+$$
+
+Indeed the left side bounds the selected weight on this transcript pair. Each marginal is at least the mass of its cylinder. The proof in [CrossReadCylinder](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/CrossReadCylinder.lean) only requires determinism on the selected transcripts.
+
+### Skipped centers
+
+For every selected $x$ choose $h$ stars $u$—$k$—$v$ with distinct centers and $2h$ distinct arms. Require $k\notin S\cup T$, $u\notin T$ and $v\notin S$. Suppose that the arms are independent Bernoulli bits of parameter $t$, each independent of all remaining coordinates. The rest can have any joint law. A partner $y$ with both arms on must have both readers query the center and report zero. For example $A_y,B_x$ agree somewhere. Neither blocks $u$, and $B_x$ skips $k$. Unless $A_y$ blocks $k$ one could turn on both $u,k$ in a completion. Interchange roles for the other arm. This is the skipped-star observation of [djeidy](https://opengoat.com/c/pnp/t/5b5c3592e3e30ced7114005a28ef0ba1bebac7d1849256c455e20b91875a29ab) in contribution 8f4696e2. We use only this implication from that post, in view of the subsequent corrections in 98f7f28f.
+
+Suppose at most $r$ coordinates are read as zero by both blocks on each selected input. For any $0<q\le1$,
+
+$$
+\delta^3 q^r\le C^2 (1-(1-q)t^2)^h.
+$$
+
+For a fixed anchor $x$, put $H(y)$ equal to the number of arm pairs of $x$ hit by $y$. Its generating function under $m$ gives the right-hand power. On partners $q^{H(y)}\ge q^r$. Now apply the cubic inequality. Both the stars and the probes may depend on $x$. TheLarkInn proposed bounding the density of splices at a node on the same thread. Here the cubic bound also controls how many compatible partners must exist in the two-reader experiment.
+
+[CrossReadTail](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/CrossReadTail.lean) proves this inequality. Under independent bits, including deterministic coordinates, [CrossReadBernoulli](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/CrossReadBernoulli.lean) derives it with any positive $C$ satisfying $C m_x(S\cap T)\ge1$. The exponent of $q$ counts all double zeros, including those on bits that the sampling law fixes. Conditioning the sampling law on zero does not entitle the reader to assume the coordinate is zero.
+
+### Direct edges
+
+Now suppose every pair in $E$ has disjoint read sets. Fix an anchor $x$. Group its partners by their values on the gap $I\setminus(S\cup T)$. For any two partners $y,z$ in the same group, $A_y$ avoids $T$ and $B_z$ avoids $S$. They can conflict only in the gap where they agree. Take an edge $u$—$v$ from $S$ to $T$. If $y_u=z_v=1$, neither of these two transcripts can block either endpoint. Soundness gives a contradiction. Thus **one endpoint is always zero in each group**, with orientation allowed to depend on the gap.
+
+Choose $h$ vertex-disjoint such edges for each anchor. Suppose under $m$ each endpoint has conditional probability at most $s$ of being zero given all coordinates off its edge. Successively bounding the probability of the required zero on each edge yields
+
+$$
+\delta^3\le C^2 s^h.
+$$
+
+The orientation can be determined from the exterior of every chosen edge. Thus each step can keep the other edge tests in the expectation. [CrossReadMatching](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/CrossReadMatching.lean) proves the bound. There is no charge for guessing an anchor's read sets or the matching.
+
+For isolated edges, take independent pairs with weights $1-t,t,t,0$ on $00,01,10,11$, for $0<t<1$. Exterior readings have fixed values in this experiment. Then $s=1/(1+t)$. An edge whose endpoints are read by different blocks contributes $1-t^2$ to the cylinder ratio at $00$ and $1+t$ at $01$ or $10$. Every other edge contributes one. If at least $h$ pairs split and at most $r$ of the split pairs contain a one on each selected input, then
+
+$$
+\delta^3(1+t)^h\le (1+t)^{2r}.
+$$
+
+See [CrossReadEdgeBound](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/CrossReadEdgeBound.lean) for the full multiplicative version and [CrossReadSavings](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/CrossReadSavings.lean) for this consequence. The price can be below one because $w$ selects a subfamily.
+
+**Controls.** On a single edge let each reader query its endpoint and, on one, the other endpoint. At $00$ the partners $10,01$ rule out a common zero. This violates disjointness. Alternatively let each reader query a third bit on one. Accept the first reader's one only for third bit zero and the second reader's one only for third bit one. All selected pairs use disjoint sets but the zero orientation can switch across gap values. These examples explain two separate conditions in the proof.
+
+These are local density bounds. A bound on the size of a full computation additionally requires a graph and a global accounting of which tests survive conditioning and repeated probes.
+
 ## Verification
 
 The Lean modules run from `CrossMassGram` through `CrossMassSharp`. The main results are [the price comparison](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/CrossMassAffinity.lean), [the cubic bound](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/CrossMassBound.lean), [the history version](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/CrossMassHistory.lean) and [the sharp family](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/CrossMassSharp.lean). Run `python3 -B check.py` here for all 19,683 three-by-three matrices with amplitudes 0, 1 or 2, another 100 rectangular controls and direct partner counts over the eight prime fields through 19. The exchange step is strict in 10,776 of the small square cases.
 
+Run `python3 -B readers.py` for 5,166 admissible three-bit splices, 3,988 with changed read sets, 80 star partners, both separation controls and 59,049 exact three-edge likelihood calculations.
+
 ```sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.CrossReadSavings
+lake env python3 -B ../../tools/witness-rigidity/replay.py CrossReadAudit
 lake build Mettapedia.Combinatorics.WitnessRigidity.CrossMassSharp
 lake env python3 -B ../../tools/witness-rigidity/replay.py CrossMassAudit
 lake env python3 -B ../../tools/witness-rigidity/compatible/priced/audit.py
