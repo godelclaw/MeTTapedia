@@ -14025,6 +14025,66 @@ this necessary condition together with the lower bound of ten large
 faces. Proving that every remaining sphere admits an improvement
 is open. The count argument gives no bound on exchange length.
 
+### When pentagons form triangles
+
+A pentagon is a degree-five vertex in the triangulation. Mark it if
+its neighbours in cyclic order have degrees 5,5,A,B,C with A,B,C
+at least seven, in any rotation. This puts **no upper bound** on the
+other degrees. Let N count the unmarked pentagons. If all the
+[junctions](../MettapediaFourColor/LocalPortJunctionPayment.lean)
+below are absent, we have
+
+```
+3 N ≥ 36 + 2 sum over vertices of max(degree − 9, 0).
+```
+
+For example, avoiding every junction costs at least twelve unmarked
+pentagons, or sixteen in the presence of a vertex of degree fifteen.
+This is a supply theorem on the embedded graph before any colours
+are chosen.
+
+**Why four units?** Euler gives twelve more pentagons than the sum
+of d − 6 over the high vertices (d ≥ 7). Give each such vertex room
+for 4(d − 6) units. Each marked pentagon sends a unit to A,B,C and
+at least one extra. Send the extra to B when B ≥ 8 or A = B = C = 7.
+Otherwise B = 7 and send an extra to each of A,C of degree at least
+eight. The formal rule also accepts some payments from unmarked
+pentagons. [Counting at both ends](../MettapediaFourColor/LocalPortJunctionBalance.lean)
+shows that the shortfall below four equals 48 plus unused capacity
+plus overpayments. Each unmarked pentagon accounts for at most four
+units of the shortfall.
+
+**Why is there room?** Read the runs of fives around a recipient.
+
+* At seven a run contributes at most two, one at each end or two
+  from an isolated five. Overloading needs three runs. With seven
+  positions, either three isolated fives or two isolated fives and
+  a pair can occur. The extra payments force the neighbours that
+  supply the [two charts](../MettapediaFourColor/LocalPortJunctionThreeRuns.lean).
+* At eight a contributing end sends at most two. Overloading needs
+  five contributing positions. Only two pairs and a singleton fit.
+  At least four send two, forcing tips on the pairs and a seven by
+  the singleton. This supplies the [third chart](../MettapediaFourColor/LocalPortJunctionOctagonSupply.lean)
+  in one of two orientations.
+* For d ≥ 9 at most two of any three consecutive positions can
+  contribute. Counting each position three times gives load ≤ 4d/3,
+  leaving at least 8(d − 9)/3 unused. This gives the extra term.
+
+**From a chart to a repair.** Erase one pentagon, retain an actual
+colouring outside the centres and use the cyclic order to place
+the boundary. The [elimination order](../MettapediaFourColor/LocalPortPlateEliminate.lean)
+selects mutually compatible colours on the centres. Exterior
+exchanges act on whole components. The same boundary vertex can
+occur more than once. Its colour always comes from one assignment.
+The computer-only parts are the finite chart and cyclic pattern checks
+and the boundary exchange calculations at widths eleven and twelve.
+The [native consumer](../MettapediaFourColor/StraightJunctionGain.lean)
+gets the erasure from the single-conflict hypothesis and a strict
+improvement from the resulting full colouring. The
+[remaining problem](../MettapediaFourColor/StraightJunctionResidual.lean)
+still includes spheres with many unmarked pentagons. This argument
+does not remove a certificate from the classical assembly.
+
 ### Selecting one opening before seeing any colours
 
 Fix which vertices are isolated for exterior switches. In a class

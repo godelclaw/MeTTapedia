@@ -23,7 +23,10 @@ structure Boundary : Prop where
     (∃ d, P.tip c i = P.base d) ∨ (∃ d, P.tip c (P.succ c i) = P.base d) ∨
     ∃ j, P.tip c (P.succ c i) = P.rim j ∧ P.tip c i = P.rim (j+1)
   distinct : ∀ i j, i ≠ j → P.Short (P.base i) (P.base j)
-  outer : ∀ c j, P.Short (P.base c) (P.rim j)
+  /-- A longer path is allowed if the putative identification would
+  close an induced pentagon whose central spoke cannot fit. -/
+  outer : ∀ c j, P.Short (P.base c) (P.rim j) ∨
+    P.Passage (P.rim j) (P.base c) ∨ P.Passage (P.base c) (P.rim j)
   directed : ∀ i j, P.Short (P.rim j) (P.rim (i+1)) ∧ j ≠ i+1 ∨
     P.Short (P.rim (j+1)) (P.rim i) ∧ j+1 ≠ i ∨
     P.Passage (P.rim j) (P.rim (i+1)) ∨ P.Passage (P.rim (i+1)) (P.rim j) ∨
@@ -61,7 +64,8 @@ include geo h room
 theorem Chart.centres : Function.Injective (z ∘ P.base) := by
   intro i j eq
   by_contra ne
-  exact h.short geo (fun t => ne (Fin.ext (congrArg (fun x : P.Label => x.val) t))) (room.distinct i j ne) eq
+  exact h.short geo (fun t => ne (Fin.ext (congrArg (fun x : P.Label => x.val) t)))
+    (room.distinct i j ne) eq
 
 theorem Chart.outside (j : P.Site) : ¬P.support z (z (P.rim j)) := by
   rintro ⟨c,e⟩
@@ -70,9 +74,12 @@ theorem Chart.outside (j : P.Site) : ¬P.support z (z (P.rim j)) := by
     have := congrArg Fin.val t
     change c.val = P.n + j.val at this
     omega
-  exact h.short geo n (room.outer c j) e
+  rcases room.outer c j with s|p|p
+  · exact h.short geo n s e
+  · exact h.passage geo p e.symm
+  exact h.passage geo p e
 
-theorem Chart.reverse (i j : P.Site) (a : z (P.rim j) = z (P.rim (i+1))) :
+theorem Chart.reverse (i j : P.Site) (a : z (P.rim j) = z (P.rim (i + 1))) :
     z (P.rim (j+1)) ≠ z (P.rim i) := by
   rcases room.directed i j with ⟨u,n⟩|⟨u,n⟩|p|p|p|p
   · exact (h.short geo (rim_inj.ne n) u a).elim
