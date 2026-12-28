@@ -111,3 +111,37 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/faces/six.py
 ~~~
 
 The control independently searches for a largest family of disjoint stars in each parity and completes a partition by searching for four-element private classes.
+
+## The alphabet size on a bipartite graph
+
+There is a useful scale for this particular graph decoder. Put $g=\lfloor n/E\rfloor$ with $E=8D^2+10000$ from the [gap theorem](../gap/README.md). Let $M$ count directed arcs, so there are $M/2$ edges. Each direction carries one symbol from an alphabet of size $q$. The following two statements hold on the **same graphs**.
+
+* If $q^2\ge800E$, every list of at most $2^{\lfloor g/2\rfloor}$ filters admits a designated labeling for which all successful indices decode the promise. In particular the [3-CNF lower bound](../cnf/README.md) holds with $r=\lceil\lceil\log_2(800E)\rceil/2\rceil$ bits per arc and at most $(3200E)^{100}$ local patterns. It applies to polynomial list sizes, full or projected observations and the vertex-based reread budget.
+* If $40401q^2\le99E$, a single list of $q^2(M+1)$ columns defeats this decoding for every designated labeling, under any fixed injective code. Append valid columns as needed. This is a restriction on the proof by decoding an arbitrary successful index. It supplies no selector algorithm.
+
+The constants on the two sides differ. The dependence on $q$ is quadratic because a conflict always releases both directions together.
+
+### Upper bound on the number of exposed points
+
+Set $t=\lfloor g/2\rfloor+1$. Every set of more than $g$ released arcs contains both orientations of some $t$ edges. For any one such choice the reference event requires $2t$ independent matches. Its size divided by the cube size is $q^{-2t}$. A union bound gives
+
+$$
+\frac{B}{N}\le \binom{M/2}{t} q^{-2t}
+\le (400E/q^2)^t .
+$$
+
+Indeed $M/2\le50n<100Et$. The same subset weighting as in the directed argument applies. The face criterion now gives $KB<N$.
+
+### Obstruction in the other direction
+
+The host comes with a partition of the directed arcs into 40,401 induced matching classes and has $M\ge99.98n$. Label each directed arc by its class and the **pair** of symbols on its edge, ordered by side. There are at most $40401q^2$ such labels. Under the small-alphabet hypothesis, more than $g$ arcs have a common label. Activate exactly their endpoints. Inducedness guarantees there are no other released edges. The designated word on these free coordinates agrees with the reference that assigns that pair to every edge in side order. The exact distance layer at this reference isolates the word. Preselect all $q^2$ such references and all $M+1$ distances to get the claimed simultaneous obstruction.
+
+[PrivateEvent](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrivateEvent.lean), [PrivatePairs](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrivatePairs.lean) and [PrivateDouble](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrivateDouble.lean) give the event bound for involutions with opposite sides. [PrivateBipartite](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrivateBipartite.lean) specializes it to arc reversal. [PrivateEnds](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrivateEnds.lean) and [PrivateSharp](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrivateSharp.lean) construct the obstruction. [TriplePairs](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriplePairs.lean) and [TripleDichotomy.paired_large](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TripleDichotomy.lean) combine these results with the encoding.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.TripleDichotomy
+lake env python3 -B ../../tools/witness-rigidity/replay.py TripleDichotomyAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/faces/arcs.py
+~~~
+
+The independent check enumerates 240 event sizes on subgraphs of the complete bipartite graph with two vertices on each side. The union bound is strict in 102 cases. It checks all 1,024 binary labelings of a matching of five edges against distance layers and verifies 408 parameter choices for the paired count.

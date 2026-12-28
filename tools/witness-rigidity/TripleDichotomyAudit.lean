@@ -1,0 +1,30 @@
+import Mettapedia.Combinatorics.WitnessRigidity.TripleDichotomy
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.cylinder_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.event_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.event_threshold
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.paired_mono
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.paired_count
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.paired_heads
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.pair_count
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.pair_size
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.pair_subset
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.pair_even
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.pair_alphabet
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.reverse_twice
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.reverse_closed
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.count_direction
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.pair_bits
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.pair_patterns
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.mem_ends
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.activated
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.ends_direction
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.active_pair
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.common_pair
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.matching_center
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.matching_obstruction
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.host_obstruction
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.paired_forces
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.paired_grids
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.shared_graphs
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TripleCNF.paired_large
