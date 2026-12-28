@@ -1,5 +1,7 @@
 # Which witnesses must survive a budget test?
 
+[Distinctions, witnesses and computational cost](guide) connects this representative theorem to joint decision policies, local agreement, circuits and the cost of reading the retained information. See the [theorem map](guide/map), [reproduction commands](guide/commits.tsv) and [OpenGoat records](guide/open).
+
 On the Petersen graph, consider the cut separating the outer cycle from the inner star. Someone offers a subset of proper outer colourings. Later we learn the inner colouring and the budget. A retained subset must still supply an affordable compatible colouring whenever the original offer could.
 
 | Number of distinct ordered prices allowed | Maximum number of indispensable rows | Number of row sets attaining it |
