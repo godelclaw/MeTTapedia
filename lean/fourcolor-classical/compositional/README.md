@@ -317,6 +317,8 @@ now supplies the inputs to the matching problem.
   gives an exact binary description of whole Kempe classes and repairs.
 * [Reversible diameter switches](#reversible-diameter-switches)
   force two paths through a common interior vertex in a trapped class.
+* [One connected cut for two rounds](#one-connected-cut-for-two-rounds)
+  characterizes repair from 012012 and explains a sharp three-round example.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -13067,6 +13069,131 @@ the geometry and the argument for arbitrary finite exteriors.
 checks the two rim rules. The 88-vertex example is a separate
 Python replay, including the spherical embedding, short cycles,
 all intermediate fields and the final full colouring.
+
+### One connected cut for two rounds
+
+Delete a facial triangle of degree-five vertices as above.
+Let H be the exterior. Start with **any proper exterior field
+reading 012012** on the six sites. A round switches any subset
+of whole components with one XOR difference. For first
+difference 3 and either other second difference, the following
+test is [necessary and sufficient](../MettapediaFourColor/StraightPoleBondArc.lean)
+for a fill. Rotating the rim by two or four sites and renaming
+colours gives the other first directions.
+
+    bits on sites 0 to 5    terminals to separate
+           001010                   2,4
+           001101                   2,5
+           010001                   0,3
+           010110                   1,4
+           010101                   0,2 or 2,4 or 1,5
+
+Choose a row and one indicated pair. Split the component of H
+containing the rim into two connected sides separating those
+terminals. Each side occupies one rim interval by planarity.
+Put irrelevant components on the first side. Form a test graph
+on the same vertices, with the following edges.
+
+1. Keep all old edges of difference 3.
+2. Add every edge of H crossing the split.
+3. Join each pair of rim sites with different bits in the row,
+   even when those sites were nonadjacent.
+
+The test passes if some such graph is bipartite. Only the two
+sides of the split must be connected. The test graph can be
+disconnected or nonplanar. For the successful second round,
+**one terminal component on the live graph suffices**.
+
+#### Hand proof
+
+For difference d write the bit of colours 0 and d as zero,
+the other two as one. In the first round keep the bit for 3.
+We may prescribe the next bit y for difference 1 precisely
+when it separates the old edges of difference 3. Indeed the
+two bits specify one colour at each vertex. On every old
+3-edge the two colours must still differ, forcing agreement
+on the decision to switch the component. All other edges
+remain proper by the retained bit. The same argument for the
+last round allows either remaining direction. Once y is fixed,
+a fill just asks for the other bit to separate the edges
+with equal y on the full map.
+
+Normalize y at site 0 to zero by translating all colours by 3
+if necessary. On the first rim, y differs at 1,2 and at 4,5.
+Here are all possibilities with the number of successful
+six-bit final masks before testing exterior connections.
+
+    y       intermediate colours   masks
+    001001          012012            0
+    001010          012021            8
+    001101          012312            8
+    001110          012321            0
+    010001          021012            8
+    010010          021021            0
+    010101          021312           36
+    010110          021321            8
+
+To check the table, keep each mask constant on a run of equal y.
+The mask adds 1 by XOR. Complementing all mask bits in either
+colour pair is a global renaming. Pin one run per pair, leaving
+at most four masks to try per ordinary row and sixteen for the
+alternating row. Each valid choice contributes four masks.
+For triples 012, 234, 450 of sites, list the omitted colours.
+The three lists allow distinct choices exactly when each pair
+has union of size at least two and all three together have
+union of size at least three. In each successful mask the
+two bits differ on at least one indicated terminal pair.
+Conversely that difference suffices for any legal mask acting
+within just one colour pair.
+
+Thus we need two listed terminals disconnected along equal-y
+edges. Necessity follows because the second mask is constant on
+these components. For sufficiency switch just the component A
+of the first terminal. To see the [connected cut](../MettapediaFourColor/LocalPortDiameterBond.lean),
+let B be the component of the second terminal after deleting A,
+now using **all** edges. On the active component the complement
+of B is connected since every remaining component attaches to A.
+Every crossing edge goes to A and therefore changes y. This gives
+the required test graph with y as a bipartition. Conversely any
+bipartition of that graph supplies y with the prescribed rim up
+to complement, and no equal-y path can cross the cut.
+
+The [embedded consumer](../MettapediaFourColor/StraightPoleBondGain.lean)
+restores the deleted triangle and yields strict gain. If no full
+colouring exists under the opening hypotheses, **every** test
+on **every** such field has an odd closed walk, including at a
+field with two linked diameters. Existence of a passing cut
+somewhere remains open.
+
+#### When two rounds fail
+
+[Replay](../../../tools/fourcolor/constructive/bond_repair.py)
+compares two spherical triangulations on 61 vertices. In the
+first, all three first directions fail. Switching the interior
+component at vertex 14 to colour 3 keeps the six names fixed
+and opens row 001101 at 2,5. The final rim is 013212 and the
+triangle takes 2,0,3.
+
+Change four diagonals and take the second specified field.
+Every component of every difference now touches the rim.
+Even a whole round preserving the three opposite equalities
+only permutes colours globally. Such preparation can be repeated
+arbitrarily and never helps, since global permutations preserve
+the available rounds up to renaming differences. Each first
+direction has three components, giving four intermediate bit
+choices up to complement and eight choices on the hidden
+vertices. All 32 fail for each direction. Yet the three switches
+at (site, new colour) (0,1), (1,2), (1,3) give 130213.
+Fill with 2,3,0. This rules out a two-round strategy from every
+such start even after the stated preparation. It leaves open
+unrestricted changes and selection of another start.
+
+**Computer checks.** Lean proves the cut equivalence, the
+geometry and the reconstruction, using finite computation
+for the rim implications. [Micromath](../../../tools/fourcolor/micromath/embedded/README.md#two-rounds-and-seven-terminal-pairs)
+checks those two implications. The example geometries, the
+exhaustive lower bounds and the particular successful paths
+are separate Python checks.
 
 ### When can all the useful choices coexist?
 

@@ -313,6 +313,9 @@ encode both exact reachability and the number of rounds when each
 round can switch arbitrarily many components of one difference.
 [Reversible switches](compositional/README.md#reversible-diameter-switches)
 on six sites force intersecting paths if no colouring in a class fills.
+[One connected cut](compositional/README.md#one-connected-cut-for-two-rounds)
+detects exactly when two rounds with fixed first direction can fill
+the three holes. A 61-vertex sphere requires three from the given field.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared

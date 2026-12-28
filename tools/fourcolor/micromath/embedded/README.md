@@ -5463,3 +5463,24 @@ bytes with zstd level 3. Median stock checks took 5.80 and 5.34 ms.
 proves that the disk supplies the separation, that the six
 steps invert on whole fields and that a pair of linked diameters
 can be reached using linearly many switches in a trapped class.
+
+### Two rounds and seven terminal pairs
+
+Run `python3 -B bond_arcs.py MICROMATH CURRICULUM DK OUTPUT`.
+The [circuit](bond_arcs.py) takes four free bits describing
+the intermediate rim after the first round and six bits for
+the second mask. For a proper result, a fill requires a split
+in the row table. Conversely a split with the mask confined
+to one colour pair suffices. The circuit tries the 24 ordered
+choices of distinct colours on the missing triangle. Readback
+uses the unions of the three allowed lists instead.
+
+Both implications and their controls were checked across all
+1,024 assignments. Dedukti checked composition. Both checkers
+accepted the proof and rejected the false target. Two lowerings
+produced identical streams of 142,159 instructions, 1,355,288
+bytes or 1,051,837 bytes with zstd level 3. Median stock checks
+took 7.57 and 7.87 ms.
+[Lean](../../../../lean/fourcolor-classical/compositional/README.md#one-connected-cut-for-two-rounds)
+proves that a connected cut is enough, establishes its geometry
+and reconstructs complete fields. Micromath checks the rim law.
