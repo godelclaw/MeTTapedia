@@ -321,6 +321,8 @@ now supplies the inputs to the matching problem.
   characterizes repair from 012012 and explains a sharp three-round example.
 * [Independent interfaces](#independent-interfaces) reduce failure
   of simultaneous edge requests to one or two incompatible demands.
+* [Shared targets](#shared-targets) test arbitrary overlaps by component parity.
+  Three opened spokes suffice to certify a complete repair.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -13291,6 +13293,132 @@ and the reduction to conflicting requests. [Micromath](../../../tools/fourcolor/
 checks the two local rules. The specific spheres and annulus examples
 are separate Python checks. The application still uses the finite
 six-site calculations above.
+
+### Shared targets
+
+Write each colour as two bits. A round preserves one binary cut
+and may exchange any union of whole components in its direction.
+Two cuts are compatible on an exterior if each retained edge is
+separated by at least one of them.
+
+#### Count on the other side of the map
+
+Let J be the triangulation dual to a spherical cubic map.
+For a subgraph H of J and a binary assignment a, keep a primal
+edge if the link it crosses is absent from H or has different
+bits in a. Write E(H,a) for this spanning graph.
+
+**Common-cut law.** Given any nonempty family (Hᵢ,aᵢ), there is
+one second bit compatible with every assignment on its exterior
+exactly when every connected component of the intersection of
+the E(Hᵢ,aᵢ) has even order. An isolated vertex counts as one.
+The deleted sets can be disconnected.
+
+By definition the other primal edges must see a change of the
+second bit. Put a 1 on each of them. Around each cubic vertex
+the incident labels must sum to zero modulo two. Equivalently,
+mark the *zeros* on the free edges so that each vertex has odd
+marked degree. Each component therefore needs even order.
+Conversely pair the vertices of each even component and take the
+symmetric difference of paths joining the pairs. The resulting
+edge labels integrate on the sphere. In dual language the sum
+around every triangular face vanishes, so sums along paths from
+a chosen origin give a well-defined bit. The argument works
+even when the required edges come from different openings.
+
+[Lean](../MettapediaFourColor/LocalPortOverlapFamily.lean)
+uses the earlier conservation and integration lemmas.
+[Skipping every other cut](../MettapediaFourColor/LocalPortOverlapTrace.lean)
+gives the exact test for any prescribed reduced schedule.
+[Reachability](../MettapediaFourColor/LocalPortOverlapEscape.lean)
+allows arbitrarily many switches. On opening a single primal
+edge xy the final test simplifies further. For every reachable
+cut a the open graph has even components. Passing to E(J,a)
+can remove only xy. Failure means exactly two odd components,
+one containing each end. It suffices to make the component
+at x even, for instance by joining x to y.
+
+#### Three alternatives at a vertex
+
+Choose three distinct neighbours of x and delete a different
+spoke in each experiment. If one binary assignment c works as
+a coordinate of a proper colouring in each experiment, it
+works in the whole graph. To see why, first remove x. Within
+the side of c containing x, any obstruction to restoring x
+is an odd path between two of its neighbours. Without such
+a path, flip the bipartitions of the separate components to
+align all these neighbours, then put x on the opposite side.
+Any such path survives at least one of the three experiments,
+since it uses just two spokes to form an odd cycle. This
+contradicts the assumed bipartition in that experiment.
+
+Thus the [intersection test](../MettapediaFourColor/LocalPortOverlapWindow.lean)
+on three first cuts already yields a **common complete target**
+for two rounds with the same last direction, provided each first
+direction differs from the last. No target is an input.
+For [three specified Kempe classes](../MettapediaFourColor/LocalPortOverlapClasses.lean),
+allow an arbitrary path of even intersections in each opening
+before applying the common test. The result is necessary and
+sufficient for a single complete colouring reachable in all three.
+[Actual entries](../MettapediaFourColor/StraightPoleThreeEntries.lean)
+come from the one-zero flows of the residual. Each successful
+test [strictly improves the original state](../MettapediaFourColor/StraightPoleOverlapGain.lean).
+
+**A choice that matters.** On an icosahedron use poles 0 and 11,
+pentagons 1–5 and 6–10 and cross-edges joining each lower vertex
+to the corresponding upper vertex and its successor. Open
+0–1, 0–2 and 0–3 respectively. The three starts are
+001213303012, 010232310102 and 012023313102. Every pair can
+reach one total colouring in two rounds with last direction 2.
+The targets differ between pairs. Across all three starts,
+26 of the 27 first-direction choices force an odd triangle
+in the required separations. Choice 332 forces the odd cycle
+0,2,3,4,8,7,6,1,5,0. A repeated direction can always be merged
+and preceded by an empty round, so this also rules out shorter
+schedules with a common last direction. Now switch difference
+2 on the component {0,2,3,4} in the third start. First directions
+1,3,1 then last direction 2 give the *same* 310202313102 in all
+three. The intersection has eight pairs and one component of
+order four. [Python replay](../../../tools/fourcolor/constructive/shared_target.py)
+checks the specific map, odd cycles, fields and whole-component
+moves. This example does not obstruct unrestricted exchange.
+
+#### An unbounded obstruction and a short repair
+
+Open both poles of a bipyramid on an odd rim of length n ≥ 5.
+For each rim edge i, begin a bit at 0 at the vertex just after i
+and alternate all the way around. Its unique equal pair is i.
+In the other bit set 1 at the vertex just before crossing i and
+at the vertex two steps later, with 0 elsewhere. Each resulting
+start uses all four colours. Neither pole can be restored directly.
+
+Use directions 2 then 1. Each start forces the target high bit
+to change across its own edge. All n starts together would
+force alternation around an odd cycle. Omit any start j, and
+the alternating bit with equal pair j works for every remaining
+one. Distinguish the two ends of j by setting just its first
+vertex to 1 in the other bit. Both poles receive 11 in binary.
+
+[Three fixed rounds](../MettapediaFourColor/LocalPortOddRimSync.lean)
+in directions 2,1,2 work for **every** proper start on the open
+rim. Set the target low bit to the alternation with seam j.
+The starting low bit must change somewhere else, say at i.
+Indeed it cannot be constant, and a cyclic bit changes an even
+number of times. Use the alternation with seam i as the middle
+high bit. The two seams are different, so every intermediate
+edge is safe. Alternatively [two rounds](../MettapediaFourColor/LocalPortOddRimAdaptive.lean)
+suffice with target high seam j and last direction 1. Choose
+first direction 2 or 3 by inspecting the ends of j. One of the
+two retained bits must distinguish them.
+
+**Scope.** These counting and seam arguments are hand-checkable.
+Lean proves the general laws and the odd-rim family, including the
+spherical realization. [Micromath](../../../tools/fourcolor/micromath/embedded/README.md#handoff-at-three-spokes)
+checks the local edge and odd-path arguments. The fixed icosahedron
+is checked separately. What remains [open](../MettapediaFourColor/StraightPoleOverlapRemaining.lean)
+is to force a successful choice somewhere in an arbitrary residual,
+or to improve it by another operation. The results here preserve the
+classical counts.
 
 ### When can all the useful choices coexist?
 

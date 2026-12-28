@@ -5505,3 +5505,24 @@ produced identical streams of 66,776 instructions, 637,388 bytes
 or 463,482 bytes with zstd level 3. Median stock checks took
 4.02 and 3.91 ms. [Lean](../../../../lean/fourcolor-classical/compositional/README.md#independent-interfaces)
 proves that these local conditions suffice on the entire exterior.
+
+### Handoff at three spokes
+
+`shared_target.py` proves two Boolean rules. In the first the last
+direction is 01 and the first is 10 or 11. The middle colour at a
+vertex is specified by the two retained bits. On a retained edge it
+fails to be proper exactly when the starting difference equals the
+first direction and the target difference equals the last. In the
+second rule an odd path requires opposite phases at its ends. The
+two ends cannot account for three different missing spokes, even
+with fresh endpoint phases relative to the hub in each experiment.
+
+Readback checked both guards and failure formulas on all 1,024
+inputs each, including comparison against a direct enumeration of
+possible middle colours. Both weakened guards failed. Dedukti checked
+the join. Both lowerings produced the same 32,352 instructions,
+307,196 raw bytes and 216,509 bytes at zstd level 3. Median stock
+check times over five runs were 2.27 and 2.37 ms. Both checkers
+accepted the proof and rejected the false target.
+[Lean](../../../../lean/fourcolor-classical/compositional/README.md#shared-targets)
+supplies the paths, parity intersections and embedded applications.

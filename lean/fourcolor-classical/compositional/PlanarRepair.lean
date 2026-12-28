@@ -91,6 +91,7 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.StraightPoleOverlapRemaining
 import MettapediaFourColor.StraightPoleContourRemaining
 import MettapediaFourColor.StraightPoleBondRemaining
 import MettapediaFourColor.StraightPoleDiameterRemaining
@@ -10788,6 +10789,190 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing contour construction {n}"
   logInfo m!"Straight.Sphere.contour_iff verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Parity intersections and shared targets"
+    [``Port.Dual.Overlap.sub,
+     ``Port.Dual.Overlap.required,
+     ``Port.Dual.Overlap.split_iff,
+     ``Port.Dual.Overlap.split_graph,
+     ``Port.Dual.Overlap.single,
+     ``Port.Dual.Overlap.union_free,
+     ``Port.Dual.Overlap.common,
+     ``Port.Dual.Overlap.two_free,
+     ``Port.Dual.Overlap.joint_iff,
+     ``Port.Dual.Overlap.step,
+     ``Port.Dual.Overlap.path_iff,
+     ``Port.Dual.Overlap.trace_iff,
+     ``Port.Dual.Overlap.schedule,
+     ``Port.Dual.Overlap.route,
+     ``Port.Dual.Overlap.terminal,
+     ``Port.Dual.Overlap.shared,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.target_iff,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.avoid,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.choose_last,
+     ``Port.Dual.OddRim.next,
+     ``Port.Dual.OddRim.consecutive,
+     ``Port.Dual.OddRim.one_seam,
+     ``Port.Dual.OddRim.proper_next,
+     ``Port.Dual.OddRim.initial_full,
+     ``Port.Dual.OddRim.final_full,
+     ``Port.Dual.OddRim.start,
+     ``Port.Dual.OddRim.restrict,
+     ``Port.Dual.OddRim.fixed_pair,
+     ``Port.Dual.OddRim.proper,
+     ``Port.Dual.OddRim.all_colours,
+     ``Port.Dual.OddRim.no_extension,
+     ``Port.Dual.OddRim.no_common,
+     ``Port.Dual.OddRim.proper_subset,
+     ``Port.Dual.OddRim.distinct,
+     ``Port.Dual.OddRim.another,
+     ``Port.Dual.OddRim.join_at,
+     ``Port.Dual.OddRim.synchronize,
+     ``Port.Dual.OddRim.adaptive,
+     ``Port.Dual.OddRim.repair,
+     ``Port.Dual.OddRim.sharp,
+     ``Port.Dual.Overlap.Sealed.path,
+     ``Port.Dual.Overlap.member,
+     ``Port.Dual.Overlap.sealed_part,
+     ``Port.Dual.Overlap.sealed_count,
+     ``Port.Dual.Overlap.shore,
+     ``Port.Dual.Overlap.enlarge,
+     ``Port.Dual.Overlap.Except.swap,
+     ``Port.Dual.Overlap.crossing,
+     ``Port.Dual.Overlap.odd_away,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.spoke_le,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.hole_le,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.odd_ends,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.three_spokes,
+     ``Port.Dual.Overlap.test,
+     ``Port.Dual.Overlap.restore,
+     ``Port.Dual.Overlap.locked,
+     ``Port.Dual.Overlap.ext_le,
+     ``Port.Dual.Overlap.marked,
+     ``Port.Dual.Overlap.apart,
+     ``Port.Dual.Overlap.endpoint,
+     ``Port.Dual.Overlap.obstruction,
+     ``Port.Dual.Overlap.escape,
+     ``Port.Dual.Overlap.on_spoke,
+     ``Port.Dual.Overlap.actual,
+     ``Straight.Sphere.open_three,
+     ``Straight.Sphere.supply_three,
+     ``Straight.Sphere.window_routes,
+     ``Port.Dual.Overlap.classes,
+     ``Port.Dual.Overlap.obstruction_three,
+     ``Straight.Sphere.gain_window,
+     ``Straight.Sphere.gain_mark,
+     ``Straight.Sphere.mark_locks,
+     ``Straight.Sphere.triple_locks]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied, ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.budget_tait, ``FourColor.ShortBoundary.forest_original,
+     ``Straight.Sphere.narrow_colour, ``FourColor.ShortBoundary.narrow_original,
+     ``Straight.Sphere.six_profiles,  ``FourColor.ShortBoundary.short_original,
+     ``Straight.Sphere.five_apart_gain, ``Straight.Sphere.five_apart_colour,
+     ``FourColor.ShortBoundary.five_apart_original]
+
+run_cmd do
+  checkRepairRoots "Overlap residual equivalence"
+    [``Straight.Sphere.overlap_iff, ``Straight.Sphere.onePair_of_overlap]
+    [``FourColor.Hypermap.MinimalCounterExample.minimal, ``Port.Dual.Moment.Native.impossible,
+     ``Straight.Strip.paint, ``Port.Region.supply, ``single_of_minimal]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Port.Dual.OddRim.sharp]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Port.Dual.OddRim.no_common,
+      ``Port.Dual.OddRim.synchronize,
+      ``Port.Dual.OddRim.no_extension,
+      ``Port.Dual.OddRim.another,
+      ``FourColor.FiniteBipyramid.sphere] do
+    unless seen.contains n do
+      throwError m!"Missing overlap construction {n}"
+  logInfo m!"Port.Dual.OddRim.sharp verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.gain_window]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Port.Dual.Overlap.classes,
+      ``Port.Dual.Overlap.test,
+      ``Port.Dual.Overlap.common,
+      ``Port.Dual.Overlap.split_iff,
+      ``Port.Dual.Moment.Chamber.Layer.Batch.three_spokes,
+      ``Port.Dual.Moment.Chamber.Layer.Batch.same_class,
+      ``gain_of_tait] do
+    unless seen.contains n do
+      throwError m!"Missing overlap construction {n}"
+  logInfo m!"Straight.Sphere.gain_window verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.gain_mark]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Port.Dual.Overlap.escape,
+      ``Port.Dual.Overlap.obstruction,
+      ``Port.Dual.Overlap.apart,
+      ``Port.Dual.Overlap.odd_away,
+      ``Port.Dual.Overlap.path_iff,
+      ``gain_of_tait] do
+    unless seen.contains n do
+      throwError m!"Missing overlap construction {n}"
+  logInfo m!"Straight.Sphere.gain_mark verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.overlap_iff]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.mark_locks,
+      ``Straight.Sphere.triple_locks,
+      ``Straight.Sphere.supply_three,
+      ``Straight.Sphere.open_edge,
+      ``Port.Dual.Overlap.obstruction_three,
+      ``Port.Dual.Overlap.classes,
+      ``Straight.Sphere.contour_supply] do
+    unless seen.contains n do
+      throwError m!"Missing overlap construction {n}"
+  logInfo m!"Straight.Sphere.overlap_iff verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"
