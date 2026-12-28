@@ -301,6 +301,8 @@ now supplies the inputs to the matching problem.
   counts the junctions that can incur extra cost and keeps savings elsewhere.
 * [Trimming triples](#trimming-triples)
   uses the same wheel repair on a smaller set of claims and locates four necessary sites.
+* [Counting the ends of runs](#counting-the-ends-of-runs)
+  handles unbounded runs and identifies the precise branches needing extra credit.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -12264,6 +12266,99 @@ checks the two local selection laws. Lean handles cyclic order,
 the global inequality and reconstruction. The wheel and strip
 repairs still use their earlier finite checks. The universal
 implication and the classical ledger are unchanged.
+
+### Counting the ends of runs
+
+A run of pentagons on a large rim can be **arbitrarily long**.
+Its interior vertices can use other rims. Here is a sufficient
+[geometric test](../MettapediaFourColor/ShortBoundaryEndpoints.lean)
+on the [same reduced spheres](#overlapping-rims), with the same
+exterior hypothesis. Use the definition of a [contested hexagon](#trimming-triples).
+
+* Count R large vertices of degree below eighteen which either
+  touch a large vertex or have degree at least nine and a contested
+  rim hexagon.
+* Count B pentagons p with three or more pentagon neighbours
+  satisfying the following condition. On the rims of two distinct
+  large vertices a and b, p is flanked by pentagons. One of these
+  flanks x is common to both rims and is itself flanked by
+  pentagons on the rim of a. Count each p just once.
+
+The condition **11R + 3B < 36** suffices for a four-colouring.
+In particular eleven such pentagons are allowed when R is zero.
+An example of the shape counted by B is
+
+    rim at a      y — p — x — w
+    rim at b      z — p — x
+
+Here y, p, x, w and z are pentagons. The orders can be reversed.
+A single long run at a need not contain any such p.
+
+#### Why only the ends matter
+
+Suppose no repair works. An end on the rim of a is a pentagon
+without pentagons on both sides. A one-site run has one end.
+A ring consisting entirely of pentagons has none. Give six units
+to each end. At an isolated large vertex of degree seven or eight
+(no adjacent large vertex), retain the [old charges](#overlapping-rims)
+instead. Such a rim has at most one pentagon. Bare pentagons pay as before.
+
+If p is interior at a, it sees another large vertex b by the
+[flank repair](#two-pentagon-neighbours). In the five-cycle around p,
+the two neighbours of a are pentagons. Either remaining position
+for b is next to one of them, say x. Thus **both** rims contain
+the pair p, x. Neither rim uses the special seven or eight rule.
+If p is an end at b it therefore receives six units. A direct
+pentagon that is never interior already receives six from a
+single rim or at least three each from two rims.
+
+What if p is interior at both? Two positions in a five-cycle
+cannot share both their neighbours, so p has at least three
+pentagon neighbours. The common flank x is either another
+interior at a or b, which counts p in B, or an end at both.
+In the latter case x receives twelve units and has **no other**
+pentagon neighbour. To see this, read the link of x starting
+with a, p, b. Each of the two remaining positions is beside a or b
+and would make x interior there if it were a pentagon. Thus
+[no surplus is spent twice](../MettapediaFourColor/StraightPoleSpareEnds.lean).
+
+#### Why the ends fit
+
+At a large vertex of degree d at least nine with no large neighbour
+and no contested hexagon, two pentagons two positions apart force
+a pentagon in the middle. Count every pentagon except the middles
+of triples. [Shifting by one](../MettapediaFourColor/StraightPoleShiftedEnds.lean)
+gives the same number as counting every pentagon except the
+**first** of each triple. This remains true for overlapping triples.
+The latter selection has no two positions at distance two.
+Therefore the [fitted wheel and spacing argument](#trimming-triples)
+pays for all ends and bare arrivals, within 6(d−6).
+
+On **any** other rim charged by ends, write E for the end count and
+L for bare arrivals. In three successive positions count the ends
+and the last-visit marks on the final two positions. There are at
+most two events. Three ends are impossible, a mark excludes an end
+there and at its predecessor, and two marks cannot be consecutive.
+The [cyclic sum](../MettapediaFourColor/StraightPoleEndWindows.lean)
+gives 3E + 2L ≤ 2d. Thus 6E + 2L ≤ 4d. This pays for every
+d ≥ 18 and costs at most 22 extra units at a smaller large vertex.
+Euler requires 72 extra units. Failure therefore requires
+22R + 6B ≥ 72.
+
+The [stronger signed test](../MettapediaFourColor/StraightPoleDoubleMiddles.lean)
+keeps the savings at degrees above eighteen and counts *all*
+double middles and double ends, using only full-price rims for
+double ends. Both tests reach the [native gain theorem](../MettapediaFourColor/StraightPoleEndpointsGain.lean).
+The [remaining implication](../MettapediaFourColor/StraightPoleEndpointsRemaining.lean)
+requires both to fail, along with the earlier necessary conditions.
+
+**Computer checks.** The count is by hand. The earlier finite
+wheel, flank and strip repairs still use computer verification.
+[Micromath](../../../tools/fourcolor/micromath/embedded/README.md#ends-of-runs)
+checks the three local counting rules. Lean proves their
+geometric application, the simultaneous sum and reconstruction.
+The argument supplies a sufficient condition and leaves the
+classical proof unchanged.
 
 ### When can all the useful choices coexist?
 

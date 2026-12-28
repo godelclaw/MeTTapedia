@@ -5299,3 +5299,22 @@ bytes, or 157,367 bytes with Zstandard. Both checkers accepted the
 proof. The migrated median was 1.98 ms over five checks.
 [Lean](../../../../lean/fourcolor-classical/compositional/README.md#trimming-triples)
 supplies the geometric hypotheses, cyclic sum and colouring proof.
+
+### Ends of runs
+
+Run `python3 -B run_ends.py MICROMATH CURRICULUM DK OUTPUT`.
+The [three laws](run_ends.py) check the shift from a middle to
+a first position, the bound of two events on a three-position
+window, and the common flank on a five-cycle. The last law
+requires two large positions with pentagons on both sides.
+They force at least three pentagons and exactly one common flank.
+
+All 1,024 binary inputs per law were decoded from the challenge
+and compared with the two intended operands. Removing the triple
+condition, permitting three ends, or dropping the two large positions
+invalidates the respective implications. Dedukti checked their join.
+Both lowerings produced the same 41,395 instructions and 391,821
+bytes, or 266,694 bytes with Zstandard. Both checkers accepted the
+proof. The migrated median was 2.69 ms over five checks.
+[Lean](../../../../lean/fourcolor-classical/compositional/README.md#counting-the-ends-of-runs)
+proves the hypotheses from geometry and the global counting theorem.

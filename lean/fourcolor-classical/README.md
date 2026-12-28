@@ -292,6 +292,8 @@ the charge at every large centre whose neighbours see no other one.
 give two further degree bounds without assuming that large centres are separated.
 [Trimming triples](compositional/README.md#trimming-triples)
 allows three exceptional large vertices and an arbitrary number of other large rims under local conditions.
+[Counting the ends of runs](compositional/README.md#counting-the-ends-of-runs)
+removes the length limit on pentagon runs and locates a remaining obstruction at paired large rims.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared

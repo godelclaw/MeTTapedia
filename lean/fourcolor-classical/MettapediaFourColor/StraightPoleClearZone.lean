@@ -29,10 +29,14 @@ open Port.Dual.Moment Fin.NatCast
 
 namespace Incidence
 
+/-- End accounting needs no bound on consecutive pentagons. -/
+def quietRim (G : SimpleGraph W) [G.LocallyFinite] (a : W) :=
+  ¬Touch G a ∧ ∀ t, G.Adj a t → ¬contested G a t
+
 variable (h : StripRules R)
 include geo h
 
-theorem clear_zone (high : 7 ≤ G.degree a) (safe : clearRim G a) (mark : LastSite G z t)
+theorem clear_zone (high : 7 ≤ G.degree a) (safe : quietRim G a) (mark : LastSite G z t)
     (prev : Corner R a b c) (step : Corner R a c z)
     (next : Corner R a z t) (last : Corner R a t u) :
     G.degree b ≠ 5 ∧ G.degree c ≠ 5 ∧ G.degree z ≠ 5 ∧ G.degree t ≠ 5 ∧ G.degree u ≠ 5 := by
@@ -46,12 +50,12 @@ theorem clear_zone (high : 7 ≤ G.degree a) (safe : clearRim G a) (mark : LastS
     by_contra n
     have f : G.degree v = 5 := by omega
     have j := (joint_flanks geo h.toLastRules hp f ⟨_,av.symm,high⟩ zp zv).2
-    exact safe.2.2 z next.1 ⟨⟨dz,j,_,av,zv,f⟩,.inr ⟨p,hp,.inl zp⟩⟩
+    exact safe.2 z next.1 ⟨⟨dz,j,_,av,zv,f⟩,.inr ⟨p,hp,.inl zp⟩⟩
   have dc := side step.1 cz.symm
   have dt := side last.1 zt
   have free {v w} (av : G.Adj a v) (zv : G.Adj z v) (aw : G.Adj a w)
       (vw : G.Adj v w) (fw : G.degree w = 5) : ¬JointAt G v := fun j =>
-    safe.2.2 v av ⟨⟨side av zv,j,w,aw,vw,fw⟩,.inr ⟨p,hp,.inr ⟨z,next.1,zv.symm,zp⟩⟩⟩
+    safe.2 v av ⟨⟨side av zv,j,w,aw,vw,fw⟩,.inr ⟨p,hp,.inr ⟨z,next.1,zv.symm,zp⟩⟩⟩
   refine ⟨?_,by omega,by omega,by omega,?_⟩
   · intro db
     have bc := (Corner.rotate _ geo.triangular prev).1

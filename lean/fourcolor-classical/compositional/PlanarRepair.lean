@@ -91,6 +91,8 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.ShortBoundaryEndpoints
+import MettapediaFourColor.StraightPoleEndpointsRemaining
 import MettapediaFourColor.ShortBoundaryTrimmed
 import MettapediaFourColor.StraightPoleTrimmedRemaining
 import MettapediaFourColor.ShortBoundaryFunded
@@ -9485,6 +9487,135 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing trimming construction {n}"
   logInfo m!"Straight.Sphere.trimmed_iff verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Run ends and double middles"
+    [``Straight.Surround.Incidence.read_endBill,
+     ``Straight.Surround.Incidence.pay_end,
+     ``Straight.Surround.Incidence.half_end,
+     ``Straight.Surround.Incidence.next_pair,
+     ``Straight.Surround.Incidence.long_pole,
+     ``Straight.Surround.Incidence.relay,
+     ``Straight.Surround.Incidence.pair_sum,
+     ``Straight.Surround.Incidence.twin_paid,
+     ``Straight.Surround.Incidence.end_paid,
+     ``Straight.Surround.Incidence.shifted_ends,
+     ``Straight.Surround.Incidence.end_count,
+     ``Straight.Surround.Incidence.run_payment,
+     ``Straight.Surround.Incidence.end_windows,
+     ``Straight.Surround.Incidence.end_bound,
+     ``Straight.Surround.Incidence.end_limit,
+     ``Straight.Surround.Incidence.ends_demand,
+     ``Straight.Surround.Incidence.ends_gap,
+     ``Straight.Surround.Incidence.map_interior,
+     ``Straight.Surround.Incidence.map_buried,
+     ``Straight.Surround.Incidence.end_limit_map,
+     ``Straight.Surround.Incidence.pull_twin,
+     ``Straight.Surround.Incidence.end_map,
+     ``Straight.Surround.Incidence.other_five,
+     ``Straight.Surround.Incidence.long_run,
+     ``Straight.Surround.Incidence.middle_branch,
+     ``Straight.Surround.Incidence.leaf_or_long,
+     ``Straight.Surround.Incidence.middle_count,
+     ``Straight.Surround.Incidence.limit_sum,
+     ``Straight.Surround.Incidence.test_budget,
+     ``Straight.Surround.Incidence.eleven,
+     ``Straight.Surround.Incidence.map_doubleRun,
+     ``Straight.Surround.Incidence.end_test_map,
+     ``Straight.Sphere.endpoints_tait,
+     ``Straight.Sphere.endpoints_gain,
+     ``FourColor.ShortBoundary.endpoints_original,
+     ``FourColor.ShortBoundary.eleven_original]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied, ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.budget_tait, ``FourColor.ShortBoundary.forest_original,
+     ``Straight.Sphere.narrow_colour, ``FourColor.ShortBoundary.narrow_original,
+     ``Straight.Sphere.six_profiles,  ``FourColor.ShortBoundary.short_original,
+     ``Straight.Sphere.five_apart_gain, ``Straight.Sphere.five_apart_colour,
+     ``FourColor.ShortBoundary.five_apart_original]
+
+run_cmd do
+  checkRepairRoots "Run ends residual equivalence"
+    [``Straight.Sphere.endpoints_iff, ``Straight.Sphere.onePair_of_endpoints]
+    [``FourColor.Hypermap.MinimalCounterExample.minimal, ``Port.Dual.Moment.Native.impossible,
+     ``Straight.Strip.paint, ``Port.Region.supply, ``single_of_minimal]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``FourColor.ShortBoundary.eleven_original]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``FourColor.ShortBoundary.endpoints_original,
+      ``Straight.Sphere.endpoints_tait,
+      ``Straight.Sphere.strip_rules,
+      ``Straight.Surround.Incidence.end_map,
+      ``Straight.Surround.Incidence.end_test_map,
+      ``Straight.Surround.Incidence.ends_gap,
+      ``Straight.Surround.Incidence.run_payment,
+      ``Straight.Surround.Incidence.end_count,
+      ``Straight.Surround.Incidence.shifted_ends,
+      ``Straight.Surround.Incidence.clear_zone,
+      ``Straight.Surround.Incidence.subset_bound,
+      ``Straight.Surround.Incidence.end_windows,
+      ``Straight.Surround.Incidence.middle_count,
+      ``Straight.Surround.Incidence.leaf_or_long,
+      ``Straight.Surround.Incidence.relay,
+      ``Straight.Surround.Incidence.eleven] do
+    unless seen.contains n do
+      throwError m!"Missing end accounting construction {n}"
+  logInfo m!"FourColor.ShortBoundary.eleven_original verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.endpoints_gain]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.endpoints_tait,
+      ``Straight.Sphere.erase_single,
+      ``Straight.Surround.Incidence.ends_gap,
+      ``Straight.Surround.Incidence.run_payment] do
+    unless seen.contains n do
+      throwError m!"Missing end accounting construction {n}"
+  logInfo m!"Straight.Sphere.endpoints_gain verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.endpoints_iff]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.trimmed_iff,
+      ``Straight.Surround.Incidence.ends_gap,
+      ``Straight.Surround.Incidence.test_budget] do
+    unless seen.contains n do
+      throwError m!"Missing end accounting construction {n}"
+  logInfo m!"Straight.Sphere.endpoints_iff verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

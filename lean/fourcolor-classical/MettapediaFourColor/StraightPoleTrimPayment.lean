@@ -33,7 +33,7 @@ variable (h : StripRules R)
 include geo h
 
 theorem zone_spacing {n : ℕ} (d : G.Dart) (num : G.degree d.fst = n + 5)
-    (high : 7 ≤ G.degree d.fst) (safe : clearRim G d.fst) :
+    (high : 7 ≤ G.degree d.fst) (safe : quietRim G d.fst) :
     ClearsFive (fun i : Index n => G.degree (petal R d i) = 5)
       (fun i => LastSite G (petal R d i) (petal R d (i+1))) := by
   let z : Index n → W := petal R d
@@ -62,7 +62,7 @@ theorem trim_payment (tall : 9 ≤ G.degree a) (safe : clearRim G a) :
   have top : 7 ≤ G.degree a := by omega
   have count : (rim_fives G a).card + (singles G a).card ≤
       2 * (Finset.univ.filter (trim f)).card := triple_count geo h d deg top safe
-  have space : ClearsFive f b := zone_spacing geo h d deg top safe
+  have space : ClearsFive f b := zone_spacing geo h d deg top ⟨safe.1,safe.2.2⟩
   have kept : ClearsFive (trim f) b := by
     intro i m
     obtain ⟨a,b,c,d,e,k⟩ := space i m
