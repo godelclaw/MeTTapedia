@@ -206,6 +206,7 @@ ADDITIONS = {
     "ThresholdCostAudit.lean": 50,
     "NestedCostAudit.lean": 38,
     "CommonPhaseAudit.lean": 66,
+    "WitnessCountAudit.lean": 109,
 }
 
 
