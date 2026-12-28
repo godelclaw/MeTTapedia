@@ -213,3 +213,62 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/labels.py
 ~~~
 
 The independent control enumerates all subsets of the eight-point cube, every coefficient tuple and every target label for the cyclic groups of order two, three and four and the Klein four group. This gives 594,688 set-map-label tests. Over the 32,896 unordered pairs of binary filters with repetition, the largest minimum number of failed deletions is four. Keeping only uniform single-point marginals permits random constant maps, which fail on the full cube.
+
+## How many templates must be fixed in advance?
+
+Suppose a template consists of a point $d_i$ and a labeling $g_i$ of a common finite witness domain. Call it successful against a family of filters if, whenever a filter contains $d_i$, the other points in that filter realize every label under $g_i$. Fix all templates before the filters are given. For every choice of $K$ filters, we want at least one template that succeeds against all of them.
+
+With unrestricted domain size and $K\ge1$, the minimum number of templates is
+
+| Alphabet size $q$ | Number required |
+| --- | --- |
+| Two | Exactly $2K+1$ |
+| Fixed $q\ge3$ | $\Theta_q(K\log K)$ as $K$ grows |
+
+The same conclusions hold for linear maps from a Boolean cube to a binary vector space when the alphabet has power-of-two size and witness dimension may grow with the number of templates. The proof uses one coordinate per template. This is a result about simultaneous coverage, a sufficient condition for the graph reduction. Failure of coverage alone does not preclude other reductions.
+
+### Equivalent coloring problem
+
+Color the template indices with $K$ colors. For every coloring we must find a center $i$ that sees every label on points $d_j\ne d_i$ from its own color class, using the directed labels $g_i(d_j)$. Indeed, take as filters the sets of points of each color. Conversely, if every template fails, color each index by one filter that blocks it. Every color class then lacks such a center. This argument allows repeated deletion points.
+
+Consequently, only the directed matrix on the chosen points matters. An injection of those points into a larger space preserves the property regardless of the labels elsewhere. Repeated points can be split when arbitrary maps are available. Put distinct points at basis vectors and take the matrix entries as coefficients. This realizes every directed matrix by linear maps.
+
+### Lower bounds
+
+* A filter containing at most $q$ points defeats every template centered there. Group the indices in batches of at most $q$ to get the strict lower bound $Kq$. For two labels linearly order $2K+1$ points. At each center distinguish smaller from larger. A filter defeats at most its two endpoints.
+* For $q\ge3$, pick three labels. Each pair of indices omits one of them in both directions. Among $64^r$ indices there are $r$ omitting the same label on all directed pairs. To see this, choose a pivot and keep a quarter of the indices on which the pivot edges omit one common label. This is possible by pigeonhole after removing the pivot. Repeat for $3r$ pivots, retaining the chosen missing label at each step. Some label occurs at least $r$ times. The points of those pivots form a single blocking filter.
+* Thus if $64^r+k\le K$, then **more than $kr$ templates are necessary**. Remove batches of $r$ until fewer than $64^r$ indices remain and use singleton filters on the rest. In particular take $k=\lfloor K/2\rfloor$ and $2\cdot64^r\le K$.
+
+### Upper bound
+
+Use $m$ distinct centers and choose each directed entry independently and uniformly from $q$ labels. A fixed set of $n+1$ rows has probability at most
+
+$$
+\left(q\left(\frac{q-1}{q}\right)^n\right)^{n+1}
+$$
+
+of having every row miss a label on the other points in the set. This uses independence across rows, so the two directions of an edge are separate choices. If $mq(q-1)^n<q^n$, a union bound over the sets leaves a matrix without this obstruction. No filter can defeat more than $n$ indices, since any $n+1$ defeated indices would themselves form such a set. Take $m=Kn+1$ and $n=q(4\lceil\log_2(Kq)\rceil+4)$. The inequality follows from $2(q-1)^q\le q^q$.
+
+The lower argument is a three-color Ramsey bound applied to the missing labels. The upper argument uses a first moment over directed rows. The [survey of Conlon, Fox and Sudakov](https://people.math.ethz.ch/~sudakovb/ramsey-survey.pdf) gives context for the classical methods on undirected colorings.
+
+### A bound for fixed small dimensions
+
+Let the witness domain have size $M$. If $M\ge2Kq(q-1)$ and the label family satisfies the two moment hypotheses above, at least half the pairs of a map and a deletion work against any fixed list. There are $2^{MK}$ lists. The same covering argument as for the isolating filters gives a preselected family of size $8(MK+1)$. This applies to affine labels with no enlargement of the witness dimension.
+
+### Formal dependencies and checks
+
+| Obligation | Modules |
+| --- | --- |
+| Finite preselection with the original dimension | LabelBank |
+| Small groups and optimal ordered cuts | LabelBlocks, LabelOrdered |
+| Common missing labels and the obstructing cover | LabelPivot, LabelRamsey, LabelCoverLower |
+| Independent directed entries and logarithmic estimates | LabelRandom, LabelCoverUpper, [LabelLogarithm](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelLogarithm.lean) |
+| Equivalent coloring problem and linear realization | [LabelColor](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelColor.lean), [LabelBasis](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelBasis.lean) |
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.LabelBasis
+lake env python3 -B ../../tools/witness-rigidity/replay.py LabelLogarithmAudit LabelBasisAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/banks.py
+~~~
+
+The control compares the coloring and filter criteria on 9,216 cases including repeated centers, tests 32 thresholds for ordered cuts and checks 1,300 dimension inequalities. With two filters it also enumerates cyclic rules up to relabeling. At seven centers and three labels, 33 of 90 rules attain the lower bound. At nine centers and four labels, none of 1,701 cyclic rules do. This last finite test leaves noncyclic matrices unrestricted.

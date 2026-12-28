@@ -17,6 +17,8 @@ ADDITIONS = {
     "PrefixSelectionAudit.lean": 58,
     "PrefixPolynomialAudit.lean": 14,
     "PrefixValidityAudit.lean": 14,
+    "LabelLogarithmAudit.lean": 39,
+    "LabelBasisAudit.lean": 8,
 }
 
 
