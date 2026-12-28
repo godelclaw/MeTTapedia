@@ -26,6 +26,7 @@ ADDITIONS = {
     "GapSelectionAudit.lean": 20,
     "TripleSelectorAudit.lean": 35,
     "TripleLargeAudit.lean": 28,
+    "PrivateMemoryAudit.lean": 28,
 }
 
 

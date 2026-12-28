@@ -1,0 +1,30 @@
+import Mettapedia.Combinatorics.WitnessRigidity.PrivateMemory
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.agrees_update
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.marginal_eq
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.erase_sum
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.recover
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.Allowed.mono
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.mem_support
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.mem_basis
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.basis_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.anchored
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.restore_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.summary_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.private_injective
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.private_card
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.maximal_support
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.basis_private
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.width_upper
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.width_eq
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.covers_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.small_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.private_layer
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.layer_private
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.feasible_size
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.summary_add
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.same_future
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.marginal_pad
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.summary_pad
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.summary_surjective
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrivateFaces.memory_bound
