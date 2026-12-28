@@ -27,7 +27,7 @@ open Port.Wheel Parallel Ternary
 
 open Port.Dual.Moment ExceptionalCoreCollision BentStrip Fin.NatCast
 
-variable (h : StripGuards R) {s e : W}
+variable (h : StripSite R a) {s e : W}
 include geo h
 
 /-- A bare pentagon meets the rim edge with the given endpoints. -/
@@ -82,7 +82,7 @@ theorem strip_continue (high : 7 ≤ G.degree a) (hp : BareFive G p)
   rw [same] at dr
   omega
 
-theorem strip_reservation (high : 7 ≤ G.degree a) (mark : BareMark G c z)
+theorem strip_reservation_at (high : 7 ≤ G.degree a) (mark : BareMark G c z)
     (prev : Corner R a b c) (step : Corner R a c z)
     (next : Corner R a z t) (last : Corner R a t e) :
     G.degree b = 6 ∧ G.degree c = 6 ∧ G.degree z = 6 ∧ G.degree t = 6 ∧
@@ -97,6 +97,14 @@ theorem strip_reservation (high : 7 ≤ G.degree a) (mark : BareMark G c z)
     rintro rfl
     exact row.no_chord geo 4 1 (by decide) (by decide) tq
   exact h.alone ⟨hp,hq,ne,z,zp.symm,zq.symm⟩
+
+omit h in
+theorem strip_reservation (guards : StripGuards R) (high : 7 ≤ G.degree a) (mark : BareMark G c z)
+    (prev : Corner R a b c) (step : Corner R a c z)
+    (next : Corner R a z t) (last : Corner R a t e) :
+    G.degree b = 6 ∧ G.degree c = 6 ∧ G.degree z = 6 ∧ G.degree t = 6 ∧
+    G.degree e = 6 ∧ ¬BareMark G z t ∧ ¬BareMark G t e :=
+  strip_reservation_at geo (guards.site a) high mark prev step next last
 
 end
 end FourColor.Augment.Local.Straight.Surround

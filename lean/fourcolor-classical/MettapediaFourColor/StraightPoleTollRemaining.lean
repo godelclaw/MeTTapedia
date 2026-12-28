@@ -1,0 +1,102 @@
+import MettapediaFourColor.StraightPoleIncidenceRemaining
+import MettapediaFourColor.StraightPoleTollGain
+
+/-!
+# Failure requires twelve units on intersecting neighbourhoods alone
+-/
+namespace FourColor.Augment.Local.Straight
+namespace Sphere
+open SimpleGraph Mettapedia.GraphTheory.FourColor
+noncomputable section
+set_option backward.isDefEq.respectTransparency false
+
+open SimpleGraphDartRotation ExceptionalCoreOrientation
+open GoertzelV24FaceOrbitIncidence GoertzelV24TwoEdgeCutMinimality
+open GoertzelV24FaceDualConnectedness GoertzelV24BridgelessFaceTwoSided
+open Port Port.Dual Port.Dual.Moment Port.Height.Flood
+
+attribute [local instance] Classical.propDecidable perimeterNeighbours
+attribute [-instance]
+  GoertzelV24RetainedVertexRotationSplice.retainedVertexFintype
+  GoertzelV24SeamFaceArcPartition.hitPointFintype
+set_option synthInstance.maxSize 4096
+set_option maxSynthPendingDepth 10
+
+variable {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj]
+  (D : Data G) (sph : BridgelessSphericalCubicMapData D.toRotationSystem)
+  (uniq : PairwiseUniqueSharedInteriorEdges (orbitFaceBoundary D.toRotationSystem) Finset.univ)
+  (g : Geometry G)
+  (geo : WheelGeometricDomain.Data (Port.Height.Flood.turn D sph uniq))
+
+local notation "H" => (dual D sph)
+local notation "R" => (Port.Height.Flood.turn D sph uniq)
+
+open Surround Port.Wheel
+
+def TollRemaining : Prop :=
+  ∀ {W : Type} [Fintype W] [DecidableEq W] (K : SimpleGraph W) [DecidableRel K.Adj]
+    (data : Data K) (sphere : BridgelessSphericalCubicMapData data.toRotationSystem),
+    ∀ (conn : CubicDualInternallySixConnected K), 20 ≤ Fintype.card W → ∀ (geom : Geometry K),
+    (∀ i j, K.Adj i j → ∃ f, FourColor.Augment.Local.Single K i j f) →
+    ClusterCover (dual data sphere) → Meeting (dual data sphere) →
+    (NoTriangle (dual data sphere) → 12 ≤ crossLoad (dual data sphere)) →
+    (NoTriangle (dual data sphere) → 48 ≤ quarters (dual data sphere)) →
+    (NoTriangle (dual data sphere) → 72 ≤ debtSix (dual data sphere)) →
+    SlotCondition (dual data sphere) →
+    (NoTriangle (dual data sphere) → 72 ≤ Surround.deficit (dual data sphere)) →
+    (Directions (dual data sphere)).card + 40 ≤ 20 * (LargeFaces (dual data sphere)).card →
+    9 ≤ (LargeFaces (dual data sphere)).card →
+    120 ≤ rimCapacity (dual data sphere) →
+    ¬ HasWindow (Port.Height.Flood.turn data sphere (unique_edges data sphere geom conn.1)) →
+    (∃ t ⊆ sparseLarge (dual data sphere), Separate (dual data sphere) t ∧ 5 ≤ t.card) →
+    16 ≤ sevenCount (dual data sphere) + (exposedFives (dual data sphere)).card →
+    ApartBare (dual data sphere) →
+    30 + tallExtras (dual data sphere) ≤
+      sevenCount (dual data sphere) + 2 * (exposedFives (dual data sphere)).card →
+    NoStair (Port.Height.Flood.turn data sphere (unique_edges data sphere geom conn.1)) →
+    36 + stairTax (dual data sphere) ≤ 3 * (exposedFives (dual data sphere)).card →
+    120 ≤ fairBill (dual data sphere) (LargeFaces (dual data sphere)) →
+    ¬ RichPair (dual data sphere) →
+    ¬ SharedTip (dual data sphere) →
+    ¬ SoleTurn (dual data sphere) →
+    Pruned (dual data sphere) → ClusterBound (dual data sphere) →
+    EndCount.Required (dual data sphere) →
+    ¬ Balance.MixedCover (dual data sphere) →
+    ¬ OppositeWings (dual data sphere) → CrowdedApart (dual data sphere) →
+    Allocated (dual data sphere) →
+    EndCount.QuietWings (dual data sphere) → EndCount.WingBudget (dual data sphere) →
+    ¬ StaggerContact (Port.Height.Flood.turn data sphere (unique_edges data sphere geom conn.1)) →
+    10 ≤ (LargeFaces (dual data sphere)).card →
+    (∃ z, JointAt (dual data sphere) z) →
+    72 ≤ (∑ a ∈ LargeFaces (dual data sphere), Incidence.excess (dual data sphere) a) →
+    12 ≤ Incidence.total (dual data sphere) →
+    12 ≤ Incidence.toll (dual data sphere) →
+    ∀ r U, Residual K (FourColor.Augment.Local.around data) r U → ∃ q, Better K r q
+
+theorem toll_iff : ResidualGain ↔ TollRemaining := by
+  rw [incidence_iff]
+  constructor
+  · intro solve W _ _ K _ data sphere internal count geom all cover meet
+      a b c d e f n bill shut spare need apart cost step fee cap excluded tip turn
+        keep few fees frac wings independent inj quiet budget hit ten joint excess total _
+    exact solve K data sphere internal count geom all cover meet
+      a b c d e f n bill shut spare need apart cost step fee cap excluded tip turn
+        keep few fees frac wings independent inj quiet budget hit ten joint excess total
+  intro rest W _ _ K _ data sphere internal count geom all cover meet
+    a b c d e f n bill shut spare need apart cost step fee cap excluded tip turn
+      keep few fees frac wings independent inj quiet budget hit ten joint excess total r U q
+  by_cases good : TaitColorable K
+  · exact gain_of_tait geom q.narrow good
+  have enough : 12 ≤ Incidence.toll (dual data sphere) := by
+    by_contra! h
+    exact good (toll_tait data sphere geom internal (.inl (erase_single data sphere geom all)) h)
+  exact rest K data sphere internal count geom all cover meet
+    a b c d e f n bill shut spare need apart cost step fee cap excluded tip turn
+      keep few fees frac wings independent inj quiet budget hit ten joint excess total enough r U q
+
+theorem onePair_of_toll (h : TollRemaining) : OnePair :=
+  onePair_of_residual (toll_iff.mpr h)
+
+end
+end Sphere
+end FourColor.Augment.Local.Straight

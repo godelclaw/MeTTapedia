@@ -27,7 +27,7 @@ open Port.Wheel Parallel Ternary
 
 open Port.Dual.Moment ExceptionalCoreCollision BentStrip Fin.NatCast
 
-variable (h : StripGuards R) {s e : W}
+variable (h : StripSite R a) {s e : W}
 include geo h
 
 theorem strip_six (high : 7 ≤ G.degree a) (hp : BareFive G p)

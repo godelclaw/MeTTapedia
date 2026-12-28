@@ -91,6 +91,8 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.ShortBoundaryToll
+import MettapediaFourColor.StraightPoleTollRemaining
 import MettapediaFourColor.ShortBoundaryIncidence
 import MettapediaFourColor.StraightPoleIncidenceRemaining
 import MettapediaFourColor.ShortBoundaryDisjoint
@@ -9090,6 +9092,168 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing overlapping construction {n}"
   logInfo m!"Straight.Sphere.incidence_iff verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Five clear positions and shared neighbourhoods"
+    [``Port.Wheel.Parallel.Plate.reflect_corner,
+     ``Port.Wheel.Parallel.Plate.reflect_geo,
+     ``Port.Wheel.Parallel.BentStrip.Hook.fill_sound,
+     ``Port.Wheel.Parallel.BentStrip.Hook.verified,
+     ``Port.Wheel.Parallel.BentStrip.Hook.reach,
+     ``Port.Wheel.Parallel.Plate.swap_base,
+     ``Port.Wheel.Parallel.Plate.swap_rim,
+     ``Port.Wheel.Parallel.Plate.Chart.backwards,
+     ``Port.Wheel.Parallel.Plate.back_graph,
+     ``Port.Wheel.Parallel.Plate.back_disk,
+     ``Port.Wheel.Parallel.BentStrip.Hook.room,
+     ``Port.Wheel.Parallel.BentStrip.Hook.connected,
+     ``Port.Wheel.Parallel.BentStrip.Hook.paint,
+     ``Port.Wheel.Parallel.BentStrip.Hook.repair,
+     ``Port.Wheel.Parallel.BentStrip.Hook.reverse_six,
+     ``Port.Wheel.Parallel.BentStrip.Hook.heads,
+     ``Port.Wheel.Parallel.BentStrip.Hook.shoulder,
+     ``Port.Wheel.Parallel.BentStrip.Hook.assemble,
+     ``Port.Wheel.Parallel.BentStrip.Hook.supply,
+     ``Port.Wheel.Parallel.Stair.mirrors,
+     ``Port.Wheel.Parallel.Stair.backRoom,
+     ``Port.Wheel.Parallel.Stair.backConnected,
+     ``Port.Wheel.Parallel.BentStrip.Hook.mirrors,
+     ``Port.Wheel.Parallel.BentStrip.Hook.backRoom,
+     ``Port.Wheel.Parallel.BentStrip.Hook.backConnected,
+     ``Straight.Sphere.capped_tait,
+     ``Straight.Sphere.capped_back,
+     ``Straight.Surround.SoloAt.lone,
+     ``Straight.Surround.SoloAt.low,
+     ``Straight.Surround.SeparateStars.lone,
+     ``Straight.Surround.SeparateStars.low,
+     ``Straight.Surround.StripGuards.site,
+     ``Straight.Surround.strip_six,
+     ``Straight.Surround.strip_left,
+     ``Straight.Surround.strip_right,
+     ``Straight.Surround.strip_continue,
+     ``Straight.Surround.strip_reservation_at,
+     ``Straight.Surround.strip_reservation,
+     ``Straight.Surround.octagon_gap,
+     ``Straight.Surround.strip_skip_at,
+     ``Straight.Surround.direct_bound_at,
+     ``Straight.Surround.strip_skip,
+     ``Straight.Surround.direct_bound,
+     ``Straight.Surround.StripRules.site,
+     ``Straight.Surround.StripRules.forward,
+     ``Straight.Surround.StripRules.reverse,
+     ``Straight.Sphere.strip_rules,
+     ``Straight.Surround.hook_turn,
+     ``Straight.Surround.hook_side,
+     ``Straight.Surround.hook_adjacent,
+     ``Straight.Surround.hook_clearance,
+     ``Straight.Surround.double_space,
+     ``Straight.Surround.gap_9,
+     ``Straight.Surround.gap_10,
+     ``Straight.Surround.Incidence.clear_pair,
+     ``Straight.Surround.Incidence.last_count,
+     ``Straight.Surround.Incidence.packed,
+     ``Straight.Surround.Incidence.full_capacity,
+     ``Straight.Surround.Incidence.solo_spacing,
+     ``Straight.Surround.Incidence.solo_payment,
+     ``Straight.Surround.Incidence.shared_payment,
+     ``Straight.Surround.Incidence.shared_twelve,
+     ``Straight.Surround.Incidence.toll_zero,
+     ``Straight.Surround.Incidence.shared_map,
+     ``Straight.Surround.Incidence.toll_map,
+     ``Straight.Sphere.toll_tait,
+     ``Straight.Sphere.toll_gain,
+     ``FourColor.ShortBoundary.toll_original,
+     ``FourColor.ShortBoundary.shared_original,
+     ``FourColor.ShortBoundary.separate_tall]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied, ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.budget_tait, ``FourColor.ShortBoundary.forest_original,
+     ``Straight.Sphere.narrow_colour, ``FourColor.ShortBoundary.narrow_original,
+     ``Straight.Sphere.six_profiles,  ``FourColor.ShortBoundary.short_original,
+     ``Straight.Sphere.five_apart_gain, ``Straight.Sphere.five_apart_colour,
+     ``FourColor.ShortBoundary.five_apart_original]
+
+run_cmd do
+  checkRepairRoots "Hook residual equivalence"
+    [``Straight.Sphere.toll_iff, ``Straight.Sphere.onePair_of_toll]
+    [``FourColor.Hypermap.MinimalCounterExample.minimal, ``Port.Dual.Moment.Native.impossible,
+     ``Straight.Strip.paint, ``Port.Region.supply, ``single_of_minimal]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``FourColor.ShortBoundary.separate_tall]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``FourColor.ShortBoundary.toll_original,
+      ``Straight.Sphere.toll_tait,
+      ``Straight.Sphere.strip_rules,
+      ``Straight.Sphere.capped_tait,
+      ``Straight.Sphere.capped_back,
+      ``Straight.Surround.strip_reservation_at,
+      ``Straight.Surround.hook_clearance,
+      ``Straight.Surround.Incidence.solo_payment,
+      ``Straight.Surround.Incidence.shared_twelve,
+      ``Straight.Surround.double_space,
+      ``Straight.Surround.gap_9,
+      ``Straight.Surround.gap_10,
+      ``Port.Wheel.Parallel.Plate.Chart.backwards,
+      ``Port.Wheel.Parallel.Plate.back_disk,
+      ``Port.Wheel.Parallel.BentStrip.Hook.supply,
+      ``Port.Wheel.Parallel.BentStrip.Hook.repair,
+      ``Port.Wheel.Parallel.BentStrip.Hook.verified] do
+    unless seen.contains n do
+      throwError m!"Missing hook construction {n}"
+  logInfo m!"FourColor.ShortBoundary.separate_tall verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.toll_gain]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.toll_tait,
+      ``Straight.Sphere.erase_single,
+      ``Straight.Surround.Incidence.shared_twelve] do
+    unless seen.contains n do
+      throwError m!"Missing hook construction {n}"
+  logInfo m!"Straight.Sphere.toll_gain verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.toll_iff]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.incidence_iff,
+      ``Straight.Surround.Incidence.shared_twelve] do
+    unless seen.contains n do
+      throwError m!"Missing hook construction {n}"
+  logInfo m!"Straight.Sphere.toll_iff verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

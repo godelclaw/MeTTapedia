@@ -56,7 +56,8 @@ theorem octagon_gap (d : G.Dart) (num : G.degree d.fst = 3+5)
 variable {n : ℕ} (d : G.Dart) (num : G.degree d.fst = n + 5)
 include num
 
-theorem strip_skip (high : 7 ≤ G.degree d.fst) :
+omit h in
+theorem strip_skip_at (guard : StripSite R d.fst) (high : 7 ≤ G.degree d.fst) :
     SkipTwo (fun i : Index n => G.degree (petal R d i) = 5) := by
   let z : Index n → W := petal R d
   have near (i) : G.Adj d.fst (z i) := petal_adjacent R d i
@@ -72,25 +73,34 @@ theorem strip_skip (high : 7 ≤ G.degree d.fst) :
     rw [show i+2 = i+1+1 by abel]
     exact edge _
   have small : G.degree (z (i+1)) ≤ 6 :=
-    le_of_not_gt (fun e => h.sep.lone geo high ⟨_,near _,e⟩)
-  obtain ⟨_,_,diff,l,m,w,v⟩ := h.guard high (near i) (near _) (near _) (edge i).symm r ne
+    le_of_not_gt (fun e => guard.sep.lone geo high ⟨_,near _,e⟩)
+  obtain ⟨_,_,diff,l,m,w,v⟩ := guard.guard high (near i) (near _) (near _) (edge i).symm r ne
     left small right
-  exact diff (h.sep m v l w)
+  exact diff ((guard.sep high m (near _).symm l).symm.trans (guard.sep high v (near _).symm w))
 
-theorem direct_bound (high : 7 ≤ G.degree d.fst) :
+omit h in
+theorem direct_bound_at (guard : StripSite R d.fst) (high : 7 ≤ G.degree d.fst) :
     (Finset.univ.filter fun i : Index n => G.degree (petal R d i) = 5).card + 6 ≤ n+5 := by
   let f (i : Index n) := G.degree (petal R d i) = 5
   have miss (t : n = 2) (i) (a : f i) (_ : f (i+1)) : False :=
-    h.bad _ high (single_seven (by omega) (h.sep.lone geo high) (petal_adjacent R d i) a)
+    guard.bad high (single_seven (by omega) (guard.sep.lone geo high) (petal_adjacent R d i) a)
   by_contra! pos
-  apply h.bad _ high
+  apply guard.bad high
   apply fit_hot geo
-  refine ⟨d,n,rfl,num,?_,hot_of_positive f (strip_skip geo h d num high) (by omega) miss pos⟩
+  refine ⟨d,n,rfl,num,?_,hot_of_positive f (strip_skip_at geo d num guard high) (by omega) miss pos⟩
   intro i
   have small : G.degree (petal R d i) ≤ 6 :=
-    le_of_not_gt (fun e => h.sep.lone geo high ⟨_,petal_adjacent R d _,e⟩)
+    le_of_not_gt (fun e => guard.sep.lone geo high ⟨_,petal_adjacent R d _,e⟩)
   have := geo.minimum_degree (petal R d i)
   omega
+
+theorem strip_skip (high : 7 ≤ G.degree d.fst) :
+    SkipTwo (fun i : Index n => G.degree (petal R d i) = 5) :=
+  strip_skip_at geo d num (h.site d.fst) high
+
+theorem direct_bound (high : 7 ≤ G.degree d.fst) :
+    (Finset.univ.filter fun i : Index n => G.degree (petal R d i) = 5).card + 6 ≤ n+5 :=
+  direct_bound_at geo d num (h.site d.fst) high
 
 end
 end FourColor.Augment.Local.Straight.Surround

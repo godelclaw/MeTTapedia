@@ -295,6 +295,8 @@ now supplies the inputs to the matching problem.
   permits arbitrarily many large vertices and unrestricted degrees on a reduced sphere.
 * [Overlapping rims](#overlapping-rims)
   permits shared neighbours and counts the pentagons each large vertex sees.
+* [Sharing a rim](#sharing-a-rim)
+  combines distant centres of arbitrary degree with overlapping smaller rims.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -12051,6 +12053,67 @@ Lean supplies the geometric and witness arguments. The
 [remaining gain problem](../MettapediaFourColor/StraightPoleIncidenceRemaining.lean)
 keeps both lower bounds. They are necessary conditions for failure,
 not an example of failure. No classical certificate is removed.
+
+### Sharing a rim
+
+The [reduced sphere theorem](../MettapediaFourColor/ShortBoundaryToll.lean)
+combines the preceding two criteria. Retain the exterior hypothesis
+from [overlapping rims](#overlapping-rims). In the score from that
+section, **erase the entire charge** of a large vertex when none
+of its neighbours sees another large vertex. A total below twelve
+still suffices. For example, take any number of pairwise nonadjacent
+large vertices. Those of degree seven and eight can share neighbours
+while every larger one stays at distance at least three from every
+other large vertex. The [native gain theorem](../MettapediaFourColor/StraightPoleTollGain.lean)
+uses the single-edge witnesses in place of the exterior hypothesis.
+
+Here is why a distant large vertex can pay for *every* bare arrival.
+Let its degree be d ≥ 9. Mark the last position of each bare arrival
+on its rim. Call a pentagon on the rim a direct claim.
+
+1. Direct claims cannot be two positions apart. Their middle neighbour
+   would have to see a second large vertex. There are at most d−6
+   direct claims by the [rim repairs](../MettapediaFourColor/StraightPoleDirectBound.lean).
+2. A last mark at position i clears the five positions i−2 through
+   i+2 of direct claims. A bare pentagon touching both i−1 and i
+   uses the previous [strip argument](../MettapediaFourColor/StraightPoleStripSpace.lean).
+   The new case is a single contact. The two adjacent positions must
+   be hexagons, since a pentagon there would see two large vertices.
+   Suppose a pentagon e occurs two steps to the right. Call the bare
+   pentagon p, the marked hexagon z and the next hexagon t.
+   Read the triangles away from the large vertex.
+
+   ```
+   pzy   zyt   yts   tsr   tre
+   ```
+
+   Here y is next to p and hence a hexagon. Both s and r are next
+   to t and cannot be large. If s is a pentagon, y sees consecutive
+   degrees 5,6,6,5. If r is a pentagon, use the short strip in
+   reverse. Otherwise the five triangles give a
+   [turning strip](../MettapediaFourColor/StraightPoleHookTurn.lean)
+   with five hexagons between the two pentagons. Its repair rules
+   out e. [Reflecting](../MettapediaFourColor/LocalPortPlateBack.lean)
+   the rim order proves the left case with the same colouring proof.
+3. For each i, at most one of the following four events holds.
+   There is a direct claim at i or i+2, or a last mark at i or i+1.
+   Summing gives 2F+2L ≤ d for F direct claims and L distinct bare
+   arrivals. Each direct claim takes six units and each arrival two.
+   For d ≥ 11 the bound implies 3F+L ≤ 3(d−6) by integrality.
+   For d = 9 or 10 with a mark, only four or five consecutive slots
+   remain. Pair the first and third, then the second and fourth.
+   This gives F ≤ 2 or F ≤ 3, respectively, and the same inequality.
+   Without a mark use step 1. Thus the whole bill fits.
+
+The counting proof is by hand. **Computer checks remain** in the
+repairs. The new [five-triangle repair](../MettapediaFourColor/LocalPortStripHookReach.lean)
+uses five rounds of closure for an eleven-position boundary. It keeps
+both colours on the common edge when combining the final triangles
+and reconstructs one complete field. [Micromath](../../../tools/fourcolor/micromath/embedded/README.md#sharing-a-rim)
+checks the slot inequality and both short arcs. The
+[residual equivalence](../MettapediaFourColor/StraightPoleTollRemaining.lean)
+requires a total of at least twelve from intersecting neighbourhoods
+alone. It leaves unrestricted supply open. The classical ledger is unchanged.
 
 ### When can all the useful choices coexist?
 

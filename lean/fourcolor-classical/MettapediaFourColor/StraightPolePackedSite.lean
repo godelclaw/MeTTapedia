@@ -53,6 +53,26 @@ theorem clear_pair (high : 7 ≤ G.degree a) (az : G.Adj a z) (zt : G.Adj z t)
   rintro ⟨p,hp,tp,_⟩
   exact u.2 (bare_forces_joint geo h hp u.1 ⟨a,az.symm,high⟩ tp zt.symm)
 
+theorem last_count {n : ℕ} (d : G.Dart) (deg : G.degree d.fst = n + 5)
+    (high : 7 ≤ G.degree d.fst) :
+    arrivals G d.fst ≤ (Finset.univ.filter fun i : Index n =>
+      LastSite G (petal R d i) (petal R d (i+1))).card := by
+  let z : Index n → W := petal R d
+  let f (i) := LastSite G (z i) (z (i + 1))
+  let S := (holes G).filter (fun p => Via G p d.fst)
+  have pick (p) (m : p ∈ S) : ∃ i, f i ∧ G.Adj (z i) p := by
+    obtain ⟨b,t⟩ := Finset.mem_filter.mp m
+    exact last_for geo d deg high (mem_holes.mp b) t
+  choose! slot mark touch using pick
+  unfold arrivals
+  apply Finset.card_le_card_of_injOn slot
+  · exact fun p m => Finset.mem_filter.mpr ⟨Finset.mem_univ _,mark p m⟩
+  intro p m q k eq
+  by_contra ne
+  exact h.alone ⟨mem_holes.mp (Finset.mem_filter.mp m).1,
+    mem_holes.mp (Finset.mem_filter.mp k).1,ne,_,(touch p m).symm,
+    (by rw [eq]; exact (touch q k).symm)⟩
+
 theorem packed (high : 7 ≤ G.degree a) :
     2 * arrivals G a + (singles G a).card ≤ G.degree a := by
   obtain ⟨x,e⟩ := (degree_pos_iff_exists_adj (G := G) (v := a)).mp (by omega)
@@ -61,20 +81,7 @@ theorem packed (high : 7 ≤ G.degree a) :
   have deg : G.degree a = n + 5 := (Nat.sub_add_cancel (by omega)).symm
   let z : Index n → W := petal R d
   let f (i) := LastSite G (z i) (z (i + 1))
-  let S := (holes G).filter (fun p => Via G p a)
-  have pick (p) (m : p ∈ S) : ∃ i, f i ∧ G.Adj (z i) p := by
-    obtain ⟨b,t⟩ := Finset.mem_filter.mp m
-    exact last_for geo d deg high (mem_holes.mp b) t
-  choose! slot mark touch using pick
-  have small : arrivals G a ≤ (Finset.univ.filter f).card := by
-    unfold arrivals
-    apply Finset.card_le_card_of_injOn slot
-    · exact fun p m => Finset.mem_filter.mpr ⟨Finset.mem_univ _,mark p m⟩
-    intro p m q k eq
-    by_contra ne
-    exact h.alone ⟨mem_holes.mp (Finset.mem_filter.mp m).1,
-      mem_holes.mp (Finset.mem_filter.mp k).1,ne,_,(touch p m).symm,
-      (by rw [eq]; exact (touch q k).symm)⟩
+  have small : arrivals G a ≤ (Finset.univ.filter f).card := last_count geo h d deg high
   let b (i) : ℕ := if f i then 1 else 0
   let c (v) : ℕ := if privateFive G v then 1 else 0
   have one (i) : b i + b (i+1) + c (z i) ≤ 1 := by

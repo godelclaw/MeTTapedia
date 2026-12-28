@@ -5238,3 +5238,25 @@ bound is attained. Dedukti checked the join. The two lowerings
 produced identical streams of 40,485 instructions, 381,541 bytes
 or 266,659 bytes with Zstandard. Both checkers accepted the stream.
 Median check time over five runs on the migrated build was 2.75 ms.
+
+### Sharing a rim
+
+Run `python3 -B hook_spacing.py MICROMATH CURRICULUM DK OUTPUT`.
+The [three implications](hook_spacing.py) bound the claims on one
+position of a large rim and count the remaining direct claims on
+rims of lengths nine and ten. In the first law the two direct
+positions are two apart, the two possible last visits are successive
+and a visit excludes both direct claims. In the short cases the first
+five positions are clear. A pair at distance two on the remaining
+arc cannot both be direct claims.
+
+Both operands were read back on all 1,024 binary inputs per law.
+Allowing a visit to coincide with a direct claim or dropping the
+distance-two exclusion breaks the corresponding conclusion. Each
+bound is sharp. Dedukti checked the join. The two lowerings gave
+the same 29,560 instructions and 278,988 bytes, or 155,893 bytes
+with Zstandard. Both checkers accepted the stream. Median time on
+the migrated build was 2.18 ms over five checks.
+[Lean](../../../../lean/fourcolor-classical/compositional/README.md#sharing-a-rim)
+supplies the clear positions, proves the unbounded sum and
+reconstructs the colouring.
