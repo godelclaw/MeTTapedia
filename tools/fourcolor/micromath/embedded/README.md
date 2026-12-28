@@ -5336,3 +5336,22 @@ Dedukti checked the join. The two lowerings gave identical proofs,
 Both checkers accepted the proof. The migrated median over five
 checks was 1.78 ms. [Lean](../../../../lean/fourcolor-classical/compositional/README.md#pairing-shared-pentagons)
 supplies the geometry and proves the full cyclic bounds.
+
+### Sharing fifteen units
+
+Run `python3 -B leaf_payment.py MICROMATH CURRICULUM DK OUTPUT`.
+The [heptagon law](leaf_payment.py) takes seven pairs of bits for
+pentagon status and isolation. The second bit matters only at a
+pentagon. The first claim bounds the sum by 30 when four consecutive
+pentagons are forbidden. The second gives the two ends of a transfer
+*separate* readings of a facing vertex. Agreement and a permitted
+return direction suffice to recover at least 15. Dropping agreement
+fails. Readback compares both operands of each implication over
+all 16,384 settings of the first fourteen bits and every padding.
+
+Dedukti checked the join. The two lowerings gave identical proofs,
+387,760 instructions, 4,206,000 bytes or 3,023,887 with Zstandard.
+Both checkers accepted the stream and rejected the change from 30
+to 29. The migrated median over five checks was 22.35 ms.
+[Lean](../../../../lean/fourcolor-classical/compositional/README.md#thirty-units-per-heptagon)
+supplies the witnesses, the geometric agreement and the global sum.

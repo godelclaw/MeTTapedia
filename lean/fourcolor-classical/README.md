@@ -296,6 +296,9 @@ allows three exceptional large vertices and an arbitrary number of other large r
 removes the length limit on pentagon runs and locates a remaining obstruction at paired large rims.
 [Pairing shared pentagons](compositional/README.md#pairing-shared-pentagons)
 allows unbounded overlap at pentagons on independent large rims under the hexagon condition.
+[Thirty units per heptagon](compositional/README.md#thirty-units-per-heptagon)
+gives an Euler test for native gain, including the case of at most 32
+pentagons in pentagon triangles when every pentagon touches only fives and sevens.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared

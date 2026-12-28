@@ -91,6 +91,8 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.ShortBoundaryLeaf
+import MettapediaFourColor.StraightPoleLeafRemaining
 import MettapediaFourColor.ShortBoundaryPairing
 import MettapediaFourColor.StraightPolePairingRemaining
 import MettapediaFourColor.ShortBoundaryEndpoints
@@ -9737,6 +9739,135 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing disjoint pairing construction {n}"
   logInfo m!"Straight.Sphere.pairing_iff verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Pentagon payments at a heptagon"
+    [``Straight.Surround.LeafPay.reverse,
+     ``Straight.Surround.LeafPay.capacity_seven,
+     ``Straight.Surround.LeafPay.enough,
+     ``Straight.Surround.LeafPay.nonzero,
+     ``Straight.Surround.LeafPay.busy,
+     ``Straight.Surround.LeafPay.share_bounds,
+     ``Straight.Surround.LeafPay.quiet_gap,
+     ``Straight.Surround.LeafPay.bill_price,
+     ``Straight.Surround.LeafPay.rim_price,
+     ``Straight.Surround.LeafPay.rim_site,
+     ``Straight.Surround.LeafPay.no_four,
+     ``Straight.Surround.LeafPay.collected,
+     ``Straight.Surround.LeafPay.outside,
+     ``Straight.Surround.LeafPay.premium,
+     ``Straight.Surround.LeafPay.divide,
+     ``Straight.Surround.LeafPay.front_four,
+     ``Straight.Surround.LeafPay.span,
+     ``Straight.Surround.LeafPay.solo,
+     ``Straight.Surround.LeafPay.double_ten,
+     ``Straight.Surround.LeafPay.fourth,
+     ``Straight.Surround.LeafPay.triangle_span,
+     ``Straight.Surround.LeafPay.clear_span,
+     ``Straight.Surround.LeafPay.pivot,
+     ``Straight.Surround.LeafPay.credit_paid,
+     ``Straight.Surround.LeafPay.flip_pay,
+     ``Straight.Surround.LeafPay.capacity_total,
+     ``Straight.Surround.LeafPay.lost,
+     ``Straight.Surround.LeafPay.deficit,
+     ``Straight.Surround.LeafPay.thirty_two,
+     ``Straight.Sphere.leaf_tait,
+     ``Straight.Sphere.leaf_gain,
+     ``Straight.Sphere.triangle_gain,
+     ``Straight.Surround.LeafPay.credit_map,
+     ``Straight.Surround.LeafPay.shortage_map,
+     ``FourColor.ShortBoundary.leaf_original,
+     ``FourColor.ShortBoundary.triangle_original]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied, ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.budget_tait, ``FourColor.ShortBoundary.forest_original,
+     ``Straight.Sphere.narrow_colour, ``FourColor.ShortBoundary.narrow_original,
+     ``Straight.Sphere.six_profiles,  ``FourColor.ShortBoundary.short_original,
+     ``Straight.Sphere.five_apart_gain, ``Straight.Sphere.five_apart_colour,
+     ``FourColor.ShortBoundary.five_apart_original]
+
+run_cmd do
+  checkRepairRoots "Leaf residual equivalence"
+    [``Straight.Sphere.leaf_iff, ``Straight.Sphere.onePair_of_leaf]
+    [``FourColor.Hypermap.MinimalCounterExample.minimal, ``Port.Dual.Moment.Native.impossible,
+     ``Straight.Strip.paint, ``Port.Region.supply, ``single_of_minimal]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``FourColor.ShortBoundary.triangle_original]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``FourColor.ShortBoundary.leaf_original,
+      ``FourColor.ShortBoundary.erasure_stars,
+      ``Straight.Sphere.leaf_tait,
+      ``Straight.Sphere.quiet_of_erase,
+      ``Straight.Surround.LeafPay.shortage_map,
+      ``Straight.Surround.LeafPay.deficit,
+      ``Straight.Surround.LeafPay.credit_paid] do
+    unless seen.contains n do
+      throwError m!"Missing heptagon capacity construction {n}"
+  logInfo m!"FourColor.ShortBoundary.triangle_original verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.triangle_gain]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.leaf_gain,
+      ``Straight.Sphere.leaf_tait,
+      ``Straight.Sphere.erase_single,
+      ``Straight.Sphere.quiet_of_erase,
+      ``Straight.Surround.LeafPay.thirty_two,
+      ``Straight.Surround.LeafPay.deficit,
+      ``Straight.Surround.LeafPay.flip_pay,
+      ``Straight.Surround.LeafPay.capacity_seven,
+      ``Straight.Surround.LeafPay.quiet_gap,
+      ``Straight.Surround.LeafPay.credit_paid,
+      ``Straight.Surround.LeafPay.clear_span,
+      ``Straight.Surround.LeafPay.triangle_span,
+      ``Straight.Surround.LeafPay.divide] do
+    unless seen.contains n do
+      throwError m!"Missing heptagon capacity construction {n}"
+  logInfo m!"Straight.Sphere.triangle_gain verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.leaf_iff]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.pairing_iff,
+      ``Straight.Surround.LeafPay.capacity_total,
+      ``Straight.Surround.LeafPay.lost] do
+    unless seen.contains n do
+      throwError m!"Missing heptagon capacity construction {n}"
+  logInfo m!"Straight.Sphere.leaf_iff verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

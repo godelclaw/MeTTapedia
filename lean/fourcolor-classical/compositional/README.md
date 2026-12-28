@@ -305,6 +305,8 @@ now supplies the inputs to the matching problem.
   handles unbounded runs and identifies the precise branches needing extra credit.
 * [Pairing shared pentagons](#pairing-shared-pentagons)
   removes the bound on double middles when large vertices are independent.
+* [Thirty units per heptagon](#thirty-units-per-heptagon)
+  allows unboundedly many touching heptagons when the pentagon test passes.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -12435,6 +12437,100 @@ geometric hypotheses, the sums, [reconstruction](../MettapediaFourColor/Straight
 and the [residual equivalence](../MettapediaFourColor/StraightPolePairingRemaining.lean).
 Universal coverage still requires dealing with four or more
 exceptional rims when the earlier tests and the signed sum fail.
+
+### Thirty units per heptagon
+
+Suppose each pentagon touches only pentagons and heptagons.
+Count the **distinct pentagons** on triangles of pentagons.
+At most **32** suffice for [strict gain](../MettapediaFourColor/StraightPoleLeafGain.lean)
+in the [native residual setting](../MettapediaFourColor/LocalGeometric.lean).
+There is no bound on the number, degrees or mutual contacts of the
+large vertices. The [original triangulation version](../MettapediaFourColor/ShortBoundaryLeaf.lean)
+uses the reduced sphere hypotheses and `FewerWithStars`. The latter
+supplies colourings of strictly smaller spheres with the specified
+vertex injection and star and edge conditions. It would take a further
+argument to close induction on the pentagon test alone.
+
+Here is the [more general test](../MettapediaFourColor/StraightPoleLeafDeficit.lean).
+Call a pentagon clean when all its neighbours have degree five or
+seven. Let M count the other pentagons, T the clean pentagons on
+triangles of pentagons, and Q the sum of d−6 over degrees d ≥ 8.
+A repair exists if
+
+    30 M + 11 T < 30 (12 + Q).
+
+Indeed the number of pentagons exceeds the number of heptagons
+by 12 + Q, by Euler. Under failure every heptagon can receive
+at most 30 units. Clean pentagons can send at least 30 each, or
+at least 19 on a triangle. [Sum by both ends of each edge](../MettapediaFourColor/StraightPoleLeafTotal.lean)
+to obtain the opposite inequality.
+
+#### Split fifteen, keeping the facing vertex
+
+Say an edge has a mark if one of its two flanking vertices is
+a pentagon. Consider consecutive heptagons A,B around a pentagon p.
+Let t be the vertex across AB from p. The two triangles determine
+the **same** t on both readings. Define
+
+    s(t) = 10    for a nonpentagon
+            4    for a pentagon touching no pentagon
+            5    for every other pentagon.
+
+If pA is marked and pB is unmarked, send s(t) to A and 15−s(t)
+to B. If both are marked, send 10 to each. Also send 10 to any
+heptagon with two pentagons flanking its edge to p. A pentagon
+touching no pentagons sends 6 to each heptagon. When several
+[claims](../MettapediaFourColor/StraightPoleLeafClaim.lean) reach the
+same edge, use only the largest. This convention is safe because
+the lower bounds below always sum over distinct recipients.
+
+For a clean pentagon p the link gives the whole calculation.
+Use x,y for pentagons and A,B,C,D,E for heptagons.
+
+    A B C D E    five times six
+    x A B C D    split fifteen on AB and on DC
+    x A y B C    ten at A and twenty on BC
+    x A B C y    fifteen on AB and at least four at C
+
+The last row has xy closing the link. At most three neighbours
+are pentagons by the [branch argument](../MettapediaFourColor/StraightPoleBranchShape.lean).
+With three, the two heptagons either split twenty or each have
+two flanking pentagons. These are all the [pentagon bounds](../MettapediaFourColor/StraightPoleLeafCredit.lean).
+
+#### Why the seven slots suffice
+
+Read the rim of a heptagon, separating runs of pentagons by gaps.
+Four consecutive pentagons already give a repair. An interior
+position receives at most 10. An end of a run of length at least
+two receives at most 10, dropping to 5 across a single gap, or 4
+if the facing pentagon touches no pentagons. Indeed with pentagons
+p,t flanking AB, a second mark on the receiving side is forbidden
+by the [wing repairs](#directed-requests).
+
+A singleton with no pentagon neighbours receives 6. Every other
+singleton takes at most the larger of its two allowed remainders.
+A double gap offers 5. Facing another singleton across one gap
+offers 10, or 11 if that singleton has no pentagon neighbours.
+Facing a longer run across one gap offers **nothing** in that
+direction, by the [same two wing exclusions](../MettapediaFourColor/StraightPoleLeafGap.lean).
+
+* One run fits. For runs of lengths 3 and 2, both gaps are single,
+  so the four ends cost at most 20 together. Two runs of length
+  two share at least one single gap, saving at least 10.
+* For 3 and 1 there is one single gap. Its two ends cost at most
+  5 + 5 or 4 + 6. For 2 and 1 a single gap saves at least 5
+  on the pair, and without one the singleton costs at most 6.
+* Three runs have lengths 2,1,1 or 1,1,1. The double, if present,
+  costs at most 10. Each singleton costs at most 10 unless one
+  receives 6, in which case every other singleton costs at most 11.
+
+**Computer checks.** [Lean](../MettapediaFourColor/StraightPoleLeafPrices.lean)
+also checks the seven ternary positions directly.
+[Micromath](../../../tools/fourcolor/micromath/embedded/README.md#sharing-fifteen-units)
+checks the capacity and the two readings of the split.
+The earlier finite wheel and wing repairs still enter through
+the geometric premises. The [remaining universal problem](../MettapediaFourColor/StraightPoleLeafRemaining.lean)
+includes the reverse weak inequality and all previous restrictions.
 
 ### When can all the useful choices coexist?
 
