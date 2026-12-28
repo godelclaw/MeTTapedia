@@ -280,6 +280,9 @@ pairwise nonadjacent. In particular four cliques can cover them.
 [Mixed neighbourhood covers](compositional/README.md#mixed-neighbourhood-covers)
 combine these criteria, for instance one closed neighbourhood
 and up to five exceptional large vertices anywhere on the sphere.
+[Disjoint large stars](compositional/README.md#disjoint-large-stars)
+give a second criterion on reduced spheres. Every pair of large vertices
+may be as close as distance three, regardless of how many there are.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared

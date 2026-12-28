@@ -5193,3 +5193,21 @@ Both checkers accepted the proof. The migrated run took a median
 25.59 ms per check over five checks. [Lean](../../../../lean/fourcolor-classical/compositional/README.md#mixed-neighbourhood-covers)
 supplies the two flanks in the rotation, the remaining degrees,
 the signed sum over overlapping sets and colouring by descent.
+
+### Reserved rim space
+
+Run `python3 -B reserved_space.py MICROMATH CURRICULUM DK OUTPUT`.
+The [three implications](reserved_space.py) prove that at most
+one claim uses a given slot, and that a mark leaves room for at
+most one direct pentagon at degree eight and two at degree nine.
+Readback checks both operands on all 1,024 binary inputs. Each
+bound is attained. Relaxing the third mark's clearance, permitting
+an adjacent pair at eight or releasing the last reserved position
+at nine breaks the corresponding bound.
+
+Dedukti checked the join. The two lowerings gave identical streams
+of 31,625 instructions, 299,315 bytes or 178,100 Zstandard bytes.
+Both checkers accepted them. The migrated run took a median of
+2.52 ms over five checks. [Lean](../../../../lean/fourcolor-classical/compositional/README.md#disjoint-large-stars)
+derives the spacing rules from the actual repairs, sums over an
+arbitrary rim and proves the spherical colouring result.

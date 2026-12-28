@@ -18,11 +18,10 @@ variable {W : Type} [Finite W] {G : SimpleGraph W} [G.LocallyFinite] {R : Data G
   (geo : WheelGeometricDomain.Data R) {p x z y t q a b c d e f g h i j : W}
 
 include geo in
-theorem rows (rowZ : RimAt R z ![x,p,c,d,t,y]) (rowT : RimAt R t ![y,z,d,e,f,q])
-    (dp : G.degree p = 5) (dx : G.degree x = 6) (dy : G.degree y = 6)
-    (dq : G.degree q = 5) :
-    ∃ a b g h i j, RimAt R p ![z,x,a,b,c] ∧ RimAt R x ![p,z,y,i,j,a] ∧
-                   RimAt R y ![x,z,t,q,h,i] ∧ RimAt R q ![y,t,f,g,h] := by
+theorem initial_rows (rowZ : RimAt R z ![x,p,c,d,t,y]) (rowT : RimAt R t ![y,z,d,e,f,q])
+    (dp : G.degree p = 5) (dx : G.degree x = 6) (dy : G.degree y = 6) :
+    ∃ a b h i j, RimAt R p ![z,x,a,b,c] ∧ RimAt R x ![p,z,y,i,j,a] ∧
+                   RimAt R y ![x,z,t,q,h,i] := by
   have l := Corner.rotate _ geo.triangular (show Corner R z p x from rowZ.order 0)
   have m := Corner.rotate _ geo.triangular (show Corner R z x y from rowZ.order 5)
   have r := Corner.rotate _ geo.triangular (show Corner R t y q from rowT.order 5)
@@ -49,8 +48,18 @@ theorem rows (rowZ : RimAt R z ![x,p,c,d,t,y]) (rowT : RimAt R t ![y,z,d,e,f,q])
     funext k
     fin_cases k <;> first | rfl | assumption
   rw [eq] at rowY
+  exact ⟨_,_,_,_,_,rowP,rowX,rowY⟩
+
+include geo in
+theorem rows (rowZ : RimAt R z ![x,p,c,d,t,y]) (rowT : RimAt R t ![y,z,d,e,f,q])
+    (dp : G.degree p = 5) (dx : G.degree x = 6) (dy : G.degree y = 6)
+    (dq : G.degree q = 5) :
+    ∃ a b g h i j, RimAt R p ![z,x,a,b,c] ∧ RimAt R x ![p,z,y,i,j,a] ∧
+                   RimAt R y ![x,z,t,q,h,i] ∧ RimAt R q ![y,t,f,g,h] := by
+  obtain ⟨a,b,h,i,j,rowP,rowX,rowY⟩ := initial_rows geo rowZ rowT dp dx dy
+  have r := Corner.rotate _ geo.triangular (show Corner R t y q from rowT.order 5)
   have u' := Corner.rotate _ geo.triangular (show Corner R t q f from rowT.order 4)
-  have v' := Corner.rotate _ geo.triangular (show Corner R y (s 4) q from rowY.order 3)
+  have v' := Corner.rotate _ geo.triangular (show Corner R y h q from rowY.order 3)
   obtain ⟨g,rowQ⟩ := end_row geo dq (Corner.rotate _ geo.triangular r)
     u' (Corner.rotate _ geo.triangular v')
   exact ⟨_,_,_,_,_,_,rowP,rowX,rowY,rowQ⟩

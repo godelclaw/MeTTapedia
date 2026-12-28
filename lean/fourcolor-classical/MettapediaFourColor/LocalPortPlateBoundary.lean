@@ -1,5 +1,5 @@
 import MettapediaFourColor.LocalPortFloodDivide
-import MettapediaFourColor.LocalPortPlateShort
+import MettapediaFourColor.LocalPortPlatePassage
 
 /-!
 # Which labels of a patch have to be distinct
@@ -25,7 +25,9 @@ structure Boundary : Prop where
   distinct : ∀ i j, i ≠ j → P.Short (P.base i) (P.base j)
   outer : ∀ c j, P.Short (P.base c) (P.rim j)
   directed : ∀ i j, P.Short (P.rim j) (P.rim (i+1)) ∧ j ≠ i+1 ∨
-    P.Short (P.rim (j+1)) (P.rim i) ∧ j+1 ≠ i
+    P.Short (P.rim (j+1)) (P.rim i) ∧ j+1 ≠ i ∨
+    P.Passage (P.rim j) (P.rim (i+1)) ∨ P.Passage (P.rim (i+1)) (P.rim j) ∨
+    P.Passage (P.rim (j+1)) (P.rim i) ∨ P.Passage (P.rim i) (P.rim (j+1))
 
 instance (P : Plate) (c : P.Cell) (i j : P.Label) : Decidable (P.Bend c i j) := by
   unfold Bend
@@ -33,6 +35,10 @@ instance (P : Plate) (c : P.Cell) (i j : P.Label) : Decidable (P.Bend c i j) := 
 
 instance (P : Plate) (i j : P.Label) : Decidable (P.Short i j) := by
   unfold Short
+  infer_instance
+
+instance (P : Plate) (i j : P.Label) : Decidable (P.Passage i j) := by
+  unfold Passage StraightAt NextTo
   infer_instance
 
 variable (P) in
@@ -68,9 +74,13 @@ theorem Chart.outside (j : P.Site) : ¬P.support z (z (P.rim j)) := by
 
 theorem Chart.reverse (i j : P.Site) (a : z (P.rim j) = z (P.rim (i+1))) :
     z (P.rim (j+1)) ≠ z (P.rim i) := by
-  rcases room.directed i j with ⟨u,n⟩|⟨u,n⟩
+  rcases room.directed i j with ⟨u,n⟩|⟨u,n⟩|p|p|p|p
   · exact (h.short geo (rim_inj.ne n) u a).elim
-  exact h.short geo (rim_inj.ne n) u
+  · exact h.short geo (rim_inj.ne n) u
+  · exact (h.passage geo p a).elim
+  · exact (h.passage geo p a.symm).elim
+  · exact h.passage geo p
+  exact (h.passage geo p).symm
 
 end Plate
 end

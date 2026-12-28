@@ -24,9 +24,11 @@ def CrossPair (G : SimpleGraph W) [G.LocallyFinite] (p : W) :=
     7 ≤ G.degree a ∧ 7 ≤ G.degree b ∧ a ≠ b
 
 include geo in
-theorem cross_pair (cover : Covered G) (free : NoTriangle G)
-    (five : G.degree p = 5) (bare : ¬Touch G p) : CrossPair G p := by
-  obtain ⟨z,t,pz,pt,zt,l,r⟩ := alone_pair geo cover free five bare
+theorem cross_of_alone (cover : Covered G)
+    (five : G.degree p = 5) (bare : ¬Touch G p)
+    (pair : ∃ z t, G.Adj p z ∧ G.Adj p t ∧ G.Adj z t ∧ AloneAt G p z ∧ AloneAt G p t) :
+    CrossPair G p := by
+  obtain ⟨z,t,pz,pt,zt,l,r⟩ := pair
   obtain ⟨a,za,ha⟩ := sees cover five bare pz
   obtain ⟨b,tb,hb⟩ := sees cover five bare pt
   obtain ⟨dz,⟨y,zy,ty,off⟩,s⟩ := diameter_site geo (le_of_not_gt (fun h => bare ⟨_,pz,h⟩))
@@ -37,6 +39,11 @@ theorem cross_pair (cover : Covered G) (free : NoTriangle G)
     (fun y py ty yb => r y py ty _ tb yb hb.1) pz zt.symm
   exact ⟨z,t,y,a,b,pz,pt,zt,dz,dt,zy,ty,off,za,tb,s _ zy ty off,u _ ty zy off,
     ha.1,hb.1,fun e => l _ pt zt _ za (e.symm ▸ tb) ha.1⟩
+
+include geo in
+theorem cross_pair (cover : Covered G) (free : NoTriangle G)
+    (five : G.degree p = 5) (bare : ¬Touch G p) : CrossPair G p :=
+  cross_of_alone geo cover five bare (alone_pair geo cover free five bare)
 
 /-- Distinct large vertices have disjoint open neighbourhoods. -/
 def SeparateStars (G : SimpleGraph W) [G.LocallyFinite] :=

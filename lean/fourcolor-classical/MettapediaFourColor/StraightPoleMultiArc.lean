@@ -45,17 +45,11 @@ variable {n s : ℕ} [NeZero s] {keep : Index n → Bool} {O : Layout n s}
   (d : G.Dart) (degree : G.degree d.fst = n + 5)
 
 include degree in
-theorem multi_route (disk : MultiDisks geo) (start : LowOpen G)
+theorem multi_from (disk : MultiDisks geo)
     (plan : MultiArc.Plan keep O) (win : MultiArc.Solves keep O)
     (run : ∀ i : Index n, keep i = false → G.degree (petal R d (-i)) = O.width i + 4)
-    (seed : ∃ i, keep i = false ∧ O.width i ≤ 2) :
-    ∃ p q, Vertex.Proper (MultiArc.graph keep R d) p ∧
-      Vertex.Route (MultiArc.graph keep R d) p q ∧ Vertex.Proper G q := by
-  obtain ⟨i,hi,small⟩ := seed
-  obtain ⟨p,h⟩ := start (petal_adjacent R d (-i)) (by rw [run i hi]; omega)
-  have ok : Vertex.Proper (MultiArc.graph keep R d) p := fun {v w} e =>
-    h e.2.2 (fun t => e.1 (.inl t)) (fun t => e.2.1 (.inl t))
-      (fun t => e.1 (.inr ⟨_,hi,t⟩)) (fun t => e.2.1 (.inr ⟨_,hi,t⟩))
+    {p : W → Ink} (ok : Vertex.Proper (MultiArc.graph keep R d) p) :
+    ∃ q, Vertex.Route (MultiArc.graph keep R d) p q ∧ Vertex.Proper G q := by
   let u := fun j : Index n => G.degree (petal R d (-j)) - 4
   have low (j : Index n) : 5 ≤ G.degree (petal R d (-j)) := geo.minimum_degree _
   have pos (j) : 0 < u j := Nat.sub_pos_of_lt (low j)
@@ -70,8 +64,23 @@ theorem multi_route (disk : MultiDisks geo) (start : LowOpen G)
   let f := fun v => PhysicalKempeBoundary.palette (field v)
   have last : Vertex.Route (MultiArc.graph keep R d) q f :=
     fill_erased (G := G) (I := MultiArc.hidden keep R d) fixed
-  exact ⟨p,f,ok,r.trans last,
+  exact ⟨f,r.trans last,
     fun _ _ e eq => field.valid e (PhysicalKempeBoundary.palette.injective eq)⟩
+
+include degree in
+theorem multi_route (disk : MultiDisks geo) (start : LowOpen G)
+    (plan : MultiArc.Plan keep O) (win : MultiArc.Solves keep O)
+    (run : ∀ i : Index n, keep i = false → G.degree (petal R d (-i)) = O.width i + 4)
+    (seed : ∃ i, keep i = false ∧ O.width i ≤ 2) :
+    ∃ p q, Vertex.Proper (MultiArc.graph keep R d) p ∧
+      Vertex.Route (MultiArc.graph keep R d) p q ∧ Vertex.Proper G q := by
+  obtain ⟨i,hi,small⟩ := seed
+  obtain ⟨p,h⟩ := start (petal_adjacent R d (-i)) (by rw [run i hi]; omega)
+  have ok : Vertex.Proper (MultiArc.graph keep R d) p := fun {v w} e =>
+    h e.2.2 (fun t => e.1 (.inl t)) (fun t => e.2.1 (.inl t))
+      (fun t => e.1 (.inr ⟨_,hi,t⟩)) (fun t => e.2.1 (.inr ⟨_,hi,t⟩))
+  obtain ⟨f,route,field⟩ := multi_from geo d degree disk plan win run ok
+  exact ⟨p,f,ok,route,field⟩
 
 end
 end FourColor.Augment.Local.Straight.Surround

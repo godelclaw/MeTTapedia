@@ -91,6 +91,8 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.ShortBoundaryDisjoint
+import MettapediaFourColor.StraightPoleIntersectRemaining
 import MettapediaFourColor.ShortBoundaryMixedPieces
 import MettapediaFourColor.StraightPoleMixedRemaining
 import MettapediaFourColor.ShortBoundaryFourChoicePieces
@@ -8798,6 +8800,173 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing mixed construction {n}"
   logInfo m!"Straight.Sphere.mixed_iff verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Strip repairs and disjoint large stars"
+    [``Port.Wheel.Parallel.Ternary.pairedEight_order,
+     ``Port.Wheel.Parallel.Ternary.pairedEight_test,
+     ``Port.Wheel.Parallel.Ternary.pairedEight_repair,
+     ``Port.Wheel.Parallel.Plate.Chart.next_to,
+     ``Port.Wheel.Parallel.Plate.Chart.passage,
+     ``Port.Wheel.Parallel.Plate.rim_inj,
+     ``Port.Wheel.Parallel.Plate.Chart.centres,
+     ``Port.Wheel.Parallel.Plate.Chart.outside,
+     ``Port.Wheel.Parallel.Plate.Chart.reverse,
+     ``Port.Wheel.Parallel.BentStrip.read_skip,
+     ``Port.Wheel.Parallel.BentStrip.transfer,
+     ``Port.Wheel.Parallel.BentStrip.Tip.fill_sound,
+     ``Port.Wheel.Parallel.BentStrip.Turn.fill_sound,
+     ``Port.Wheel.Parallel.BentStrip.Tip.verified,
+     ``Port.Wheel.Parallel.BentStrip.Tip.reach,
+     ``Port.Wheel.Parallel.BentStrip.Turn.verified,
+     ``Port.Wheel.Parallel.BentStrip.Turn.reach,
+     ``Port.Wheel.Parallel.BentStrip.Tip.room,
+     ``Port.Wheel.Parallel.BentStrip.Tip.connected,
+     ``Port.Wheel.Parallel.BentStrip.Turn.room,
+     ``Port.Wheel.Parallel.BentStrip.Turn.connected,
+     ``Port.Wheel.Parallel.BentStrip.Tip.paint,
+     ``Port.Wheel.Parallel.BentStrip.Tip.repair,
+     ``Port.Wheel.Parallel.BentStrip.Turn.paint,
+     ``Port.Wheel.Parallel.BentStrip.Turn.repair,
+     ``Port.Wheel.Parallel.Stair.initial_rows,
+     ``Port.Wheel.Parallel.Stair.rows,
+     ``Port.Wheel.Parallel.BentStrip.grow,
+     ``Port.Wheel.Parallel.BentStrip.first_rows,
+     ``Port.Wheel.Parallel.BentStrip.Tip.assemble,
+     ``Port.Wheel.Parallel.BentStrip.Tip.supply,
+     ``Port.Wheel.Parallel.BentStrip.Turn.assemble,
+     ``Port.Wheel.Parallel.BentStrip.Turn.supply,
+     ``Port.Height.Flood.chart_field,
+     ``Straight.Sphere.plate_tait,
+     ``Straight.Sphere.short_strip,
+     ``Straight.Sphere.tip_strip,
+     ``Straight.Sphere.turn_strip,
+     ``Straight.Surround.low_open_of_erase,
+     ``Straight.Surround.multi_from,
+     ``Straight.Surround.multi_route,
+     ``Straight.Surround.many_petal_field,
+     ``Straight.Surround.many_route,
+     ``Straight.Surround.rim_read,
+     ``Straight.Surround.across_route,
+     ``Straight.Surround.SeparateStars.lone,
+     ``Straight.Surround.SeparateStars.low,
+     ``Straight.Sphere.strip_guards,
+     ``Straight.Surround.strip_six,
+     ``Straight.Surround.strip_left,
+     ``Straight.Surround.strip_right,
+     ``Straight.Surround.strip_continue,
+     ``Straight.Surround.strip_reservation,
+     ``Straight.Surround.octagon_gap,
+     ``Straight.Surround.strip_skip,
+     ``Straight.Surround.direct_bound,
+     ``Straight.Surround.reserved_space,
+     ``Straight.Surround.marked_eight,
+     ``Straight.Surround.marked_nine,
+     ``Straight.Surround.strip_capacity,
+     ``Straight.Surround.alone_of_run,
+     ``Straight.Surround.alone_pair,
+     ``Straight.Surround.cross_of_alone,
+     ``Straight.Surround.cross_pair,
+     ``Straight.Surround.SeparateStars.no_cross,
+     ``Straight.Surround.two_demands,
+     ``Straight.Surround.pentagon_bill,
+     ``Straight.Surround.shared_index,
+     ``Straight.Surround.marked_bill,
+     ``Straight.Surround.rim_reserved,
+     ``Straight.Surround.rim_direct,
+     ``Straight.Surround.strip_payment,
+     ``Straight.Surround.StripGuards.contradiction,
+     ``Straight.Sphere.separate_stars_tait,
+     ``Straight.Sphere.separate_stars_gain,
+     ``FourColor.ShortBoundary.separate_stars_original]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied, ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.budget_tait, ``FourColor.ShortBoundary.forest_original,
+     ``Straight.Sphere.narrow_colour, ``FourColor.ShortBoundary.narrow_original,
+     ``Straight.Sphere.six_profiles,  ``FourColor.ShortBoundary.short_original,
+     ``Straight.Sphere.five_apart_gain, ``Straight.Sphere.five_apart_colour,
+     ``FourColor.ShortBoundary.five_apart_original]
+
+run_cmd do
+  checkRepairRoots "Intersecting stars residual equivalence"
+    [``Straight.Sphere.intersect_iff, ``Straight.Sphere.onePair_of_intersect]
+    [``FourColor.Hypermap.MinimalCounterExample.minimal, ``Port.Dual.Moment.Native.impossible,
+     ``Straight.Strip.paint, ``Port.Region.supply, ``single_of_minimal]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``FourColor.ShortBoundary.separate_stars_original]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.separate_stars_tait,
+      ``Straight.Sphere.strip_guards,
+      ``Straight.Surround.StripGuards.contradiction,
+      ``Straight.Surround.strip_reservation,
+      ``Straight.Surround.direct_bound,
+      ``Straight.Surround.strip_capacity,
+      ``Straight.Surround.two_demands,
+      ``Straight.Surround.many_route,
+      ``Port.Height.Flood.chart_field,
+      ``Port.Wheel.Parallel.Plate.Chart.passage,
+      ``Port.Wheel.Parallel.BentStrip.Tip.supply,
+      ``Port.Wheel.Parallel.BentStrip.Turn.supply,
+      ``Port.Wheel.Parallel.BentStrip.transfer,
+      ``Port.Wheel.Parallel.Ternary.pairedEight_repair] do
+    unless seen.contains n do
+      throwError m!"Missing disjoint construction {n}"
+  logInfo m!"FourColor.ShortBoundary.separate_stars_original verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.separate_stars_gain]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.separate_stars_tait,
+      ``Straight.Surround.marked_eight,
+      ``Straight.Surround.marked_nine,
+      ``Straight.Surround.reserved_space,
+      ``Straight.Surround.strip_continue] do
+    unless seen.contains n do
+      throwError m!"Missing disjoint construction {n}"
+  logInfo m!"Straight.Sphere.separate_stars_gain verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.intersect_iff]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.mixed_iff,
+      ``Straight.Sphere.separate_stars_gain] do
+    unless seen.contains n do
+      throwError m!"Missing disjoint construction {n}"
+  logInfo m!"Straight.Sphere.intersect_iff verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

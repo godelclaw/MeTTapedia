@@ -291,6 +291,8 @@ now supplies the inputs to the matching problem.
   gives a hereditary bound by sharing the cost at an overlap.
 * [Mixed neighbourhood covers](#mixed-neighbourhood-covers)
   combines overlapping stars, independent sets and isolated exceptions.
+* [Disjoint large stars](#disjoint-large-stars)
+  permits arbitrarily many large vertices and unrestricted degrees on a reduced sphere.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -11893,6 +11895,89 @@ The two marked-flank bounds at degrees seven and eight use finite
 kernel evaluation. [Micromath](../../../tools/fourcolor/micromath/embedded/README.md)
 checks these cyclic inequalities separately. Neither computation
 establishes geometric coverage on its own.
+
+### Disjoint large stars
+
+A [reduced sphere](../MettapediaFourColor/ShortBoundaryDisjoint.lean)
+is four-colourable if no vertex sees two distinct vertices of degree
+at least seven. Here a reduced sphere is a connected simple spherical
+triangulation satisfying [Core](../MettapediaFourColor/FourCycleCore.lean)
+and [Capped](../MettapediaFourColor/ShortBoundaryFill.lean). It is one
+triangle atom, has minimum degree five, has a large vertex and has no
+induced four-cycle. Every induced five-cycle has a degree-five centre
+joined to all its vertices. In this geometry the separation condition
+means distance at least three. Adjacent large vertices would share the
+third vertex of a face. No bound on the number, degrees or arrangement
+at distance three is needed. The argument does not assume smaller maps
+are colourable. Adding diagonals at small cuts may change distances,
+so this criterion is applied to the reduced piece itself.
+
+**Count in halves.** Call a degree-five vertex a pentagon and a
+degree-six vertex a hexagon. Suppose all the repairs fail.
+
+1. Charge two units to the large neighbour of each pentagon that
+   has one. Call the other pentagons bare. Around a bare pentagon
+   each of the five neighbours is a hexagon with one large neighbour.
+   Mark the edge between consecutive hexagons if that large neighbour
+   is the same. Charge its large vertex one unit per such mark.
+2. Each bare pentagon gives [at least two distinct charges](../MettapediaFourColor/StraightPoleTwoDemands.lean).
+   The same large vertex cannot occur two positions apart, since
+   the resulting four-cycle has no chord. With at most one mark
+   there would be three consecutive unmarked edges. On each of the
+   two middle hexagons the large neighbour must sit opposite the
+   pentagon. Look at the other triangle on the edge joining those
+   hexagons. Its third vertex sees both large neighbours, which is
+   impossible. Distinct bare pentagons cannot use the same rim edge
+   because they cannot share even one hexagon.
+3. At a large vertex of degree d, let F count direct pentagons on
+   its rim and B count marked rim edges. The local bill is 2F+B.
+   Two direct pentagons cannot occur two places apart. A mark at
+   edge i to i+1 [forces five hexagons](../MettapediaFourColor/StraightPoleStripSpace.lean)
+   from i−1 through i+3 and excludes marks at i+1 and i+2.
+   Thus at most one of the following five claims holds at any i.
+
+       direct at i+1 or i+3       mark at i, i+1 or i+2
+
+   Sum over i to get 2F+3B ≤ d. With B positive this gives
+   2F+B ≤ 2d−12 for d at least ten, or for d at least eight
+   with two marks. At seven F is zero. With one mark at eight or
+   nine only three or four consecutive places remain. At eight
+   an adjacent pair also repairs, so F ≤ 1. At nine F ≤ 2 by
+   pairing places two apart. With no marks the
+   [direct rim bound](../MettapediaFourColor/StraightPoleDirectBound.lean)
+   gives F ≤ d−6.
+4. Euler gives exactly 12 + ∑(d−6) pentagons, summing over large
+   vertices. At two units each, demand exceeds total capacity by
+   [24 units](../MettapediaFourColor/StraightPoleStripBalance.lean).
+   Consequently at least one repair succeeds.
+
+**Why five hexagons.** Read the rim locally as b,c,z,t,e, with
+a bare pentagon p on the outer side of cz. Its two neighbours c,z
+are hexagons. A second pentagon one step farther would give a
+capped wheel or two opposite pentagons with two intervening
+hexagons. These repairs force b and t to be hexagons. Continuing
+past z, the first possible pentagon closes one of three strips.
+The [two longer strips](../MettapediaFourColor/LocalPortStripTransfer.lean)
+use the same four triangles pxz, xzy, zyt, yts. Retain the ordered
+pair of colours on t,s through the join. The two continuations
+inspect that pair together. The
+[passage lemma](../MettapediaFourColor/LocalPortPlatePassage.lean)
+rules out a reversed boundary edge in the longer turn by using the
+centre of a five-cycle. These steps force e to be a hexagon and
+exclude the next two marks. The [starting field](../MettapediaFourColor/StraightPoleManyPetals.lean)
+and the [strip exteriors](../MettapediaFourColor/StraightPoleStripSupply.lean)
+come from the actual sphere. A single field is carried through
+the component exchanges and reconstruction.
+
+**Computer checks.** The count can be followed by hand. The wheel
+and strip repairs still use finite boundary closure, including a
+14-site test at the octagon and the two strip ends of lengths
+11 and 12. Lean checks the links from the rotation to these tests,
+the exchanges and the global count.
+[Micromath](../../../tools/fourcolor/micromath/embedded/README.md#reserved-rim-space)
+checks the local count independently. The [remaining gain problem](../MettapediaFourColor/StraightPoleIntersectRemaining.lean)
+now requires a vertex seeing two large neighbours. The classical
+assembly is unchanged.
 
 ### When can all the useful choices coexist?
 
