@@ -193,6 +193,10 @@ gives a separate necessary condition in a minimal obstruction.
 Count degree-seven vertices and pentagons touching either a
 vertex of degree at least eight or one of two adjacent large
 vertices. The sum must reach sixteen.
+In the [residual problem](compositional/README.md#bare-pentagons-form-disjoint-pairs)
+a pentagon without a large neighbour can share neighbours with at
+most one other such pentagon. Two distinct partners give a strict
+gain using one opened edge and a single exterior colouring.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared

@@ -240,6 +240,9 @@ now supplies the inputs to the matching problem.
 * [Why a bare pentagon costs four](#why-a-bare-pentagon-costs-four)
   uses the odd rim to force sixteen sites among degree-seven
   vertices and certain pentagons.
+* [Bare pentagons form disjoint pairs](#bare-pentagons-form-disjoint-pairs)
+  repairs two shared sides together, even when the exterior visits
+  a vertex more than once.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -9990,6 +9993,90 @@ the class with fewer than sixteen sites. Lean verifies the
 geometry, the earlier wheel repairs, the count and both
 applications. The short case split above is also checked in
 [Micromath](../../../tools/fourcolor/micromath/embedded/README.md#marked-pentagon-sides).
+
+### Bare pentagons form disjoint pairs
+
+Join two different bare pentagons when they have a common
+neighbour. **In a failure of the residual gain, every vertex
+of this new graph has degree at most one.** A chain of three
+already gives a [strict improvement](../MettapediaFourColor/StraightPolePartnerGain.lean).
+The proof uses the supplied single-edge fields. The
+[residual equivalence](../MettapediaFourColor/StraightPoleMatching.lean)
+also keeps the sixteen-site condition. Both assertions are
+necessary conditions for failure. Neither gives an example
+of failure.
+
+#### How the two sides meet
+
+The preceding argument shows that a shared hexagon determines
+a shared side. A hexagon can see at most two bare pentagons,
+so [two different partners](../MettapediaFourColor/StraightPolePartner.lean)
+give disjoint sides. Turn the ring of the middle pentagon p
+until they are ab and cd. Across these sides sit pentagons
+t and r. The fifth neighbour of p is position 0 on the
+exterior. The four named neighbours of p are hexagons.
+
+    t ---- a ---- p ---- d ---- r
+      \   /     /   \     \   /
+        b ------------------ c
+
+The five interior triangles, in order,
+are tab, abp, bpc, pcd and cdr. The [star construction](../MettapediaFourColor/LocalPortTandemSupply.lean)
+only needs the degrees of these seven vertices. Reading the
+other neighbours in cyclic order gives ten exterior positions.
+
+    vertex      exterior positions
+      p                   0
+      a                 0 1 2
+      t                 2 3 4
+      b                   4 5
+      c                     5 6
+      r                       6 7 8
+      d                         8 9 0
+
+#### What each side must remember
+
+Fix one proposed colour P for p, different from position 0.
+On the left, record all colours of b attainable by colouring
+a,b,t together. Avoid their exterior neighbours and keep a,b
+different from P. On the right do the same for c using d,c,r
+with **the same P**. Both lists must be nonempty and their
+union must contain two colours. Indeed, take one choice per
+side. If they agree, change one choice to the second colour
+on whichever side offers it. Recover the witnesses on that
+side. This proves the [join rule](../MettapediaFourColor/LocalPortTandemChoices.lean).
+Two identical singleton lists explain why mere existence on
+each side would lose information.
+
+Open one edge incident with p. This gives a field proper off
+p, hence the two wings are already coloured with different
+colours on b and c. The centre is the only missing constraint.
+A [finite Lean check](../MettapediaFourColor/LocalPortTandemReach.lean)
+starts with the fillable words and closes backwards under
+the planar exchanges. Four passes through ten gaps and three
+colour pairings suffice to include **every word supplied by
+a field proper off p**. This is a computer step. Four passes
+do not bound the route by four switches.
+
+#### Why the exterior is real
+
+An exterior vertex may occur twice. The
+[boundary argument](../MettapediaFourColor/LocalPortPlateSides.lean)
+proves that boundary edges occur once even up to reversal.
+[Connectedness](../MettapediaFourColor/LocalPortPlateInside.lean)
+and the cyclic orders then give the
+[planar exchange condition](../MettapediaFourColor/LocalPortPlateDivide.lean)
+on this actual exterior. Every occurrence reads the same
+field. Every exchange is made on whole components.
+[Reconstruction](../MettapediaFourColor/LocalPortPlateRestore.lean)
+preserves the resulting field everywhere outside the seven
+centres. The [native application](../MettapediaFourColor/StraightPoleTandem.lean)
+returns a complete colouring.
+
+[Micromath](../../../tools/fourcolor/micromath/embedded/README.md#two-colour-lists)
+checks the two-list rule. The geometry and the ten-position
+exchange check are proved in Lean. A lone pair and a bare
+pentagon without a partner still need other arguments.
 
 ### When can all the useful choices coexist?
 

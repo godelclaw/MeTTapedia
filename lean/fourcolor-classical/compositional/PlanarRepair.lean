@@ -91,6 +91,8 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.StraightPoleMatching
+import MettapediaFourColor.LocalPortTandemChoices
 import MettapediaFourColor.ShortBoundaryPressure
 import MettapediaFourColor.ShortBoundaryClusterPieces
 import MettapediaFourColor.StraightPolePackingGain
@@ -6075,6 +6077,122 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing pentagon construction {n}"
   logInfo m!"FourColor.ShortBoundary.sixteen_obstruction verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Two disjoint supports at a pentagon"
+    [``Port.Wheel.Parallel.Tandem.read_avoid,
+     ``Port.Wheel.Parallel.Tandem.read_side,
+     ``Port.Wheel.Parallel.Tandem.start_seen,
+     ``Port.Wheel.Parallel.Tandem.read_fill,
+     ``Port.Wheel.Parallel.Tandem.fill_sound,
+     ``Port.Wheel.Parallel.Tandem.verified,
+     ``Port.Wheel.Parallel.Tandem.reach,
+     ``Port.Dual.zone_sides,
+     ``Port.Wheel.Parallel.Plate.distinct_next,
+     ``Port.Wheel.Parallel.Plate.Chart.adj,
+     ``Port.Wheel.Parallel.Plate.Chart.corner,
+     ``Port.Wheel.Parallel.Plate.Chart.injective_row,
+     ``Port.Wheel.Parallel.Plate.Chart.cover,
+     ``Port.Wheel.Parallel.Plate.Chart.read,
+     ``Port.Wheel.Parallel.Plate.Chart.different,
+     ``Port.Wheel.Parallel.Plate.Chart.lift,
+     ``Port.Wheel.Parallel.Plate.Chart.no_chord,
+     ``Port.Wheel.Parallel.Plate.Chart.short,
+     ``Port.Wheel.Parallel.Plate.rim_inj,
+     ``Port.Wheel.Parallel.Plate.Chart.centres,
+     ``Port.Wheel.Parallel.Plate.Chart.outside,
+     ``Port.Wheel.Parallel.Plate.Chart.reverse,
+     ``Port.Wheel.Parallel.Plate.Chart.same,
+     ``Port.Wheel.Parallel.Plate.Chart.sides,
+     ``Port.Wheel.Parallel.Plate.Chart.perimeter,
+     ``Port.Height.Flood.plate_inside,
+     ``Port.Height.Flood.plate_divides,
+     ``Port.Wheel.Parallel.Plate.split,
+     ``Port.Wheel.Parallel.Plate.Chart.restore,
+     ``Port.Wheel.Parallel.Plate.Chart.route,
+     ``Port.Wheel.Parallel.Tandem.room,
+     ``Port.Wheel.Parallel.Tandem.connected,
+     ``Port.Wheel.Parallel.Tandem.paint,
+     ``Port.Wheel.Parallel.Tandem.start,
+     ``Port.Wheel.Parallel.Tandem.repair,
+     ``Port.Wheel.Parallel.Tandem.rows,
+     ``Port.Wheel.Parallel.Tandem.common,
+     ``Port.Wheel.Parallel.Tandem.assemble,
+     ``Port.Wheel.Parallel.Tandem.supply,
+     ``Straight.Sphere.tandem_route,
+     ``Straight.Sphere.tandem_colour,
+     ``Straight.Surround.Partner.symm,
+     ``Straight.Surround.partner_side,
+     ``Straight.Surround.partner_apart,
+     ``Straight.Surround.partner_places,
+     ``Straight.Sphere.partner_unique,
+     ``Straight.Sphere.partner_gain,
+     ``Port.Wheel.Parallel.Tandem.compatible_iff,
+     ``Port.Wheel.Parallel.Tandem.fill_iff]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied, ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.budget_tait, ``FourColor.ShortBoundary.forest_original,
+     ``Straight.Sphere.narrow_colour, ``FourColor.ShortBoundary.narrow_original,
+     ``Straight.Sphere.six_profiles,  ``FourColor.ShortBoundary.short_original,
+     ``Straight.Sphere.five_apart_gain, ``Straight.Sphere.five_apart_colour,
+     ``FourColor.ShortBoundary.five_apart_original,
+     ``Straight.Sphere.five_gain, ``Straight.Sphere.packing_gain]
+
+run_cmd do
+  checkRepairRoots "Matching residual equivalence"
+    [``Straight.Sphere.matching_iff, ``Straight.Sphere.onePair_of_matching]
+    [``FourColor.Hypermap.MinimalCounterExample.minimal, ``Port.Dual.Moment.Native.impossible,
+     ``Straight.Strip.paint, ``Port.Region.supply, ``single_of_minimal]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.partner_gain]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.tandem_route,
+      ``Straight.Sphere.tandem_colour,
+      ``Port.Wheel.Parallel.Tandem.reach,
+      ``Port.Wheel.Parallel.Tandem.supply,
+      ``Port.Wheel.Parallel.Tandem.verified,
+      ``Port.Wheel.Parallel.Plate.Chart.restore,
+      ``Port.Height.Flood.plate_divides,
+      ``Port.Dual.zone_sides,
+      ``Straight.Sphere.open_edge] do
+    unless seen.contains n do
+      throwError m!"Missing paired-star construction {n}"
+  logInfo m!"Straight.Sphere.partner_gain verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.matching_iff]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.partner_unique,
+      ``Straight.Sphere.sixteen_needed,
+      ``Straight.Sphere.packing_iff] do
+    unless seen.contains n do
+      throwError m!"Missing paired-star construction {n}"
+  logInfo m!"Straight.Sphere.matching_iff verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

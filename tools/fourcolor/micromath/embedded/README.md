@@ -4735,3 +4735,23 @@ accepted the result. Median check time was 2.55 ms over
 five runs in the newer environment. The
 [Lean proof](../../../../lean/fourcolor-classical/compositional/README.md#why-a-bare-pentagon-costs-four)
 supplies the geometry and the summation over the map.
+
+### Two colour lists
+
+Run `python3 -B tandem_join.py MICROMATH CURRICULUM DK OUTPUT`.
+The [join proof](tandem_join.py) takes two sets of four possible
+colours at opposite ends of one edge. They admit distinct
+representatives exactly when both are nonempty and their union
+contains at least two colours. Both sets refer to one fixed
+choice at the centre. Independent readback tests each operand
+on all 256 pairs of sets, including independence from padding.
+Dropping the union condition fails for equal singleton sets.
+
+The two implications use 12,359 and 14,172 instructions before
+export. The Dedukti join yields 26,542 instructions, 250,029
+bytes raw and 162,952 bytes with Zstandard. Two generations
+gave identical bytes. Both checkers accepted the proof. Median
+check time over five runs was 2.04 ms in the newer environment.
+[Lean](../../../../lean/fourcolor-classical/compositional/README.md#bare-pentagons-form-disjoint-pairs)
+derives the sets from the seven interior vertices and proves
+the separate exterior exchange and reconstruction steps.
