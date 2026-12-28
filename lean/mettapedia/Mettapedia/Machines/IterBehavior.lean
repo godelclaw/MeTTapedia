@@ -5,10 +5,10 @@ public import Mettapedia.Machines.IterController
 /-!
 # Behavioral laws for upstream Iter control
 
-The Upstream fragment of Iter.module has four input forms. The host chooses
+The TurnDecisions theory in Iter.module has four input forms. The host chooses
 the signal, validates transformations, classifies provider replies and
 supplies the two finish bits. Upstream models the name test in Iter d207c43.
-SuccessfulNop supplies the same controller with evidence of a normal return.
+SuccessfulNop models the change in patham9/iter issue #35 and PR #36.
 
 Pacing counts cycles that reach their finish decision. No bound on a
 network wait, retry sequence, failed step, or time to solve a task follows.
@@ -250,6 +250,33 @@ theorem burst_iff (limit cap : Nat) (p : Pace) (v : Cycle) :
     exact mem
   · exact fun mem => ⟨⟨"nop", some .returned⟩, ⟨mem, rfl⟩, rfl⟩
 
+/-- The continuation of a captured call. An uncertain reply cannot supply
+evidence of success. -/
+def tally (prior nop : Bool) (v : Verdict) : Bool :=
+  prior || (nop && decide (v = .returned))
+
+/-- A rejected proposal occupies a slot but has no verdict to deliver. -/
+def countCall (prior : Bool) (c : Call) : Bool :=
+  match c.result with
+  | none => prior
+  | some v => tally prior (c.name == "nop") v
+
+theorem fold_tally_iff (calls : List Call) (prior : Bool) :
+    calls.foldl countCall prior = true ↔
+      prior = true ∨ ⟨"nop", some .returned⟩ ∈ calls := by
+  induction calls generalizing prior with
+  | nil => simp
+  | cons c cs ih =>
+    rw [List.foldl_cons, ih, List.mem_cons, eq_comm (b := c)]
+    rcases c with ⟨name, _ | v⟩ <;> simp [countCall, tally, or_assoc]
+
+/-- Folding the individual handoffs gives exactly the batch decision,
+including when the cap cuts off a later successful nop. -/
+theorem tally_eq_burst (limit cap : Nat) (p : Pace) (v : Cycle) :
+    (v.calls.take cap).foldl countCall false = (advance limit cap p v).burst := by
+  rw [Bool.eq_iff_iff, fold_tally_iff, burst_iff]
+  simp
+
 /-- The exact difference from the pinned implementation, for any starting
 clock, signal, call cap and batch. All other pacing states are identical. -/
 theorem changes_iff (limit cap : Nat) (p : Pace) (v : Cycle) :
@@ -302,6 +329,8 @@ theorem focus_since_task (limit cap : Nat) (p : Pace) (calls : List Call) (vs : 
     Bool.eq_false_iff.trans (not_congr (burst_iff limit cap p v))
 
 #print axioms burst_iff
+#print axioms fold_tally_iff
+#print axioms tally_eq_burst
 #print axioms changes_iff
 #print axioms pause_only
 #print axioms focus_since_task
@@ -323,6 +352,17 @@ theorem pause_unchanged (nop full checked : Bool) (s : Layers) :
     step (finish nop full checked) s =
       some (.boundary (nop || full) (nop && !checked) (nop || full), s) := by
   cases checked <;> cases nop <;> cases full <;> rfl
+
+/-- The host can apply the completion check after Iter decides how to
+pace the turn. Only the signal to pick a new task can change. -/
+def keepTask (checked : Bool) : Answer → Answer
+  | .boundary rest fresh reset => .boundary rest (fresh && !checked) reset
+  | other => other
+
+theorem after_finish (nop full checked : Bool) (s : Layers) :
+    (step (.finish nop full) s).map (Prod.map (keepTask checked) id) =
+      step (finish nop full checked) s := by
+  cases checked <;> cases nop <;> rfl
 
 /-- A completed batch saved just before checking the task. -/
 def saved (limit cap : Nat) (p : Pace) (v : Cycle) : Pace :=
@@ -375,6 +415,7 @@ theorem model_balance_across_restart (before after : List Instruction)
   rw [a, List.count_append, ← kept, b, List.count_append, Nat.add_assoc]
 
 #print axioms pause_unchanged
+#print axioms after_finish
 #print axioms saved_step
 #print axioms resume
 #print axioms model_balance_across_restart
@@ -391,7 +432,7 @@ identity and the classification of the verdict belong to the owner. -/
 variable {α : Type}
 
 /-- What crosses a wait. The function can close over the prior burst flag
-or the remaining attempts. -/
+or the prompt for the next request. -/
 abbrev Pending (α : Type) := (Verdict → α) × Layers
 
 def complete (o : Operation) (p : Pending α) (v : Verdict) : Option (α × Layers) :=

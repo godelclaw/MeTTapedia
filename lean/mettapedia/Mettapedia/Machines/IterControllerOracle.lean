@@ -151,7 +151,7 @@ def handoffs : IO Unit := do
           for past in [[], [.edited true], [.result .tool .returned, .booked true false],
                        [.sent .model, .result .turn .fault]] do
             let s : Layers := ⟨keys, credit, past⟩
-            let k : Verdict → Bool := fun x => prior || (nop && decide (x = .returned))
+            let k := SuccessfulNop.tally prior nop
             let expected := match Suspension.issueAndWait .tool k s id v with
               | none => node (if keys.head? = some (.spend .tool) then "Refused" else "UnknownTool")
               | some (fresh, t) => node "Granted" [bit fresh, purse t.funds, history t.history]

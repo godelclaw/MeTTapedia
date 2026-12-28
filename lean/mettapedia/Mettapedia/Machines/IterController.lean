@@ -5,8 +5,9 @@ public import Mettapedia.Machines.EventPump
 /-!
 # An executable contract for a decorated Iter turn
 
-The interface follows the one-step reductions of Iter.module. A grant,
-a finite slice of a budget and a history belong to one owner. A request
+The turn decisions follow Iter.module. GödelClaw's AgentRuntime.module
+adds the operations and layers around them. A grant, a finite slice
+of a budget and a history belong to one owner. A request
 identifier, snapshot and executable capability stay with that owner. The
 calculus receives the view of this particular occurrence. Tool slots, turn
 fuel and provider admissions are different resources. Measured provider
