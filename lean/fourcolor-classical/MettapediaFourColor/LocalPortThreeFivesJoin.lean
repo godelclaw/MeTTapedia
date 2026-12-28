@@ -24,7 +24,7 @@ variable {W : Type} {H : SimpleGraph W} {z : Fin 6 → W} {p q : W → Ink}
 
 open Vertex
 
-theorem tipped (s : TriangleLock H p z) (f : Free a) (u : Tip i) :
+theorem tipped (s : Watch H p z) (f : Free a) (u : Tip i) :
     Vertex.flip H p a (z i) ∘ z = fun t => if t = i then a else stripe t := by
   funext t
   change Vertex.flip H p a (z i) (z t) = _
@@ -41,20 +41,20 @@ theorem tipped (s : TriangleLock H p z) (f : Free a) (u : Tip i) :
 
 private theorem clash : ∀ i j k : Fin 6, Tip i → Tip j → Tip k →
     i ≠ j → j ≠ k → i ≠ k → ∀ a b, Free a → Free b → a ≠ b →
-    ¬ Request (fun t => if t = j then b else if t = i then a else stripe t) := by
+    ¬ NoExit (fun t => if t = j then b else if t = i then a else stripe t) := by
   decide +kernel
 
-theorem must_join (s : TriangleLock H p z) (f : Free a) (g : Free b) (ab : a ≠ b)
+theorem must_join (s : Watch H p z) (f : Free a) (g : Free b) (ab : a ≠ b)
     (u : Tip i) (v : Tip j) (w : Tip k) (ij : i ≠ j) (jk : j ≠ k) (ik : i ≠ k) :
     Linked H (Vertex.flip H p a (z i)) z b j k := by
   by_contra miss
   let q := Vertex.flip H p a (z i)
-  have path : Vertex.Route H p q := Relation.ReflTransGen.single ⟨a,f.1,_,rfl⟩
+  have path : Vertex.Step H p q := ⟨a,f.1,_,rfl⟩
   have pq (t) : q (z t) = if t = i then a else stripe t := congrFun (tipped s f u) t
   have qj : q (z j) = 0 := by
     rw [pq,ite_eq_right ij.symm]
     exact (show ∀ l, Tip l → stripe l = 0 by decide +kernel) j v
-  have data := s.stays (Vertex.flip H q b (z j)) (path.tail ⟨b,g.1,_,rfl⟩)
+  have data := s.stays (Vertex.flip H q b (z j)) (.inr ⟨q,path,.inl ⟨b,g.1,_,rfl⟩⟩)
   apply clash i j k u v w ij jk ik a b f g ab
   suffices eq : Vertex.flip H q b (z j) ∘ z =
       fun t => if t = j then b else if t = i then a else stripe t by

@@ -1,4 +1,4 @@
-import MettapediaFourColor.LocalPortThreeFivesClass
+import MettapediaFourColor.LocalPortThreeFivesWindow
 
 /-!
 # The two unused colours at an alternating six-site boundary
@@ -36,32 +36,45 @@ structure TriangleLock (H : SimpleGraph W) (p : W → Ink) (z : Fin 6 → W) : P
   initial : p ∘ z = stripe
   stays : ∀ q, Vertex.Route H p q → Request (q ∘ z)
 
+structure Watch (H : SimpleGraph W) (p : W → Ink) (z : Fin 6 → W) : Prop where
+  disk : Divides H z
+  initial : p ∘ z = stripe
+  stays : ∀ q, Few H p q → NoExit (q ∘ z)
+
+theorem TriangleLock.watch (s : TriangleLock H p z) : Watch H p z :=
+  ⟨s.disk,s.initial,fun q r => Or.inl (s.stays q r.route)⟩
+
 abbrev Linked (H : SimpleGraph W) (p : W → Ink) (z : Fin 6 → W)
     (a : Ink) (i j : Fin 6) := (chains H p a).Reachable (z i) (z j)
 
-theorem at_tip (s : TriangleLock H p z) (u : Tip i) : p (z i) = 0 :=
+theorem at_tip (s : Watch H p z) (u : Tip i) : p (z i) = 0 :=
   (congrFun s.initial i).trans ((show ∀ j, Tip j → stripe j = 0 by decide +kernel) i u)
 
-theorem at_mid (s : TriangleLock H p z) (u : Mid i) : p (z i) = ink 1 :=
+theorem at_mid (s : Watch H p z) (u : Mid i) : p (z i) = ink 1 :=
   (congrFun s.initial i).trans ((show ∀ j, Mid j → stripe j = ink 1 by decide +kernel) i u)
 
-theorem other_layer (s : TriangleLock H p z) (f : Free a) (u : Tip i) (v : Mid j) :
+theorem other_layer (s : Watch H p z) (f : Free a) (u : Tip i) (v : Mid j) :
     ¬Linked H p z a i j := by
   intro con
   have t := two_colours con
   rw [at_tip s u,at_mid s v,zero_add] at t
   exact t.elim (by decide : ink 1 ≠ 0) f.2.symm
 
-theorem mids_together (s : TriangleLock H p z) (f : Free a) (u : Mid i) (v : Mid j) :
+theorem mids_together (s : Watch H p z) (f : Free a) (u : Mid i) (v : Mid j) :
     Linked H p z a i j := by
   let q := Vertex.flip H p a (z i)
-  have path : Vertex.Route H p q := Relation.ReflTransGen.single ⟨a,f.1,_,rfl⟩
+  have path : Few H p q := Or.inl ⟨a,f.1,_,rfl⟩
   have stay (t) (ht : Tip t) : q (z t) = 0 :=
     (ite_eq_right (fun l => other_layer s f ht u (Reachable.symm l))).trans (at_tip s ht)
-  have h := (s.stays q path).2
-  unfold Pattern at h
-  simp only [Function.comp_apply,stay 0 (by decide),stay 2 (by decide),stay 4 (by decide),
-    and_self,ite_true] at h
+  have nz (t) (ht : Mid t) : q (z t) ≠ 0 := by
+    unfold q Vertex.flip
+    rw [at_mid s ht]
+    split
+    · exact (show ∀ a, Free a → ink 1 + a ≠ 0 by decide +kernel) _ f
+    decide
+  have h : q (z 1) = q (z 3) ∧ q (z 3) = q (z 5) := uniform_mids (s.stays q path)
+    (stay 0 (by decide)) (stay 2 (by decide)) (stay 4 (by decide))
+    (nz 1 (by decide)) (nz 3 (by decide)) (nz 5 (by decide))
   have eq : q (z i) = q (z j) := by
     rcases u with rfl|rfl|rfl <;> rcases v with rfl|rfl|rfl <;> grind
   by_contra miss
@@ -74,7 +87,7 @@ private theorem side : ∀ i j k : Fin 6, Tip i → Tip j → i ≠ j → k ≠ 
     (between i k 1 ↔ between i k 3) → (between i k 3 ↔ between i k 5) →
     ¬ (between i k i ↔ between i k j) := by decide +kernel
 
-theorem tips_apart (s : TriangleLock H p z) (f : Free a) (u : Tip i) (v : Tip j)
+theorem tips_apart (s : Watch H p z) (f : Free a) (u : Tip i) (v : Tip j)
     (ne : i ≠ j) : ¬Linked H p z a i j := by
   have step : Turn (p ∘ z) a i := by
     rw [s.initial]

@@ -91,6 +91,7 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.StraightPoleReturnRemaining
 import MettapediaFourColor.StraightPoleNetworkRemaining
 import MettapediaFourColor.ShortBoundaryLeaf
 import MettapediaFourColor.StraightPoleLeafRemaining
@@ -9984,6 +9985,172 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing joint contacts construction {n}"
   logInfo m!"Straight.Sphere.network_iff verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Short returns at three pentagons"
+    [``Port.Wheel.Parallel.Ternary.ThreeFives.Few.route,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.direct,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.picture_read,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.uniform_mids,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.marked_together,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.return_tip,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Short.route,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.hit_rim,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.hit_tip,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Rigid.live,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Rigid.still,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Rigid.identical,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Rigid.witness,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.undo,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Rigid.middle,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Rigid.root,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.connected_size,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.pay,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Rigid.odd_pair,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Rigid.new_pair,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.corner_tip,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Rigid.label,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Rigid.tag_iff,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Rigid.equal_tag,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Rigid.read,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.score_eq,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.single_row,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.double_row,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.total_vertex,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.total_edge,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Rigid.paid,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.rows_sum,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.arc_sum,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Rigid.price,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.Rigid.dense,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.alternative,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.transpose,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.square_size,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.rectangle_degree,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.triangle_edges,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.rectangle_split,
+     ``Port.Wheel.Parallel.Ternary.ThreeFives.sparse_hole,
+     ``Straight.Surround.triple_hidden,
+     ``Straight.Surround.triple_size,
+     ``Straight.Surround.outside_sparse,
+     ``Straight.Surround.three_steps,
+     ``Straight.Surround.triangle_play,
+     ``Straight.Surround.rich_supply,
+     ``Straight.Surround.two_of_rich,
+     ``Straight.Sphere.dual_size,
+     ``Straight.Sphere.returns_supply,
+     ``Straight.Sphere.return_deficit,
+     ``Straight.Sphere.return_gain,
+     ``Straight.Sphere.few_returns_gain]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied, ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.budget_tait, ``FourColor.ShortBoundary.forest_original,
+     ``Straight.Sphere.narrow_colour, ``FourColor.ShortBoundary.narrow_original,
+     ``Straight.Sphere.six_profiles,  ``FourColor.ShortBoundary.short_original,
+     ``Straight.Sphere.five_apart_gain, ``Straight.Sphere.five_apart_colour,
+     ``FourColor.ShortBoundary.five_apart_original]
+
+run_cmd do
+  checkRepairRoots "Return residual equivalence"
+    [``Straight.Sphere.return_iff, ``Straight.Sphere.onePair_of_return]
+    [``FourColor.Hypermap.MinimalCounterExample.minimal, ``Port.Dual.Moment.Native.impossible,
+     ``Straight.Strip.paint, ``Port.Region.supply, ``single_of_minimal]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Surround.triangle_play]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Surround.three_steps,
+      ``Straight.Surround.triangle_rim,
+      ``Straight.Surround.outside_sparse,
+      ``Port.Wheel.Parallel.Ternary.ThreeFives.direct,
+      ``Port.Wheel.Parallel.Ternary.ThreeFives.alternative,
+      ``Port.Wheel.Parallel.Ternary.ThreeFives.Rigid.dense,
+      ``Port.Wheel.Parallel.Ternary.ThreeFives.Rigid.middle,
+      ``Port.Wheel.Parallel.Ternary.ThreeFives.return_tip,
+      ``Port.Wheel.Parallel.Ternary.ThreeFives.connected_size,
+      ``Port.Wheel.MultiArc.restore] do
+    unless seen.contains n do
+      throwError m!"Missing edge count construction {n}"
+  logInfo m!"Straight.Surround.triangle_play verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.few_returns_gain]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.returns_supply,
+      ``Straight.Sphere.dual_size,
+      ``Straight.Surround.outside_sparse,
+      ``Port.Wheel.Parallel.Ternary.ThreeFives.Rigid.dense,
+      ``Port.Wheel.Parallel.Ternary.ThreeFives.Rigid.middle,
+      ``Port.Wheel.Parallel.Ternary.ThreeFives.return_tip,
+      ``Port.Wheel.Parallel.Ternary.ThreeFives.connected_size,
+      ``Straight.Sphere.erase_single,
+      ``Straight.Surround.rich_supply,
+      ``Straight.Surround.triangle_dart,
+      ``Straight.Surround.triangle_class,
+      ``Straight.Surround.triangle_rim,
+      ``Straight.Surround.triangle_opening,
+      ``Port.Wheel.Parallel.Ternary.ThreeFives.exact_class,
+      ``Port.Wheel.Parallel.Ternary.ThreeFives.classification,
+      ``Port.Wheel.Parallel.Ternary.ThreeFives.any_live,
+      ``Port.Wheel.Parallel.Ternary.ThreeFives.cross_contact,
+      ``Port.Wheel.Parallel.Ternary.ThreeFives.first_contact,
+      ``Port.Wheel.Parallel.Ternary.ThreeFives.mids_together,
+      ``Port.Wheel.Parallel.Ternary.ThreeFives.tips_apart,
+      ``Port.Wheel.Parallel.Ternary.ThreeFives.must_join,
+      ``Port.Wheel.MultiArc.restore] do
+    unless seen.contains n do
+      throwError m!"Missing edge count construction {n}"
+  logInfo m!"Straight.Sphere.few_returns_gain verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.return_iff]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.leaf_iff,
+      ``Straight.Sphere.returns_supply,
+      ``Straight.Sphere.dual_size,
+      ``Straight.Surround.outside_sparse,
+      ``Port.Wheel.Parallel.Ternary.ThreeFives.Rigid.dense,
+      ``Port.Wheel.Parallel.Ternary.ThreeFives.Rigid.middle,
+      ``Port.Wheel.Parallel.Ternary.ThreeFives.return_tip,
+      ``Port.Wheel.Parallel.Ternary.ThreeFives.connected_size,
+      ``Port.Wheel.Parallel.Ternary.ThreeFives.cross_contact,
+      ``Port.Wheel.Parallel.Ternary.ThreeFives.exact_class] do
+    unless seen.contains n do
+      throwError m!"Missing edge count construction {n}"
+  logInfo m!"Straight.Sphere.return_iff verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

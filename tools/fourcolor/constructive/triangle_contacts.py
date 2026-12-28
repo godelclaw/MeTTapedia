@@ -9,14 +9,18 @@ from collections import Counter
 from itertools import combinations, permutations
 
 
-def build():
+FIRST = (("23", "21303"), ("11111", "03212"), ("11110", "3210"),
+         ("1110", "203"), ("110", "13"))
+SECOND = FIRST[:2] + (("11201", "12103"), ("10110", "203"))
+
+
+def build(layers=FIRST, cap="2"):
     # A span h sweeps h edges on the new cycle at one old vertex.
     # The last vertex of a sweep is the first of the next sweep.
     faces = []
     ring = list(range(6))
     colours = "01" * 3
-    for spans, block in (("23", "21303"), ("11111", "03212"),
-                         ("11110", "3210"), ("1110", "203"), ("110", "13")):
+    for spans, block in layers:
         spans = list(map(int, spans)) * 3
         assert len(spans) == len(ring) and sum(spans) == 3 * len(block)
         start = len(colours)
@@ -30,7 +34,7 @@ def build():
                 p += 1
         ring = new
     pole = len(colours)
-    colours += "2"
+    colours += cap
     for i, v in enumerate(ring):
         faces.append((ring[i - 1], v, pole))
     inner = tuple(range(pole + 1, pole + 4))
@@ -52,7 +56,7 @@ def reach(g, start, allowed):
     return seen
 
 
-def check_sphere(faces):
+def check_sphere(faces, degrees):
     # Closed, connected simplicial surface with one circle at each link.
     assert len(set(map(frozenset, faces))) == len(faces)
     edges = Counter()
@@ -64,7 +68,8 @@ def check_sphere(faces):
     for x, y in edges:
         g[x].add(y)
         g[y].add(x)
-    assert set(g) == reach(g, 0, g) == set(range(67))
+    n = sum(degrees.values())
+    assert set(g) == reach(g, 0, g) == set(range(n))
     assert len(g) - len(edges) + len(faces) == 2
     for v in g:
         link = {x: set() for x in g[v]}
@@ -76,8 +81,8 @@ def check_sphere(faces):
         assert all(len(s) == 2 for s in link.values())
         assert reach(link, min(link), link) == set(link)
     assert [len(g[v]) for v in range(6)] == [7] * 6
-    assert [len(g[v]) for v in (64, 65, 66)] == [5] * 3
-    assert Counter(map(len, g.values())) == {5: 24, 6: 31, 7: 12}
+    assert [len(g[v]) for v in range(n-3, n)] == [5] * 3
+    assert Counter(map(len, g.values())) == degrees
     return g
 
 
@@ -144,22 +149,72 @@ def fills(c):
             if all(p[j] != c[(2 * j + k) % 6] for j in range(3) for k in range(3))]
 
 
-def replay():
-    if not __debug__:
-        raise RuntimeError("Enable assertions for the replay")
-    faces, c = build()
-    sphere = check_sphere(faces)
-    check_separators(sphere)
-    g = {v: sphere[v].intersection(range(64)) for v in range(64)}
-    assert proper(g, c) and not fills(c)
-    contacts(g, c)
+def moves(g, c):
     for a, b in combinations(range(4), 2):
         rest = {v for v in g if c[v] in (a, b)}
         while rest:
             v = min(rest)
             d, part = switch(g, c, v, b if c[v] == a else a)
-            assert not fills(d)
             rest -= part
+            yield d
+
+
+def reroute():
+    # Retriangulate four quadrilaterals without changing the boundary.
+    faces, c = build(SECOND, "1")
+    for x, y, v, w in ((23, 38, 39, 22), (28, 45, 44, 29),
+                       (51, 60, 59, 52), (54, 60, 55, 53)):
+        old = [f for f in faces if x in f and y in f]
+        assert {frozenset(f) for f in old} == {frozenset((x, y, u)) for u in (v, w)}
+        assert not any(v in f and w in f for f in faces)
+        for f in old:
+            faces.remove(f)
+        faces.extend(((v, w, x), (v, w, y)))
+    sphere = check_sphere(faces, {5: 23, 6: 30, 7: 11})
+    check_separators(sphere)
+    g = {v: sphere[v].intersection(range(61)) for v in range(61)}
+    assert proper(g, c) and not fills(c)
+    contacts(g, c)
+    renamed = tuple(x ^ 1 if x >= 2 else x for x in c)
+
+    def test(d):
+        assert not fills(d)
+        if d[:6] == c[:6]:
+            assert d in (c, renamed)
+
+    for d in moves(g, c):
+        test(d)
+        for e in moves(g, d):
+            test(e)
+
+    # A new equality pattern with the identical alternating boundary.
+    d, x = switch(g, c, 4, 3)
+    e, y = switch(g, d, 14, 2)
+    f, z = switch(g, e, 4, 0)
+    assert (len(x), len(y), len(z)) == (18, 8, 22)
+    assert d[:6] == e[:6] == (0, 1, 0, 1, 3, 1)
+    assert f[:6] == c[:6] and c[14] == c[0] and f[14] != f[0]
+
+    # A different three-switch route from the same start fills directly.
+    d, _ = switch(g, c, 0, 2)
+    e, _ = switch(g, d, 2, 3)
+    f, _ = switch(g, e, 1, 0)
+    assert f[:6] == (2, 0, 3, 1, 3, 1)
+    assert (1, 2, 0) in fills(f) and proper(sphere, f + (1, 2, 0))
+    print("64 vertices, shortest inequivalent return and shortest fill both use three switches")
+
+
+def replay():
+    if not __debug__:
+        raise RuntimeError("Enable assertions for the replay")
+    faces, c = build()
+    sphere = check_sphere(faces, {5: 24, 6: 31, 7: 12})
+    check_separators(sphere)
+    g = {v: sphere[v].intersection(range(64)) for v in range(64)}
+    assert proper(g, c) and not fills(c)
+    contacts(g, c)
+    for d in moves(g, c):
+        assert not fills(d)
     d, pole = switch(g, c, 63, 0)
     assert pole == {63} and d[:6] == c[:6]
     assert 3 in component(g, c, 1, 2) and 3 not in component(g, d, 1, 2)
@@ -171,3 +226,4 @@ def replay():
 
 if __name__ == "__main__":
     replay()
+    reroute()

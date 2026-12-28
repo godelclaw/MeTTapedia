@@ -61,7 +61,7 @@ theorem first_contact (zero : p r = 0) (start : p x = 0)
     have link : (chains H p b).Adj u v := ⟨step.1,e⟩
     exact ⟨ih.1.trans link.reachable,changed⟩
 
-theorem cross_contact (s : TriangleLock H p z) (f : Free a) (g : Free b) (ab : a ≠ b)
+theorem cross_contact (s : Watch H p z) (f : Free a) (g : Free b) (ab : a ≠ b)
     (u : Tip i) (v : Tip j) (ij : i ≠ j) : Contact H p a b (z i) (z j) := by
   obtain ⟨k,w,jk,ik⟩ :=
     (show ∀ i j, Tip i → Tip j → i ≠ j → ∃ k, Tip k ∧ j ≠ k ∧ i ≠ k

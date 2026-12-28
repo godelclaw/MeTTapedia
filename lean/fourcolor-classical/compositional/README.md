@@ -309,6 +309,8 @@ now supplies the inputs to the matching problem.
   allows unboundedly many touching heptagons when the pentagon test passes.
 * [Six sites around three pentagons](#six-sites-around-three-pentagons)
   forces all 27 normalized words and six actual contacts if repair fails.
+* [A fill or a new stripe in three switches](#a-fill-or-a-new-stripe-in-three-switches)
+  counts twelve connected subgraphs and exhibits a sharp example.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -12682,6 +12684,107 @@ checks the finite support argument. Lean separately proves the
 disk cuts, actual switches, shared paths, reconstruction and native
 gain. The hand proof above addresses the new six-site calculation.
 It does not replace the earlier computer checks in the native application.
+
+### A fill or a new stripe in three switches
+
+Take the six-site hole left by a triangle of degree-five vertices.
+Start with **any** proper exterior colouring with rim 010101.
+The [three-switch theorem](../MettapediaFourColor/StraightPoleTriangleReturn.lean)
+gives one of two outcomes in at most three whole Kempe switches.
+
+* The three deleted vertices can be filled. Every live site keeps
+  its colour from the end of the sequence.
+* The rim reads 010101 again. Some two live sites have changed
+  whether they agree. No permutation of colour names explains this.
+
+The [disk argument](../MettapediaFourColor/LocalPortThreeFivesDensity.lean)
+uses the six ordered sites, noncrossing cuts, proper colouring and
+fewer than $3n-6$ exterior edges on $n$ live vertices. The
+[embedded application](../MettapediaFourColor/StraightPoleTriangleExterior.lean)
+reads the sites in the rotation. Euler gives $3(n+3)-6$ edges
+before deletion. Removing three vertices of degree five removes
+twelve edges because the three internal edges were counted twice.
+The remaining $3n-9$ suffice. No assumption of permanent failure
+or of a minimal counterexample enters this alternative.
+
+#### Hand proof
+
+Assume neither outcome occurs. Write $a,b$ for 2,3 in either order.
+
+1. The three midpoints of colour 1 are connected in each of 12
+   and 13. Otherwise a single switch leaves equal corners and
+   unequal midpoints, which fills. By planarity the three corners
+   are in different $0a$ components. Every other $0a$ component
+   could be switched without touching the rim, changing agreement
+   with a corner. So there are exactly three. For the same reason
+   the complete 01, 12 and 13 graphs are each connected. In 01
+   the rim itself connects the terminals.
+2. Switch the $0a$ component at corner $i$. The remaining two
+   corners must be connected in $0b$. Otherwise a second switch
+   at one of them gives three different corners and identical
+   midpoints, which fills. As in the six-contact argument, each
+   original $0a$ component has a vertex of colour $a$.
+3. Suppose another $0b$ component remains in this new field.
+   Switch it. The rim still has corner $i$ coloured $a$, two
+   corners coloured 0, and all midpoints coloured 1. The midpoints
+   immediately beside $i$ must now be connected in $1b$. If they
+   were separate, switching one of them would give different
+   missing colours on the two mixed triples. The third triple
+   can use $a$, so this would fill. The $1b$ path separates $i$
+   from both other corners for $0a$. Switch $0a$ at $i$ again.
+   This [restores the stripe](../MettapediaFourColor/LocalPortThreeFivesReturn.lean).
+4. The resulting field differs from the original because undoing
+   the third switch recovers the field after the second. Undoing
+   it on the original would give the field after the first.
+   The two intermediate fields differ at a live vertex. To see
+   why the change survives renaming, take a vertex originally
+   coloured $a$ on another corner's $0a$ component. It keeps $a$
+   for the first two switches. It ends in $a$ or 0, never $b$.
+   The stripe fixes 0 and 1, so a renaming must fix $a$ and hence
+   all four colours. This proves that the supposed extra
+   [component](../MettapediaFourColor/LocalPortThreeFivesSpare.lean)
+   would have given the second outcome.
+
+Now count twelve connected subgraphs with repetitions. Use 01,
+12 and 13 twice each. Add the $0b$ graph after each of the six
+possible first corner switches. They are all graphs on subsets of
+the **same exterior**, though their colours can differ.
+
+    Original vertex          0    1    a    b
+    Three new graphs         2    0    1    3
+    Reverse a,b              2    0    3    1
+    Six old graphs           2    6    2    2
+    Total                    6    6    6    6
+
+Each edge appears twice. An edge meeting 1 occurs only in the two
+old copies of its pair. An $ab$ edge occurs once in each order.
+A $0a$ edge never occurs when $a$ is switched with 0 because the
+two ends switch together. In the reverse order it occurs twice.
+This also accounts for $0b$.
+
+Adding the elementary bound $e ≥ v-1$ over the twelve graphs now
+gives $2e ≥ 6n-12$, a contradiction. This count works without
+a bound on the length or overlap of the switched components.
+
+#### Replays and scope
+
+The [64-vertex replay](../../../tools/fourcolor/constructive/triangle_contacts.py)
+checks all sequences of length at most two and finds neither outcome.
+One three-switch path fills via 210101, 213131, 203131. Another
+changes 18, 8 and 22 vertices successively, returns to 010101 and
+separates the previously equal sites 0 and 14. This is a computer
+check of sharpness for the local disk alternative. It makes no
+claim about distance from other starts.
+
+Lean checks the small [word tests](../MettapediaFourColor/LocalPortThreeFivesWindow.lean)
+and the [incidence counts](../MettapediaFourColor/LocalPortThreeFivesWeights.lean)
+in the kernel. [Micromath](../../../tools/fourcolor/micromath/embedded/README.md#stripe-returns)
+checks the two finite counts. In the [native residual](../MettapediaFourColor/StraightPoleReturnGain.lean)
+failure forces two inequivalent striped fields with all six contacts
+at every such triangle. The same 33-pentagon threshold applies when
+pentagons touch only fives and sevens. [Universal gain](../MettapediaFourColor/StraightPoleReturnRemaining.lean)
+still requires an escape from possible cycles of distinct stripes,
+or progress elsewhere. A change of stripe alone gives no descent.
 
 ### When can all the useful choices coexist?
 

@@ -302,6 +302,9 @@ pentagons in pentagon triangles when every pentagon touches only fives and seven
 [Three pentagons](compositional/README.md#six-sites-around-three-pentagons)
 give a six-site language for every nonfinishing exterior class and
 a proof of the contact edges forced by changing a single component.
+[Three switches](compositional/README.md#a-fill-or-a-new-stripe-in-three-switches)
+suffice to fill a triangle of pentagons from an alternating exterior
+or to return to the identical rim with a new equality pattern.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared

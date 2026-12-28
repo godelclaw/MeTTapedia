@@ -5380,3 +5380,24 @@ are measurements of the two finite implications. The [geometric
 application and hand proof](../../../../lean/fourcolor-classical/compositional/README.md#six-sites-around-three-pentagons)
 explain the role of actual components and why six distinct contact
 edges become necessary.
+
+### Stripe returns
+
+Run `python3 -B stripe_returns.py MICROMATH CURRICULUM DK OUTPUT`.
+The [incidence proof](stripe_returns.py) checks six appearances
+per vertex and two per edge in the twelve graphs of the
+[three-switch argument](../../../../lean/fourcolor-classical/compositional/README.md#a-fill-or-a-new-stripe-in-three-switches).
+Orient a proper edge so its second colour is nonzero. Its first
+endpoint has one two-bit component label per switch order. Its
+second needs at most one label. If the ends are 0 and the switched
+colour they must use the same label for that order.
+
+The readback changes the endpoint colours directly on all 1,024
+inputs and compares each hypothesis and failure condition.
+Omitting the label range or the agreement constraint breaks
+the respective count. Dedukti checked the join. Both checkers
+accepted the joined proof and rejected the altered goal. Both
+lowerings emitted the same 108,566 instructions, 1,031,008 bytes
+raw or 797,374 bytes with zstd level 3. Five stock replays gave
+median times of 6.22 and 6.03 ms. Lean proves the connectivity,
+size inequality, whole-component moves and restoration.

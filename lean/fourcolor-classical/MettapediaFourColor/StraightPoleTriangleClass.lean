@@ -44,8 +44,11 @@ theorem triangle_class (disk : MultiDisks geo) {f : W → Ink} (ok : Vertex.Prop
   exact miss ⟨t,path.trans last,fun _ _ e eq =>
     field.valid e (PhysicalKempeBoundary.palette.injective eq)⟩
 
-theorem triangle_alternative (disk : MultiDisks geo) (h : TriangleAt R d) :
-    ∃ b, TriangleRim R d b ∧ ∀ f, Vertex.Proper H f →
+theorem triangle_disk_alternative (disk : MultiDisks geo) (h : TriangleAt R d) :
+    ∃ b, TriangleRim R d b ∧ Divides H b ∧
+      (∀ q, Vertex.Proper H q → Fills (q ∘ b) → ∃ t, Vertex.Proper G t ∧
+        ∀ x, ¬MultiArc.hidden keep R d x → t x = q x) ∧
+      ∀ f, Vertex.Proper H f →
       (∃ g, Vertex.Route H f g ∧ Vertex.Proper G g) ∨ FullClass H b f := by
   let u := fun j : Index 0 => G.degree (petal R d (-j)) - 4
   have low (j : Index 0) : 5 ≤ G.degree (petal R d (-j)) := geo.minimum_degree _
@@ -57,9 +60,19 @@ theorem triangle_alternative (disk : MultiDisks geo) (h : TriangleAt R d) :
   have full (j) : G.degree (petal R d (-j)) = T.width j + 4 := by
     rw [eq]
     exact (Nat.sub_add_cancel (le_trans (by decide : 4 ≤ 5) (low j))).symm
-  refine ⟨_,triangle_rim geo align d h.1 full,?_⟩
+  refine ⟨_,triangle_rim geo align d h.1 full,disk align d h.1 full,?_,?_⟩
+  · intro q good win
+    obtain ⟨field,agree⟩ := MultiArc.restore align geo d h.1 full good win
+    exact ⟨fun x => PhysicalKempeBoundary.palette (field x),
+      fun _ _ adj bad => field.valid adj (PhysicalKempeBoundary.palette.injective bad),agree⟩
   intro f ok
   exact or_iff_not_imp_left.mpr (triangle_class geo align d h.1 full disk ok)
+
+theorem triangle_alternative (disk : MultiDisks geo) (h : TriangleAt R d) :
+    ∃ b, TriangleRim R d b ∧ ∀ f, Vertex.Proper H f →
+      (∃ g, Vertex.Route H f g ∧ Vertex.Proper G g) ∨ FullClass H b f := by
+  obtain ⟨b,t,_,_,f⟩ := triangle_disk_alternative geo d disk h
+  exact ⟨b,t,f⟩
 
 omit [Finite W] in
 theorem triangle_opening (start : LowOpen G) (h : TriangleAt R d) :

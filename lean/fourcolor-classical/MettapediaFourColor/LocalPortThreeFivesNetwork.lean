@@ -29,7 +29,7 @@ structure Network (H : SimpleGraph W) (p : W → Ink) (z : Fin 6 → W) : Prop w
   touch : ∀ a b, Free a → Free b → a ≠ b → ∀ i j, Tip i → Tip j → i ≠ j →
     Contact H p a b (z i) (z j)
 
-theorem network (s : TriangleLock H p z) : Network H p z :=
+theorem network (s : Watch H p z) : Network H p z :=
   ⟨s.initial,fun _ f _ _ u v => mids_together s f u v,
     fun _ f _ _ u v => tips_apart s f u v,
     fun _ _ f g ne _ _ _ u v w => must_join s f g ne u v w,
@@ -57,7 +57,7 @@ theorem complete_class [Finite W] (disk : Divides H z) (hp : Vertex.Proper H p)
   have E := exact_class disk hp rim shut
   refine ⟨E, fun t r eq => network ⟨disk,eq,?_⟩⟩
   intro u path
-  exact (E _).mp ⟨u,r.trans path,rfl⟩
+  exact Or.inl ((E _).mp ⟨u,r.trans path.route,rfl⟩)
 
 end ThreeFives
 end Ternary

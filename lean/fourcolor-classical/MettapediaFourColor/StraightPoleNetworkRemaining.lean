@@ -33,7 +33,11 @@ local notation "R" => (Port.Height.Flood.turn D sph uniq)
 
 open Surround Port.Wheel
 
-def NetworkRemaining : Prop :=
+abbrev SiteClaim :=
+  ∀ {U : Type} [Fintype U] [DecidableEq U] {J : SimpleGraph U} [J.LocallyFinite],
+    Data J → Prop
+
+def SiteRemaining (claim : SiteClaim) : Prop :=
   ∀ {W : Type} [Fintype W] [DecidableEq W] (K : SimpleGraph W) [DecidableRel K.Adj]
     (data : Data K) (sphere : BridgelessSphericalCubicMapData data.toRotationSystem),
     ∀ (conn : CubicDualInternallySixConnected K), 20 ≤ Fintype.card W → ∀ (geom : Geometry K),
@@ -81,10 +85,16 @@ def NetworkRemaining : Prop :=
     ¬ Incidence.pairBudget (dual data sphere) →
     4 ≤ (Incidence.exposedRims (dual data sphere)).card →
     ¬ LeafPay.shortage (dual data sphere) →
-    TriangleSupply (Port.Height.Flood.turn data sphere (unique_edges data sphere geom conn.1)) →
+    claim (Port.Height.Flood.turn data sphere (unique_edges data sphere geom conn.1)) →
     ∀ r U, Residual K (FourColor.Augment.Local.around data) r U → ∃ q, Better K r q
 
-theorem network_iff : ResidualGain ↔ NetworkRemaining := by
+theorem site_iff (claim : SiteClaim)
+    (supply : ∀ {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
+      [DecidableRel G.Adj] (D : Data G) (sph : BridgelessSphericalCubicMapData D.toRotationSystem)
+      (g : Geometry G) (six : CubicDualInternallySixConnected G),
+      EraseLow (dual D sph) → ¬TaitColorable G →
+      claim (Port.Height.Flood.turn D sph (unique_edges D sph g six.1))) :
+    ResidualGain ↔ SiteRemaining claim := by
   rw [leaf_iff]
   constructor
   · intro solve W _ _ K _ data sphere internal count geom all cover meet
@@ -105,7 +115,12 @@ theorem network_iff : ResidualGain ↔ NetworkRemaining := by
     a b c d e f n bill shut spare need apart cost step fee cap excluded tip turn
       keep few fees frac wings independent inj quiet budget hit ten joint excess total toll short
       edges paid sites ends test pair fewRims loss
-      (triangle_supply data sphere geom internal (erase_single data sphere geom all) good) r U q
+      (supply data sphere geom internal (erase_single data sphere geom all) good) r U q
+
+def NetworkRemaining : Prop := SiteRemaining (fun r => TriangleSupply r)
+
+theorem network_iff : ResidualGain ↔ NetworkRemaining :=
+  site_iff _ (fun d s g six => triangle_supply d s g six)
 
 theorem onePair_of_network (h : NetworkRemaining) : OnePair :=
   onePair_of_residual (network_iff.mpr h)
