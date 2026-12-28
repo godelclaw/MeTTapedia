@@ -4857,3 +4857,28 @@ time was 21.83 ms over five checks with the newer environment.
 [Lean](../../../../lean/fourcolor-classical/compositional/README.md#how-to-pay-for-a-bare-pentagon)
 supplies the geometry and verifies the exchanges, the refund at
 hexagons and the global inequality.
+
+### Two moving positions
+
+Run `python3 -B moving_slot.py MICROMATH CURRICULUM DK OUTPUT`.
+The [generator](moving_slot.py) takes an arbitrary sixteen-bit
+relation S on two four-colour choices and two exterior colours t,s.
+A joint restoration needs S(i,j), i different from j, i different
+from t and j different from s. Eliminate j and then i by trying
+the three nonzero palette differences at each step. The two
+implications prove this gives exactly the joint test.
+
+Readback checks both operands on all 1,048,576 assignments.
+For example, with exterior (0,1) and S containing just (0,2)
+and (2,1), the left side alone accepts 2 and the right side alone
+accepts 2. Neither pair is usable. This also supplies a failing
+control for the projected test.
+
+The two modules cost 45,766 and 39,627 instructions before export.
+The linked proof has 85,404 instructions, 808,875 raw bytes and
+595,211 bytes with Zstandard. Two generations gave identical proof
+bytes, accepted by both checkers. Five checks gave a median 5.01 ms
+in the newer environment. This is a finite identity for an arbitrary
+relation. [Lean](../../../../lean/fourcolor-classical/compositional/README.md#how-to-move-a-boundary-before-repairing-it)
+supplies an actual single moving position and proves the full
+exterior reconstruction and pair application.

@@ -220,6 +220,11 @@ coverage when a piece contains seven or more.
 now covers seven such vertices per piece. It charges the cost of a
 bare pentagon on specific incident edges. The remaining case requires
 at least eight large vertices in a single piece.
+[A movable boundary](compositional/README.md#how-to-move-a-boundary-before-repairing-it)
+also handles adjacent sevens with two shared hexagons and enough
+private pentagons. This is a local reduction in the remaining
+internally six-connected case, with no bound on the number of large
+vertices.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared

@@ -91,6 +91,7 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.StraightPoleWithoutRich
 import MettapediaFourColor.ShortBoundarySevenLargePieces
 import MettapediaFourColor.StraightPoleEightLargeRemaining
 import MettapediaFourColor.ShortBoundarySixLargePieces
@@ -6833,6 +6834,115 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing weighted transfer construction {n}"
   logInfo m!"Straight.Sphere.eight_large_iff verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Moving rim and rich pair"
+    [``Port.Dual.RimStep.Site.move,
+     ``Port.Dual.RimStep.restrict,
+     ``Port.Dual.RimStep.Site.read,
+     ``Port.Dual.RimStep.Pocket.proper,
+     ``Port.Dual.RimStep.Pocket.fill,
+     ``Port.Dual.RimStep.Pocket.exact,
+     ``Port.Dual.RimStep.Pocket.can,
+     ``Port.Dual.RimStep.can_reach,
+     ``Port.Dual.RimStep.Pocket.outside,
+     ``Port.Dual.RimStep.Pocket.transport,
+     ``Port.Dual.RimStep.Pocket.apply,
+     ``Port.Wheel.Parallel.Ternary.one_position,
+     ``Port.Wheel.Parallel.Ternary.changed_ink,
+     ``Port.Wheel.Parallel.Ternary.single_swap,
+     ``Port.Wheel.Parallel.Ternary.moved_sound,
+     ``Port.Wheel.Layout.span_step,
+     ``Port.Wheel.Layout.seam_path,
+     ``Port.Wheel.Layout.seam_in,
+     ``Port.Wheel.Layout.tracks,
+     ``Port.Wheel.Layout.pocket,
+     ``Port.Wheel.Layout.via_fit,
+     ``Port.Wheel.Layout.via_colour,
+     ``Port.Wheel.Parallel.Ternary.via,
+     ``Port.Wheel.Parallel.Ternary.pairedBend_order,
+     ``Port.Wheel.Parallel.Ternary.pairedBend_left,
+     ``Port.Wheel.Parallel.Ternary.pairedBend_right,
+     ``Port.Wheel.Parallel.Ternary.mirrorBend_order,
+     ``Port.Wheel.Parallel.Ternary.mirrorBend_left,
+     ``Port.Wheel.Parallel.Ternary.mirrorBend_right,
+     ``Port.Wheel.Parallel.Ternary.tripleBend_order,
+     ``Port.Wheel.Parallel.Ternary.tripleBend_left,
+     ``Port.Wheel.Parallel.Ternary.tripleBend_right,
+     ``Port.Wheel.Parallel.Ternary.farBend_order,
+     ``Port.Wheel.Parallel.Ternary.farBend_left,
+     ``Port.Wheel.Parallel.Ternary.farBend_right,
+     ``Straight.Surround.present_end,
+     ``Straight.Surround.rich_seam,
+     ``Straight.Surround.private_index,
+     ``Straight.Surround.choose_bend,
+     ``Straight.Surround.rich_supplies,
+     ``Straight.Sphere.movable_tait,
+     ``Straight.Sphere.rich_tait,
+     ``Straight.Sphere.rich_gain]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied, ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.budget_tait, ``FourColor.ShortBoundary.forest_original,
+     ``Straight.Sphere.narrow_colour, ``FourColor.ShortBoundary.narrow_original,
+     ``Straight.Sphere.six_profiles,  ``FourColor.ShortBoundary.short_original,
+     ``Straight.Sphere.five_apart_gain, ``Straight.Sphere.five_apart_colour,
+     ``FourColor.ShortBoundary.five_apart_original,
+     ``Straight.Sphere.seven_large_gain, ``FourColor.ShortBoundary.seven_large_colourable]
+
+run_cmd do
+  checkRepairRoots "Rich-pair residual equivalence"
+    [``Straight.Sphere.without_rich_iff, ``Straight.Sphere.onePair_of_without_rich]
+    [``FourColor.Hypermap.MinimalCounterExample.minimal, ``Port.Dual.Moment.Native.impossible,
+     ``Straight.Strip.paint, ``Port.Region.supply, ``single_of_minimal]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.rich_gain]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.movable_tait,
+      ``Straight.Sphere.erase_single,
+      ``Straight.Surround.rich_supplies,
+      ``Straight.Surround.rich_seam,
+      ``Port.Wheel.Layout.via_colour,
+      ``Port.Wheel.Parallel.Ternary.pairedBend_left,
+      ``Port.Wheel.Parallel.Ternary.tripleBend_right,
+      ``Port.Wheel.Parallel.Ternary.mirrorBend_left,
+      ``Port.Wheel.Parallel.Ternary.farBend_right] do
+    unless seen.contains n do
+      throwError m!"Missing seam construction {n}"
+  logInfo m!"Straight.Sphere.rich_gain verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.without_rich_iff]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.eight_large_iff,
+      ``Straight.Sphere.rich_gain] do
+    unless seen.contains n do
+      throwError m!"Missing seam construction {n}"
+  logInfo m!"Straight.Sphere.without_rich_iff verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

@@ -256,6 +256,8 @@ now supplies the inputs to the matching problem.
   per maximal piece.
 * [How to pay for a bare pentagon](#how-to-pay-for-a-bare-pentagon)
   combines the two balances and reaches seven large vertices per piece.
+* [How to move a boundary before repairing it](#how-to-move-a-boundary-before-repairing-it)
+  uses a degree test at adjacent sevens and one shared restoration colour.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -10548,6 +10550,84 @@ works in the four-port setting. The
 [remaining implication](../MettapediaFourColor/StraightPoleEightLargeRemaining.lean)
 concerns eight or more large vertices. No new classical certificate
 removal is claimed.
+
+### How to move a boundary before repairing it
+
+**Local theorem.** Consider two adjacent degree-seven vertices A and B
+in the spherical dual of the remaining internally six-connected cubic
+case. Call a neighbour private if it is neither the other centre nor
+a neighbour of that centre. Suppose
+
+* the two common neighbours have degree six,
+* each centre has at least three private neighbours of degree five,
+* the fourth private neighbour of A has degree at most six.
+
+There is no bound on the fourth private degree at B. Given the
+existing smaller-map colourings in the form of `EraseLow`, these
+conditions suffice for a [Tait colouring](../MettapediaFourColor/StraightPoleRichGain.lean).
+In the residual problem the single-edge witnesses already supply
+this input. There is no assumption about which colours they use.
+
+#### The move
+
+Remove the centre A and its neighbours. Look at a vertex x of degree
+five just outside the resulting rim, shared by two consecutive petals.
+Two of its neighbours are the removed petals. Three remain. In the
+order along the rim write its neighbours as l and r, with the third
+one t outside. The [rotation proof](../MettapediaFourColor/LocalPortSeamPocket.lean)
+also gives the edges lt and tr. Move the rim from l,x,r to l,t,r
+and erase the edges at x. Vertex t may already occur elsewhere on
+the rim.
+
+To see why separation survives, take any test labelling of the new
+exterior and give x the label of t. Every separating bit for the old
+exterior must agree across xt. Its restriction therefore reads the
+same cut on the [new rim](../MettapediaFourColor/LocalPortRimStep.lean).
+
+To return, choose **one** colour c different from the three colours
+at l, t and r. Substitute c at x in the entire word and test that
+word against the old continuation. This is
+[necessary and sufficient](../MettapediaFourColor/LocalPortRimPocket.lean)
+for a colouring agreeing everywhere else. A colour available at x
+alone may fail the continuation. Conversely, when the test succeeds
+there are no further edges at x to check.
+
+[Whole-component exchanges](../MettapediaFourColor/LocalPortRimTransport.lean)
+can be used before restoration in the new exterior and afterwards in
+the old one. This transports the existence of a successful colouring.
+A trajectory in the new graph need not lift step by step to the old
+graph.
+
+#### Why the pair supplies the move
+
+If all four private neighbours of A are pentagons, the earlier
+four-consecutive opening suffices. Otherwise there are
+[four possible positions](../MettapediaFourColor/StraightPoleRichSupply.lean)
+for the private hexagon. Beginning just before B the link reads
+
+    6 7 6 | 6 5 5 5
+    6 7 6 | 5 6 5 5
+    6 7 6 | 5 5 6 5
+    6 7 6 | 5 5 5 6
+
+The two outside vertices across the edges from B to the shared
+hexagons are [distinct private neighbours of B](../MettapediaFourColor/StraightPoleRichEnd.lean).
+At most one of them can fail to be a pentagon. Use the other as x.
+
+**Computer-only step.** For each of these four rows, Lean checks both
+seam choices on a twelve-position rim. The
+[transfer](../MettapediaFourColor/LocalPortTernaryTransfer.lean) starts
+from words that fill the original wheel, pulls the test back across
+the substitution, and checks four sweeps of exchanges. The sweeps
+are proof computations, with no claim of a four-switch bound.
+[Micromath](../../../tools/fourcolor/micromath/embedded/README.md#two-moving-positions)
+checks a separate two-position version of the colour algebra.
+Geometry and the wheel sweeps remain in Lean.
+
+The [residual equivalence](../MettapediaFourColor/StraightPoleWithoutRich.lean)
+now allows this pair to be excluded from a remaining obstruction.
+It does not assert that every obstruction has such a pair. The
+classical coverage and repair counts are unchanged.
 
 ### When can all the useful choices coexist?
 
