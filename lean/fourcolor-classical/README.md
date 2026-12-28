@@ -271,6 +271,9 @@ in a failed instance.
 [Directed requests](compositional/README.md#directed-requests)
 improve the reduced bounds to 26 large faces and ten active
 pentagon clusters when pentagons meet only pentagons and heptagons.
+[Nine large vertices](compositional/README.md#nine-large-vertices)
+gives four colours on any connected simple spherical triangulation
+with at most nine vertices above degree six, also piece by piece.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared

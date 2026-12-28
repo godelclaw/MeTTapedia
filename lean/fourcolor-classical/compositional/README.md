@@ -285,6 +285,8 @@ now supplies the inputs to the matching problem.
   limit how many crowded heptagons can use the same neighbour.
 * [Directed requests](#directed-requests) use an actual conflict
   and three compatible colours to lower the average capacity.
+* [Nine large vertices](#nine-large-vertices) combines ordinary
+  erasure, directed requests and a local balance on edges.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -11659,6 +11661,90 @@ the stated contact condition X is zero, so L ≥ 26 and
 at least ten. [Strict gain](../MettapediaFourColor/StraightPoleWingGain.lean)
 follows if either bound fails. [Universal gain](../MettapediaFourColor/StraightPoleWingRemaining.lean)
 remains open when the bounds are met.
+
+### Nine large vertices
+
+Every finite connected simple spherical triangulation with **at most
+nine vertices of degree at least seven** is four-colourable. There
+is no size bound, degree ceiling or separation requirement.
+[The induction](../MettapediaFourColor/ShortBoundaryNineLarge.lean)
+also works [piece by piece](../MettapediaFourColor/ShortBoundaryNineLargePieces.lean).
+After cutting at separating triangles one can use this test,
+even degrees or a capped antiprism independently in each large
+piece. Degrees for these tests are measured inside the piece.
+
+#### Why ordinary erasure suffices
+
+The [directed requests](#directed-requests) argument used three
+colours on a triangle in the presence of a specified edge conflict.
+An inductive colouring after erasing x leaves z free of the
+requirement that x and z match. The [outer list test](../MettapediaFourColor/LocalPortTernaryMiddle.lean)
+can forget z on **both** lists at once. For example, on a ten-site
+boundary the forbidden slots for the three triangle colours become
+234, 678 and 456. The two shorter [reflected tests](../MettapediaFourColor/LocalPortTernaryTwoHeld.lean)
+likewise drop the common slot. The actual three colours are still
+tested together. These enlarged tests pass, so the [repairs](../MettapediaFourColor/StraightPoleErasedTip.lean)
+work with a complete proper colouring off x. The existing smaller
+spherical maps give that colouring and strictly decrease the dart
+count without increasing the number of large vertices.
+
+#### A local account
+
+Give a vertex of degree d an initial balance of 88(6−d). By Euler
+the sum is 1,056. If no repair applies, every low vertex finishes
+at or below zero and each large vertex at or below 116. Nine
+large vertices can account for only 1,044.
+
+Write A for a large vertex and X for a hexagon. S is a pentagon
+with exactly one large neighbour, J any other pentagon. For
+each edge let m and x count large vertices and hexagons among
+its two flanking vertices. The [fees](../MettapediaFourColor/StraightPoleLocalFee.lean)
+below are paid from the second vertex to the first. Use the first
+applicable column in each row. All other transfers here are zero.
+
+| Receives from | First case | Next | Next | Otherwise |
+|---|---|---|---|---|
+| A from J | m=2 gives 18 | m+x=2 gives 35 | m=1 gives 43 | 44 |
+| A from S | | | | 44+12x |
+| A from X | m=0 gives 20+2x | m+x=2 gives 16 | | 12 |
+| X from J | m=1 gives 10 | | | 0 |
+| X from S | m=1 gives 10+10x | x=1 gives 12 | | 0 |
+
+A pentagon without a large neighbour also pays 18 to each
+neighbour. Finally a requesting heptagon pays six along each
+directed request. Every payment has exactly one recipient.
+
+* **At five and six**, treating a neighbouring pentagon as S
+  gives an upper bound on the ordinary fee received. A possible
+  extra 18 at a hexagon needs hexagon flanks and no pentagon
+  two steps to either side. Two [short repairs](../MettapediaFourColor/LocalPortTernaryAcross.lean)
+  also exclude 565 around five and 5665 around six. Together
+  with the earlier exclusions these give the [low inequalities](../MettapediaFourColor/StraightPoleLowFee.lean)
+  on words over three letters.
+* **At a large vertex**, put 44 units on each nonlarge rim site.
+  Let each X on the rim give 12 to each of its rim neighbours.
+  This [bounds every fee](../MettapediaFourColor/StraightPoleCyclicFee.lean)
+  from above. With h large neighbours, even allowing six extra
+  per such neighbour for requests gives 44d−38h. The target
+  is 88d−412. This settles d ≥ 10, d = 9 with h ≥ 1, d = 8 with
+  h ≥ 2 and d = 7 with h ≥ 3.
+* **Short rims** use exact flanks. A pentagon next to a large
+  rim site or without a hexagon flank must be J. At seven the
+  same holds if a pentagon lies two steps away. For requests at
+  seven count every 01010 as a possible arrival and every other
+  101 as a departure, with 1 marking pentagons. At eight or
+  nine allow six per 5A5. The [short tests](../MettapediaFourColor/StraightPoleShortFees.lean)
+  and the earlier tight-rim repairs finish the bound.
+
+The [sum](../MettapediaFourColor/StraightPoleTenLarge.lean) gives
+a native [gain](../MettapediaFourColor/StraightPoleNineLargeGain.lean)
+and adds a ten-large-vertex floor to the [remaining problem](../MettapediaFourColor/StraightPoleTenLargeRemaining.lean).
+The sum and the 44-unit estimate can be checked by hand. The small
+cyclic tests and ternary boundary closures use kernel computation.
+[Micromath](../../../tools/fourcolor/micromath/embedded/README.md#cyclic-fees)
+checks the six finite fee comparisons through their repair
+alternatives. The spherical induction and the validity of the
+repairs remain Lean results.
 
 ### When can all the useful choices coexist?
 

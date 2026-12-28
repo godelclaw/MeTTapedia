@@ -1,0 +1,74 @@
+import MettapediaFourColor.LocalPortMultiArcAway
+
+/-!
+# Restoring the left orientation after ordinary erasure
+-/
+namespace FourColor.Augment.Local.Port.Wheel.MultiArc
+open SimpleGraph Mettapedia.GraphTheory.FourColor SimpleGraphDartRotation
+open ExceptionalCoreOrientation ExceptionalOverlap EvenWheelBoundaryReading
+open FourColor.Augment.Local.Port.Dual RimWord
+open Fin.NatCast RimStep PhysicalKempeBoundary
+noncomputable section
+set_option backward.isDefEq.respectTransparency false
+set_option synthInstance.maxSize 4096
+attribute [local instance] Classical.propDecidable
+variable {k : ℕ} [NeZero k]
+open Parallel.Ternary
+variable {L : Layout 0 k}
+  (a : Align held leftHand L)
+  {V : Type} [Finite V] {G : SimpleGraph V} [G.LocallyFinite] {R : Data G}
+  (geo : WheelGeometricDomain.Data R) (d : G.Dart) (degree : G.degree d.fst = 0 + 5)
+  (profile : ∀ i : Index 0, G.degree (petal R d (-i)) = L.width i + 4)
+
+local notation "z" => L.z geo d degree profile a.full
+local notation "b" => boundary a geo d degree profile
+local notation "E" => graph held R d
+
+local notation "P" => (fun i : Index 0 => petal R d (-i))
+variable {p : V → Ink}
+
+theorem left_off_word (h : Vertex.Proper (Moment.erase G (· = d.fst)) p) (ok : Vertex.Proper E p)
+    {t : V} (Q : Pocket E b 4 t) : leftOuter (p ∘ put 4 t b) := by
+  have left := off_slot a geo d degree profile h 1 rfl
+  have right := off_slot a geo d degree profile h 2 rfl
+  have end2 : b 7 = P 3 := at_pin a geo d degree profile (i := 3) rfl
+  refine ⟨p (P 1),p (P 2),p (b 4),off_next geo d degree h 1,?_,?_,?_,?_,?_⟩
+  · exact left 3 (by decide)
+  · exact right 0 (by decide)
+  · intro j hj
+    simp only [List.mem_cons,List.mem_nil_iff,or_false] at hj
+    rcases hj with rfl|rfl|rfl
+    · exact left 0 (by decide)
+    · exact left 1 (by decide)
+    · exact left 2 (by decide)
+  · intro j hj
+    simp only [List.mem_cons,List.mem_nil_iff,or_false] at hj
+    rcases hj with rfl|rfl|rfl
+    · exact right 1 (by decide)
+    · exact right 2 (by decide)
+    · exact fun eq => (off_next geo d degree h 2).symm ((congrArg p end2).symm.trans eq)
+  intro j hj
+  simp only [List.mem_cons,List.mem_nil_iff,or_false] at hj
+  rcases hj with rfl|rfl|rfl
+  · exact ok (Q.ring 3)
+  · exact (ok Q.edge).symm
+  exact (ok (Q.ring 4)).symm
+
+theorem left_off_colour (five : G.degree (z (L.start 2)) = 5)
+    (cut : Divides E b) (h : Vertex.Proper (Moment.erase G (· = d.fst)) p) :
+    ∃ full : G.Coloring Color, ∃ q, Vertex.Proper E q ∧
+      ∀ v, ¬ hidden held R d v → palette (full v) = q v := by
+  have hide : hidden held R d d.fst := .inl rfl
+  have hp : Vertex.Proper E p := fun i j e =>
+    h ⟨fun eq => e.1 (eq.symm ▸ hide),fun eq => e.2.1 (eq.symm ▸ hide),e.2.2⟩
+  obtain ⟨t,Q,left,right⟩ := pocket a geo d degree profile 2 rfl rfl five
+  have outside := restrict hp (b 4)
+  have legal : Proper (p ∘ put 4 t b) := fun j => outside (Q.outside left right j)
+  obtain ⟨q,hq,fit⟩ := (can_reach cut).mp
+    (Q.can.mp ((can_reach (Q.move cut)).mp ⟨p,outside,
+      left_outer_via _ legal (left_off_word a geo d degree profile h hp Q)⟩))
+  obtain ⟨field,agree⟩ := restore a geo d degree profile hq fit
+  exact ⟨field,q,hq,agree⟩
+
+end
+end FourColor.Augment.Local.Port.Wheel.MultiArc
