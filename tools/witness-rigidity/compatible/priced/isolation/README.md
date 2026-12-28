@@ -83,6 +83,28 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/formulas.py
 
 The independent control uses two disjoint edges, one label bit and three assignment bits. For each of 16 affine maps, eight common witnesses and 16 source inputs it serializes and parses the formula and checks the truth table by a direct edge test. It checks all four physical address changes, then all 256 individual filters. Of 32,768 columns across maps and common witnesses, 28,144 meet the coverage condition and 4,624 yield a collision between opposite decisions. There are 189,952 successful outputs. This small control tests the reduction and its failure mode. Its graph is not used for an asymptotic lower bound.
 
+## Existence of short valid lists
+
+For any family of at most $2^B$ subsets of the $N$-bit cube, a single list of $8(N+2)(B+1)$ affine filters has a successful index for every nonempty member. Empty affine fibers are allowed. For the square-logarithmic dimension above, the list fits within $B^2$ for all sufficiently large $v$. Thus the restricted selector lower bound applies even to lists that cover every satisfiable formula in the domain.
+
+The argument is the classical [Valiant–Vazirani isolation estimate](https://pages.cs.wisc.edu/~dieter/Papers/isolation-full.pdf) with finite averaging. For a set of size $s>0$ take $q$ the least power of two at least $2s$. For the number $X$ of points mapped to zero, use $2X\le X^2+[X=1]$ and the two moments from the deletion argument. Since $2s\le q\le 4s$, the probability of one hit is at least $1/8$. Group sets by their value of $q$. In each group some seed covers at least an eighth of the remaining sets. After $8(B+1)$ choices the number missed is below one, since $2\cdot7^8<8^8$. The list is fixed independently of the input. The existence proof makes no uniformity claim about the choice of seeds.
+
+[LabelSingle](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelSingle.lean)
+and [LabelList](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelList.lean)
+give the estimate and the covering argument.
+[IsolationList](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/IsolationList.lean)
+applies them to an arbitrary relation.
+[PrefixValidity](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrefixValidity.lean)
+combines validity, dimensions and the state bound in `Scale.nonvacuous`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.PrefixValidity
+lake env python3 -B ../../tools/witness-rigidity/replay.py PrefixValidityAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/validity.py
+~~~
+
+The frequency control checks every nonempty subset of the Boolean cubes of dimensions zero through four, counting affine systems by their zero fibers. At dimension four the smallest success fraction is $7271701/33554432$. It also checks 120 combinations of the dimension parameters.
+
 ## Which input representations preserve a reread bound?
 
 A machine probes physical addresses. Some contain constants. Others contain a source bit or its negation. A change of representation may create several addresses for the same source bit. Count a reread whenever an address occurs again on the same run.
