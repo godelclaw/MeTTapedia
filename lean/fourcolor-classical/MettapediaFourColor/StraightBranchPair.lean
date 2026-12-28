@@ -18,27 +18,28 @@ variable {W : Type} [Fintype W] {G : SimpleGraph W} [G.LocallyFinite] {R : Data 
 
 /-- The properties used to read the same pattern in either orientation. -/
 structure Shape (G : SimpleGraph W) [G.LocallyFinite] : Prop where
-  clean : RegularAtTriangles G
   tag : ∀ ⦃p x⦄, G.degree p = 5 → G.degree x = 5 → G.Adj p x → Attached G p x → Tag G p
 
 include geo in
 theorem shape (guard : Guards R) (blocked : ¬SmallMove geo)
-    (clean : RegularAtTriangles G) : Shape G := by
-  refine ⟨clean, ?_⟩
+    : Shape G := by
+  constructor
   rintro p x dp dx px ⟨z, cz, pz, xz⟩
-  exact wing geo guard blocked (clean _ (mem_centre.mp cz).1
-    ⟨p, x, pz.symm, xz.symm, px, dp, dx⟩) cz px pz xz dp dx
+  have b : p ∈ band G z := in_band.mpr ⟨pz.symm, dp, x, xz.symm, px, dx⟩
+  exact ⟨⟨x, z, px, pz, xz, dx, (mem_centre.mp cz.1).1⟩,
+    wing geo guard blocked cz.2.1 cz.1 px pz xz dp dx, cz.2.2 _ b⟩
 
-theorem blade_high (ok : Shape G) (dp : G.degree p = 5)
+omit [Fintype W] in
+theorem blade_high
     (dx : G.degree x = 5) (dz : G.degree z = 5) (t : Tag G p) (e : G.Adj p x)
     (f : G.Adj p z) (n : G.Adj x z) (pv : G.Adj p v) (a : v ≠ x) (b : v ≠ z) :
     G.degree v = 7 := by
-  apply (ok.clean p dp t.1 v pv).resolve_left
+  apply (t.clear v pv).resolve_left
   intro dv
   exact (third e f dx dz n.ne t.2 pv dv).elim a b
 
 theorem middle_five (cz : z ∈ centres G) (rz : RimAt R z ![p, i, w, j, q])
-    (di : G.degree i = 7) (dj : G.degree j = 7) : G.degree w = 5 := by
+    (di : G.degree i ≠ 5) (dj : G.degree j ≠ 5) : G.degree w = 5 := by
   by_contra off
   have xs : atFives G z ⊆ {p, q} := by
     intro x hx
@@ -71,16 +72,16 @@ theorem rows (ok : Shape G) (dh : G.degree h = 7)
     obtain ⟨x, cx, px, qx⟩ := hit
     have ne : h ≠ z := fun e => by rw [e] at dh; omega
     rcases two_facets geo pq (rp.spoke 0) (rq.spoke 0) pz qz ne px qx with rfl | rfl
-    · have := (mem_centre.mp cx).1
+    · have := (mem_centre.mp cx.1).1
       omega
-    exact cx
-  have L {v} := blade_high (v := v) ok dp dq dz (ok.tag dp dq pq hit) pq pz qz
-  have R' {v} := blade_high (v := v) ok dq dp dz (ok.tag dq dp pq.symm (flip hit)) pq.symm qz pz
-  have di := L (rp.spoke 2) (rp.dist.ne (by decide : (2 : Fin 5) ≠ 4))
+    exact cx.1
+  have L {v} := blade_high (v := v) dq dz (ok.tag dp dq pq hit) pq pz qz
+  have R' {v} := blade_high (v := v) dp dz (ok.tag dq dp pq.symm (flip hit)) pq.symm qz pz
+  have di : G.degree i = 7 := L (rp.spoke 2) (rp.dist.ne (by decide : (2 : Fin 5) ≠ 4))
     (rp.dist.ne (by decide : (2 : Fin 5) ≠ 3))
-  have dj := R' (rq.spoke 3) (rq.dist.ne (by decide : (3 : Fin 5) ≠ 1))
+  have dj : G.degree j = 7 := R' (rq.spoke 3) (rq.dist.ne (by decide : (3 : Fin 5) ≠ 1))
     (rq.dist.ne (by decide : (3 : Fin 5) ≠ 2))
-  have dw := middle_five cz rz di dj
+  have dw := middle_five cz rz (show G.degree i ≠ 5 by omega) (show G.degree j ≠ 5 by omega)
   obtain ⟨k, l, rw⟩ := spoke geo dw (rz.order 1) (rz.order 2)
   exact ⟨i, j, z, w, k, l, rp, rq, rz, rw, dz, dw,
     L (rp.spoke 1) (rp.dist.ne (by decide : (1 : Fin 5) ≠ 4))

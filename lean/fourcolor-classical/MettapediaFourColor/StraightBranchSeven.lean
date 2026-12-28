@@ -43,7 +43,7 @@ theorem seven_weight : weight G h ≤ 10 := by
     exact dense_row geo ok dh (row.add j) hits
   rw [weight, indexed7 row]
   exact (Finset.sum_le_sum (s := Finset.univ) fun i _ =>
-    estimate geo dh (row.add i) ok.shape.clean ok.still.quiet).trans (not_lt.mp e)
+    estimate geo dh (row.add i) ok.still.quiet).trans (not_lt.mp e)
 
 end
 end FourColor.Augment.Local.Straight.Surround.Hinge.Branch

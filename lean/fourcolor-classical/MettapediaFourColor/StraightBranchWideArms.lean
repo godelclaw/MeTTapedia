@@ -57,7 +57,7 @@ theorem atMostOne {x y w z : W} (off : Aim G x y → Aim G w z → False) :
 
 section
 variable [Finite W] {r : Fin 8 → W} (dh : G.degree h = 8) (row : RimAt R h r)
-  (clean : RegularAtTriangles G) (no : ¬Supplies R)
+  (no : ¬Supplies R)
 
 include geo dh row
 include no in
@@ -78,49 +78,57 @@ theorem four_two
   simp [fine8, estimateAt, arm, a, b, c, d, e, f, g, j]
   omega
 
-include no clean in
+include no in
 theorem three_one_one
     (a : G.degree (r 0) = 5) (b : G.degree (r 1) = 5)
     (c : G.degree (r 2) = 5) (d : G.degree (r 3) ≠ 5)
     (e : G.degree (r 4) = 5) (f : G.degree (r 5) ≠ 5)
     (g : G.degree (r 6) = 5) (j : G.degree (r 7) ≠ 5) :
-    fine G r ≤ 20 := by
+    fine G r ≤ 20 + 2 * (marks G h : ℤ) := by
+  have cost := charges row
+  rw [sum8] at cost
   have x : pointer G (r 0) (r 7) = 0 :=
     zero (blockTrailing geo dh row (sides no).1 a b c e g)
   have y : pointer G (r 2) (r 3) ≤ 2 := bounded
-  have two : pointer G (r 4) (r 3) + pointer G (r 4) (r 5) ≤ 2 := single geo row clean dh.ge 4 e
-  have six : pointer G (r 6) (r 5) + pointer G (r 6) (r 7) ≤ 2 := single geo row clean dh.ge 6 g
+  have two : pointer G (r 4) (r 3) + pointer G (r 4) (r 5) ≤ 2 + (excess G (r 4) : ℤ) :=
+    single geo row dh.ge 4 e
+  have six : pointer G (r 6) (r 5) + pointer G (r 6) (r 7) ≤ 2 + (excess G (r 6) : ℤ) :=
+    single geo row dh.ge 6 g
   simp [fine8, estimateAt, arm, a, b, c, d, e, f, g, j]
   omega
 
-include no clean in
+include no in
 theorem two_two_one
     (a : G.degree (r 0) = 5) (b : G.degree (r 1) = 5)
     (c : G.degree (r 2) ≠ 5) (d : G.degree (r 3) = 5)
     (e : G.degree (r 4) = 5) (f : G.degree (r 5) ≠ 5)
     (g : G.degree (r 6) = 5) (j : G.degree (r 7) ≠ 5) :
-    fine G r ≤ 20 := by
+    fine G r ≤ 20 + 2 * (marks G h : ℤ) := by
+  have cost := charges row
+  rw [sum8] at cost
   have inward := atMostOne (blockInward geo dh row (sides no).1 a b d e g)
   have outward := atMostOne (blockOutward geo dh row (sides no).1 a b d e g)
-  have six : pointer G (r 6) (r 5) + pointer G (r 6) (r 7) ≤ 2 := single geo row clean dh.ge 6 g
+  have six : pointer G (r 6) (r 5) + pointer G (r 6) (r 7) ≤ 2 + (excess G (r 6) : ℤ) :=
+    single geo row dh.ge 6 g
   simp [fine8, estimateAt, arm, a, b, c, d, e, f, g, j]
   omega
 
-include clean in
 theorem alternating
     (a : G.degree (r 0) = 5) (b : G.degree (r 1) ≠ 5)
     (c : G.degree (r 2) = 5) (d : G.degree (r 3) ≠ 5)
     (e : G.degree (r 4) = 5) (f : G.degree (r 5) ≠ 5)
     (g : G.degree (r 6) = 5) (j : G.degree (r 7) ≠ 5) :
-    fine G r ≤ 20 := by
-  have x0 : pointer G (r 0) (r 7) + pointer G (r 0) (r 1) ≤ 2 :=
-    single geo row clean dh.ge 0 a
-  have x2 : pointer G (r 2) (r 1) + pointer G (r 2) (r 3) ≤ 2 :=
-    single geo row clean dh.ge 2 c
-  have x4 : pointer G (r 4) (r 3) + pointer G (r 4) (r 5) ≤ 2 :=
-    single geo row clean dh.ge 4 e
-  have x6 : pointer G (r 6) (r 5) + pointer G (r 6) (r 7) ≤ 2 :=
-    single geo row clean dh.ge 6 g
+    fine G r ≤ 20 + 2 * (marks G h : ℤ) := by
+  have cost := charges row
+  rw [sum8] at cost
+  have x0 : pointer G (r 0) (r 7) + pointer G (r 0) (r 1) ≤ 2 + (excess G (r 0) : ℤ) :=
+    single geo row dh.ge 0 a
+  have x2 : pointer G (r 2) (r 1) + pointer G (r 2) (r 3) ≤ 2 + (excess G (r 2) : ℤ) :=
+    single geo row dh.ge 2 c
+  have x4 : pointer G (r 4) (r 3) + pointer G (r 4) (r 5) ≤ 2 + (excess G (r 4) : ℤ) :=
+    single geo row dh.ge 4 e
+  have x6 : pointer G (r 6) (r 5) + pointer G (r 6) (r 7) ≤ 2 + (excess G (r 6) : ℤ) :=
+    single geo row dh.ge 6 g
   simp [fine8, estimateAt, arm, a, b, c, d, e, f, g, j]
   omega
 

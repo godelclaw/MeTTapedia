@@ -57,7 +57,7 @@ theorem tag_tips (clean : Clean G p) (dp : G.degree p = 5) (dh : G.degree h = 7)
     · exact .inl rfl
     · exact .inr rfl
     exact (nd dz).elim
-  obtain ⟨x, y, px, py, xy, dx, dy⟩ := badge.1
+  obtain ⟨x, y, px, py, xy, dx, dy⟩ := badge.triangle
   have deg : G.degree b = 5 ∧ G.degree c = 5 := by
     rcases key px dx with rfl | rfl <;> rcases key py dy with rfl | rfl <;>
       first | exact (xy.ne rfl).elim | exact ⟨dx, dy⟩ | exact ⟨dy, dx⟩

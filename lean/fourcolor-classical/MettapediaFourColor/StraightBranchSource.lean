@@ -90,7 +90,7 @@ theorem due (guard : Guards R) (dp : G.degree p = 5) (clean : Clean G p) :
   have bound : (atFives G p).card ≤ 2 := by
     by_contra! h
     exact off (Finset.mem_filter.mpr ⟨mem_centre.mpr ⟨dp, h⟩, x, hit⟩)
-  have := clear ⟨⟨x, y, px, py, xy, dx, dy⟩, bound⟩
+  have := clear ⟨⟨x, y, px, py, xy, dx, dy⟩, bound, clean⟩
   omega
 
 end

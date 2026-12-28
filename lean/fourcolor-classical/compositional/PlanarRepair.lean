@@ -98,6 +98,7 @@ import MettapediaFourColor.StraightPentagonResidual
 import MettapediaFourColor.StraightHingeResidual
 import MettapediaFourColor.StraightBranchResidual
 import MettapediaFourColor.StraightWideResidual
+import MettapediaFourColor.StraightBorderResidual
 import MettapediaFourColor.LocalPortFlankLast
 import MettapediaFourColor.StraightPoleOverlapRemaining
 import MettapediaFourColor.StraightPoleContourRemaining
@@ -11654,7 +11655,7 @@ run_cmd do
      ``Straight.Surround.Hinge.Branch.Wide.blockOutward,
      ``Straight.Surround.Hinge.Branch.Wide.blockLongPair,
      ``Straight.Surround.Hinge.Branch.Wide.blockLongTriple,
-     ``Straight.Surround.Hinge.Branch.Wide.single_arm,
+     ``Straight.Surround.Hinge.Branch.Wide.double_arm,
      ``Straight.Surround.Hinge.Branch.Wide.high,
      ``Straight.Surround.Hinge.Branch.Wide.rim,
      ``Straight.Surround.Hinge.Branch.Wide.large,
@@ -11708,7 +11709,7 @@ run_cmd do
       ``Straight.Surround.Hinge.Branch.plain_middle,
       ``Straight.Surround.Hinge.Branch.site_light,
       ``Straight.Surround.Hinge.Branch.reserve_bound,
-      ``Straight.Surround.Hinge.Branch.Wide.single_arm,
+      ``Straight.Surround.Hinge.Branch.Wide.double_arm,
       ``Straight.Surround.Hinge.Branch.Wide.plain,
       ``Straight.Surround.Hinge.Branch.Wide.classify8,
       ``Straight.Surround.Hinge.Branch.Wide.classify9,
@@ -11752,7 +11753,7 @@ run_cmd do
       ``Straight.Surround.Hinge.Branch.plain_middle,
       ``Straight.Surround.Hinge.Branch.site_light,
       ``Straight.Surround.Hinge.Branch.reserve_bound,
-      ``Straight.Surround.Hinge.Branch.Wide.single_arm,
+      ``Straight.Surround.Hinge.Branch.Wide.double_arm,
       ``Straight.Surround.Hinge.Branch.Wide.plain,
       ``Straight.Surround.Hinge.Branch.Wide.classify8,
       ``Straight.Surround.Hinge.Branch.Wide.classify9,
@@ -11773,6 +11774,125 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing wide rim dependency {n}"
   logInfo m!"Straight.Sphere.wide_gain verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Charging pentagon triangles at unrestricted neighbours"
+    [``Straight.Surround.Hinge.Branch.one_fringe,
+     ``Straight.Surround.Hinge.Branch.secured_bound,
+     ``Straight.Surround.Hinge.Branch.Wide.double_arm,
+     ``Straight.Surround.Hinge.Branch.Wide.charges,
+     ``Straight.Surround.Hinge.Branch.Wide.octagon,
+     ``Straight.Surround.Hinge.Branch.Border.credit,
+     ``Straight.Surround.Hinge.Branch.Border.sole,
+     ``Straight.Surround.Hinge.Branch.Border.share,
+     ``Straight.Surround.Hinge.Branch.Border.debit,
+     ``Straight.Surround.Hinge.Branch.Border.floor,
+     ``Straight.Surround.Hinge.Branch.Border.deliver,
+     ``Straight.Surround.Hinge.Branch.Border.required,
+     ``Straight.Surround.Hinge.Branch.Border.drain_bound,
+     ``Straight.Surround.Hinge.Branch.Border.combined,
+     ``Straight.Surround.Hinge.Branch.Border.position_bound,
+     ``Straight.Surround.Hinge.Branch.Border.limit,
+     ``Straight.Surround.Hinge.Branch.Border.local_bound,
+     ``Straight.Surround.Hinge.Branch.Border.upper,
+     ``Straight.Surround.Hinge.Branch.Border.paid_out,
+     ``Straight.Surround.Hinge.Branch.Border.two_kinds,
+     ``Straight.Surround.Hinge.Branch.Border.at_sixes,
+     ``Straight.Surround.Hinge.Branch.Border.forced,
+     ``Straight.Surround.Hinge.Branch.Border.twenty,
+     ``Straight.Sphere.border_constraints,
+     ``Straight.Sphere.border_tait,
+     ``Straight.Sphere.border_gain,
+     ``Straight.Sphere.nineteen_contacts]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.lower_ten]
+
+run_cmd do
+  checkRepairRoots "Twenty contacts of the two kinds are necessary"
+    [``Straight.Sphere.persist_of_border]
+    [``FourColor.Hypermap.MinimalCounterExample.minimal, ``Port.Dual.Moment.Native.impossible,
+     ``Straight.Strip.paint, ``Port.Region.supply, ``single_of_minimal]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.persist_of_border]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.lower_ten,
+      ``Straight.Sphere.persist_of_wide,
+      ``Straight.Sphere.wide_constraints,
+      ``Straight.Surround.Hinge.Branch.Border.twenty,
+      ``Straight.Sphere.contract_tait,
+      ``Straight.Sphere.border_constraints,
+      ``Port.Wheel.Parallel.Plate.Chart.route_erased,
+      ``Port.Wheel.Parallel.Plate.back_disk,
+      ``Port.Wheel.Parallel.Plate.Contract.use,
+      ``Straight.Surround.Hinge.Branch.plain_middle,
+      ``Straight.Surround.Hinge.Branch.one_fringe,
+      ``Straight.Surround.Hinge.Branch.seven_weight,
+      ``Straight.Surround.Hinge.Branch.secured_bound,
+      ``Straight.Surround.Hinge.Branch.Wide.double_arm,
+      ``Straight.Surround.Hinge.Branch.Wide.charges,
+      ``Straight.Surround.Hinge.Branch.Wide.octagon,
+      ``Straight.Surround.Hinge.Branch.Border.credit,
+      ``Straight.Surround.Hinge.Branch.Border.sole,
+      ``Straight.Surround.Hinge.Branch.Border.share,
+      ``Straight.Surround.Hinge.Branch.Border.debit,
+      ``Straight.Surround.Hinge.Branch.Border.required,
+      ``Straight.Surround.Hinge.Branch.Border.limit,
+      ``Straight.Surround.Hinge.Branch.Border.forced] do
+    unless seen.contains n do
+      throwError m!"Missing pentagon incidence result {n}"
+  logInfo m!"Straight.Sphere.persist_of_border verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.nineteen_contacts]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.erase_single,
+      ``Straight.Sphere.border_tait,
+      ``Straight.Sphere.border_gain,
+      ``Straight.Surround.Hinge.Branch.Border.upper,
+      ``Straight.Sphere.contract_tait,
+      ``Straight.Sphere.border_constraints,
+      ``Port.Wheel.Parallel.Plate.Chart.route_erased,
+      ``Port.Wheel.Parallel.Plate.back_disk,
+      ``Port.Wheel.Parallel.Plate.Contract.use,
+      ``Straight.Surround.Hinge.Branch.plain_middle,
+      ``Straight.Surround.Hinge.Branch.one_fringe,
+      ``Straight.Surround.Hinge.Branch.seven_weight,
+      ``Straight.Surround.Hinge.Branch.secured_bound,
+      ``Straight.Surround.Hinge.Branch.Wide.double_arm,
+      ``Straight.Surround.Hinge.Branch.Wide.charges,
+      ``Straight.Surround.Hinge.Branch.Wide.octagon,
+      ``Straight.Surround.Hinge.Branch.Border.credit,
+      ``Straight.Surround.Hinge.Branch.Border.sole,
+      ``Straight.Surround.Hinge.Branch.Border.share,
+      ``Straight.Surround.Hinge.Branch.Border.debit,
+      ``Straight.Surround.Hinge.Branch.Border.required,
+      ``Straight.Surround.Hinge.Branch.Border.limit,
+      ``Straight.Surround.Hinge.Branch.Border.forced] do
+    unless seen.contains n do
+      throwError m!"Missing pentagon incidence result {n}"
+  logInfo m!"Straight.Sphere.nineteen_contacts verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

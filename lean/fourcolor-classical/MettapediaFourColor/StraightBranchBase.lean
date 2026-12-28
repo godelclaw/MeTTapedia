@@ -28,11 +28,18 @@ pentagons that lie in a triangle of pentagons. -/
 def RegularAtTriangles (G : SimpleGraph W) [G.LocallyFinite] :=
   ∀ p, G.degree p = 5 → Triangle G p → Clean G p
 
-def Tag (G : SimpleGraph W) [G.LocallyFinite] (p : W) :=
-  Triangle G p ∧ (atFives G p).card ≤ 2
+/-- A bonus is earned on the strength of the neighbours of this wing alone. -/
+structure Tag (G : SimpleGraph W) [G.LocallyFinite] (p : W) : Prop where
+  triangle : Triangle G p
+  limit : (atFives G p).card ≤ 2
+  clear : Clean G p
+
+/-- All three pentagons must qualify for the reservation across a branch. -/
+def Eligible (G : SimpleGraph W) [G.LocallyFinite] (z : W) :=
+  z ∈ centres G ∧ Clean G z ∧ ∀ x ∈ band G z, Clean G x
 
 def Attached (G : SimpleGraph W) [G.LocallyFinite] (x y : W) :=
-  ∃ z, z ∈ centres G ∧ G.Adj x z ∧ G.Adj y z
+  ∃ z, Eligible G z ∧ G.Adj x z ∧ G.Adj y z
 
 theorem flip (a : Attached G x y) : Attached G y x := by
   obtain ⟨z, dz, xz, yz⟩ := a
@@ -40,11 +47,11 @@ theorem flip (a : Attached G x y) : Attached G y x := by
 
 theorem attached_bump (a : Attached G x y) : Bump G x y := by
   obtain ⟨z, dz, xz, yz⟩ := a
-  exact ⟨z, xz, yz, (mem_centre.mp dz).1⟩
+  exact ⟨z, xz, yz, (mem_centre.mp dz.1).1⟩
 
 omit [Fintype W] in
 theorem tag_bump (t : Tag G p) (e : G.Adj p x) (dx : G.degree x = 5) : Bump G p x := by
-  obtain ⟨⟨a, b, pa, pb, ab, da, db⟩, bound⟩ := t
+  obtain ⟨⟨a, b, pa, pb, ab, da, db⟩, bound, _⟩ := t
   rcases third pa pb da db ab.ne bound e dx with rfl | rfl
   · exact ⟨b, pb, ab, db⟩
   exact ⟨a, pa, ab.symm, da⟩
@@ -86,9 +93,8 @@ theorem shut (guard : Guards R) (blocked : ¬SmallMove geo)
 theorem wing (guard : Guards R) (blocked : ¬SmallMove geo)
     (clean : Clean G z) (cz : z ∈ centres G)
     (px : G.Adj p x) (pz : G.Adj p z) (xz : G.Adj x z)
-    (dp : G.degree p = 5) (dx : G.degree x = 5) : Tag G p := by
+    (dp : G.degree p = 5) (dx : G.degree x = 5) : (atFives G p).card ≤ 2 := by
   have dz := (mem_centre.mp cz).1
-  refine ⟨⟨x, z, px, pz, xz, dx, dz⟩, ?_⟩
   have S : atFives G p ⊆ {x, z} := by
     intro w mw
     obtain ⟨pw, dw⟩ := mem_atFives.mp mw

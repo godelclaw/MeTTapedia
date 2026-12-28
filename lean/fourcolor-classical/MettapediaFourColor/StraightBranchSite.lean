@@ -19,20 +19,20 @@ variable {W : Type} [Fintype W] {G : SimpleGraph W} [G.LocallyFinite] {R : Data 
 /-- A triangle of pentagons has centre z, wings p and q, and the face h
 across the wings. We will count the *distinct* h, without choosing an orientation. -/
 def Site (G : SimpleGraph W) [G.LocallyFinite] (z h : W) : Prop :=
-  z ∈ centres G ∧ G.degree h = 7 ∧ ∃ p q,
+  Eligible G z ∧ G.degree h = 7 ∧ ∃ p q,
     G.degree p = 5 ∧ G.degree q = 5 ∧ G.Adj p q ∧
     G.Adj p z ∧ G.Adj q z ∧ G.Adj h p ∧ G.Adj h q
 
 include geo
-theorem find_site (ok : Shape G) (cz : z ∈ centres G) (m : x ∈ band G z) :
+theorem find_site (ok : Shape G) (cz : Eligible G z) (m : x ∈ band G z) :
     ∃ h, Site G z h := by
   obtain ⟨zx, dx, y, zy, xy, dy⟩ := in_band.mp m
   have tag := ok.tag dx dy xy (show Attached G x y from ⟨z, cz, zx.symm, zy.symm⟩)
-  have dz := (mem_centre.mp cz).1
+  have dz := (mem_centre.mp cz.1).1
   obtain ⟨r, row, rfl⟩ := RimAt.around geo dx xy
   have E := row.edge geo.triangular
   have result {v} (vx : G.Adj v x) (vy : G.Adj v (r 0)) (ne : v ≠ z) : Site G z v :=
-    ⟨cz, blade_high ok dx dy dz tag xy zx.symm zy.symm vx.symm vy.ne ne, _, _,
+    ⟨cz, blade_high dy dz tag xy zx.symm zy.symm vx.symm vy.ne ne, _, _,
       dx, dy, xy, zx.symm, zy.symm, vx, vy⟩
   rcases two_facets geo xy (row.spoke 1) (E 0) (row.spoke 4) (E 4).symm
       (row.dist.ne (by decide)) zx.symm zy.symm with rfl | rfl
@@ -66,7 +66,7 @@ theorem sparse (ok : Clear R) (a : G.degree (r 0) = 5)
   change G.degree (r 6) = 7 at dg
   refine ⟨by omega, d, ?_, f, by omega⟩
   intro e t
-  obtain ⟨⟨u, v⟩, _⟩ := aims geo dh (row.add 4) ok.shape.clean e d f t
+  obtain ⟨⟨u, v⟩, _⟩ := aims geo dh (row.add 4) e d f t
   exact ok.front (.inr (span geo dh row ok.shape a b m u e v))
 
 attribute [local irreducible] net bonus

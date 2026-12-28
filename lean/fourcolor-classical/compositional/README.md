@@ -14386,6 +14386,83 @@ many contacts with sixes. It still asks for an improvement on
 those maps. This argument leaves classical coverage and the
 independent certificate count unchanged.
 
+### Twenty contacts of two kinds
+
+Keep the internally six-connected sphere and erasure hypotheses.
+Allow arbitrary neighbours even on triangles of pentagons.
+Mark a pentagon if it belongs to at least one such triangle.
+
+Count one for each of the following edges.
+
+* A pentagon meets a hexagon.
+* A marked pentagon meets a vertex of degree eight through fourteen.
+
+If the total is **below twenty**, the
+[native map has a full colouring](../MettapediaFourColor/StraightBorderGain.lean).
+With a single-edge defect field at every edge this supplies a
+strict gain. The count is of edges, so different contacts on the
+same face count separately.
+
+#### One reservation shared by two wings
+
+Call a pentagon clean when every neighbour has degree five or seven.
+Give a wing its earlier bonus only if the wing itself is clean.
+The [one-sided repair](../MettapediaFourColor/StraightBranchShield.lean)
+at its fringe needs two sevens on this side alone.
+Reserve two units opposite a branching triangle only when both wings
+and the centre are clean.
+
+A marked pentagon p that is not clean now pays **six in total**
+on each edge to a six or to a vertex of degree at least eight.
+The ordinary fee on such an edge lies between two and four.
+The increase therefore covers the two units that p itself can lack.
+
+Suppose a clean centre loses its reservation. At least one of its
+two wings sees a neighbour of degree other than five or seven.
+Each wing has just two pentagonal neighbours by the
+[branch geometry](../MettapediaFourColor/StraightBranchPair.lean).
+So neither can be a centre, and the same wing cannot need to help
+two centres. Take one exceptional edge of the wing. The centre
+cannot flank that edge because it is clean.
+
+* If the other wing is clean too, neither flank is a five. Raising
+  two to six pays two for the wing and two for the centre.
+* If both wings see exceptional edges, at most one flank of each
+  is a five. Raising at most three to six pays two for each wing
+  and one from each for the centre.
+
+These [transfers](../MettapediaFourColor/StraightBranchBorder.lean)
+[cancel in the sum](../MettapediaFourColor/StraightBranchBorderSource.lean).
+Every pentagon now accounts for at least ten units.
+
+#### Which vertices can absorb the surplus?
+
+At a vertex of degree d at least eight, let m count its marked
+pentagonal neighbours. Each position costs at most four, or six
+if marked. Subtract the capacity 10(d−6) to get 60 + 2m − 6d.
+A second estimate comes from the earlier rim argument. Raising
+the fee adds at most four per marked pentagon. On an octagon only,
+a singleton can also point both ways. This costs two further units
+and the two outer tips prove the singleton is marked. The
+[rim calculation](../MettapediaFourColor/StraightBranchBorderLoad.lean)
+therefore bounds the excess by
+
+    d = 8      min(6m, 60 + 2m − 6d)
+    d ≥ 9      min(4m, 60 + 2m − 6d).
+
+In particular, at d ≥ 15 even m = d gives a nonpositive excess.
+Keep negative terms. A seven still fits its budget. Each contact
+with a six costs at most six. Unless there is a repair, the
+[sum of these bounds](../MettapediaFourColor/StraightBranchBorderEuler.lean)
+must reach 120 by Euler's identity. This proves the twenty-edge
+test and a stronger weighted version. For example, at d = 12
+even six marked neighbours contribute at most zero.
+
+The [remaining implication](../MettapediaFourColor/StraightBorderResidual.lean)
+retains both tests. It still needs an improvement where enough
+such edges coexist. The argument reuses the earlier computer-assisted
+disk and rim checks. It adds no disk tables or classical certificates.
+
 ### Selecting one opening before seeing any colours
 
 Fix which vertices are isolated for exterior switches. In a class

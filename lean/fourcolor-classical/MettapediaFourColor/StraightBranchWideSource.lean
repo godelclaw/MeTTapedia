@@ -29,7 +29,7 @@ local notation "F" => (fun i : Index 0 => decide (G.degree (Z i) = 5))
 
 include geo num in
 omit [Fintype W] in
-theorem plain_row [Finite W] (free : ¬ Triangle G d.fst) :
+theorem plain_row [Finite W] (off : ¬Tag G d.fst) :
     tender G d.fst = gains F false := by
   let _ := Fintype.ofFinite W
   rw [tender, around_sum d num geo.cyclic]
@@ -37,7 +37,6 @@ theorem plain_row [Finite W] (free : ¬ Triangle G d.fst) :
   intro i _
   have s (j : Index 0) : G.Adj d.fst (Z j) := petal_adjacent R d _
   have five : G.degree d.fst = 5 := num
-  have off : ¬Tag G d.fst := fun t => free t.1
   by_cases dx : G.degree (Z (i+1)) = 5
   · simp [contribution, bill, supplement, dx]
   have z : bill G d.fst (Z (i+1)) + supplement G d.fst (Z (i+1)) =
@@ -66,19 +65,19 @@ theorem plain (guard : Guards R) (dp : G.degree p = 5) (no : ¬ Triangle G p) :
   let t : G.Dart := ⟨(p, x), e⟩
   have n : G.degree t.fst = 0 + 5 := dp
   change tender G t.fst = 10
-  rw [plain_row geo t n no]
+  rw [plain_row geo t n (fun tag => no tag.1)]
   have z := (neighbours _ (valid geo t n guard)).2.1
   rw [← band_row geo t n] at z
   change band G t.fst = ∅ at empty
   simpa only [empty, Finset.card_empty, Nat.add_zero] using z
 
-variable (ok : Clear R)
-include ok
+variable (ok : Clear R) (clean : RegularAtTriangles G)
+include ok clean
 
 theorem required (dp : G.degree p = 5) :
     10 ≤ tender G p + if p ∈ owing G then 2 else 0 := by
   by_cases hit : Triangle G p
-  · have a := due geo ok.still.guards dp (ok.shape.clean p dp hit)
+  · have a := due geo ok.still.guards dp (clean p dp hit)
     rw [tender, Finset.sum_add_distrib]
     unfold paid at a
     omega
@@ -87,7 +86,7 @@ theorem required (dp : G.degree p = 5) :
 
 theorem supply : 10 * (Fives G).card ≤ (∑ p ∈ Fives G, tender G p) + (owing G).card * 2 := by
   have a := Finset.sum_le_sum (s := Fives G) fun p hp =>
-    required geo ok (p := p) (Finset.mem_filter.mp hp).2
+    required geo ok clean (p := p) (Finset.mem_filter.mp hp).2
   have eq : (Fives G).filter (· ∈ owing G) = owing G := by
     ext p
     exact Finset.mem_filter.trans ⟨And.right, fun t =>

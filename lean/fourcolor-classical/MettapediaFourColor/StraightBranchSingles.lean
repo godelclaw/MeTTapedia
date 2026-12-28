@@ -43,11 +43,11 @@ theorem three_isolated (ok : Clear R)
     (e : G.degree (r 4) = 5) (f : G.degree (r 5) ≠ 5) (g : G.degree (r 6) = 5) :
     ∑ i, net G h (r i) ≤ 10 := by
   have l (u : Tag G (r 4)) : Aim G (r 4) (r 5) :=
-    (aims geo dh (row.add 4) ok.shape.clean e d f u).2
+    (aims geo dh (row.add 4) e d f u).2
   have m (u : Tag G (r 6)) : Aim G (r 6) (r 5) ∧ Aim G (r 6) (r 0) :=
-    aims geo dh (row.add 6) ok.shape.clean g f a u
+    aims geo dh (row.add 6) g f a u
   have n (u : Tag G (r 1)) : Aim G (r 1) (r 0) :=
-    (aims geo dh (row.add 1) ok.shape.clean b a c u).1
+    (aims geo dh (row.add 1) b a c u).1
   have cost := three_separate l m n (plain_middle geo dh row ok a b e f g)
     (fun s t => (arms geo dh row ok.still t.1 b e s.1 g).1 s.2 t.2)
     (fun s t => (arms geo dh row ok.still t.1 b e s.1 g).2.1 s.2 t.2)

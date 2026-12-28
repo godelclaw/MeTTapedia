@@ -72,9 +72,9 @@ theorem vs_isolated (ok : Clear R)
     (e : G.degree (r 4) = 5) (f : G.degree (r 5) ≠ 5) (g : G.degree (r 6) = 5) :
     ∑ i, net G h (r i) ≤ 10 := by
   have p : ¬ Tag G (r 1) :=
-    untagged geo dh (row.add 1) ok.shape.clean ok.still.quiet b a c (.inl ⟨d, e⟩)
+    untagged geo dh (row.add 1) ok.still.quiet b a c (.inl ⟨d, e⟩)
   have q : ¬ Tag G (r 6) :=
-    untagged geo dh (row.add 6) ok.shape.clean ok.still.quiet g f a (.inr ⟨e, d⟩)
+    untagged geo dh (row.add 6) ok.still.quiet g f a (.inr ⟨e, d⟩)
   have one : net G h (r 1) = 2 + (bonus G (r 1) : ℤ) := alone5 geo dh (row.add 1) a b c
   have six : net G h (r 6) = 2 + (bonus G (r 6) : ℤ) := alone5 geo dh (row.add 6) f g a
   have three : net G h (r 3) = 3 := first5 geo dh (row.add 3) c d e

@@ -67,12 +67,12 @@ theorem wide_constraints (erase : EraseLow H) (clean : RegularAtTriangles H)
   have blocked : ¬SmallMove ok := fun win =>
     fail (small_move_tait D sph shared g ok (low_wheels (actual D sph shared g ok) erase) win)
   have clear : Branch.Clear (Port.Height.Flood.turn D sph shared) :=
-    ⟨Branch.shape ok no.guards blocked clean, no,
+    ⟨Branch.shape ok no.guards blocked, no,
      fun op => fail (branch_opening D sph shared g ok erase (.inl op)),
      fun op => fail (branch_opening D sph shared g ok erase (.inr op))⟩
   have off : ¬Plate.Supplies (Port.Height.Flood.turn D sph shared) :=
     fun kit => fail (contract_tait D sph shared g ok erase kit)
-  exact ⟨clear, off, Wide.forced ok clear off, Wide.thirty ok clear off⟩
+  exact ⟨clear, off, Wide.forced ok clear clean off, Wide.thirty ok clear clean off⟩
 
 theorem wide_tait (erase : EraseLow H) (clean : RegularAtTriangles H)
     (few : Wide.contacts H < 30) : TaitColorable G := by

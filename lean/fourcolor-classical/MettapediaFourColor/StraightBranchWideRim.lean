@@ -73,13 +73,29 @@ theorem rim (dh : 8 ≤ G.degree h) (diff : ∀ i : Fin n, i - 1 ≠ i + 1) :
   exact high geo (row.spoke i) prev.symm (row.spoke _) (row.edge geo.triangular i)
     (row.spoke _) (row.dist.ne (diff i)) dh
 
-theorem single (clean : RegularAtTriangles G) (dh : 8 ≤ G.degree h) (i : Fin n)
+theorem single (dh : 8 ≤ G.degree h) (i : Fin n)
     (dp : G.degree (r i) = 5) :
-    pointer G (r i) (r (i-1)) + pointer G (r i) (r (i+1)) ≤ 2 := by
+    pointer G (r i) (r (i-1)) + pointer G (r i) (r (i+1)) ≤ 2 + (excess G (r i) : ℤ) := by
   have prev := row.order (i-1)
   rw [sub_add_cancel] at prev
-  unfold pointer
-  split_ifs <;> first | decide | exact (single_arm geo clean dh dp prev (row.order i) ‹_› ‹_›).elim
+  unfold pointer excess
+  split_ifs <;> first | decide |
+    exact (absurd (double_arm geo dh dp prev (row.order i) ‹_› ‹_›) ‹_›)
+
+omit geo [Finite W] in
+theorem charges : ∑ i, (excess G (r i) : ℤ) = 2 * (marks G h : ℤ) := by
+  have eq : ∑ i, (excess G (r i) : ℤ) = ∑ p ∈ G.neighborFinset h, (excess G p : ℤ) := by
+    apply Finset.sum_bij (fun i _ => r i)
+    · exact fun i _ => (G.mem_neighborFinset _ _).mpr (row.spoke i)
+    · exact fun _ _ _ _ e => row.dist e
+    · intro y hy
+      obtain ⟨i, e⟩ := row.covers ((G.mem_neighborFinset _ _).mp hy)
+      exact ⟨i, Finset.mem_univ _, e⟩
+    exact fun _ _ => rfl
+  rw [eq, ← Nat.cast_sum]
+  simp only [excess, ← Finset.sum_filter, Finset.sum_const, smul_eq_mul, marks, Nat.cast_mul,
+    Nat.cast_ofNat]
+  exact mul_comm _ _
 
 
 end Wide

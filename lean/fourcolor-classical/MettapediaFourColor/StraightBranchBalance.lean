@@ -111,7 +111,7 @@ theorem impossible : False := by
   have up := targets geo ok only
   rw [← balance only] at up
   have low := sources geo ok only
-  have conn := reserve_bound geo ok
+  have conn := reserve_bound geo ok (fun p dp _ => only p dp)
   omega
 
 end
