@@ -14236,6 +14236,86 @@ incidences and the small cyclic classifications are computer checked.
 The complete classical proof retains its existing coverage and repair
 counts.
 
+### Any number of branches
+
+The [new gain theorem](../MettapediaFourColor/StraightBranchGain.lean)
+removes the limit of nineteen in the preceding result. As there, assume
+the internally six-connected cubic sphere and the one-edge defect fields
+of the persistence problem. In its triangulation suppose each neighbour
+of a five has degree five or seven. The theorem supplies a strict
+improvement of the signed matching. It actually finds a proper colouring
+from the weaker input of low vertex erasures.
+
+The main idea is to reserve two units of capacity for a branch
+**across the opposite edge**. Consider a triangle of fives. Its
+two wings x and y have just two pentagonal neighbours each. The
+centre z has a third. The earlier small move and the five-position
+count force this shape whenever a branch belongs to such a triangle.
+
+```
+                 u                 five
+                 |
+                 z                 branch
+               /   \
+              x-----y              wings
+               \   /
+                 h                 seven
+```
+
+Look at the seven h on the other side of xy. Here is its rim.
+
+```
+    position      0   1   2   3   4   5   6
+                  x   y   .   .   ?   .   .
+```
+
+* No other five fits at 2 or 6. Each wing already has two.
+* A five at 3 or 5 gives the [fringe repair](../MettapediaFourColor/LocalPortJunctionFringe.lean).
+  Its eleven boundary sites need only admit the field with one wing
+  erased. This qualification matters for this disk.
+* A five at 4 that itself belongs to a triangle as a wing gives the
+  [span repair](../MettapediaFourColor/LocalPortJunctionWideSpan.lean).
+  Here the exchange works from any proper colouring of the exterior.
+
+So without a repair the pair contributes six and the only possible
+other five contributes at most two. There are no transfers across a
+single gap. The [spare two units](../MettapediaFourColor/StraightBranchSite.lean)
+go to z. There is only one adjacent pair on that rim. The edge xy has
+just two incident triangles, so [two different branches](../MettapediaFourColor/StraightBranchReserve.lean)
+cannot spend the same reserve.
+
+Here are the changes needed to balance the other heptagons. Give the
+two-unit bonus at the middle seven to every wing, including wings
+beside a branch. Keep the one-arm rule from the preceding proof.
+For two arms send four units, reduced to two if either end is a wing.
+The five potentially expensive rim patterns are the same.
+
+* In a triple facing a pair, the tripod repair excludes a triangle at
+  the pair. Both ends of the triple cannot be wings. That would give
+  its middle three pentagonal neighbours in triangles, exceeding two.
+  Thus the two gaps send at least six of the sixteen units.
+* A pair and two singletons send at least one on either side of the
+  pair. If the opposite gap receives more than two, both arms are
+  present and the fork repair excludes a triangle at the pair.
+  Both sides then send two, enough even for a receipt of four.
+* For three singletons the two directional exclusions still apply.
+  If the middle singleton is a wing, neither partner can branch.
+  Otherwise one of the outer singletons supplies exactly the fringe
+  above. For two singletons a wing bonus discounts any double receipt.
+  Four consecutive fives still supply an earlier repair.
+
+Every seven now carries at most ten, including any reservation. Every
+five accounts for at least ten. Euler requires at least twelve more
+fives than sevens. The [accounting contradiction](../MettapediaFourColor/StraightBranchBalance.lean)
+therefore has no branch-count hypothesis.
+
+The finite chart, word and cyclic-pattern checks remain computer
+assisted. The [residual implication](../MettapediaFourColor/StraightBranchResidual.lean)
+now asks for an improvement in the presence of a five touching a six
+or a vertex of degree at least eight. The hypothesis on neighbours is
+used on the original triangulation. We have no claim it survives
+deletion. Classical coverage and certificate counts are unchanged.
+
 ### Selecting one opening before seeing any colours
 
 Fix which vertices are isolated for exterior switches. In a class

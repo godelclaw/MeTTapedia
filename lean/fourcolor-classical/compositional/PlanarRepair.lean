@@ -96,6 +96,7 @@ import MettapediaFourColor.StraightOppositeMass
 import MettapediaFourColor.StraightJunctionResidual
 import MettapediaFourColor.StraightPentagonResidual
 import MettapediaFourColor.StraightHingeResidual
+import MettapediaFourColor.StraightBranchResidual
 import MettapediaFourColor.LocalPortFlankLast
 import MettapediaFourColor.StraightPoleOverlapRemaining
 import MettapediaFourColor.StraightPoleContourRemaining
@@ -11515,6 +11516,119 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing heptagon construction {n}"
   logInfo m!"Straight.Sphere.nineteen_gain verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Any number of branching triangles beside heptagons"
+    [``Port.Wheel.Parallel.Junction.Fringe.repair,
+     ``Port.Wheel.Parallel.Junction.WideSpan.repair,
+     ``Straight.Surround.Hinge.Branch.shut,
+     ``Straight.Surround.Hinge.Branch.wing,
+     ``Straight.Surround.Hinge.Branch.rows,
+     ``Straight.Surround.Hinge.Branch.fringe,
+     ``Straight.Surround.Hinge.Branch.span,
+     ``Straight.Surround.Hinge.Branch.edge_post,
+     ``Straight.Surround.Hinge.Branch.depart,
+     ``Straight.Surround.Hinge.Branch.either_row,
+     ``Straight.Surround.Hinge.Branch.estimate,
+     ``Straight.Surround.Hinge.Branch.shield,
+     ``Straight.Surround.Hinge.Branch.plain_middle,
+     ``Straight.Surround.Hinge.Branch.three_separate,
+     ``Straight.Surround.Hinge.Branch.not_both,
+     ``Straight.Surround.Hinge.Branch.vs_triple,
+     ``Straight.Surround.Hinge.Branch.vs_isolated,
+     ``Straight.Surround.Hinge.Branch.seven_weight,
+     ``Straight.Surround.Hinge.Branch.find_site,
+     ``Straight.Surround.Hinge.Branch.sparse,
+     ``Straight.Surround.Hinge.Branch.site_light,
+     ``Straight.Surround.Hinge.Branch.unique_site,
+     ``Straight.Surround.Hinge.Branch.reserve_bound,
+     ``Straight.Surround.Hinge.Branch.clean_debt,
+     ``Straight.Surround.Hinge.Branch.due,
+     ``Straight.Surround.Hinge.Branch.balance,
+     ``Straight.Surround.Hinge.Branch.sources,
+     ``Straight.Surround.Hinge.Branch.targets,
+     ``Straight.Surround.Hinge.Branch.impossible,
+     ``Straight.Sphere.branch_opening,
+     ``Straight.Sphere.branch_tait,
+     ``Straight.Sphere.branch_gain]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.lower_ten]
+
+run_cmd do
+  checkRepairRoots "A surviving obstruction contains a five next to a six or an eight-plus"
+    [``Straight.Sphere.persist_of_branches]
+    [``FourColor.Hypermap.MinimalCounterExample.minimal, ``Port.Dual.Moment.Native.impossible,
+     ``Straight.Strip.paint, ``Port.Region.supply, ``single_of_minimal]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.persist_of_branches]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.lower_ten,
+      ``Straight.Sphere.persist_of_hinges,
+      ``Straight.Sphere.hinge_balance,
+      ``Straight.Sphere.branch_opening,
+      ``Straight.Sphere.hinge_still,
+      ``Straight.Sphere.small_move_tait,
+      ``Port.Wheel.Parallel.Plate.Pick.solve_from,
+      ``Port.Wheel.Parallel.Plate.Chart.route_erased,
+      ``Port.Wheel.Parallel.Junction.Fringe.repair,
+      ``Port.Wheel.Parallel.Junction.WideSpan.repair,
+      ``Port.Wheel.Parallel.Plate.back_disk,
+      ``Straight.Surround.Hinge.Branch.plain_middle,
+      ``Straight.Surround.Hinge.Branch.vs_isolated,
+      ``Straight.Surround.Hinge.Branch.seven_weight,
+      ``Straight.Surround.Hinge.Branch.balance,
+      ``Straight.Surround.Hinge.Branch.reserve_bound,
+      ``Straight.Surround.Hinge.Branch.site_light,
+      ``Straight.Surround.Hinge.Branch.impossible] do
+    unless seen.contains n do
+      throwError m!"Missing heptagon construction {n}"
+  logInfo m!"Straight.Sphere.persist_of_branches verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.branch_gain]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.erase_single,
+      ``Straight.Sphere.branch_tait,
+      ``Straight.Sphere.branch_opening,
+      ``Straight.Sphere.hinge_still,
+      ``Straight.Sphere.small_move_tait,
+      ``Port.Wheel.Parallel.Plate.Pick.solve_from,
+      ``Port.Wheel.Parallel.Plate.Chart.route_erased,
+      ``Port.Wheel.Parallel.Junction.Fringe.repair,
+      ``Port.Wheel.Parallel.Junction.WideSpan.repair,
+      ``Port.Wheel.Parallel.Plate.back_disk,
+      ``Straight.Surround.Hinge.Branch.plain_middle,
+      ``Straight.Surround.Hinge.Branch.vs_isolated,
+      ``Straight.Surround.Hinge.Branch.seven_weight,
+      ``Straight.Surround.Hinge.Branch.balance,
+      ``Straight.Surround.Hinge.Branch.reserve_bound,
+      ``Straight.Surround.Hinge.Branch.site_light,
+      ``Straight.Surround.Hinge.Branch.impossible] do
+    unless seen.contains n do
+      throwError m!"Missing heptagon construction {n}"
+  logInfo m!"Straight.Sphere.branch_gain verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"
