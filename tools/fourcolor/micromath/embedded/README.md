@@ -4557,3 +4557,20 @@ Both checkers accepted the stream. The second run took a median
 1.95 ms per check over five checks.
 [Lean](../../../../lean/fourcolor-classical/compositional/README.md#why-adjacent-sevens-can-be-allowed)
 supplies the geometry and sums the weights on arbitrary rims.
+
+### Three sevens
+
+Run `python3 -B three_sevens.py MICROMATH CURRICULUM DK OUTPUT`.
+The [three linked Boolean deductions](three_sevens.py) concern
+a pair of two-element selections among three sites, the allowed
+bare neighbours around a hexagon and the impossibility of degree
+one at every vertex of a three-vertex simple graph. Weakening
+the second selection to one site gives a false target. The
+readback checks both sides of each serialized implication,
+and the replay includes a broken join.
+
+Two runs yielded the same 19,893 instructions and 187,583 bytes,
+or 125,359 bytes with Zstandard. Both checkers accepted the
+result. The second median over five checks was 1.85 ms.
+[Lean](../../../../lean/fourcolor-classical/compositional/README.md#three-sevens-anywhere)
+supplies the graph interpretation, induction and colouring.

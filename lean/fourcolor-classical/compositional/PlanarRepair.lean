@@ -91,6 +91,8 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.ShortBoundaryThreePieces
+import MettapediaFourColor.StraightPoleSlotGain
 import MettapediaFourColor.ShortBoundaryLoop
 import MettapediaFourColor.ShortBoundaryDebt
 import MettapediaFourColor.ShortBoundaryQuarter
@@ -5055,6 +5057,99 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing degree eight frontier construction {n}"
   logInfo m!"triangle_free_sevens verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Three sevens with no distance bound"
+    [``Straight.Surround.required_total,
+     ``Straight.Surround.near_iff,
+     ``Straight.Surround.near_two,
+     ``Straight.Surround.slot_le,
+     ``Straight.Surround.pays_one,
+     ``Straight.Surround.pays_five,
+     ``Straight.Surround.meets_required,
+     ``Straight.Surround.full_loss,
+     ``Straight.Surround.joint_loss,
+     ``Straight.Surround.split_loss,
+     ``Straight.Surround.edge_loss,
+     ``Straight.Surround.price_at,
+     ``Straight.Surround.loss_budget,
+     ``Straight.Surround.not_five_loss,
+     ``Straight.Surround.few_pentagons_loss,
+     ``Straight.Surround.twenty_or_rich,
+     ``Straight.Surround.three_unpaired,
+     ``Straight.Surround.three_rich,
+     ``Straight.Surround.CornerAt.block,
+     ``Straight.Surround.CornerAt.only,
+     ``Straight.Surround.other_live,
+     ``Straight.Surround.other_corner,
+     ``Straight.Surround.fringe_clique,
+     ``Straight.Surround.skip_all,
+     ``Straight.Surround.fringe_step,
+     ``Straight.Surround.all_fringe,
+     ``Straight.Surround.three_field,
+     ``Straight.Surround.broken_link,
+     ``Straight.Surround.three_wheels,
+     ``Straight.Sphere.require_rich,
+     ``Straight.Sphere.three_tait,
+     ``Straight.Sphere.cost_needed,
+     ``FourColor.ShortBoundary.below_three,
+     ``FourColor.ShortBoundary.inherit_three,
+     ``FourColor.ShortBoundary.three_reduced,
+     ``FourColor.ShortBoundary.three_descent,
+     ``FourColor.ShortBoundary.three_colourable,
+     ``FourColor.ShortBoundary.three_pieces_colourable,
+     ``Straight.Sphere.slot_gain,
+     ``Straight.Sphere.slot_iff,
+     ``Straight.Sphere.onePair_of_slots]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied, ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.budget_tait, ``FourColor.ShortBoundary.forest_original,
+     ``Straight.Sphere.narrow_colour, ``FourColor.ShortBoundary.narrow_original,
+     ``Straight.Sphere.six_profiles,  ``FourColor.ShortBoundary.short_original,
+     ``Straight.Sphere.five_apart_gain, ``Straight.Sphere.five_apart_colour,
+     ``FourColor.ShortBoundary.five_apart_original]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``FourColor.ShortBoundary.three_colourable]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Surround.fringe_clique,
+      ``Straight.Surround.all_fringe,
+      ``Straight.Surround.three_wheels,
+      ``Straight.Surround.near_two,
+      ``Straight.Surround.loss_budget,
+      ``Straight.Surround.edge_loss,
+      ``Straight.Surround.three_unpaired,
+      ``Straight.Surround.three_rich,
+      ``Straight.Sphere.three_tait,
+      ``FourColor.ShortBoundary.six,
+      ``FourColor.ShortBoundary.original_colourable,
+      ``FourColor.ShortBoundary.inherit_three,
+      ``FourColor.ShortBoundary.three_descent,
+      ``FourColor.FourCycleDescent.four_cycle,
+      ``FourColor.FiveCycleChoice.pentagon,
+      ``FourColor.ShortBoundary.peel,
+      ``FourColor.ShortBoundary.fan] do
+    unless seen.contains n do
+      throwError m!"Missing three sevens construction {n}"
+  for n in [``Straight.Surround.NoTriangle, ``Port.Height.Flood.CrowdedHigh,
+      ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable] do
+    if seen.contains n then
+      throwError m!"Unexpected earlier geometry restriction {n}"
+  logInfo m!"three_colourable verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

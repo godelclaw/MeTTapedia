@@ -212,6 +212,9 @@ now supplies the inputs to the matching problem.
   uses an even bound on the weight paid by each large vertex.
 * [Starting outside a hole](#starting-outside-a-hole)
   supplies the exterior colouring even with cycles of sevens.
+* [Three sevens anywhere](#three-sevens-anywhere)
+  allows triangles among the large vertices and proves the full
+  dart induction for that degree domain.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -9183,6 +9186,110 @@ Adding a diagonal during an earlier split can shorten distances.
 Lean checks the geometry, the joint exterior and the return
 to the original map. The finite wheel checks are inherited.
 This argument adds no finite repair table or Micromath premise.
+
+### Three sevens anywhere
+
+**Theorem.** A finite simple connected spherical triangulation
+with maximum degree seven and at most three vertices of degree
+seven [has a complete four-colouring](../MettapediaFourColor/ShortBoundaryThreeSevens.lean).
+The sevens may even form a facial triangle. The same test can
+be made [in each maximal piece separately](../MettapediaFourColor/ShortBoundaryThreePieces.lean).
+The other options for a piece include two vertices of arbitrary
+large degrees, even degrees throughout, or a capped antiprism.
+
+Each reduction in the short boundary induction maps surviving
+vertices injectively to original vertices with at least their
+degrees. Both degree bounds therefore survive descent. Distances
+could change, which is why the absence of a distance condition
+matters. The smaller recursive calls strictly decrease the actual
+dart count. It suffices to treat the capped cores. Here are the
+two new arguments for those cores.
+
+#### Starting the repair
+
+Delete a wheel. In the frontier argument above, a **corner**
+at a lost vertex I is a survivor A touching I and another loss
+J adjacent to I. Each corner has degree seven, and I and J are
+its only losses.
+
+On the boundary of the losses, each I has two distinct corners.
+It has at least one surviving neighbour. If that neighbour
+were unique, both faces at their common edge would give further
+losses, making three at the same survivor. There are thus two
+surviving neighbours. Follow the link of I from a neighbouring
+loss to a survivor, skipping any one specified survivor. The
+first survivor on this walk is a corner. Do it again skipping
+that corner.
+
+    first boundary vertex      I -- A   I -- B
+    second boundary vertex     K -- C   K -- D
+
+If I and K were distinct and nonadjacent, no corner in the
+first line could occur in the second. Its two losses have to
+be adjacent. This would require four sevens. The
+[boundary is therefore a clique](../MettapediaFourColor/StraightPoleFringe.lean).
+
+A clique cannot hide deeper losses. In the link of a boundary
+vertex, skip its other boundary neighbours. They are consecutive
+since they form a clique on the link cycle. Walking on what
+remains from a survivor to a deeper loss would exhibit another
+boundary vertex. By connectedness [every loss is on the boundary](../MettapediaFourColor/StraightPoleAllFringe.lean).
+But the deleted wheel includes two nonadjacent petals.
+This contradiction supplies a proper joint colouring outside
+every wheel.
+
+#### Counting when repairs fail
+
+Here the [inequality](../MettapediaFourColor/StraightPoleLossBudget.lean)
+itself allows arbitrary degrees. Let H be the set of vertices
+of degree at least seven. If the preceding wheel repairs fail,
+every neighbour of degree at most six of a pentagon touches H.
+
+Give every vertex of H ten units per neighbour. Read the
+following amounts at its successive neighbours.
+
+| Neighbour | Paid | Unused |
+| --- | ---: | ---: |
+| Pentagon touching only this large vertex | 10 | 0 |
+| Pentagon touching two or more large vertices | 5 | 5 |
+| Hexagon | 4 | 6 |
+| Large vertex | 0 | 10 |
+
+Each pentagon touching H receives at least ten. Each bare
+pentagon has five hexagonal neighbours, all touching H.
+It takes two units at each of these. In the link of such a
+hexagon, start at a large vertex. Only positions two, three
+and four can be bare, and consecutive ones cannot both be
+bare. Thus [at most two requests](../MettapediaFourColor/StraightPoleNearTwo.lean)
+use the hexagon, which receives at least four.
+
+Let L be the total number of unused units. Euler gives
+
+    10 × number of pentagons + L ≤ 10 × sum of degrees in H
+                         L + 120 ≤ 60 × |H|.
+
+A large vertex touching another [leaves at least twenty unused](../MettapediaFourColor/StraightPoleEdgeLoss.lean).
+The other large vertex costs ten and their two common neighbours
+cost at least five each. Equality requires a unique large
+neighbour. An isolated seven cannot touch a pentagon, by the
+earlier seven-petal repair, so it leaves 42 unused.
+
+For at most three sevens the only possibility is three sevens
+and exactly twenty unused at each. This would pair off three
+vertices, an impossibility. Thus a repair succeeds.
+
+The [general residual theorem](../MettapediaFourColor/StraightPoleSlotGain.lean)
+retains the inequality even if H contains larger degrees.
+With at most three large vertices a failure requires an isolated
+vertex of degree at least eight with at most three neighbours
+that are not pentagons. Otherwise the same argument applies,
+since four such neighbours cost at least 24.
+
+**Verification.** Lean supplies the geometry, the inherited
+finite wheel repairs, reconstruction and descent.
+[Micromath](../../../tools/fourcolor/micromath/embedded/README.md#three-sevens)
+checks the three elementary finite inferences. The new argument
+uses no enumeration of triangulations or new colouring table.
 
 ### When can all the useful choices coexist?
 

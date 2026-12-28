@@ -154,6 +154,11 @@ removes that extra condition for degrees five through seven.
 On a reduced piece it suffices to exclude three distinct sevens
 pairwise at distance at most three. No bound on their number
 or on the length of a cycle of nearby sevens is required.
+[Three sevens anywhere](compositional/README.md#three-sevens-anywhere)
+allows every arrangement of up to three degree-seven vertices
+on a simple spherical triangulation of maximum degree seven.
+Each maximal piece can use this theorem independently. The
+contact inequality for failed wheel repairs has no degree limit.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared
