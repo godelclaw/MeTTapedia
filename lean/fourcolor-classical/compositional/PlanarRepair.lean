@@ -91,6 +91,8 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.ShortBoundaryChoicePieces
+import MettapediaFourColor.StraightPoleSparseFourRemaining
 import MettapediaFourColor.StraightPoleSpacedRemaining
 import MettapediaFourColor.StraightPolePruned
 import MettapediaFourColor.StraightPoleEdgeBudget
@@ -7411,6 +7413,116 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing staggered link construction {n}"
   logInfo m!"Straight.Sphere.spaced_iff verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Four independent large vertices"
+    [``Straight.Surround.Selection.select,
+     ``Straight.Surround.Selection.add_free,
+     ``Straight.Surround.Selection.Best.covers,
+     ``Straight.Surround.Selection.mem_exclusive,
+     ``Straight.Surround.Selection.exclusive_subset,
+     ``Straight.Surround.Selection.Best.replace_one,
+     ``Straight.Surround.Selection.Best.below,
+     ``Straight.Surround.Selection.Best.pair,
+     ``Straight.Surround.Selection.Best.two,
+     ``Straight.Surround.Selection.portion_edge,
+     ``Straight.Surround.Selection.Best.shared,
+     ``Straight.Surround.Selection.Best.total,
+     ``Straight.Surround.Selection.price_test,
+     ``Straight.Surround.Selection.Best.load,
+     ``Straight.Surround.Selection.charge,
+     ``Straight.Surround.Selection.packed,
+     ``Straight.Surround.Selection.four,
+     ``Straight.Surround.seven_prices,
+     ``Straight.Surround.thin_links,
+     ``Straight.Surround.read_linked,
+     ``Straight.Surround.link_prices,
+     ``Straight.Surround.shortfall_total,
+     ``Straight.Surround.shortfall_prices,
+     ``Straight.Surround.four_sparse,
+     ``Straight.Surround.choices_sparse,
+     ``Straight.Surround.three_cliques,
+     ``Straight.Sphere.sparse_four_of_failure,
+     ``Straight.Sphere.choices_tait,
+     ``Straight.Sphere.three_choices_gain,
+     ``FourColor.ShortBoundary.choices_kept,
+     ``FourColor.ShortBoundary.choices_reduced,
+     ``FourColor.ShortBoundary.choices_descent,
+     ``FourColor.ShortBoundary.choices_colourable,
+     ``FourColor.ShortBoundary.three_cliques_colourable,
+     ``FourColor.ShortBoundary.choice_pieces_colourable]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied, ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.budget_tait, ``FourColor.ShortBoundary.forest_original,
+     ``Straight.Sphere.narrow_colour, ``FourColor.ShortBoundary.narrow_original,
+     ``Straight.Sphere.six_profiles,  ``FourColor.ShortBoundary.short_original,
+     ``Straight.Sphere.five_apart_gain, ``Straight.Sphere.five_apart_colour,
+     ``FourColor.ShortBoundary.five_apart_original,
+     ``Straight.Sphere.eight_large_gain, ``Straight.Surround.sparse_packing]
+
+run_cmd do
+  checkRepairRoots "Independent four residual equivalence"
+    [``Straight.Sphere.sparse_four_iff, ``Straight.Sphere.onePair_of_sparse_four]
+    [``FourColor.Hypermap.MinimalCounterExample.minimal, ``Port.Dual.Moment.Native.impossible,
+     ``Straight.Strip.paint, ``Port.Region.supply, ``single_of_minimal]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``FourColor.ShortBoundary.choices_colourable]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``FourColor.ShortBoundary.choices_descent,
+      ``FourColor.ShortBoundary.choices_kept,
+      ``FourColor.ShortBoundary.erasure_edges,
+      ``Straight.Sphere.choices_tait,
+      ``Straight.Sphere.sparse_four_of_failure,
+      ``Straight.Surround.four_sparse,
+      ``Straight.Surround.shortfall_total,
+      ``Straight.Surround.shortfall_prices,
+      ``Straight.Surround.seven_prices,
+      ``Straight.Surround.pair_value,
+      ``Straight.Surround.stagger_open,
+      ``Straight.Surround.Selection.four,
+      ``Straight.Surround.Selection.price_test,
+      ``Straight.Surround.Selection.Best.pair,
+      ``Straight.Surround.Selection.Best.below,
+      ``Straight.Surround.Selection.Best.shared] do
+    unless seen.contains n do
+      throwError m!"Missing independent centres construction {n}"
+  logInfo m!"FourColor.ShortBoundary.choices_colourable verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.sparse_four_iff]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.spaced_iff,
+      ``Straight.Sphere.three_choices_gain,
+      ``Straight.Surround.Selection.packed,
+      ``Straight.Surround.Selection.Best.two] do
+    unless seen.contains n do
+      throwError m!"Missing independent centres construction {n}"
+  logInfo m!"Straight.Sphere.sparse_four_iff verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

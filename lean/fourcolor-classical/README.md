@@ -239,6 +239,10 @@ at least eight.
 [Adjacent tight links](compositional/README.md#why-tight-links-cannot-touch)
 give a repair even if the other large neighbours have unbounded
 degree. The argument keeps one visible throughout the exchanges.
+[A selection argument](compositional/README.md#four-independent-large-vertices)
+colours every spherical triangulation with no four pairwise
+nonadjacent vertices of degree at least seven. The condition
+can also be applied separately inside each maximal piece.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared

@@ -4989,3 +4989,22 @@ of five checks was 5.36 ms. A second lowering produced identical
 bytes. [Lean](../../../../lean/fourcolor-classical/compositional/README.md#why-tight-links-cannot-touch)
 proves that the two readings fit the actual adjacent links
 and checks the exchanges on the ten-position boundary.
+
+### Weight at a selected vertex
+
+Run `python3 -B independent_load.py MICROMATH CURRICULUM DK OUTPUT`.
+The [three laws](independent_load.py) fix the number of private
+neighbours at zero, one or two. Seven bits give the selected
+weight u and three give the large neighbour count d. The
+premise imposes the link bounds and p ≤ d ≤ 4. The conclusion
+requires u ≤ 75 and p ≤ d ≤ 4 and tests the resulting charge
+against 375, with three units reserved when u = 75.
+
+Readback evaluates both operands for all 1,024 inputs to each
+law using the integer formula. Reserving four units fails at
+u = 75, d = 2, p = 1. Both checkers accepted the joined proof
+of 41,157 instructions, 389,369 bytes and 260,392 Zstandard
+bytes. The median of five checks was 2.79 ms. The two lowerings
+produced identical bytes. [Lean](../../../../lean/fourcolor-classical/compositional/README.md#four-independent-large-vertices)
+supplies the graph, counts the shared neighbours and carries the
+independence condition through induction.

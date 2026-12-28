@@ -266,6 +266,8 @@ now supplies the inputs to the matching problem.
   goes beyond rules that transfer charge across just two triangles.
 * [Why tight links cannot touch](#why-tight-links-cannot-touch)
   combines a movable seam with one visible neighbour of arbitrary degree.
+* [Four independent large vertices](#four-independent-large-vertices)
+  gives a colouring when the large vertices have independence number at most three.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -10930,6 +10932,84 @@ links. Thus the vertices of value 225 form an independent set.
 The [new residual implication](../MettapediaFourColor/StraightPoleSpacedRemaining.lean)
 excludes the one-sided contact above. It still permits many
 large vertices with other link shapes.
+
+### Four independent large vertices
+
+In a finite connected simple spherical triangulation, call a
+vertex large if its degree is at least seven. If no four large
+vertices are pairwise nonadjacent, the graph is
+[four-colourable](../MettapediaFourColor/ShortBoundaryChoices.lean).
+In particular three cliques may cover all the large vertices,
+with arbitrary edges between the cliques. For example, three
+triangles can account for nine large vertices.
+
+The [piece theorem](../MettapediaFourColor/ShortBoundaryChoicePieces.lean)
+also allows different arguments on the two sides of a separating
+triangle. Each maximal piece can have at most eight large vertices,
+satisfy the independence condition, have all degrees even, be a
+capped antiprism, or have at most four vertices. Count degrees
+inside each piece.
+
+#### Where the four come from
+
+Work in the reduced geometry, assuming the exchanges and erasures
+have all failed. Give a large vertex of value V weight
+u = max(0, 300 − V), and write d for its number of large neighbours.
+The global value inequality gives total weight at least 600.
+The [link bounds](../MettapediaFourColor/StraightPoleLinkPrices.lean)
+are as follows.
+
+| Condition | Upper bound on u |
+| --- | ---: |
+| Any | 75 |
+| d = 2 and the two large neighbours are adjacent | 60 |
+| d = 3 | 50 |
+| d = 4 | 35 |
+| d ≥ 5 | 0 |
+
+For degree seven one large neighbour is placed last. Lean checks
+[the six remaining positions](../MettapediaFourColor/StraightPoleSevenPrices.lean)
+over three degree tags each. Higher degrees use the linear bound
+on V. The sum of weights across any large edge is at most 149
+by the exposed arc argument.
+
+Keep just the large vertices with d ≤ 4. Choose a largest independent
+set I among them, breaking ties by greatest total weight. Each
+unselected vertex has a neighbour in I. Call it private to x if x
+is its only such neighbour.
+
+* Replacing x by one private neighbour shows that neighbour weighs
+  at most as much as x.
+* Two private neighbours of x must be adjacent, or they could
+  replace x and increase the size of I. Three are impossible.
+  The neighbours of x form an induced cycle of length at least
+  seven in this geometry.
+
+Count twice the weight of each selected vertex and of each private
+neighbour at its owner. Count each shared neighbour once at every
+selected vertex it touches. This counts every weight at least
+twice. For x of weight u with p private neighbours, put
+s = min(75, 149 − u). The [charge at x](../MettapediaFourColor/StraightPoleLoad.lean)
+is at most
+
+    2u + 2p min(u,s) + (d − p)s.
+
+This is at most 375. For d ≤ 2 and p ≤ 1 even the crude bound of
+75 per term suffices. For d = p = 2 the three vertices have
+weight at most 60 each. For d = 3 the bound is at most
+100 + 225 + 25p ≤ 375. For d = 4 it is at most
+70 + 300 − 5p. When u = 75 the cap on adjacent weights even leaves
+three units spare. [Micromath](../../../tools/fourcolor/micromath/embedded/README.md#weight-at-a-selected-vertex)
+checks this arithmetic.
+
+Thus 1200 ≤ 375 |I|, forcing at least four selected vertices.
+The [reduced obstruction](../MettapediaFourColor/StraightPoleSparseFourRemaining.lean)
+therefore contains four independent large vertices with at most
+four large neighbours each. For descent to smaller maps we use
+only independence. The vertex injection reflects independence
+back to the parent because it preserves edges between surviving
+large vertices in the other direction. No bound on their numbers
+of large neighbours is needed in the parent.
 
 ### When can all the useful choices coexist?
 
