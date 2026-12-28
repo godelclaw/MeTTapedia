@@ -4,7 +4,7 @@ Given a satisfiable Boolean formula on $N$ assignment bits, return any index in 
 
 See also [CNF filters and shared indices](cnf/README.md) for a limitation when all auxiliary coordinates are visible.
 
-[Allowing a gap between the two decisions](gap/README.md) extends the local splicing estimates to computations that can tolerate conflicts.
+[Allowing a gap between the two decisions](gap/README.md) proves an exponential deterministic state bound even with a small linear allowance for conflicting edges.
 
 ## Theorem
 

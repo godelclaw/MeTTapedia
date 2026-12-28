@@ -22,6 +22,7 @@ ADDITIONS = {
     "PrefixFixedAudit.lean": 21,
     "IsolationPerturbAudit.lean": 22,
     "GapPricesAudit.lean": 28,
+    "GapHostsAudit.lean": 26,
 }
 
 
