@@ -62,6 +62,33 @@ theorem Schur.bound (h : Schur A u v C) (hC : 0 ≤ C) (x : κ → ℝ) :
     rw [← Finset.sum_mul]
     exact mul_le_mul_of_nonneg_right (hc j) (sq_nonneg _)
 
+/-- Any input observations bounded by the radial profile, including
+the noise rows, can earn a simultaneous quadratic allowance from the
+output margin and the squared residual. -/
+theorem Schur.allowance (h : Schur A u v C) (hc : 1 ≤ C)
+    (hu : ∀ i, |u i| ≤ 1) (x : ι → ℝ) (y : κ → ℝ)
+    {t : ℝ} (ht : 0 ≤ t) (ht' : 64 * C^2 * t ≤ 1) :
+    t * cost u x ≤ cost v y / 32 + ((x - A *ᵥ y) ⬝ᵥ (x - A *ᵥ y)) / 32 := by
+  let z := A *ᵥ y
+  have he : cost u x ≤ 2 * ((x-z) ⬝ᵥ (x-z)) + 2 * cost u z := by
+    unfold cost dotProduct
+    rw [mul_sum, mul_sum, ← sum_add_distrib]
+    apply sum_le_sum
+    intro i _
+    have hi := mul_le_mul_of_nonneg_right
+      (show (u i)^2 ≤ 1 by simpa using pow_le_pow_left₀ (abs_nonneg _) (hu i) 2)
+      (sq_nonneg (x i - z i))
+    simp only [Pi.sub_apply]
+    linarith only [hi, sq_nonneg (u i * (x i - z i) - u i * z i)]
+  have ht'' : 64*t ≤ 1 := by
+    have := mul_le_mul_of_nonneg_right (show 1 ≤ C^2 by nlinarith) ht
+    linarith only [this, ht']
+  have hn : 0 ≤ ((x-z) ⬝ᵥ (x-z)) := Finset.sum_nonneg fun _ _ => mul_self_nonneg _
+  have hb : cost u z ≤ C^2 * cost v y := h.bound (zero_le_one.trans hc) y
+  change t * cost u x ≤ cost v y / 32 + ((x-z) ⬝ᵥ (x-z)) / 32
+  linarith only [mul_le_mul_of_nonneg_left he ht, mul_le_mul_of_nonneg_left hb ht,
+    mul_le_mul_of_nonneg_right ht'' hn, mul_le_mul_of_nonneg_right ht' (cost_nonneg v y)]
+
 private lemma one_row (x a b m : ℝ) (hm : |m| ≤ 1) :
     (x - a)^2 - (m*x)^2/2 - 2*x*b ≥
       (x-a)^2/8 - 3*(m*a)^2/2 - 8*b^2 - 2*a*b := by
