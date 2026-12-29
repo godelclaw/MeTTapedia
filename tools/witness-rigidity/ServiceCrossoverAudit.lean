@@ -1,0 +1,30 @@
+import Mettapedia.Combinatorics.WitnessRigidity.ServiceCrossover
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.load_power
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.pooled_bounds
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.pooled_upper
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.pooled_lower
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.upperTilt_support
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.upperTilt_positive
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.upperTilt_powers
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.upperTilt_mass
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.lowerTilt_support
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.lowerTilt_positive
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.lowerTilt_powers
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.lowerTilt_mass
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.pure_separated
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.load_nonneg
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.share_range
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.cyclic_share
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.pure_share
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.pooled_reversal
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.first_round
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.pooled_pay
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.pay_zero
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.pay_step
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.pay_cyclic
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.pay_pure
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.pooled_two
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.cyclic_three
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.pure_three
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.crossover

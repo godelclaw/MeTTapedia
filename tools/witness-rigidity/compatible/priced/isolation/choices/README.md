@@ -107,3 +107,35 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/choices/repe
 ~~~
 
 The control optimizes directly over the next block and choice in 27,931 states through three blocks. On two blocks it also tests two rules with choices depending on other blocks. Aligning the cycles with the capacity groups yields 266,832,225. Crossing those groups yields 236,954,889. The invariant upper table sums to the same value in both cases.
+
+## Pooling the capacities reverses the ranking
+
+Keep the same two lists. Repeat a fixed three-site rule $b$ times, and give each concatenated label word one capacity $999^b$. For one-triple load vector $u$ the number served is
+$$
+P_b(u)=\sum_{x_1,\ldots,x_b}\min\bigl(\prod_j u(x_j),999^b\bigr).
+$$
+The cyclic optimum for local quotas loses to the fixed list $BBB$ as early as three triples.
+
+| Triples | Product of cyclic rules | All $B$ |
+|---:|---:|---:|
+| 1 | 16,335 | 15,201 |
+| 2 | 289,250,433 | 284,858,937 |
+| 3 | 5,384,775,366,873 | 5,603,752,442,277 |
+
+The reversal persists asymptotically. Normalize by $19683^b$. For the cyclic product the served fraction tends to zero, while for the fixed product it tends to one. The respective errors are at most
+$$
+(7289113214/7290000000)^b,\qquad
+(7289892223/7290000000)^b .
+$$
+
+**Power test.** To bound service from above choose $f\ge0$ with $u^{127}K\le f^{128}$ entrywise for $K=999$. Multiply over blocks and use $\min(L,K^b)^{128}\le L^{127}K^b$ for the joint load $L$. For the other direction use $u^{129}\le f^{128}K$. Whenever $L\ge K^b$, the corresponding product of $f$ is at least $L$ and bounds the unserved count. In both tests the final bound is $(\sum f)^b$. [ServicePooled](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServicePooled.lean) proves the inequalities at arbitrary integer powers. [ServiceTilts](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceTilts.lean) verifies both sets of rational weights by exact arithmetic. [ServiceReversal](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceReversal.lean) gives the exponential estimates and the simultaneous limit statement. [ServiceCrossover](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceCrossover.lean) evaluates the first three powers.
+
+These comparisons concern two specified products. They leave the optimum over all joint policies at the pooled capacity open.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.ServiceCrossover
+lake env python3 -B ../../tools/witness-rigidity/replay.py ServiceCrossoverAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/choices/pooled.py
+~~~
+
+The control evaluates the first three powers by direct enumeration and the first 40 by integer convolution. The fixed rule wins for every tested $b$ from 3 to 40. The limit proof does not rely on this finite sample.
