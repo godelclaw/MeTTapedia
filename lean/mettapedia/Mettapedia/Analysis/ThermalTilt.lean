@@ -255,9 +255,12 @@ theorem estimate (f : G → ℝ) {J : ℝ}
   exact hh
 
 
+variable {ι' κ' : Type*} [Fintype ι'] [Fintype κ']
+
 /-- Subtracting the even cut from the odd cut removes the unweighted
-sum over the full grid, hence also the unmeasured coincident product. -/
-theorem difference (B : Cut G ι κ) (f : G → ℝ) {J : ℝ}
+sum over the full grid, hence also the unmeasured coincident product.
+The periods in the two directions may differ. -/
+theorem difference (B : Cut G ι' κ') (f : G → ℝ) {J : ℝ}
     (ho : ∀ i, A.sign i ≠ 1 → A.row f i ≤ -(Fintype.card κ : ℝ) * J)
     (he : ∀ i, B.sign i ≠ 1 → 0 ≤ B.row f i)
     (n : ℕ) :
@@ -277,7 +280,7 @@ theorem difference (B : Cut G ι κ) (f : G → ℝ) {J : ℝ}
 
 /-- The skew slab in each odd row may already have been averaged over the
 transverse shifts. Spatial averaging preserves its energy diagonal. -/
-theorem response [Nonempty G] (B : Cut G ι κ) (f : G → ℝ)
+theorem response [Nonempty G] (B : Cut G ι' κ') (f : G → ℝ)
     (he : ∀ i, B.sign i ≠ 1 → 0 ≤ B.row f i)
     (X : α → α → ℂ) (ρ c p : α → ℝ) (hρ : ∀ i, 0 ≤ ρ i)
     (ho : ∀ u, A.sign u ≠ 1 → ∃ (Y : α → α → ℂ) (w : α → α → ℝ),
