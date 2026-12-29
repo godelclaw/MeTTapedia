@@ -65,6 +65,7 @@ ADDITIONS = {
     "AdviceBeyondAudit.lean": 40,
     "WitnessCutBudgetAudit.lean": 38,
     "WitnessCutBarrierAudit.lean": 20,
+    "ReadProductRecordsAudit.lean": 27,
 }
 
 

@@ -1,0 +1,29 @@
+import Mettapedia.Combinatorics.WitnessRigidity.ReadProductRecords
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ReadProduct.tangent
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ReadProduct.weighted
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ReadProduct.exp_free
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ReadProduct.free_const
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ReadProduct.normalized
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ReadProduct.weighted_average
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ReadProduct.slice
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ReadProduct.erase_site
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ReadProduct.constant_site
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ReadProduct.refresh
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ReadProduct.free_average
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ReadProduct.eliminate
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ReadProduct.Fractional.bound_on
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ReadProduct.Fractional.finner
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ReadProduct.read_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ReadProduct.injective_restriction
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ReadProduct.convex_average
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ReadProduct.Restricted.price
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ReadProduct.binary
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ReadProduct.Restricted.loss
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ReadProduct.Restricted.fifty
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ReadProduct.cell
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ReadProduct.pair_expect
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ReadProduct.twin_expect
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ReadProduct.twin_cell
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ReadProduct.record
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ReadProduct.record_bits
