@@ -5871,3 +5871,41 @@ geometric application are in Lean. The local challenge SHA-256 is
 `7be04167b7fa507fe30547725a769755414e7833bf69d884395dfdaf91442eb1`.
 The shared proof SHA-256 is
 `26f1e58f124d39da0374cfb0927d0d01b2144a9111c4cb9661d48174303299b3`.
+
+### Transmitting a colour through five successive pairs
+
+[The transfer](paired_path.py) uses the same three-colour avoidance
+function as the insertion law. A pair sees a hub colour H and a side
+colour X. Write A for the incoming colour and B for the final terminal.
+If A is H or X, choose the second colour outside H, X and B. Otherwise
+copy A. Choose the first colour outside H, X and the second colour.
+
+Micromath checks three facts. The pair is legal. Its output differs
+from B exactly when A differs from B or A is forbidden. When H and X
+differ, an arbitrary legal alternative avoiding B implies the same
+test. The output of each pair becomes the actual input of the next.
+
+```sh
+python3 -B paired_path.py "$UM" "$B" "$DK" run-pairs
+```
+
+| Same Boolean challenge | Instructions | Bytes | zstd bytes |
+|---|---:|---:|---:|
+| Five separate proofs | 500,663 | 4,981,515 | 3,518,331 |
+| One proof and four substitutions | 101,196 | 972,568 | 777,283 |
+
+The twenty input bits name two terminals, the hub, five independent
+side colours and a trial pair. Readback evaluates the actual definitions
+over all 1,048,576 assignments and compares all five prefixes against
+the end test. Sharing saves 79.8% of the instructions locally. Both
+checkers accept the two streams and reject the false target and the
+miswired substitution. The earlier insertion proof is byte-identical.
+The [unbounded law](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortPairedLaw.lean)
+and [simultaneous reconstruction](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortPairedNetwork.lean)
+are proved separately in Lean. No part of this test presumes the
+required exterior is available in every graph.
+
+Challenge SHA-256
+`e382b51f2faee5bf3a6c65b6b3826fcf466110f5ca19a47ea013408a76fd83c9`.
+Shared proof SHA-256
+`252a3bd9e37a0c61a97b48bb926e8faa0f5de7ec4964221a362978b3061b3085`.

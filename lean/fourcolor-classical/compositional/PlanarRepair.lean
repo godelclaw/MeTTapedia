@@ -115,6 +115,8 @@ import MettapediaFourColor.StraightTenGain
 import MettapediaFourColor.StraightSeamGain
 import MettapediaFourColor.StraightBasinGain
 import MettapediaFourColor.StraightRunGain
+import MettapediaFourColor.LocalPortPairedNetwork
+import MettapediaFourColor.LocalPortPairedLink
 import MettapediaFourColor.LocalPortFlankLast
 import MettapediaFourColor.StraightPoleOverlapRemaining
 import MettapediaFourColor.StraightPoleContourRemaining
@@ -13059,6 +13061,60 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing passage argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Colouring many chains of pairs"
+    [``Port.Dual.Moment.Paired.transmits,
+     ``Port.Dual.Moment.Paired.legal,
+     ``Port.Dual.Moment.Paired.last_test,
+     ``Port.Dual.Moment.Paired.competitor,
+     ``Port.Dual.Moment.Paired.construct,
+     ``Port.Dual.Moment.Paired.necessary,
+     ``Port.Dual.Moment.Paired.exact_rule,
+     ``Port.Dual.Moment.Paired.append,
+     ``Port.Dual.Moment.Paired.write,
+     ``Port.Dual.Moment.Paired.Wiring.read,
+     ``Port.Dual.Moment.Paired.Wiring.check,
+     ``Port.Dual.Moment.Paired.fill,
+     ``Port.Dual.Moment.Paired.reflects,
+     ``Port.Dual.Moment.Paired.Wiring.recolour,
+     ``Port.Dual.Moment.Paired.linked,
+     ``Port.Dual.Moment.Paired.Network.restore,
+     ``Port.Dual.Moment.Paired.Network.observe,
+     ``Port.Dual.Moment.Paired.Network.exact,
+     ``Port.Dual.Moment.Paired.Network.exchange]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let required := [``Port.Dual.Moment.Paired.legal,
+     ``Port.Dual.Moment.Paired.transmits,
+     ``Port.Dual.Moment.Paired.construct,
+     ``Port.Dual.Moment.Paired.necessary,
+     ``Port.Dual.Moment.Paired.write,
+     ``Port.Dual.Moment.Paired.Wiring.read,
+     ``Port.Dual.Moment.Paired.Wiring.check,
+     ``Port.Dual.Moment.Paired.Network.restore,
+     ``Port.Dual.Moment.Paired.Network.observe]
+  for root in [``Port.Dual.Moment.Paired.Network.exact] do
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing paired argument {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 run_cmd do

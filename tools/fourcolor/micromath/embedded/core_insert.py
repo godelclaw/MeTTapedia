@@ -120,6 +120,15 @@ class Insert(Law):
             self.symbols.append(self.terms.define(AND, self.sym(a), self.sym(b)))
         return self.gates[a, b]
 
+    def spare(self, u, v, mark):
+        def has(c):
+            return self.any([self.both(x if c & 1 else -x, y if c & 2 else -y)
+                             for x, y in (u, v, mark)])
+
+        # The first unused colour. If 0,1,2 all occur, use 3.
+        a, b, c = map(has, range(3))
+        return self.both(a, self.any([-b, c])), self.both(a, b)
+
     def __init__(self, terms, i, task):
         super().__init__(terms, f"ear{i}")
         self.task = (tree, anchor) = task
@@ -130,14 +139,7 @@ class Insert(Law):
             if isinstance(t, int):
                 return inputs[t]
             u, v = map(get, t)
-
-            def has(c):
-                return self.any([self.both(x if c & 1 else -x, y if c & 2 else -y)
-                                 for x, y in (u, v, mark)])
-
-            # The first unused colour. If 0,1,2 all occur, use 3.
-            a, b, c = map(has, range(3))
-            return self.both(a, self.any([-b, c])), self.both(a, b)
+            return self.spare(u, v, mark)
 
         u, v = map(get, tree)
         w = get(tree)

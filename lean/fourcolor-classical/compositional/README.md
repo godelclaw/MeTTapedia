@@ -15703,6 +15703,62 @@ twelve, the same d − 3 consecutive positions, and an actual colouring
 away from the hub. Repair of all such rows and supply for widely
 separated components remain open.
 
+### A path of pairs as a single constraint on its exterior
+
+Suppose a path from a to b passes through successive pairs of
+vertices. Within each pair, the two vertices see the same hub and
+the same side vertex. Any additional neighbours off the path have
+the hub colour. For a fixed exterior, each pair therefore has the
+same two forbidden colours at its two vertices. These colours may
+change from pair to pair.
+
+```
+      h           h'
+     / \         / \
+a---u---v-------u'--v'--- ... ---b
+     \ /         \ /
+      x           x'
+```
+
+[The rule](../MettapediaFourColor/LocalPortPairedLaw.lean)
+is exact when the two forbidden colours of each pair differ.
+Write A and B for the end colours. Extension is possible precisely when
+
+* A differs from B, or
+* some pair forbids A.
+
+If the incoming colour is allowed, the first vertex must take the
+other allowed colour. The second must reproduce the input. If the
+input is forbidden, give the second vertex an allowed colour different
+from B and give the first vertex the other allowed colour. Once the
+output differs from B, the same recipe keeps it different all the way
+to the end. With no change possible, the last edge decides. The recipe
+still suffices if some forbidden colours coincide, with the extra
+freedom left unused.
+
+[Reconstruction](../MettapediaFourColor/LocalPortPairedGraph.lean)
+writes both vertices of every pair into the original graph and checks
+each edge. An [arbitrary network](../MettapediaFourColor/LocalPortPairedNetwork.lean)
+can share hubs, side vertices and terminals. The internal sites are
+disjoint. Each test must pass on **one and the same exterior colouring**.
+This also applies after an exterior sequence of whole component
+exchanges, with the wiring conditions checked in the resulting field.
+
+There is a [restriction on a failed repair](../MettapediaFourColor/LocalPortPairedLink.lean).
+Suppose the given colouring fails, as does every single component
+switch on the exterior. Both ends have colour A. Choose any colour C
+different from A and absent from the hubs. Switch A and C on the
+component of the first end. It misses every vertex with a hub colour.
+Since the path still fails, the other end also changed to C and no
+side vertex retained C. Both ends and **all** the original C side
+vertices therefore lie in that one component.
+
+An even row of fives around a hub has this wiring if the alternating
+outer posts, including both extreme posts, have the hub colour.
+The rule does not supply that colouring or prove escape from every
+component obstruction. [Micromath](../../../tools/fourcolor/micromath/embedded#transmitting-a-colour-through-five-successive-pairs)
+checks the step with arbitrary inputs and composes it across five pairs.
+
 ### Selecting one opening before seeing any colours
 
 Fix which vertices are isolated for exterior switches. In a class
