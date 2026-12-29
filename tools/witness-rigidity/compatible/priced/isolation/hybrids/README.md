@@ -111,3 +111,21 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/hybrids/gate
 ~~~
 
 For 200 shared circuits on seven variables and three thresholds, the control compares full truth tables with all assemblies from each record, allowing unrestricted values at skipped sites. It checks 71,510 assemblies over 1,618 records, including 1,546 with skipped sites.
+
+## The sign of a decoder
+
+A lower bound for a positive decomposable output can disappear when one is free to exchange the two output labels. This matters when transferring an isolation theorem to a shared circuit.
+
+Take the same graphs, with two witness values $0,1$. Witness $0$ always satisfies. Witness $1$ satisfies exactly when some edge has both endpoints selected. The two columns are $\{0,1\}$ and $\{1\}$ in that order. This list can isolate every nonempty subset of the two-element universe. On inputs in this construction there is exactly one successful index. It is the first index precisely on independent sets.
+
+[GatePiecesEdges](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/GatePiecesEdges.lean) builds a decomposable circuit for **both** witness tests with at most $101v+2$ gates, using single-variable leaves and a constant. [GatePiecesSign](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/GatePiecesSign.lean) verifies the two-column decoder. In [GatePiecesContrast](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/GatePiecesContrast.lean), a circuit whose positive output denotes the **first** index needs exponential size, even with arbitrary local leaf predicates of the given linear scope bound. With the opposite convention the second witness test itself is enough.
+
+[Capelli's treatment of negation](https://chercheurs.lille.inria.fr/~fcapelli/publi/these_capelli.pdf#page=175) already gives the underlying obstruction for DNNFs. Here it applies inside an exact-one selection task with a universally valid list. A selection lower bound in a model that permits arbitrary terminal labels needs a separate argument. The branching program proof uses exactly that freedom to relabel outputs.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.GatePiecesContrast
+lake env python3 -B ../../tools/witness-rigidity/replay.py GatePiecesContrastAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/hybrids/sign.py
+~~~
+
+The control evaluates both signs on all simple graphs on five vertices and all inputs. It finds 12,625 first-index cases and 20,143 second-index cases.
