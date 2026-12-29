@@ -8,6 +8,11 @@ equation is still `true = challenge(X,Y)`.
 
 For the shortest streams here, see [Shorter substitutions](#shorter-substitutions-in-the-complete-proof).
 
+The [shared symmetry proof](#sharing-symmetries-across-all-applications)
+uses one repair for two exclusions and takes 567,596,656 instructions.
+Applying the same algebraic transformations with the original repairs
+takes 566,603,817 instructions.
+
 ## Sharing equations across the entire proof
 
 The [triangle application](../triangle/stock/) and Josef Urban's
@@ -306,6 +311,72 @@ The check compares the uncompressed digest, verifies the two dependency
 paths for the joint proof, checks the original conclusion with both
 checkers and requires both to reject a changed conclusion. Compression
 sizes use Zstandard 1.4.8 on each complete stream.
+
+## Sharing symmetries across all applications
+
+The complete joint proof uses **567,596,656 instructions**, 31,558,931
+fewer than the [published proof](https://github.com/JUrban/Micromath/blob/6ee24dcc66d56c195cfbcc19f0dcd5ae007fc340/prover/four-color/README.md).
+The [record](commute.json) includes the scheduled inputs, output digests
+and six proof locations. The same substitutions also shorten the control.
+
+| Complete proof | Instructions | Raw bytes | Zstandard bytes |
+|---|---:|---:|---:|
+| Original configuration arguments | 566,603,817 | 6,572,643,694 | 3,446,959,769 |
+| One guarded repair with two consumers | 567,596,656 | 6,598,387,281 | 3,459,946,256 |
+
+Sharing the repair costs 992,839 extra instructions here. Sharing
+equations and algebraic laws accounts for the overall savings. All
+sizes in this table use one Zstandard 1.4.8 stream at level 3 per
+proof. The published distribution uses separate frames.
+
+Take a law H = F(A,B) of binary functions and a particular argument
+pair (x,y). Write a = A(x,y) and b = B(x,y). To prove w = H(x,y)
+one usually presents w = F(a,b) with both arguments.
+
+* **Interchange.** If the proof already contains F(X,Y) = F(Y,X),
+  first derive H = F(B,A) by substituting A and B. Every application
+  may now use the earlier equation w = F(b,a). The names of both
+  arguments and the result have to agree.
+* **Unused argument.** If F(X,Y) = F(X,X), derive H = F(A,A) once.
+  At an application use w = F(a,a) and the very same proof of
+  a = A(x,y) twice. The second coordinate works in the same way.
+  A direct earlier proof of H = F(A,A) suffices as well.
+
+[The composer](compose.cpp) also uses these laws when naming new
+expressions. It specializes a fresh unassumed symbol to the first
+projection throughout its scope. Such a name cannot occur in the
+original challenge. These are ordinary derivations from the input
+equations. No implicit symmetry or new checker rule is needed.
+In the joint run there were 8,393,509 interchanges at a fold and
+1,305,227 folds with one repeated argument before unused steps were
+discarded. A use need not save an instruction.
+
+### Replay the symmetry pass
+
+Use the outputs of [the two scheduling passes](#replay-the-two-passes).
+The option `--commute` includes the shorter substitutions above.
+The [small tests](commute_test.py) exercise each direction and change
+the law, result or premise order independently.
+
+```sh
+set -euo pipefail
+c++ -O3 -std=c++17 -Wall -Wextra -Werror compose.cpp -o compose
+python3 -B commute_test.py "$UM"
+for kind in joint control; do
+  mapfile -t rows < <(awk '/^input row/{print $6}' "${kind}2.compose")
+  zstd -qdc "${kind}2.ump.zst" |
+    ./compose "$challenge" 28 --commute "${rows[@]}" 2>"$kind.commute" |
+    zstd -q --single-thread -3 -o "$kind.commute.ump.zst"
+  python3 -B check_schedule.py "$UM" "$kind" "$kind.commute.ump.zst" \
+    --commute --reduce-log "$kind.commute" \
+    --logs "${kind}"{1.schedule,1.compose,2.schedule,2.compose}
+done
+```
+
+The two checkers accept both complete streams and reject a mutation
+of the target. For the joint proof, cutting the two exclusions removes
+the repair and the three corresponding transport equations from the
+final proof's dependencies.
 
 ## Direct application of the triangle theorem
 

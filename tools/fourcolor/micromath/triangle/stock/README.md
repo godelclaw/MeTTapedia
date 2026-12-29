@@ -40,8 +40,11 @@ and one exterior family all the way through.
 
 The three marks in Urban's version of cf035 identify 5 and 9. They
 exclude this lift. We therefore build the repair with the stock marks
-and meet Urban's proof at the common **exclusion** of cf027. His proof
-of cf035 remains in use. The other three [tested pairs](../../full/#how-to-check-the-transport-by-hand)
+and meet Urban's proof at the common **exclusion** of cf027. The
+first version keeps his proof of cf035. The [joint version](../../full/#one-repair-with-two-actual-consumers)
+uses the same stock repair for both exclusions and the [symmetry
+pass](../../full/#sharing-symmetries-across-all-applications) preserves
+both uses. The other three [tested pairs](../../full/#how-to-check-the-transport-by-hand)
 have pointwise proofs and projected choices. Their charts reverse a
 ring, so the direct turn theorem here does not yet cover them.
 
@@ -111,8 +114,8 @@ All four intermediate rows feed the standalone exclusion. The graph
 lemma as a separate equation disappears during sharing. The other
 three and the exclusion feed the final theorem. The old cf027 guard
 at Urban row 34,508,380 initially reaches the theorem. With the new
-premise at the cut, it has no other path. The cf035 guard and both
-exclusion conclusions remain live. This test tracks particular
+premise at the cut, it has no other path. In this single replacement the cf035
+guard and both exclusion conclusions remain live. This test tracks particular
 inferences. Shared definitions and prior support facts can survive.
 
 ## Reproduce the disk proofs

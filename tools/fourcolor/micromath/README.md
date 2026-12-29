@@ -36,11 +36,11 @@ challenge. It retains Josef Urban’s coverage. The [comparison](full/)
 separates three costs. The original proves both repairs independently.
 Projection reuses the successful choices. Direct application of the
 triangle theorem removes the individual cf027 repair moves altogether.
-[Sharing the guard and rescheduling equations](full/#proving-an-equation-before-naming-it)
-brings the complete joint proof to 575,495,198 instructions. The
-same optimization on Urban’s proof gives 574,462,171. The new
+[Sharing the guard, rescheduling and moving symmetries to shared laws](full/#sharing-symmetries-across-all-applications)
+brings the complete joint proof to 567,596,656 instructions. The
+same optimization on Urban’s proof gives 566,603,817. The new
 argument reuses a repair across two exclusions at a net cost
-of 1,033,027 instructions under this comparison.
+of 992,839 instructions under this comparison.
 
 [Distance layers and shared choices](embedded/README.md#distance-layers-and-shared-choices)
 give an exact test for completing one bit of a colouring. At width

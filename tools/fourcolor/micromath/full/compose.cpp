@@ -195,7 +195,7 @@ struct Graph {
     // The Four Colour challenge uses 3 for conjunction and 8 for truth.
     // Enable the rewrite only on finding proofs of right neutrality and
     // both constant diagonals. It adds no initial equations.
-    bool lowering = false;
+    bool lowering = false, regular = false;
     Wide simplified = 0;
     Fact peek(Memo& memo, U o, U f, U x, U y) {
         Fact want{o,f,x,y,0,0};
@@ -255,6 +255,58 @@ struct Graph {
         auto truth = weaken(memo,m.x,m.y,fst,snd);
         r = {SUB2,{law.id,m.id,truth.id,q.id}};
         ++simplified;
+    }
+    // A previous proof of H = F(A,A) allows a fold using A alone.
+    // Alternatively derive it from H = F(A,B) and F = F(0,0).
+    // For the second coordinate use the corresponding right diagonal.
+    Wide commuted = 0, fresh_reverse = 0;
+    Wide unaryFold = 0, unaryName = 0;
+    bool unary(Memo& memo, const Fact& m, const Fact& x, const Fact& y,
+               const Fact& t, Row& r, U dir) {
+        const Fact& used = dir ? y : x;
+        if (m.x == m.y || (r.tag & direct) || t.x == t.y) return false;
+        auto known = peek(memo,t.out,t.f,used.out,used.out);
+        if (!known.id || known.id >= t.id) return false;
+        U u = dir ? m.y : m.x;
+        auto law = peek(memo,m.out,m.f,u,u);
+        if (!law.id) {
+            auto tag = peek(memo,m.f,m.f,dir,dir);
+            if (!tag.id) return false;
+            auto p = insert(memo, {u,dir,m.x,m.y,0,0},{PROJ1+dir,{m.x,m.y,0,0}});
+            law = insert(memo, {m.out,m.f,u,u,0,0},{SUB1,{tag.id,p.id,p.id,m.id}});
+        }
+        r = {SUB2,{law.id,used.id,used.id,known.id}};
+        ++unaryFold;
+        return true;
+    }
+    void alias(Memo& memo,const Fact& z,U dir) {
+        U u = dir ? z.y : z.x;
+        auto known = memo.first({0,z.f,u,u,0,0});
+        if (!known.id) return;
+        auto tag = peek(memo,z.f,z.f,dir,dir);
+        if (!tag.id) return;
+        auto p = insert(memo, {u,dir,z.x,z.y,0,0},{PROJ1+dir,{z.x,z.y,0,0}});
+        insert(memo,{known.out,z.f,z.x,z.y,0,0},{SUB2,{tag.id,p.id,p.id,known.id}});
+        ++unaryName;
+    }
+    // If F = F(1,0) has already been proved, one commuted law
+    // H = F(B,A) can serve all applications of H = F(A,B).
+    // Only use a reversed instance whose proof precedes the original.
+    void commute(Memo& memo, const Fact& m, const Fact& x, const Fact& y,
+                 const Fact& t, Row& r) {
+        if (t.x == t.y || (r.tag & direct)) return;
+        auto old = peek(memo,t.out,t.f,t.y,t.x);
+        if (!old.id || old.id >= t.id) return;
+        auto swap = peek(memo,m.f,m.f,1,0);
+        if (!swap.id) return;
+        auto law = peek(memo,m.out,m.f,m.y,m.x);
+        if (!law.id) {
+            auto a = insert(memo, {m.x,0,m.x,m.y,0,0},{PROJ1,{m.x,m.y,0,0}});
+            auto b = insert(memo, {m.y,1,m.x,m.y,0,0},{PROJ2,{m.x,m.y,0,0}});
+            law = insert(memo, {m.out,m.f,m.y,m.x,0,0},{SUB1,{swap.id,b.id,a.id,m.id}});
+        }
+        r = {SUB2,{law.id,y.id,x.id,old.id}};
+        ++commuted;
     }
     void ingest(Memo& memo, const Dump& source, FILE* in, bool module) {
         char h[8];
@@ -320,6 +372,13 @@ struct Graph {
                         (unsigned long long)total,size,(unsigned long long)aliases);
             if (op == OPAQUE) {
                 U a = fresh();
+                // No premise mentions the fresh opaque name. Specialize
+                // the entire remaining derivation to the first coordinate.
+                if (regular) {
+                    name.push_back(0);
+                    opcode = getc_unlocked(in);
+                    continue;
+                }
                 name.push_back(a);
                 declaration.push_back(push({op,{a,0,0,0}}));
                 if (module && !join) library.push_back({});
@@ -366,6 +425,8 @@ struct Graph {
                 }
                 if (lowering && op == SUB1 && !bypass(m,x,y,t,r))
                     lower(memo,m,x,y,t,r);
+                if (regular && op == SUB2 && !unary(memo,m,x,y,t,r,0) && !unary(memo,m,x,y,t,r,1))
+                    commute(memo,m,x,y,t,r);
                 unchanged = x.out == m.x && y.out == m.y;
             }
             U dest = operand(in);
@@ -410,6 +471,33 @@ struct Graph {
                     ++trace;
                 }
                 continue;
+            }
+            // Some specialised definitions have a direct proof. Also
+            // check for a reversed equation and a proved interchange
+            // before introducing a name for either orientation.
+            if (regular && op == DEFINE && !memo.first(z).id) {
+                if (z.f < 2)
+                    insert(memo, {z.f ? z.y : z.x,z.f,z.x,z.y,0,0},
+                           {PROJ1+z.f,{z.x,z.y,0,0}});
+                else if (z.x == 0 && z.y == 1)
+                    insert(memo, {z.f,z.f,0,1,0,0},{REFL,{z.f,0,0,0}});
+            }
+            if (regular && op == DEFINE && z.x != z.y && !memo.first(z).id) {
+                auto old = memo.first({0,z.f,z.y,z.x,0,0});
+                if (old.id) {
+                    auto swap = peek(memo,z.f,z.f,1,0);
+                    if (swap.id) {
+                        auto a = insert(memo, {z.y,0,z.y,z.x,0,0},{PROJ1,{z.y,z.x,0,0}});
+                        auto b = insert(memo, {z.x,1,z.y,z.x,0,0},{PROJ2,{z.y,z.x,0,0}});
+                        insert(memo, {old.out,z.f,z.x,z.y,0,0},
+                            {SUB1,{swap.id,b.id,a.id,old.id}});
+                        ++fresh_reverse;
+                    }
+                }
+            }
+            if (regular && op == DEFINE && z.x != z.y && !memo.first(z).id) {
+                alias(memo,z,0);
+                if (!memo.first(z).id) alias(memo,z,1);
             }
             Fact& first = memo.first(z);
             bool same_rhs = first.rhs(z);
@@ -689,11 +777,12 @@ int main(int argc, char** argv) {
     try {
         bool layout = argc == 4 && std::string(argv[3]) == "--layout-only";
         bool join = argc >= 4 && std::string(argv[3]) == "--join";
-        bool lowering = argc >= 4 && std::string(argv[3]) == "--reduce";
+        bool regular = argc >= 4 && std::string(argv[3]) == "--commute";
+        bool lowering = regular || (argc >= 4 && std::string(argv[3]) == "--reduce");
         bool intern = lowering || join || (argc >= 4 && std::string(argv[3]) == "--intern");
         check(argc == 2 || argc == 3 || layout || (join && argc <= 256) || (intern && argc <= 68) ||
               (!intern && argc >= 5 && argc <= 70),
-              "usage: compose CHALLENGE.umd [cache-exponent [--layout-only | (--intern | --reduce) [input-row ...] | "
+              "usage: compose CHALLENGE.umd [cache-exponent [--layout-only | (--intern | --reduce | --commute) [input-row ...] | "
               "module.umd module.ump [cut-row [module-row ...]] | "
               "(--join module.umd module.ump cut-row [module-row ...])+ --host [input-row ...]]] < in.ump > out.ump");
         size_t digits = 0;
@@ -707,6 +796,7 @@ int main(int argc, char** argv) {
         g.layout_only = layout;
         g.intern = intern;
         g.lowering = lowering;
+        g.regular = regular;
         if (lowering) g.folds.resize(Graph::window);
         g.join = join;
         {
@@ -758,6 +848,9 @@ int main(int argc, char** argv) {
             g.ingest(memo,dump,stdin,false);
         }
         fprintf(stderr,"dependency graph ready\n");
+        if (regular) fprintf(stderr,"unary %llu %llu\n",(unsigned long long)g.unaryFold,(unsigned long long)g.unaryName);
+        if (regular) fprintf(stderr,"newrev %llu\n",(unsigned long long)g.fresh_reverse);
+        if (regular) fprintf(stderr,"flips %llu\n",(unsigned long long)g.commuted);
         if (g.lowering)
             fprintf(stderr,"neutral %llu, unfolded %llu\n",
                     (unsigned long long)g.simplified,(unsigned long long)g.unfolded);
