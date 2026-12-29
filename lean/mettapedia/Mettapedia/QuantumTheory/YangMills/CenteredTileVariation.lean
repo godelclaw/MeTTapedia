@@ -166,12 +166,6 @@ private theorem pair {z z' u v : ℍ} (X : ℍ) (hu : ‖u‖ = 1) (hv : ‖v‖
 
 variable (P : Finset (Box (dilate k n))) (H : Finset (Box n))
 
-def edgeTerm (k : ℕ) (n : Axis → ℕ) (U : Field (Box (dilate k n)) SU2)
-    (V : Field (Box n) SU2) (H : Finset (Box n)) (x : Box n) (i j : Axis) :=
-  let y := x + unit n j
-  2*⟪observed V H y i j,increment k n U V y i * quaternion (transfer k n U (y+unit n i) j)⟫ -
-  2*⟪observed V H x i j,quaternion (transfer k n U x j) * increment k n U V y i⟫
-
 def charge (k : ℕ) (n : Axis → ℕ) (U : Field (Box (dilate k n)) SU2)
     (V : Field (Box n) SU2) (H : Finset (Box n)) (x : Box n) (i j : Axis) :=
   if x ∈ H then ‖increment k n U V x i‖^2 + ‖increment k n U V (x+unit n i) j‖^2 else 0
@@ -180,9 +174,43 @@ theorem charge_nn (x : Box n) (i j : Axis) : 0 ≤ charge k n U V H x i j := by
   rw [charge]
   split <;> positivity
 
-theorem edge_estimate (hk : 1 ≤ k) (x : Box n) (i j : Axis) :
+def bill (k : ℕ) (n : Axis → ℕ) (U : Field (Box (dilate k n)) SU2)
+    (V : Field (Box n) SU2) (x : Box n) (i j : Axis) :=
+  32 * coefficient k * (‖increment k n U V x i‖^2 + ‖increment k n U V (x+unit n i) j‖^2) +
+    2 * front V x i j * ‖rest k n U V x i j‖
+
+/-- Changes of the signed square that preserve the straight-edge comparison.
+The field at each end of an edge can be in a different frame. -/
+structure SquareTest where
+  read : ℍ → ℍ
+  zero : read 0 = 0
+  swap : ∀ z, read (-z) = -read z
+  frames : ∀ {u v : ℍ}, ‖u‖ = 1 → ‖v‖ = 1 → ∀ z y,
+    ‖read z * v - u * read y‖ ≤ ‖z * v - u * y‖
+
+variable [∀ i, NeZero (n i)]
+
+namespace SquareTest
+
+def plain : SquareTest := ⟨id,rfl,fun _ => rfl,fun _ _ _ _ => le_rfl⟩
+
+theorem norm_le (T : SquareTest) (z : ℍ) : ‖T.read z‖ ≤ ‖z‖ := by
+  simpa [T.zero] using T.frames (u := 1) (v := 1) norm_one norm_one z 0
+
+def pairing (T : SquareTest) (k : ℕ) (n : Axis → ℕ) (U : Field (Box (dilate k n)) SU2)
+    (V : Field (Box n) SU2) (H : Finset (Box n)) (x : Box n) (i j : Axis) :=
+  2*⟪T.read (observed V H x i j),square (unit n) V x (i,false) (j,false)-joint k n U x i j⟫
+
+def edgeTerm (T : SquareTest) (k : ℕ) (n : Axis → ℕ) (U : Field (Box (dilate k n)) SU2)
+    (V : Field (Box n) SU2) (H : Finset (Box n)) (x : Box n) (i j : Axis) :=
+  let y := x + unit n j
+  2*⟪T.read (observed V H y i j),increment k n U V y i * quaternion (transfer k n U (y+unit n i) j)⟫ -
+  2*⟪T.read (observed V H x i j),quaternion (transfer k n U x j) * increment k n U V y i⟫
+
+omit [∀ i, NeZero (n i)] in
+theorem edge_estimate (T : SquareTest) (hk : 1 ≤ k) (x : Box n) (i j : Axis) :
     let y := x + unit n j
-    edgeTerm k n U V H x i j ≤
+    edgeTerm T k n U V H x i j ≤
       (loss k n U V P H x i j + loss k n U V P H y i j)/8 +
       16 * coefficient k * (charge k n U V H y i j + charge k n U V H x j i) := by
   let y := x + unit n j
@@ -203,21 +231,21 @@ theorem edge_estimate (hk : 1 ≤ k) (x : Box n) (i j : Axis) :
     dsimp only at he
     rw [← hs x j, ← hs (x+unit n j) i] at he
     exact (pair (increment k n U V y i) (norm_straight _ _ _ _ _) (norm_straight _ _ _ _ _)
-      hc he).trans (add_le_add le_rfl (mul_le_mul_of_nonneg_left hm (by positivity)))
+      hc ((pow_le_pow_left₀ (norm_nonneg _) (T.frames (norm_straight _ _ _ _ _)
+        (norm_straight _ _ _ _ _) _ _) 2).trans he)).trans
+      (add_le_add le_rfl (mul_le_mul_of_nonneg_left hm (by positivity)))
   · push Not at hh
     dsimp only [edgeTerm]
     have hy : x+unit n j ∉ H := hh.2
-    simp only [observed,ite_eq_right hh.1,ite_eq_right hy,inner_zero_left,mul_zero,sub_zero]
+    simp only [observed,ite_eq_right hh.1,ite_eq_right hy,T.zero,inner_zero_left,mul_zero,sub_zero]
     exact add_nonneg (div_nonneg (add_nonneg (debit_nn _ _ _) (debit_nn _ _ _)) (by norm_num))
       (mul_nonneg (by positivity) (add_nonneg (charge_nn _ _ _ _ _ _) (charge_nn _ _ _ _ _ _)))
 
-variable [∀ i, NeZero (n i)]
-
-theorem edge_sum (hk : 1 ≤ k) (i j : Axis) :
-    ∑ x, edgeTerm k n U V H x i j ≤
+theorem edge_sum (T : SquareTest) (hk : 1 ≤ k) (i j : Axis) :
+    ∑ x, edgeTerm T k n U V H x i j ≤
       (∑ x, loss k n U V P H x i j)/4 +
       16 * coefficient k * (∑ x, (charge k n U V H x i j + charge k n U V H x j i)) := by
-  have he := sum_le_sum (s := univ) (fun x _ => edge_estimate U V P H hk x i j)
+  have he := sum_le_sum (s := univ) (fun x _ => edge_estimate U V P H T hk x i j)
   have ht (f : Box n → ℝ) : ∑ x, f (x+unit n j) = ∑ x, f x := Equiv.sum_comp
     (Equiv.addRight (unit n j)) f
   simp only [sum_add_distrib,← sum_div,← mul_sum,
@@ -225,14 +253,14 @@ theorem edge_sum (hk : 1 ≤ k) (i j : Axis) :
   rw [sum_add_distrib]
   linarith
 
-theorem linear_eq (i j : Axis) :
-    ∑ x, 2 * ⟪observed V H x i j,linear k n U V x i j - linear k n U V x j i⟫ =
-      (∑ x, edgeTerm k n U V H x i j) + ∑ x, edgeTerm k n U V H x j i := by
+theorem linear_eq (T : SquareTest) (i j : Axis) :
+    ∑ x, 2 * ⟪T.read (observed V H x i j),linear k n U V x i j - linear k n U V x j i⟫ =
+      (∑ x, edgeTerm T k n U V H x i j) + ∑ x, edgeTerm T k n U V H x j i := by
   let f (i j : Axis) (y : Box n) :=
-    2*⟪observed V H y i j, increment k n U V y i * quaternion (transfer k n U (y+unit n i) j)⟫
+    2*⟪T.read (observed V H y i j), increment k n U V y i * quaternion (transfer k n U (y+unit n i) j)⟫
   let g (i j : Axis) (x : Box n) :=
-    2*⟪observed V H x i j,quaternion (transfer k n U x j)*increment k n U V (x+unit n j) i⟫
-  have he (i j : Axis) : ∑ x, edgeTerm k n U V H x i j = (∑ x, f i j x) - ∑ x, g i j x := by
+    2*⟪T.read (observed V H x i j),quaternion (transfer k n U x j)*increment k n U V (x+unit n j) i⟫
+  have he (i j : Axis) : ∑ x, edgeTerm T k n U V H x i j = (∑ x, f i j x) - ∑ x, g i j x := by
     change (∑ x, (f i j (x+unit n j) - g i j x)) = _
     rw [sum_sub_distrib]
     exact congrArg (fun z : ℝ => z - ∑ x, g i j x) (Equiv.sum_comp (Equiv.addRight (unit n j)) (f i j))
@@ -241,52 +269,59 @@ theorem linear_eq (i j : Axis) :
   intro x _
   dsimp only [f,g,linear]
   rw [observed_swap _ _ _ i j]
-  simp only [inner_sub_right,inner_add_right,inner_neg_left]
+  simp only [inner_sub_right,inner_add_right,T.swap,inner_neg_left]
   ring
 
 /-- Only links bounding the selected faces are charged, even when the
 test vanishes on one of the two faces adjacent to the edge. -/
-theorem signed (hk : 1 ≤ k)
+theorem signed (T : SquareTest) (hk : 1 ≤ k)
     (hin : ∀ x ∈ H, box (patchRadius k) (anchor k n x) ⊆ P) (i j : Axis) :
-    ∑ x, 2 * ⟪observed V H x i j,linear k n U V x i j - linear k n U V x j i⟫ ≤
+    ∑ x, 2 * ⟪T.read (observed V H x i j),linear k n U V x i j - linear k n U V x j i⟫ ≤
       (∑ x, loss k n U V P H x i j)/2 +
       32 * coefficient k * (∑ x, (charge k n U V H x i j + charge k n U V H x j i)) := by
   rw [linear_eq]
-  have hi := edge_sum U V P H hk i j
-  have hj := edge_sum U V P H hk j i
+  have hi := edge_sum U V P H T hk i j
+  have hj := edge_sum U V P H T hk j i
   rw [sum_swap _ _ _ _ hin i j] at hj
   simp only [sum_add_distrib] at hi hj ⊢
   linarith only [hi,hj]
 
-def bill (k : ℕ) (n : Axis → ℕ) (U : Field (Box (dilate k n)) SU2)
-    (V : Field (Box n) SU2) (x : Box n) (i j : Axis) :=
-  32 * coefficient k * (‖increment k n U V x i‖^2 + ‖increment k n U V (x+unit n i) j‖^2) +
-    2 * front V x i j * ‖rest k n U V x i j‖
-
 omit [∀ i, NeZero (n i)] in
-theorem bill_local (x : Box n) (i j : Axis) :
+theorem bill_local (T : SquareTest) (x : Box n) (i j : Axis) :
     32 * coefficient k * (charge k n U V H x i j + charge k n U V H x j i) +
-        differenceTerm k n U V H x i j ≤
-      2 * ⟪observed V H x i j,linear k n U V x i j - linear k n U V x j i⟫ +
+        pairing T k n U V H x i j ≤
+      2 * ⟪T.read (observed V H x i j),linear k n U V x i j - linear k n U V x j i⟫ +
       (if x ∈ H then bill k n U V x i j + bill k n U V x j i else 0) := by
-  rw [differenceTerm,identity,inner_add_right]
+  rw [pairing,identity,inner_add_right]
   by_cases hx : x ∈ H
-  · have hh := (real_inner_le_norm (observed V H x i j)
+  · have hh := (real_inner_le_norm (T.read (observed V H x i j))
       (rest k n U V x i j - rest k n U V x j i)).trans
         (mul_le_mul_of_nonneg_left (norm_sub_le _ _) (norm_nonneg _))
-    rw [observed_norm,ite_eq_left hx] at hh
+    have hm := T.norm_le (observed V H x i j)
+    rw [observed_norm,ite_eq_left hx] at hm
+    replace hh := hh.trans (mul_le_mul_of_nonneg_right hm (by positivity))
     simp only [charge,bill,ite_eq_left hx,front_swap V x i j]
     linarith only [hh]
-  · simp [hx,charge,observed]
+  · simp [hx,charge,observed,T.zero]
+
+theorem pairing_bound (T : SquareTest) (hk : 1 ≤ k)
+    (hin : ∀ x ∈ H, box (patchRadius k) (anchor k n x) ⊆ P) (i j : Axis) :
+    (∑ x, pairing T k n U V H x i j) ≤ (∑ x, loss k n U V P H x i j)/2 +
+      ∑ x ∈ H, (bill k n U V x i j + bill k n U V x j i) := by
+  have he := sum_le_sum (s := univ) (fun x _ => bill_local U V H T x i j)
+  rw [sum_add_distrib,sum_add_distrib (f := fun x => 2 * ⟪T.read (observed V H x i j),
+    linear k n U V x i j - linear k n U V x j i⟫),← mul_sum,← sum_filter,
+    filter_mem_eq_inter,univ_inter] at he
+  linarith only [he,signed U V P H T hk hin i j]
+
+end SquareTest
 
 theorem balance (hk : 1 ≤ k)
     (hin : ∀ x ∈ H, box (patchRadius k) (anchor k n x) ⊆ P) (i j : Axis) :
     (∑ x ∈ H, (front V x i j)^2) + (∑ x, loss k n U V P H x i j)/2 ≤
       (∑ y ∈ P, (front U y i j)^2) + ∑ x ∈ H, (bill k n U V x i j + bill k n U V x j i) := by
-  have he := sum_le_sum (s := univ) (fun x _ => bill_local U V H x i j)
-  rw [sum_add_distrib,sum_add_distrib (f := fun x => 2 * ⟪observed V H x i j,
-    linear k n U V x i j - linear k n U V x j i⟫),← mul_sum,← sum_filter,
-    filter_mem_eq_inter,univ_inter] at he
-  linarith only [he,signed U V P H hk hin i j,global_eq U V P H hin i j]
+  have ht := SquareTest.pairing_bound U V P H SquareTest.plain hk hin i j
+  change (∑ x, differenceTerm k n U V H x i j) ≤ _ at ht
+  linarith only [ht,global_eq U V P H hin i j]
 
 end Mettapedia.QuantumTheory.YangMills.CenteredTileBound.Exchange
