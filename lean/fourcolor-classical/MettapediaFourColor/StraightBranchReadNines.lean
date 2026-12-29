@@ -24,12 +24,12 @@ include geo
 
 set_option maxHeartbeats 1500000 in
 -- Five and two with the pair pointing inward.
-theorem blockLongPair {r : Fin 9 → W} (dh : G.degree h = 9) (row : RimAt R h r)
-    (no : Stopped R)
+theorem readLongPair {r : Fin 9 → W} (dh : G.degree h = 9) (row : RimAt R h r)
     (v0 : G.degree (r 0) = 5) (v1 : G.degree (r 1) = 5)
     (v2 : G.degree (r 2) = 5) (v3 : G.degree (r 3) = 5)
     (v4 : G.degree (r 4) = 5) (v6 : G.degree (r 6) = 5)
-    (v7 : G.degree (r 7) = 5) (m6 : Aim G (r 6) (r 5)) : False := by
+    (v7 : G.degree (r 7) = 5) (m6 : Aim G (r 6) (r 5)) :
+    ∃ z, Chart LongPair.frame R z ∧ z (LongPair.frame.base (0 : Fin 10)) = h := by
   obtain ⟨l0, t0, s0⟩ := spoke geo v0 (row.order 8) (row.order 0)
   obtain ⟨l1, t1, s1⟩ := spoke geo v1 (row.order 0) (row.order 1)
   have e1 : l1 = t0 :=
@@ -55,9 +55,9 @@ theorem blockLongPair {r : Fin 9 → W} (dh : G.degree h = 9) (row : RimAt R h r
   obtain ⟨u5, w5, g5⟩ := Junction.bridge geo m6.1 s4 s6
   have d6 := left_tip geo (show 8 ≤ G.degree h by omega) s6 m6.2
   obtain ⟨a6, y6⟩ := onLeft geo d6 s6 (g5.order 4)
-  refine no LongPair.contract (z :=
+  refine ⟨
     ![h, r 0, r 1, r 2, r 3, r 4, r 6, r 7, r 5, l6, l0,
-      t0, t1, t2, t3, t4, u5, w5, a6, t6, t7, r 8]) ⟨?_, ?_⟩
+      t0, t1, t2, t3, t4, u5, w5, a6, t6, t7, r 8], ⟨?_, ?_⟩, rfl⟩
   · intro j
     change Fin 10 at j
     fin_cases j
@@ -97,6 +97,15 @@ theorem blockLongPair {r : Fin 9 → W} (dh : G.degree h = 9) (row : RimAt R h r
   · change Fin 5 at u
     fin_cases u
     exacts [y6.order 3, y6.order 2, y6.order 1, y6.order 0, y6.order 4]
+
+theorem blockLongPair {r : Fin 9 → W} (dh : G.degree h = 9) (row : RimAt R h r)
+    (no : Stopped R)
+    (v0 : G.degree (r 0) = 5) (v1 : G.degree (r 1) = 5)
+    (v2 : G.degree (r 2) = 5) (v3 : G.degree (r 3) = 5)
+    (v4 : G.degree (r 4) = 5) (v6 : G.degree (r 6) = 5)
+    (v7 : G.degree (r 7) = 5) (m6 : Aim G (r 6) (r 5)) : False := by
+  obtain ⟨_,chart,_⟩ := readLongPair geo dh row v0 v1 v2 v3 v4 v6 v7 m6
+  exact no LongPair.contract chart
 
 set_option maxHeartbeats 1500000 in
 -- Four and three across a nonagon.

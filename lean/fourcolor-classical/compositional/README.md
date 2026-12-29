@@ -15703,6 +15703,92 @@ twelve, the same d − 3 consecutive positions, and an actual colouring
 away from the hub. Repair of all such rows and supply for widely
 separated components remain open.
 
+#### No degree ceiling for a triangle-free component
+
+In the same native spherical dual let S be one component of the
+degree-five vertices. Assume at most five fives lie outside S and
+**no triangle has all three corners in S**. The dual can have
+arbitrarily many vertices of arbitrarily high degree, even just
+outside S. Triangles of fives elsewhere are allowed.
+
+[Geometric supply](../MettapediaFourColor/LocalPortSeamSupply.lean)
+and [complete reconstruction](../MettapediaFourColor/StraightSeamCharge.lean)
+give a colouring, hence also strict gain for a narrow state. No
+colouring or minimal-counterexample assumption enters the hypotheses.
+The argument can choose a second site instead of repairing the first
+long row it encounters.
+
+**Count the two sides together.** Work in half units, doubling the
+outside weight above. An outside vertex z with two consecutive S
+neighbours bracketed by gaps can pay the vertex on the other side of
+their common edge. Use each such maximal pair once. Write d for the
+degree of z, u for its outside degree and r for the number of runs.
+The [payment](../MettapediaFourColor/LocalPortSeamLedger.lean)
+is given in the table, using the first applicable line.
+
+| Condition | Half units |
+| --- | ---: |
+| d = 6 | 0 |
+| d ≤ 8 and u = r = 2 | 0 |
+| d = 7, u = 3 and r = 2 | 1 |
+| d = 9 and u = r = 2 | 1 |
+| Otherwise | 2 |
+
+Look at four consecutive fives on a rim. Across their middle edge
+the opposite vertex sees a maximal pair. To check this, at each end
+write down the five neighbours in order. The two vertices bracketing
+the pair are outside S by triangle-freeness. Each shares another five
+with its end of the pair. This is the [second row](../MettapediaFourColor/LocalPortSeamRows.lean)
+that controls adjacent payments.
+
+* Two successive zeros are impossible. If both senders have degree
+  six, the five between them has only one high neighbour, with a five
+  on either side of that neighbour. The short arc repair works.
+  Otherwise a sender of degree seven or eight sees just two gaps.
+  Beside its pair the finite gap repairs exclude a neighbour of
+  degree six or seven. Two adjacent zero-paying eights each supply
+  the two extra turns needed for the repair between eights.
+* Within a run, zero followed by one forces a two next if there is
+  a next payment. A one-paying nine cannot face the zero, by the
+  same gap tests. A one-paying seven has two pairs and three gaps
+  counted by vertex. There is a one-vertex gap on one side. It must
+  be on the side away from the zero and have degree at least eight.
+  A one-paying nine there would face a seven, again impossible.
+
+Here is a [one-bit count](../MettapediaFourColor/LocalPortSeamPayment.lean).
+Set a bit at every two and at every one without an immediately
+preceding zero in the run. Elsewhere set it to zero. At each position
+the indicator of two consecutive active positions, plus the new bit,
+is at most the payment plus the previous bit. Sum cyclically. Thus
+n positions pay at least n − 1 along a run and n around a full cycle.
+
+**Balance the accounts.** At a touched vertex the amount to cover is
+twice its outside weight plus its outgoing payments. If positive, the
+[only possibilities](../MettapediaFourColor/LocalPortSeamBill.lean)
+are as follows.
+
+* Positive weight with no payment due. Degrees through eleven have
+  the earlier row repairs. At degree d ≥ 12 with u from one to three,
+  the run has length d − u. Its internal edges receive at least
+  d − u − 4 half units, enough to cover 2(4 − u). A full circle
+  receives at least d, enough for twelve.
+* Two gaps, a maximal pair and d ≥ 9. The other run has length d − 4,
+  so it brings in at least d − 8 half units. The bill is at most one
+  at nine and at most two above nine.
+
+Payments cancel or leave a surplus with their senders. Thus only
+untouched fives could contribute the [six required units](../MettapediaFourColor/LocalPortSeamComp.lean).
+There are at most five. One of the geometric repairs must apply.
+
+The row, arc and gap repairs still use finite computer checks.
+The five additional disks have boundary lengths ten through thirteen.
+Each is read in its actual rotation, and a reflected disk reuses the
+same proof. The opening comes from the connected component, then
+the repair operates on that same exterior colouring. A triangle
+within S can put a marked vertex across the middle edge and interrupt
+the count. The theorem leaves that situation and the general problem
+of separated components open.
+
 ### A path of pairs as a single constraint on its exterior
 
 Suppose a path from a to b passes through successive pairs of

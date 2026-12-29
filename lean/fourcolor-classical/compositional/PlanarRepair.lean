@@ -116,6 +116,7 @@ import MettapediaFourColor.StraightSeamGain
 import MettapediaFourColor.StraightBasinGain
 import MettapediaFourColor.StraightRunGain
 import MettapediaFourColor.LocalPortPairedNetwork
+import MettapediaFourColor.StraightSeamCharge
 import MettapediaFourColor.LocalPortPairedLink
 import MettapediaFourColor.LocalPortFlankLast
 import MettapediaFourColor.StraightPoleOverlapRemaining
@@ -13061,6 +13062,134 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing passage argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Long rows and transfers through the opposite side"
+    [``Port.Dual.Moment.Pentads.Curvature.Seam.accounting,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.all_pairs,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.debt,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.path,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.view_row,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.left_tips,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.one_side,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.free_edge,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.heavy_free,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.half_forces,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.second_row,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.surround,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.internal,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.no_sixes,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.no_double,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.after_half,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.received,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.window,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.all_windows,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.beyond_pair,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.pays,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.proper_region,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.six_remote,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.wide_seven,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.wide_eight,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.wide_nine,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.gaps,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.supply,
+     ``Straight.Surround.Hinge.Branch.Axis.readSeamSeven,
+     ``Straight.Surround.Hinge.Branch.Axis.readSeamEight,
+     ``Straight.Surround.Hinge.Branch.Axis.readSeamNine,
+     ``Straight.Surround.Hinge.Branch.Axis.readSeamAcross,
+     ``Straight.Surround.Hinge.Branch.Axis.readSeamSisters,
+     ``Straight.Surround.Hinge.Branch.Wide.readDuo,
+     ``Straight.Surround.Hinge.Branch.Wide.readLongPair,
+     ``Port.Wheel.Parallel.Junction.SeamSeven.reach,
+     ``Port.Wheel.Parallel.Junction.SeamEight.reach,
+     ``Port.Wheel.Parallel.Junction.SeamNine.reach,
+     ``Port.Wheel.Parallel.Junction.SeamAcross.reach,
+     ``Port.Wheel.Parallel.Junction.SeamSisters.reach,
+     ``Port.Wheel.Parallel.Junction.Duo.reach,
+     ``Port.Wheel.Parallel.Junction.LongPair.reach,
+     ``Straight.Sphere.seam_opening,
+     ``Straight.Sphere.seam_large,
+     ``Straight.Sphere.seam_shield,
+     ``Straight.Sphere.seam_split,
+     ``Straight.Sphere.seam_tile,
+     ``Straight.Sphere.seam_repair,
+     ``Straight.Sphere.seam_colour,
+     ``Straight.Sphere.seam_gain]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let required := [``Port.Dual.Moment.Pentads.Curvature.Seam.accounting,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.all_pairs,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.debt,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.path,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.view_row,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.left_tips,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.one_side,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.free_edge,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.heavy_free,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.half_forces,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.second_row,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.surround,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.internal,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.no_sixes,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.no_double,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.after_half,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.received,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.window,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.all_windows,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.beyond_pair,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.pays,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.proper_region,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.six_remote,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.wide_seven,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.wide_eight,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.wide_nine,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.gaps,
+     ``Port.Dual.Moment.Pentads.Curvature.Seam.supply,
+     ``Straight.Surround.Hinge.Branch.Axis.readSeamSeven,
+     ``Straight.Surround.Hinge.Branch.Axis.readSeamEight,
+     ``Straight.Surround.Hinge.Branch.Axis.readSeamNine,
+     ``Straight.Surround.Hinge.Branch.Axis.readSeamAcross,
+     ``Straight.Surround.Hinge.Branch.Axis.readSeamSisters,
+     ``Straight.Surround.Hinge.Branch.Wide.readDuo,
+     ``Straight.Surround.Hinge.Branch.Wide.readLongPair,
+     ``Port.Wheel.Parallel.Junction.SeamSeven.reach,
+     ``Port.Wheel.Parallel.Junction.SeamEight.reach,
+     ``Port.Wheel.Parallel.Junction.SeamNine.reach,
+     ``Port.Wheel.Parallel.Junction.SeamAcross.reach,
+     ``Port.Wheel.Parallel.Junction.SeamSisters.reach,
+     ``Port.Wheel.Parallel.Junction.Duo.reach,
+     ``Port.Wheel.Parallel.Junction.LongPair.reach,
+     ``Straight.Sphere.seam_opening,
+     ``Straight.Sphere.seam_large,
+     ``Straight.Sphere.seam_shield,
+     ``Straight.Sphere.seam_split,
+     ``Straight.Sphere.seam_tile,
+     ``Straight.Sphere.seam_repair,
+     ``Straight.Sphere.run_field,
+     ``Straight.Sphere.basin_remove,
+     ``Port.Dual.Moment.Pentads.Curvature.Peel.lists,
+     ``Port.Dual.Moment.Pentads.Curvature.outside]
+  for root in [``Straight.Sphere.seam_colour, ``Straight.Sphere.seam_gain] do
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing seam argument {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 run_cmd do

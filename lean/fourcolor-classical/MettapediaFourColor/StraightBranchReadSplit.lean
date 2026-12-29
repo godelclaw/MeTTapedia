@@ -94,12 +94,12 @@ theorem blockQuartet {r : Fin 8 → W} (dh : G.degree h = 8) (row : RimAt R h r)
 
 set_option maxHeartbeats 1500000 in
 -- Four and two with an arm on the shorter run.
-theorem blockDuo {r : Fin 8 → W} (dh : G.degree h = 8) (row : RimAt R h r)
-    (no : Stopped R)
+theorem readDuo {r : Fin 8 → W} (dh : G.degree h = 8) (row : RimAt R h r)
     (v0 : G.degree (r 0) = 5) (v1 : G.degree (r 1) = 5)
     (v2 : G.degree (r 2) = 5) (v3 : G.degree (r 3) = 5)
     (v5 : G.degree (r 5) = 5) (v6 : G.degree (r 6) = 5)
-    (m5 : Aim G (r 5) (r 4)) : False := by
+    (m5 : Aim G (r 5) (r 4)) :
+    ∃ z, Chart Duo.frame R z ∧ z (Duo.frame.base (0 : Fin 9)) = h := by
   obtain ⟨l0, t0, s0⟩ := spoke geo v0 (row.order 7) (row.order 0)
   obtain ⟨l1, t1, s1⟩ := spoke geo v1 (row.order 0) (row.order 1)
   have e1 : l1 = t0 :=
@@ -121,9 +121,9 @@ theorem blockDuo {r : Fin 8 → W} (dh : G.degree h = 8) (row : RimAt R h r)
   obtain ⟨u4, w4, g4⟩ := Junction.bridge geo m5.1 s3 s5
   have d5 := left_tip geo (show 8 ≤ G.degree h by omega) s5 m5.2
   obtain ⟨a5, y5⟩ := onLeft geo d5 s5 (g4.order 4)
-  refine no Duo.contract (z :=
+  refine ⟨
     ![h, r 0, r 1, r 2, r 3, r 5, r 6, r 4, l5, l0, t0,
-      t1, t2, t3, u4, w4, a5, t5, t6, r 7]) ⟨?_, ?_⟩
+      t1, t2, t3, u4, w4, a5, t5, t6, r 7], ⟨?_, ?_⟩, rfl⟩
   · intro j
     change Fin 9 at j
     fin_cases j
@@ -160,6 +160,15 @@ theorem blockDuo {r : Fin 8 → W} (dh : G.degree h = 8) (row : RimAt R h r)
   · change Fin 5 at u
     fin_cases u
     exacts [y5.order 3, y5.order 2, y5.order 1, y5.order 0, y5.order 4]
+
+theorem blockDuo {r : Fin 8 → W} (dh : G.degree h = 8) (row : RimAt R h r)
+    (no : Stopped R)
+    (v0 : G.degree (r 0) = 5) (v1 : G.degree (r 1) = 5)
+    (v2 : G.degree (r 2) = 5) (v3 : G.degree (r 3) = 5)
+    (v5 : G.degree (r 5) = 5) (v6 : G.degree (r 6) = 5)
+    (m5 : Aim G (r 5) (r 4)) : False := by
+  obtain ⟨_,chart,_⟩ := readDuo geo dh row v0 v1 v2 v3 v5 v6 m5
+  exact no Duo.contract chart
 
 set_option maxHeartbeats 1500000 in
 -- Two triples across an octagon.
