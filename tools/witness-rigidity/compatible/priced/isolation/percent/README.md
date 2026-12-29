@@ -87,3 +87,52 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/percent/reve
 ~~~
 
 The control checks 136 admissible price comparisons and finds 26 violations if sharing on occupied edges is allowed. It checks all 9,841 classifications of up to eight items and the exact law on 15,625 pairs of inputs and messages for six edges. With initial edge weights $(179,1,1)$, reporting a subset of occupied edges and their orientations leaves the remaining edges with weights $(17900,1,1)$. A control also reveals whether the two conditions hold and shows how this can destroy that law.
+
+## Direct crossings in an adaptive computation
+
+Use the [stable blocks](../../circuits/splice/README.md) of a deterministic computation. Each block specifies the addresses read and a pass condition. Agreement on those addresses preserves both. Passing every block must imply that the input is an independent set of a finite simple graph, even on inputs of zero sampling probability.
+
+Sample independent sets with weight $179^{\#\text{zeros}}$. Fix two distinct blocks and an induced matching $H$. A vertex is **private** to one block if that block alone reads it. It is **shared** by the chosen pair if exactly those two blocks read it. Call a vertex live if it and all its neighbors are zero. Release the edges in $H$ whose endpoints are unread by any other block and whose external neighbors are all zero.
+
+For a positive-mass event of passing inputs write $\delta$ for its original sample mass. Suppose each such input satisfies these counts.
+
+| Symbol | Count |
+|---|---|
+| $h$ | Exactly this many empty released edges have one endpoint private to each block |
+| $r$ | At most this many endpoints of $H$ are shared and live |
+| $e$ | At most this many occupied released edges have one endpoint private to each block |
+| $f$ | At most this many occupied released edges touch a shared vertex |
+
+Then [PercentPrice](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentPrice.lean) proves
+
+$$
+h \le 4.1r + 0.05e + 550f + 53706(1-\log\delta),
+$$
+
+with the natural logarithm. The distinction between $r$ and $f$ matters. A shared zero with exactly one occupied neighbor can contribute to $f$ only through that neighbor. A shared zero with two occupied neighbors cannot contribute to $f$ at all because no such edge can be released.
+
+### Two observations
+
+First fix the transcripts of all other blocks and pin everything off the released edges. This observation is stable. The induced matching ensures that the external neighbors used in the test are themselves pinned. Some observation retains conditional density at least $\delta$. Each remaining edge has weights $(179,1,1)$ for $00,10,01$.
+
+Apply the revelation lemma with $A$ the occupied released edges, $F$ those touching a shared vertex and $E$ the occupied private splits. The latter two sets are disjoint. The message pins the edges of $T$ in their actual orientations. In the conditional law, each remaining occupied edge contributes an additional factor $1/100$ compared with an empty edge. This changes the weights to $(17900,1,1)$ and the parameter to $t=1/17901$. Some message leaves mass at least $D=(99/100)^f\delta/2$ on the selected inputs satisfying the two revelation conditions.
+
+All $h$ empty private splits survive, all remaining shared endpoints are on empty edges, and at most $\lfloor e/50\rfloor$ occupied private splits survive. The fixed answers are restored when splicing. Any completion on the remaining coordinates with compatible block transcripts must still pass every block. The price inequality therefore gives
+
+$$
+D^3 (1+t)^h (1-t)^{4r} \le (1+t)^{2\lfloor e/50\rfloor}.
+$$
+
+Apply $1-1/u\le\log u\le u-1$ to the factors other than $\delta$ and rearrange.
+
+### Verification
+
+[PercentLaw](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentLaw.lean), [PercentStable](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentStable.lean), [PercentOdds](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentOdds.lean) and [PercentBond](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentBond.lean) formalize local balance, pinning and the isolated-edge distribution for general positive odds. [PercentOccupied](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentOccupied.lean) and [PercentTilt](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentTilt.lean) prove the change of odds. [PercentMatch](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentMatch.lean), [PercentCharges](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentCharges.lean) and [PercentAfter](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentAfter.lean) track the tests and charges through revelation. [PercentExperiment](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentExperiment.lean) and [PercentDirect](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentDirect.lean) return to the original sample, followed by the linear estimate in [PercentPrice](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentPrice.lean).
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.PercentPrice
+lake env python3 -B ../../tools/witness-rigidity/replay.py PercentPriceAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/percent/crossings.py
+~~~
+
+The independent control checks all 16 bipartite graphs with two vertices on each side. It enumerates 306 graph, legal word and nonempty induced matching combinations. Among 1,059,394 read patterns whose observed zeros cover every edge, it checks 1,116,754 revelations containing all compulsory edges. In 18,944 patterns a shared zero touches an occupied edge that fails the external-neighbor condition. The control also verifies all four rounded coefficients using rational arithmetic.
