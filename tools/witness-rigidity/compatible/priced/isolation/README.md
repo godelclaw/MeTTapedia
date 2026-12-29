@@ -12,6 +12,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Randomization and advice](advice/README.md) gives a single hard input distribution for all small sound graph programs and bounds the information needed to choose a successful one. It also gives [a law on uniquely satisfiable formulas](advice/README.md#isolation-on-a-visible-distribution-of-formulas) simultaneous over arbitrary lotteries on reliable components with different filter lists.
 
+[Priced groups](blocks/README.md) gives an exact criterion for forcing isolation to disclose every budget test. The criterion allows arbitrary restrictions on the witnesses that can share a point.
+
 ## Theorem
 
 There is an absolute integer $D>0$ with the following property. For every fixed natural number $d$ and all sufficiently large even $v$, put $t=\lceil\log_2(100v)\rceil$. For every witness dimension
