@@ -114,6 +114,7 @@ import MettapediaFourColor.StraightVacancyGain
 import MettapediaFourColor.StraightTenGain
 import MettapediaFourColor.StraightSeamGain
 import MettapediaFourColor.StraightBasinGain
+import MettapediaFourColor.StraightRunGain
 import MettapediaFourColor.LocalPortFlankLast
 import MettapediaFourColor.StraightPoleOverlapRemaining
 import MettapediaFourColor.StraightPoleContourRemaining
@@ -13058,6 +13059,72 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing passage argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Supply and reconstruction along a connected row"
+    [``Port.Dual.Moment.Pentads.Curvature.one_interval,
+     ``Port.Dual.Moment.Pentads.Curvature.first_run,
+     ``Port.Dual.Moment.Pentads.Curvature.near_ready,
+     ``Port.Dual.Moment.Pentads.Curvature.fan,
+     ``Straight.Surround.read_places,
+     ``Straight.Surround.opening_window,
+     ``Straight.Surround.opening_row,
+     ``Straight.Surround.opening_chart,
+     ``Straight.Surround.Hinge.Branch.Wide.readFiveRun,
+     ``Straight.Surround.Hinge.Branch.Wide.readSixRun,
+     ``Straight.Surround.Hinge.Branch.Wide.readSevenRun,
+     ``Straight.Surround.Hinge.Branch.Wide.readEightRun,
+     ``Straight.Sphere.run_field,
+     ``Straight.Sphere.run_or_tall,
+     ``Straight.Sphere.run_colour,
+     ``Straight.Sphere.connected_eleven,
+     ``Straight.Sphere.run_gain]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let required := [``Port.Dual.Moment.Pentads.Curvature.one_interval,
+     ``Port.Dual.Moment.Pentads.Curvature.first_run,
+     ``Port.Dual.Moment.Pentads.Curvature.near_ready,
+     ``Port.Dual.Moment.Pentads.Curvature.fan,
+     ``Straight.Surround.read_places,
+     ``Straight.Surround.opening_window,
+     ``Straight.Surround.opening_row,
+     ``Straight.Surround.opening_chart,
+     ``Straight.Sphere.run_field,
+     ``Straight.Sphere.run_or_tall,
+     ``Straight.Sphere.run_colour,
+     ``Straight.Surround.Hinge.Branch.Wide.readFiveRun,
+     ``Straight.Surround.Hinge.Branch.Wide.readSixRun,
+     ``Straight.Surround.Hinge.Branch.Wide.readSevenRun,
+     ``Straight.Surround.Hinge.Branch.Wide.readEightRun,
+     ``Port.Wheel.Parallel.Junction.FiveRun.reach,
+     ``Port.Wheel.Parallel.Junction.SixRun.reach,
+     ``Port.Wheel.Parallel.Junction.SevenRun.reach,
+     ``Port.Wheel.Parallel.Junction.EightRun.reach,
+     ``Port.Dual.Moment.Pentads.Curvature.pressure,
+     ``Port.Dual.Moment.Pentads.Curvature.Peel.lists,
+     ``Port.Dual.Moment.Pentads.Curvature.Ready.remove,
+     ``Straight.Sphere.basin_remove]
+  for root in [``Straight.Sphere.connected_eleven, ``Straight.Sphere.run_gain] do
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing row argument {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 run_cmd do

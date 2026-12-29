@@ -24,11 +24,11 @@ include geo
 
 set_option maxHeartbeats 1500000 in
 -- Five successive pentagons on an octagon.
-theorem blockFiveRun {r : Fin 8 → W} (dh : G.degree h = 8) (row : RimAt R h r)
-    (no : Stopped R)
+theorem readFiveRun {r : Fin 8 → W} (dh : G.degree h = 8) (row : RimAt R h r)
     (v0 : G.degree (r 0) = 5) (v1 : G.degree (r 1) = 5)
     (v2 : G.degree (r 2) = 5) (v3 : G.degree (r 3) = 5)
-    (v4 : G.degree (r 4) = 5) : False := by
+    (v4 : G.degree (r 4) = 5) :
+    ∃ z, Chart FiveRun.frame R z ∧ z (FiveRun.frame.base (0 : Fin 6)) = h := by
   obtain ⟨l0, t0, s0⟩ := spoke geo v0 (row.order 7) (row.order 0)
   obtain ⟨l1, t1, s1⟩ := spoke geo v1 (row.order 0) (row.order 1)
   have e1 : l1 = t0 :=
@@ -46,9 +46,9 @@ theorem blockFiveRun {r : Fin 8 → W} (dh : G.degree h = 8) (row : RimAt R h r)
   have e4 : l4 = t3 :=
     corner_left_unique (s4.order 1) (Corner.rotate _ geo.triangular (s3.order 3))
   subst l4
-  refine no FiveRun.contract (z :=
+  refine ⟨
     ![h, r 0, r 1, r 2, r 3, r 4, l0, t0, t1, t2, t3,
-      t4, r 5, r 6, r 7]) ⟨?_, ?_⟩
+      t4, r 5, r 6, r 7], ⟨?_, ?_⟩, rfl⟩
   · intro j
     change Fin 6 at j
     fin_cases j
@@ -76,13 +76,21 @@ theorem blockFiveRun {r : Fin 8 → W} (dh : G.degree h = 8) (row : RimAt R h r)
     fin_cases u
     exacts [s4.order 4, s4.order 3, s4.order 2, s4.order 1, s4.order 0]
 
-set_option maxHeartbeats 1500000 in
--- Six successive pentagons on a nonagon.
-theorem blockSixRun {r : Fin 9 → W} (dh : G.degree h = 9) (row : RimAt R h r)
+theorem blockFiveRun {r : Fin 8 → W} (dh : G.degree h = 8) (row : RimAt R h r)
     (no : Stopped R)
     (v0 : G.degree (r 0) = 5) (v1 : G.degree (r 1) = 5)
     (v2 : G.degree (r 2) = 5) (v3 : G.degree (r 3) = 5)
-    (v4 : G.degree (r 4) = 5) (v5 : G.degree (r 5) = 5) : False := by
+    (v4 : G.degree (r 4) = 5) : False := by
+  obtain ⟨_,chart,_⟩ := readFiveRun geo dh row v0 v1 v2 v3 v4
+  exact no FiveRun.contract chart
+
+set_option maxHeartbeats 1500000 in
+-- Six successive pentagons on a nonagon.
+theorem readSixRun {r : Fin 9 → W} (dh : G.degree h = 9) (row : RimAt R h r)
+    (v0 : G.degree (r 0) = 5) (v1 : G.degree (r 1) = 5)
+    (v2 : G.degree (r 2) = 5) (v3 : G.degree (r 3) = 5)
+    (v4 : G.degree (r 4) = 5) (v5 : G.degree (r 5) = 5) :
+    ∃ z, Chart SixRun.frame R z ∧ z (SixRun.frame.base (0 : Fin 7)) = h := by
   obtain ⟨l0, t0, s0⟩ := spoke geo v0 (row.order 8) (row.order 0)
   obtain ⟨l1, t1, s1⟩ := spoke geo v1 (row.order 0) (row.order 1)
   have e1 : l1 = t0 :=
@@ -104,9 +112,9 @@ theorem blockSixRun {r : Fin 9 → W} (dh : G.degree h = 9) (row : RimAt R h r)
   have e5 : l5 = t4 :=
     corner_left_unique (s5.order 1) (Corner.rotate _ geo.triangular (s4.order 3))
   subst l5
-  refine no SixRun.contract (z :=
+  refine ⟨
     ![h, r 0, r 1, r 2, r 3, r 4, r 5, l0, t0, t1, t2,
-      t3, t4, t5, r 6, r 7, r 8]) ⟨?_, ?_⟩
+      t3, t4, t5, r 6, r 7, r 8], ⟨?_, ?_⟩, rfl⟩
   · intro j
     change Fin 7 at j
     fin_cases j
@@ -136,6 +144,14 @@ theorem blockSixRun {r : Fin 9 → W} (dh : G.degree h = 9) (row : RimAt R h r)
   · change Fin 5 at u
     fin_cases u
     exacts [s5.order 4, s5.order 3, s5.order 2, s5.order 1, s5.order 0]
+
+theorem blockSixRun {r : Fin 9 → W} (dh : G.degree h = 9) (row : RimAt R h r)
+    (no : Stopped R)
+    (v0 : G.degree (r 0) = 5) (v1 : G.degree (r 1) = 5)
+    (v2 : G.degree (r 2) = 5) (v3 : G.degree (r 3) = 5)
+    (v4 : G.degree (r 4) = 5) (v5 : G.degree (r 5) = 5) : False := by
+  obtain ⟨_,chart,_⟩ := readSixRun geo dh row v0 v1 v2 v3 v4 v5
+  exact no SixRun.contract chart
 
 end Wide
 

@@ -24,12 +24,12 @@ include geo
 
 set_option maxHeartbeats 2100000 in
 -- Seven successive pentagons on a ten.
-theorem blockSevenRun {r : Fin 10 → W} (dh : G.degree h = 10) (row : RimAt R h r)
-    (no : Stopped R)
+theorem readSevenRun {r : Fin 10 → W} (dh : G.degree h = 10) (row : RimAt R h r)
     (v0 : G.degree (r 0) = 5) (v1 : G.degree (r 1) = 5)
     (v2 : G.degree (r 2) = 5) (v3 : G.degree (r 3) = 5)
     (v4 : G.degree (r 4) = 5) (v5 : G.degree (r 5) = 5)
-    (v6 : G.degree (r 6) = 5) : False := by
+    (v6 : G.degree (r 6) = 5) :
+    ∃ z, Chart SevenRun.frame R z ∧ z (SevenRun.frame.base (0 : Fin 8)) = h := by
   obtain ⟨l0, t0, s0⟩ := spoke geo v0 (row.order 9) (row.order 0)
   obtain ⟨l1, t1, s1⟩ := spoke geo v1 (row.order 0) (row.order 1)
   have e1 : l1 = t0 :=
@@ -55,9 +55,9 @@ theorem blockSevenRun {r : Fin 10 → W} (dh : G.degree h = 10) (row : RimAt R h
   have e6 : l6 = t5 :=
     corner_left_unique (s6.order 1) (Corner.rotate _ geo.triangular (s5.order 3))
   subst l6
-  refine no SevenRun.contract (z :=
+  refine ⟨
     ![h, r 0, r 1, r 2, r 3, r 4, r 5, r 6, l0, t0, t1,
-      t2, t3, t4, t5, t6, r 7, r 8, r 9]) ⟨?_, ?_⟩
+      t2, t3, t4, t5, t6, r 7, r 8, r 9], ⟨?_, ?_⟩, rfl⟩
   · intro j
     change Fin 8 at j
     fin_cases j
@@ -91,14 +91,23 @@ theorem blockSevenRun {r : Fin 10 → W} (dh : G.degree h = 10) (row : RimAt R h
     fin_cases u
     exacts [s6.order 4, s6.order 3, s6.order 2, s6.order 1, s6.order 0]
 
-set_option maxHeartbeats 2100000 in
--- Eight successive pentagons on an eleven.
-theorem blockEightRun {r : Fin 11 → W} (dh : G.degree h = 11) (row : RimAt R h r)
+theorem blockSevenRun {r : Fin 10 → W} (dh : G.degree h = 10) (row : RimAt R h r)
     (no : Stopped R)
     (v0 : G.degree (r 0) = 5) (v1 : G.degree (r 1) = 5)
     (v2 : G.degree (r 2) = 5) (v3 : G.degree (r 3) = 5)
     (v4 : G.degree (r 4) = 5) (v5 : G.degree (r 5) = 5)
-    (v6 : G.degree (r 6) = 5) (v7 : G.degree (r 7) = 5) : False := by
+    (v6 : G.degree (r 6) = 5) : False := by
+  obtain ⟨_,chart,_⟩ := readSevenRun geo dh row v0 v1 v2 v3 v4 v5 v6
+  exact no SevenRun.contract chart
+
+set_option maxHeartbeats 2100000 in
+-- Eight successive pentagons on an eleven.
+theorem readEightRun {r : Fin 11 → W} (dh : G.degree h = 11) (row : RimAt R h r)
+    (v0 : G.degree (r 0) = 5) (v1 : G.degree (r 1) = 5)
+    (v2 : G.degree (r 2) = 5) (v3 : G.degree (r 3) = 5)
+    (v4 : G.degree (r 4) = 5) (v5 : G.degree (r 5) = 5)
+    (v6 : G.degree (r 6) = 5) (v7 : G.degree (r 7) = 5) :
+    ∃ z, Chart EightRun.frame R z ∧ z (EightRun.frame.base (0 : Fin 9)) = h := by
   obtain ⟨l0, t0, s0⟩ := spoke geo v0 (row.order 10) (row.order 0)
   obtain ⟨l1, t1, s1⟩ := spoke geo v1 (row.order 0) (row.order 1)
   have e1 : l1 = t0 :=
@@ -128,9 +137,9 @@ theorem blockEightRun {r : Fin 11 → W} (dh : G.degree h = 11) (row : RimAt R h
   have e7 : l7 = t6 :=
     corner_left_unique (s7.order 1) (Corner.rotate _ geo.triangular (s6.order 3))
   subst l7
-  refine no EightRun.contract (z :=
+  refine ⟨
     ![h, r 0, r 1, r 2, r 3, r 4, r 5, r 6, r 7, l0, t0,
-      t1, t2, t3, t4, t5, t6, t7, r 8, r 9, r 10]) ⟨?_, ?_⟩
+      t1, t2, t3, t4, t5, t6, t7, r 8, r 9, r 10], ⟨?_, ?_⟩, rfl⟩
   · intro j
     change Fin 9 at j
     fin_cases j
@@ -167,6 +176,15 @@ theorem blockEightRun {r : Fin 11 → W} (dh : G.degree h = 11) (row : RimAt R h
   · change Fin 5 at u
     fin_cases u
     exacts [s7.order 4, s7.order 3, s7.order 2, s7.order 1, s7.order 0]
+
+theorem blockEightRun {r : Fin 11 → W} (dh : G.degree h = 11) (row : RimAt R h r)
+    (no : Stopped R)
+    (v0 : G.degree (r 0) = 5) (v1 : G.degree (r 1) = 5)
+    (v2 : G.degree (r 2) = 5) (v3 : G.degree (r 3) = 5)
+    (v4 : G.degree (r 4) = 5) (v5 : G.degree (r 5) = 5)
+    (v6 : G.degree (r 6) = 5) (v7 : G.degree (r 7) = 5) : False := by
+  obtain ⟨_,chart,_⟩ := readEightRun geo dh row v0 v1 v2 v3 v4 v5 v6 v7
+  exact no EightRun.contract chart
 
 end Wide
 

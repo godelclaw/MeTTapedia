@@ -15665,6 +15665,44 @@ one-defect fields. It gives a strict improvement for a narrow signed
 state. It leaves open the case of separated regions or clusters
 whose branches encounter large neighbours.
 
+#### Many high vertices with a single main component of fives
+
+There is a second way to finish. In the same simple, internally
+six-connected spherical dual, let S be **one connected component of
+the fives**. At most five fives may lie outside S. Suppose each
+neighbour of S outside S has degree at most eleven. There is no
+bound on how many high vertices there are, or on degrees farther
+away. The [colouring and strict gain](../MettapediaFourColor/StraightRunGain.lean)
+use no minimality hypothesis. A special case has all fives
+connected and every neighbour of a five of degree at most eleven.
+
+Here is why a long row occurs. If S is the whole sphere the earlier
+all-five result applies. Otherwise the outside has weight at least
+six. At most five units can come from interior vertices. At a
+positive boundary point x, let u count its neighbours outside S and
+r their runs, counted cyclically. The inequality is
+
+```
+6 − u − 2r > 0.
+```
+
+Two runs would use at least two neighbours and give weight at most
+zero. Thus the neighbours in S form one interval or the whole rim.
+In the interval case at most three positions lie outside it.
+[Reading round x](../MettapediaFourColor/LocalPortTurnRow.lean)
+gives at least d − 3 consecutive fives at this vertex of degree d.
+
+The opening argument above starts at x. It takes in all of S along
+edges of fives, leaving at most five remote fives, so it constructs a
+proper colouring away from x. The [row repairs](../MettapediaFourColor/StraightRunField.lean)
+consume this very exterior. For d from six to eleven they reuse finite
+calculations for three to eight consecutive fives. These repairs are
+the computer-assisted part. With the degree restriction removed,
+`run_or_tall` either finishes or supplies a hub of degree at least
+twelve, the same d − 3 consecutive positions, and an actual colouring
+away from the hub. Repair of all such rows and supply for widely
+separated components remain open.
+
 ### Selecting one opening before seeing any colours
 
 Fix which vertices are isolated for exterior switches. In a class
