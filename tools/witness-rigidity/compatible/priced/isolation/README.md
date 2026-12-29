@@ -8,7 +8,7 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Adaptive observation masks](masks/README.md) characterizes when a change of observed coordinates preserves normalized products and applies the result to [reread bias](percent/README.md).
 
-[One reread per ninety-five vertices](percent/README.md) proves the stronger branching-program bound for testing independent sets, including the one-percent case with arbitrary skipping.
+[One reread per ninety-five vertices](percent/README.md) proves the stronger branching-program bound for testing independent sets, including the one-percent case with arbitrary skipping. [Replication number](replication/README.md) strengthens this by allowing unlimited probes on each of the retested variables.
 
 ## Theorem
 

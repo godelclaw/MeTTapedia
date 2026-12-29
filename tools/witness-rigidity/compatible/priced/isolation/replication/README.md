@@ -1,5 +1,15 @@
 # Repeated variables in accepting computations
 
+**Theorem.** For all sufficiently large even $n$ there is a simple bipartite graph on $n$ vertices of maximum degree at most 100 such that a deterministic branching program for testing independence needs more than $2^{\lfloor n/D\rfloor}$ states for a fixed integer $D>0$ even under the following allowance.
+
+* Each accepting computation may retest up to $\lfloor n/95\rfloor$ **different variables**. For each of these, any number of further probes is allowed.
+* This set may depend on the input. All vertices may be skipped when correctness permits, and any order of queries and merging of states is allowed.
+* Every independent set must accept. No other word may ever accept. Rejection need never halt.
+
+See [ReplicationHosts](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ReplicationHosts.lean), theorem `all_large`. For example, a run spending one million extra probes at one address uses only one unit of this budget. This strengthens the [multiplicity bound](../percent/README.md) for the [OpenGoat problem](https://opengoat.com/c/pnp/t/5b5c3592e3e30ced7114005a28ef0ba1bebac7d1849256c455e20b91875a29ab). The distinction between total probes and the number of retested variables is classical. The latter is called the replication number in [Expanders and time-restricted branching programs](https://doi.org/10.1016/j.tcs.2008.09.012), which proves lower bounds for quadratic functions associated with graphs. Here the function tests whether a chosen vertex set contains no edge.
+
+The argument has two parts. The first is a bound using the private and shared addresses of arbitrary observations. The [second](#cut-a-run-at-first-probes) constructs those observations from a computation without a time bound.
+
 ## A charge on addresses
 
 The [one-percent proof](../percent/README.md) bounds covers by short computations. A closer look gives a criterion on the addresses observed by each block. It distinguishes sites read in exactly two blocks from those read in three or more blocks. It also removes any time limit on the individual blocks.
@@ -35,3 +45,35 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/replication/
 ~~~
 
 The control evaluates both the ordered-pair formula and the table over all 32,768 choices of four read sets and a live mask on three positions. These are formal counts, allowing even masks which could not arise on a particular graph. In 2,375 configurations there are repeated sites and the total charge is zero.
+
+## Cut a run at first probes
+
+Suppose an independent input is accepted. Take the run through the first accepting terminal. Its states are distinct, since a repeated state would allow the intervening steps to be deleted on this same input. Choose the [graph and parameters](../percent/README.md#branching-programs-and-the-exponential-bound) as before, with $bk>n$.
+
+At boundary $j$ cut the run just after it reaches $jk$ distinct addresses. If this never happens, cut at the end. Use time zero for $j=0$. Multiple cuts can occur at the same time. Each interval introduces at most $k$ new sites, hence contains at most $k$ private sites. Each site shared by two intervals is retested. The table therefore bounds the total charge by $7500400\lfloor n/95\rfloor\le79200n$.
+
+The choice of cut times uses the whole history. **Only the boundary states are stored.** Given two successive boundary states, start at the first and follow the computation to the first occurrence of the second, allowing an interval of length zero. If there is no such occurrence, let the block fail with observation set equal to the full input. In the successful case agreement on the read set reproduces the first arrival and all probes up to it. In the failure case agreement on the observations fixes the entire input, so the block is again stable. This defines a mathematical cover, with no algorithmic requirement to detect a loop.
+
+On the chosen run the state at the right boundary cannot have occurred earlier in that interval, by distinctness. Thus the independently checked windows recover exactly those read sets. Conversely, for any tuple starting at the actual initial state and ending in an accepting terminal, passing windows concatenate into a genuine accepting run. No consistency check on the locations of the original cuts is necessary for soundness.
+
+There are at most $q^{b+1}$ tuples for $q$ states. Thus the [mass bound](#how-much-of-the-distribution-can-fit) gives the same exponential lower bound as for short blocks. In fact it suffices that every plentiful independent word admit a fitting tuple. This allows other choices of cuts, even for programs with larger replication number.
+
+### Lean dependencies
+
+| Module | Result |
+|---|---|
+| [ReplicationExit](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ReplicationExit.lean) | Stable observations at a first arrival and soundness by concatenation |
+| [ReplicationCuts](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ReplicationCuts.lean) | Exact recovery of intervals of a shortest accepting run |
+| [ReplicationGrowth](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ReplicationGrowth.lean) | Monotone first-probe count and stops at successive multiples of $k$ |
+| [ReplicationPrivate](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ReplicationPrivate.lean) | All private sites are new in their window |
+| [ReplicationSites](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ReplicationSites.lean) | Shared sites are a subset of retested variables |
+| [ReplicationProgram](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ReplicationProgram.lean) | Arbitrary fitting cuts and the replication-number specialization |
+| [ReplicationHosts](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ReplicationHosts.lean) | Graph existence for every sufficiently large even size |
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.ReplicationHosts
+lake env python3 -B ../../tools/witness-rigidity/replay.py ReplicationHostsAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/replication/windows.py
+~~~
+
+The control checks 65,536 endpoint experiments on two-variable programs, including 41,984 missing exits. Assigning the empty observation to a missing exit would fail in 10,400 ordered comparisons. On all three-symbol traces through length eight, 29,523 cut systems include 21,186 intervals with more than $k$ distinct sites. The private counts still satisfy the bound. Reconstructing 322,000 intervals on 148,000 accepting runs of programs with three query nodes recovers all probes in order.

@@ -1,0 +1,36 @@
+import Mettapedia.Combinatorics.WitnessRigidity.ReplicationHosts
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.read_mono
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.until_eq
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.until_fixed
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.stable_until
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.reaches
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.correct
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.first_le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.First.distinct
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.First.read_interval
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.First.pass
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.First.prefix
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.count_mono
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.count_step
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.frontier_exists
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.frontier_mono
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.frontier_le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.frontier_count
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.clock_step
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.clock_cuts
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.First.probed_before
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.First.private_new
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.First.private_cap
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.First.small
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.mem_retested
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.retested_mono
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.First.probe_in
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.First.again
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.First.repeated_sub
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.Within.first
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.Within.fits
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.cut_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.lower
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.family
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.all_large
