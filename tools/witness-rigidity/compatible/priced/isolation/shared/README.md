@@ -82,3 +82,52 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/shared/formu
 ~~~
 
 The control checks 559,598 exchanges on 160 trees. The maximum boundary is strictly smaller than the global repeated count on 38 trees. The separate family with one shared bit is checked through 64 variables.
+
+## Several cuts tolerate a linear number of conflicts
+
+A **conflict** is an undirected edge with both endpoints set to one. The decoder labels every successful index positive on independent inputs and negative on inputs with more than $3v/8$ conflicts. In the gap the same input may admit successful filters of both signs. The bounds below concern what the **formula encoding** must preserve for such a decoder to exist. They do not require a selector algorithm.
+
+Use the [balanced hosts and recombination bound](../coupling/README.md#three-eighths-of-the-vertices-in-conflicting-edges) with scale $s>0$ and $v>0$ vertices. For a Boolean formula tree as above, put
+
+* $r$ equal to the maximum number of distinct input variables shared across a subtree boundary,
+* $p$ equal to the number of input variables used more than once,
+* $u$ equal to the number of distinct input variables used,
+* $c=\lfloor u/(50s+1)\rfloor$, $A=\min(p,cr)$ and $E=4\cdot10^{15}$.
+
+The constants are conservative. There is no bound on the number of gates, assignment atoms, or occurrences of any input. The tree and the positions of the input occurrences are fixed across inputs.
+
+**One common solution.** Suppose $d$ is a solution on every input and the unique solution on independent inputs. Every filter $F$ containing $d$ must satisfy
+$$
+v\le E\big(A+c(|F|-1)\big),\qquad 50s+1\le E(r+|F|-1).
+$$
+This uses only the other points in that filter. No assumption on the form of the other solution sets is needed.
+
+**Ambiguous solutions.** Suppose each independent input has some successful filter. If $\mathcal J$ lists the positive indices and $\sum_{j\in\mathcal J} 2^{c|F_j|}\le 2^b$, then
+$$
+v\le E(A+b).
+$$
+A distinguished solution is unnecessary. More generally, suppose at most $2^\ell$ filters of size at most $m$ suffice to isolate on independent inputs. A successful index from this smaller list on an independent input must never succeed above the allowed gap. Then $v\le E(A+\ell+cm)$. If $E\ell<v$, this implies $50s+1\le E(r+\ell+m)$. In particular on hosts with $s$ linear in $v$, a polynomial number of filters requires $r+m$ linear in $v$ for large $v$.
+
+### What survives all the cuts
+
+Give each used input variable one home leaf. Process the tree upwards with a residual set of home variables. When the union of the two residual sets exceeds $50s$, close it and pass an empty set upwards. A closed part contains between $50s+1$ and $100s$ variables, so there are at most $c$ closures. Use the final residual set as the root part, and assign unused variables singleton parts.
+
+At each closure remember the formula at the top of that subtree. Also remember the identity of every input variable used both inside and outside that subtree. These choices depend only on the tree. For a particular input the record consists of the values of those shared variables, paid once, and the values of the remembered formulas for each required witness. Identical tests can be merged.
+
+Take any donors with equal records, one per part. On each required witness the assembled input reproduces the root donor's answer. At an open subtree its residual variables still come from the parent donor. At a closure, switch to the donor responsible for this part. Every variable needed from outside has its value recorded. At a binary gate, a closed variable read by the sibling was already recorded at the cut separating its home from the sibling. Induction therefore gives the same answer across the switch. No message is needed for the root itself.
+
+A record can include the index of a test set that suffices to force the gap condition on this input. The conclusions follow by counting such records and applying the recombination bound. More precisely, the count can be replaced by the size of **any library of records** covering the independent inputs. Under the source distribution in the recombination bound, a library of size $L$ covers probability at most $L/2^j$ whenever $Ej<v$.
+
+### Consequence for list design
+
+A family of small filters isolating every nonempty set of at most $t$ assignments gives the small subfamily above for every encoding with one to $t$ solutions per independent input. Append a universal validity list for the physical prefix format. Only the original family enters the information bound. The combined list works against all these encodings at once, including trees designed after seeing the list. The argument allows arbitrary ambiguity on other inputs.
+
+[WitnessCutPanel](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/WitnessCutPanel.lean), [WitnessCutCombine](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/WitnessCutCombine.lean), [WitnessCutClose](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/WitnessCutClose.lean) and [WitnessCutDivide](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/WitnessCutDivide.lean) prove the decomposition. [WitnessCutExchange](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/WitnessCutExchange.lean) and [WitnessCutTickets](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/WitnessCutTickets.lean) give the exchange law and the bounds for arbitrary records. [WitnessCutPromise](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/WitnessCutPromise.lean), [WitnessCutPromiseBound](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/WitnessCutPromiseBound.lean) and [WitnessCutSupply](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/WitnessCutSupply.lean) specialize to common solutions, ambiguous solutions and valid prefix lists.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.WitnessCutSupply
+lake env python3 -B ../../tools/witness-rigidity/replay.py WitnessCutSupplyAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/shared/panels.py
+~~~
+
+The control enumerates products of donor projections in 1,440 settings, checking 86,400 exchanges. It also checks failures when either kind of message is omitted and an ambiguous example with both signs inside the gap. A three-donor example shows why testing only two donors on the original cell can miss a bad assembly.

@@ -90,6 +90,7 @@ ADDITIONS = {
     "ServiceCrossoverAudit.lean": 28,
     "ServiceGapRowsAudit.lean": 48,
     "ServiceGapProductAudit.lean": 32,
+    "WitnessCutSupplyAudit.lean": 30,
 }
 
 

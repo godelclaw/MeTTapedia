@@ -1,0 +1,32 @@
+import Mettapedia.Combinatorics.WitnessRigidity.WitnessCutSupply
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.WitnessCut.blank_correct
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.WitnessCut.Correct.neg
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.WitnessCut.Correct.cross
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.WitnessCut.Panel.Agrees.sub
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.WitnessCut.Panel.combine_read
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.WitnessCut.Correct.combine
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.WitnessCut.Correct.close
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.WitnessCut.Correct.divide
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.WitnessCut.divide_leaf
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.WitnessCut.Positioned.split
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.WitnessCut.divide_node
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.WitnessCut.divide
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.WitnessCut.Correct.member
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.WitnessCut.Correct.parts
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.WitnessCut.Messages.issued
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.WitnessCut.Messages.stable
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.WitnessCut.Messages.mass
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.WitnessCut.Messages.library
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.WitnessCut.Messages.budget
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.WitnessCut.Correct.fees
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.WitnessCut.sufficient_cost
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.WitnessCut.promise_many
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.WitnessCut.promise_column
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.WitnessCut.cuts_budget
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.WitnessCut.linear_promise
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.WitnessCut.subfamily
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.WitnessCut.subfamily_linear
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.WitnessCut.Few.supplied
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.WitnessCut.extended
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.WitnessCut.supply
