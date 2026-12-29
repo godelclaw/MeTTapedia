@@ -110,6 +110,7 @@ import MettapediaFourColor.ShortBoundaryCreditPieces
 import MettapediaFourColor.StraightBareResidual
 import MettapediaFourColor.StraightPentagonCapacity
 import MettapediaFourColor.StraightPentagonTravel
+import MettapediaFourColor.StraightVacancyGain
 import MettapediaFourColor.LocalPortFlankLast
 import MettapediaFourColor.StraightPoleOverlapRemaining
 import MettapediaFourColor.StraightPoleContourRemaining
@@ -12901,6 +12902,96 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing mobility argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Geometric movement through connected regions of fives and sixes"
+    [``Port.Dual.Moment.Hex.differences,
+     ``Port.Dual.Moment.Hex.fourths,
+     ``Port.Dual.Moment.Hex.ratio,
+     ``Port.Dual.Moment.Hex.thirds,
+     ``Port.Dual.Moment.Hex.turn,
+     ``Port.Dual.Moment.Hex.two,
+     ``Port.Dual.Moment.Pentads.Best.deliver,
+     ``Port.Dual.Moment.Pentads.Best.either,
+     ``Port.Dual.Moment.Pentads.Best.joint,
+     ``Port.Dual.Moment.Pentads.Best.only_one,
+     ``Port.Dual.Moment.Pentads.Best.place,
+     ``Port.Dual.Moment.Pentads.Best.pull,
+     ``Port.Dual.Moment.Pentads.OneOutside.active,
+     ``Port.Dual.Moment.Pentads.OneOutside.all_edges,
+     ``Port.Dual.Moment.Pentads.OneOutside.fan,
+     ``Port.Dual.Moment.Pentads.OneOutside.follow,
+     ``Port.Dual.Moment.Pentads.OneOutside.neighbour,
+     ``Port.Dual.Moment.Pentads.OneOutside.region,
+     ``Port.Dual.Moment.Pentads.OneOutside.supply,
+     ``Port.Dual.Moment.Pentads.Pull.bind,
+     ``Port.Dual.Moment.Pentads.Sheet.compose,
+     ``Port.Dual.Moment.Pentads.Sheet.pulls,
+     ``Port.Dual.Moment.Pentads.Sheet.reverse,
+     ``Port.Dual.Moment.Pentads.Sheet.valid,
+     ``Port.Dual.Moment.Pentads.Spanned.anchor,
+     ``Port.Dual.Moment.Pentads.Spanned.change,
+     ``Port.Dual.Moment.Pentads.Spanned.one,
+     ``Port.Dual.Moment.Pentads.Spanned.pulls,
+     ``Port.Dual.Moment.Pentads.Spanned.two,
+     ``Port.Dual.Moment.Pentads.beside_hole,
+     ``Port.Dual.Moment.Pentads.cross_fan,
+     ``Port.Dual.Moment.Pentads.except_two,
+     ``Port.Dual.Moment.Pentads.fan_from,
+     ``Port.Dual.Moment.Pentads.openings_at,
+     ``Port.Dual.Moment.Pentads.point_conflict,
+     ``Port.Dual.Moment.Pentads.positions,
+     ``Port.Dual.Moment.Pentads.realise,
+     ``Port.Dual.Moment.Pentads.release,
+     ``Port.Dual.Moment.Pentads.release_six,
+     ``Port.Dual.Moment.Pentads.rest_test,
+     ``Port.Dual.Moment.Pentads.settle,
+     ``Port.Dual.Moment.Pentads.short_offer,
+     ``Port.Dual.Moment.Pentads.six_disk,
+     ``Port.Dual.Moment.Pentads.six_offer,
+     ``Port.Dual.Moment.Pentads.six_send,
+     ``Straight.Sphere.region_restore,
+     ``Straight.Sphere.region_gain,
+     ``Straight.Sphere.region_joint]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let tests := [``Port.Dual.Moment.Pentads.release,
+     ``Port.Dual.Moment.Pentads.six_send,
+     ``Port.Dual.Moment.Pentads.six_offer,
+     ``Port.Dual.Moment.Pentads.Best.either,
+     ``Port.Dual.Moment.Pentads.Best.pull,
+     ``Port.Dual.Moment.Pentads.Best.joint,
+     ``Port.Dual.Moment.Pentads.Best.deliver]
+  let offer := tests ++ [``Port.Dual.Moment.Hex.ratio, ``Port.Dual.Moment.Hex.two,
+    ``Port.Dual.Moment.Hex.differences, ``Port.Dual.Moment.sum_zero]
+  let geometric := offer ++ [``Port.Dual.Moment.Pentads.OneOutside.region,
+    ``Port.Dual.Moment.Pentads.cross_fan, ``Port.Dual.Moment.Pentads.Spanned.one,
+    ``Port.Dual.Moment.Pentads.Spanned.anchor]
+  for (root,required) in [
+      (``Straight.Sphere.region_restore, geometric),
+      (``Straight.Sphere.region_joint, offer),
+      (``Straight.Sphere.region_gain, geometric ++ [``Straight.Sphere.from_colour,
+        ``Port.Dual.Moment.Pentads.openings_at, ``Port.Dual.Moment.Pentads.point_conflict])] do
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing passage argument {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 run_cmd do

@@ -15203,6 +15203,70 @@ degree five. Choose a minimum in the given class.
 This transports vacancies and puts restrictions on several surviving
 vacancies. A single surviving vacancy can still satisfy the bounds.
 
+### Steering vacancies through a region of triangles
+
+Take any set of sites and cut all their incident edges. Start with **any**
+proper colouring of what remains. Keep its Kempe class on this fixed
+exterior throughout. An open site is a vacancy. All edges away from the
+current vacancies must be properly coloured, including those restored
+since the cut. Minimize the number of vacancies in this class once.
+
+A vacancy at a five can move to a specified neighbouring site. At a six
+offer two distinct neighbouring sites. The vacancy can move to at least
+one of them. The destination can depend on the colouring. There are two
+ways to see what the second rule costs.
+
+* For consecutive exits, look at the other four neighbours in cyclic
+  order. If they have all four colours, the two pairs in opposite
+  positions cannot both be connected by their respective two-colour
+  paths in the exterior of the hole. Exchange one component to make one
+  pair equal. A colour is free on the four and can conflict with at most
+  one of the two adjacent exits. The [four-position lemma](../MettapediaFourColor/LocalPortFourSites.lean)
+  also deals with other vacancies on the rim.
+* For **any** two exits use the [six-position law](../MettapediaFourColor/LocalPortSixClosed.lean).
+  If all four colours always occur, count the fields where a position
+  alone carries its colour on the rim. If the first count is zero the
+  counts in order must be
+
+      0, 2t, t, t, t, 2t     with t > 0.
+
+  Indeed the [two differences](../MettapediaFourColor/LocalPortSixRatio.lean)
+  between the third count and the next two are sums of signs that cancel
+  by planar separation and a component exchange. This step uses a finite
+  kernel check on rim words. There are thirteen possibilities up to
+  renaming when the first colour occurs more than once. The hexagon
+  balance and its rotation now give the two factors of two. Some position
+  must be unique since six places carry four colours. So at most one
+  exit is unavailable. Use a unique colour at the centre to put the
+  only conflict on its spoke.
+
+The [joint steering theorem](../MettapediaFourColor/LocalPortVacancyJoint.lean)
+takes a different target set for each vacancy. Mark the targets, then
+mark a five with a marked neighbour or a six with two marked neighbours.
+Repeat this for each request separately. If each starting site gets
+marked for its own request, all the vacancies can be placed at distinct
+requested destinations **in one colouring**. Carry out a request, then
+choose the next route in the resulting field. A collision would fill an
+extra site and contradict minimality.
+
+This gives a geometric application with no bound on width. In a region
+of fives and sixes spanned by triangles joined across edges, start with
+the two ends of any such edge. All sites get marked by crossing triangles,
+so at most two vacancies remain. If the region has a five, mark just
+one neighbour of that five on such an edge. The five gets marked next
+and the entire argument runs again, with **at most one vacancy**.
+Each choice of destination has its own continuation from the same
+minimum field.
+
+[Geometric supply](../MettapediaFourColor/LocalPortVacancySupply.lean)
+holds, for example, in a connected region of fives and sixes with at most
+one neighbour outside the region per site. The remaining neighbours at
+each vertex form one run, so triangles propagate along every path.
+In the [native dual](../MettapediaFourColor/StraightVacancyGain.lean)
+the result either gives a strict improvement or forces actual openings
+around the neighbours of every five in that region, in the starting
+class. The argument does not eliminate the last vacancy.
+
 ### Selecting one opening before seeing any colours
 
 Fix which vertices are isolated for exterior switches. In a class
