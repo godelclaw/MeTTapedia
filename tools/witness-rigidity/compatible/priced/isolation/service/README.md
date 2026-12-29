@@ -142,3 +142,44 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/service/reac
 ~~~
 
 The control checks 60,504 capacity comparisons, using all supported three-by-three relations and their extensions, plus the four-row example. It compares paths with deficiencies computed from both profiles at powers one and two, including price breakpoints and interval interiors. There are 843 extensions tested with two different flow supports. Among the one-copy tests, 163 improvements require a chain and 6,420 require reaching an unused offer.
+
+## How many product columns need to change?
+
+Fix $n$ copies, a positive rational capacity $k$ and an enlargement $R\subseteq R'$ of the allowed request-offer pairs. The goal is the **first strict decrease** of the repeated deficiency. A single edited column may change many pairs. Consider two cost models.
+
+* **Indexed**. Pay once to edit a particular offer word. For that word choose one coordinate and allow its new matches. The other coordinates keep their old rules. Write $C$ for the least cost.
+* **Shared**. Pay once to edit a base offer. Allow its new matches at every occurrence in every word. Write $G$ for the least cost.
+
+**Result.** Whenever a strict decrease is possible, $G=C$ except possibly $G=1,C=2$. An optimum for indexed edits always exists in one of two forms. It either edits columns on a single line by varying one coordinate, or edits just two columns along two consecutive steps on different axes. The conclusion concerns the existence of an optimal placement. An arbitrary optimum can have a different shape.
+
+For example, take four requests with singleton neighborhoods $0,0,1,2$ and let the first also use offer 1. Prices are $2,1,1$. At $n=k=2$, the path $(0,0)\to(1,0)\to(1,1)$ has prices $4,2,1$. No line has prices strictly on both sides of 2. Thus two indexed edits are necessary. One shared edit of offer 1 achieves the same detection. Total capacity is sufficient since $2\cdot3^2\ge4^2$.
+
+### Why the optimum localizes
+
+Use the single-copy offer graph twice. The old arrows $A$ use matches in $R$ and the new arrows $B$ use matches in $R'$. Old arrows never decrease price, and each positive-price offer has an old loop. These two properties suffice for the graph statements. The load vector can be realized by several allocations. [ServiceOrder](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceOrder.lean) shows that the **whole reachability relation** is independent of the allocation. A set of offers $V$ is forward closed exactly when
+$$
+\#\{x:N_{R'}(x)\subseteq V\}=\sum_{z\in V} w_z .
+$$
+Apply the same criterion after any subset of base offers is edited. This connects the [balanced flow and alternating path methods](https://backend.orbit.dtu.dk/ws/portalfiles/portal/210757891/hkkr_paper.pdf#page=13) to the cost of changing destinations in a product.
+
+For an exact budget test, assign a set $E_i$ of editable **base destinations** to each coordinate. A path there may use old arrows freely and extra arrows only into $E_i$. The minimum indexed cost is
+$$
+\min\left\{\sum_i |E_i|:\ \exists a,b,\quad
+\prod_i w_{a_i}>k>\prod_i w_{b_i},\quad
+a_i\leadsto b_i\text{ using }E_i\text{ for every }i\right\}.
+$$
+The minimum is infinite if the set is empty. The formula can also be evaluated using single-copy distances with costs zero for old steps and one for extra steps. A shortest path can have its cycles removed, so it pays at most once per destination. The Lean statements use the set form and arbitrary natural budgets.
+
+* [ServiceColumns](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceColumns.lean) proves necessity. Project each edited column to its chosen factor. Multiple visits to the column cost nothing extra. Even after projection, the sum of the set sizes cannot exceed the number of edited columns.
+* [ServiceSwitch](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceSwitch.lean) proves a product interpolation lemma. Starting from the high word, switch a minimum-cardinality subset of coordinates to their low-word values to get below $k$. Reverting one of these changes brings the product at least to $k$. In the equality case, reverting any second one takes it strictly above $k$. This works with zero prices since the intermediate tied product is positive.
+* [ServiceTrim](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceTrim.lean), [ServiceAxis](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceAxis.lean) and [ServiceCorner](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceCorner.lean) finish the reduction. In the two-coordinate case, follow the first base path just to its first crossing from above to at most $k$. On the second path take a crossing from at least $k$ to below it. A strict crossing alone gives a line. Otherwise both crossings touch $k$. Choose a new pivot with the same coordinate prices, using the first crossing's target and the second one's source. Each crossing costs one edit on its own axis.
+* [ServicePlacement](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServicePlacement.lean) realizes these paths by editing the destination words while all other coordinates wait. [ServiceOptimal](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceOptimal.lean) proves the exact budget criterion and existence of a localized optimum.
+* [ServiceGlobal](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceGlobal.lean) takes the union of the projected sets to get $G\le C$. Conversely use the same set of $G$ edited destinations on every axis. The localization argument gives one line with cost at most $G$ or two steps. A strict drop requires $G>0$.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.ServiceGlobal
+lake env python3 -B ../../tools/witness-rigidity/replay.py ServiceGlobalAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/service/edits.py
+~~~
+
+The control evaluates transformed product relations by direct cuts. For each old maximizing cut it records which edited columns break that cut. A dynamic program processes one column at a time and permits at most one alternative per column. Separately it tries every subset of globally shared edits. Over 1,583 comparisons using all supported three-by-two and two-by-three relations and their extensions at power two, 1,023 admit no strict improvement, 452 require a single edit in either model and 108 require two indexed edits versus one shared edit. Additional controls include the capacity-feasible example above and a one-copy chain requiring three edits.
