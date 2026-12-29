@@ -15797,6 +15797,106 @@ within S can put a marked vertex across the middle edge and interrupt
 the count. The theorem leaves that situation and the general problem
 of separated components open.
 
+### Overlapping fans and the order of filling a forest
+
+Consider the same internally six-connected duals of bridgeless cubic
+spheres as in the [group theorem](#colouring-many-groups-of-pentagons-together).
+A *five* is a vertex of degree five. Group fives by connectivity along
+edges joining two fives. There are now two ways to mark a group.
+
+1. It contains two triangles of fives sharing an edge.
+2. One of its fives is adjacent to a hub of degree d, with 6 ≤ d ≤ 11,
+   having at least d − 3 consecutive fives around it.
+
+The five in the second test can even lie outside the chosen run. For
+example, in the cyclic list `5 5 5 5 6 5 7` around a seven, the isolated
+five in the sixth position qualifies too. This is a local illustration
+of the test. The proof does not need that list to extend to a whole map.
+
+**If at most eleven fives altogether are outside marked groups of
+size at least two, the graph has a Tait colouring.** There is no bound
+on the number of hubs, their overlap or the length of the groups.
+[The sphere theorem](../MettapediaFourColor/StraightFanCover.lean)
+gives both `fan_groups` and strict gain `fan_groups_gain`. It starts
+without a smaller-map colouring, a minimal counterexample or a choice
+of successful Kempe exchanges.
+
+#### Why the order works
+
+Call the fives directly qualifying in either local test *anchors*.
+Grow a forest from them, attaching a new five to any reached neighbour
+until no further attachment is possible. The forest covers the marked
+groups. Each member of a nontrivial marked group has a neighbour in
+the forest. Thus the number of fives with no neighbour in the forest
+is at most eleven. The [hole bound](#why-eleven-suffice) colours the
+complement of the forest.
+
+Now undo the attachments in reverse order. A leaf x has one neighbour,
+its parent, still vacant. Read the other four positions in cyclic order
+as A, B, C, D. Ignore the stored colour at any further vacancy when
+checking edges, but give each position an actual colour for the test.
+
+* If a colour is missing, use it at x.
+* If all four colours occur, try exchanging A and C on the two-colour
+  component of A. If that component misses C, this frees A's old colour.
+* Otherwise the A–C path separates B from D. Exchange B and D on the
+  component of B, freeing B's old colour.
+
+Two paths in the last case cannot cross, since the four colours are
+distinct and the graph is embedded. The [turn](../MettapediaFourColor/LocalPortVacancyTurn.lean)
+uses the least free colour in a fixed order after this choice.
+The [forest induction](../MettapediaFourColor/LocalPortVacancySweep.lean)
+proves it works for **every** proper exterior of the chosen forest.
+There is one insertion and at most one exterior switch per non-root
+vertex. Each switch uses the current graph. One component can still
+be large. The bound concerns only the forest sweep, excluding the
+initial exterior construction and the final disk repairs.
+
+#### Why overlapping disks can finish
+
+Pick any remaining anchor. Its [fan or diamond](../MettapediaFourColor/LocalPortPlateFanReach.lean)
+has a disk repair starting from any proper rim, with Kempe exchanges
+allowed. Other anchors might be on that rim. Every rim position
+touches the interior, and each vacant rim position is a five. Move
+the interfering vacancies into the interior, leaving unrelated
+vacancies outside the disk. The [absorption lemma](../MettapediaFourColor/LocalPortPlateBlank.lean)
+proves that this can be done in one common exterior field.
+
+The disk repair can now be performed, with all other holes still open.
+It fills every vacancy on the chosen disk, including the selected anchor.
+The remaining vacancies form a strict subset of the previous set.
+Repeat in any order. A later exchange may recolour a previously
+repaired disk. The invariant is properness on the entire occupied
+graph, with no promise to keep individual colours fixed.
+
+The [general theorem](../MettapediaFourColor/LocalPortPlateCooperate.lean)
+also admits disks which need some interior colours on entry. Its
+hypothesis specifies the cells required on entry and where all
+interfering vacancies can go. The alternative `fan_cover` test grows
+a larger region from the same anchors using sixes, sevens and the
+star rule. It only charges fives with no neighbour in that region.
+
+#### What is checked by computer
+
+The forest and the overlap induction are uniform. The six fan repairs
+use bounded checks on rings of length seven through twelve, plus a
+six-site diamond repair. The
+[short fan checks](../MettapediaFourColor/LocalPortPlateShortFans.lean)
+cover hub degrees six and seven. The other four reuse the existing
+longer run proofs. The independent
+[Micromath comparison](../../../tools/fourcolor/micromath/embedded#one-vacancy-five-possible-parents)
+checks just the local switch and insertion logic. The embeddings,
+the no-crossing argument, the forest induction and the complete
+geometric consequence are proved in Lean.
+
+The audit checks 56 roots over 27,937 declarations. It requires the
+actual forest and component-switch proofs in `fan_groups` and its gain
+consumer, and the geometric growth argument in `fan_cover` and its gain
+consumer. None depends on the completed theorem or the classical stock
+repair proofs. A graph may still have twelve or more unserved fives.
+This gives a sufficient condition for reconstruction and leaves the
+633 / 473 / 32 classical assembly unchanged.
+
 ### Colouring many groups of pentagons together
 
 The [group theorem](../MettapediaFourColor/StraightGroupsGain.lean)

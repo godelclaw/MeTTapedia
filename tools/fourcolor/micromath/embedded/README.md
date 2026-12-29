@@ -5910,6 +5910,56 @@ Challenge SHA-256
 Shared proof SHA-256
 `252a3bd9e37a0c61a97b48bb926e8faa0f5de7ec4964221a362978b3061b3085`.
 
+### One vacancy, five possible parents
+
+In a forest of vacant degree-five vertices, insert a leaf while its
+parent is still vacant. The [Lean proof](../../../../lean/fourcolor-classical/compositional#overlapping-fans-and-the-order-of-filling-a-forest)
+derives the forest from the embedding and propagates a single actual
+colouring through the moves.
+
+[The local law](vacancy_turn.py) uses the four positions A, B, C, D
+following the parent in cyclic order. When all four colours occur, the
+two link bits say whether A and C are connected in their two colours
+and whether B and D are connected in theirs. The hypothesis excludes
+two simultaneous links in that case. No link information is needed
+when a colour is missing.
+
+| Input | Exchange | Colours left on the four positions |
+|---|---|---|
+| A colour is missing | None | A B C D |
+| Four colours, A and C unlinked | Switch at A | C B C D |
+| Four colours, A and C linked | Switch at B | A D C D |
+
+In each case insert the first unused colour in order 0, 1, 2, 3. The
+proof checks that the exchange is legal and that the actual chosen
+colour is absent. Lean proves the link hypothesis and realizes the
+exchange on the whole component. Micromath sees link bits as inputs.
+
+The five orientations share the same five two-bit colours and use two
+link bits each. These are five alternative choices of parent in a
+single challenge. A new move after a recolouring requires fresh link
+information. The readback checks the choices on all 1,048,576 assignments.
+For each orientation the guard admits 1,024,000 of them. The 24,576
+excluded assignments have four distinct colours and both links set.
+An incorrect substitution and a false target are rejected.
+
+```sh
+python3 -B vacancy_turn.py "$UM" "$B" "$DK" run-vacancy
+```
+
+| Proof of the same five implications | Instructions | Bytes | Zstd bytes |
+|---|---:|---:|---:|
+| Five direct proofs | 292,485 | 2,873,186 | 1,029,305 |
+| One proof and four substitutions | 59,787 | 572,837 | 440,767 |
+
+Sharing removes 232,698 instructions (79.6%) in this local comparison.
+The complete Four Colour certificate has a separate measurement.
+
+Challenge SHA-256
+`c472d8b21efa7f474d9b674523021450fb6f1cde6e87a041aa4eba8ec9035252`.
+Shared proof SHA-256
+`74ef9fd04acc7a95039976eeceb2330de5f13433c0128a93b602be7e6c07186c`.
+
 ### Turning at the first change of post
 
 For the [striped fan](../../../../lean/fourcolor-classical/compositional#one-connectivity-test-or-two-fixed-moves)

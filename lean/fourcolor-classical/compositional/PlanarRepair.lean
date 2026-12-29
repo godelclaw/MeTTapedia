@@ -121,6 +121,7 @@ import MettapediaFourColor.StraightRelayResidual
 import MettapediaFourColor.StraightStrideGain
 import MettapediaFourColor.StraightFringeGain
 import MettapediaFourColor.StraightGroupsGain
+import MettapediaFourColor.StraightFanCover
 import MettapediaFourColor.StraightIsolatedResidual
 import MettapediaFourColor.StraightLevyResidual
 import MettapediaFourColor.LocalPortStrideTwo
@@ -13070,6 +13071,144 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing passage argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Arbitrary overlap of fan repairs"
+    [``Port.Dual.Moment.Pentads.Curvature.Fringe.holes,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.target,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.Reached.direct,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.coalition,
+     ``Port.Wheel.Parallel.Plate.Available.union,
+     ``Port.Wheel.Parallel.Plate.grow_arena,
+     ``Port.Wheel.Parallel.Plate.Served.step,
+     ``Port.Wheel.Parallel.Plate.finish,
+     ``Port.Wheel.Parallel.Plate.serve,
+     ``Port.Wheel.Parallel.Plate.Disk.rim,
+     ``Port.Wheel.Parallel.Plate.Disk.absorbs,
+     ``Port.Wheel.Parallel.Plate.covered,
+     ``Port.Wheel.Parallel.Plate.overlap,
+     ``Port.Wheel.Parallel.Plate.Outline.keep,
+     ``Port.Wheel.Parallel.Plate.Chart.near,
+     ``Port.Wheel.Parallel.Plate.beside_contact,
+     ``Port.Wheel.Parallel.Plate.twin_contact,
+     ``Port.Wheel.Parallel.Plate.arena_five,
+     ``Port.Wheel.Parallel.Plate.due,
+     ``Port.Wheel.Parallel.Plate.anchors_served,
+     ``Port.Wheel.Parallel.Plate.cover_fans,
+     ``Port.Wheel.Parallel.Plate.cover_components,
+     ``Port.Wheel.Parallel.Plate.RowThree.room,
+     ``Port.Wheel.Parallel.Plate.RowThree.joined,
+     ``Port.Wheel.Parallel.Plate.RowThree.blank,
+     ``Port.Wheel.Parallel.Plate.RowThree.grow,
+     ``Port.Wheel.Parallel.Plate.RowThree.supply,
+     ``Port.Wheel.Parallel.Plate.RowFour.room,
+     ``Port.Wheel.Parallel.Plate.RowFour.joined,
+     ``Port.Wheel.Parallel.Plate.RowFour.blank,
+     ``Port.Wheel.Parallel.Plate.RowFour.grow,
+     ``Port.Wheel.Parallel.Plate.RowFour.supply,
+     ``Port.Wheel.Parallel.Junction.FiveRun.reach,
+     ``Port.Wheel.Parallel.Junction.SixRun.reach,
+     ``Port.Wheel.Parallel.Junction.SevenRun.reach,
+     ``Port.Wheel.Parallel.Junction.EightRun.reach,
+     ``Straight.Surround.Hinge.Branch.Wide.readFiveRun,
+     ``Straight.Surround.Hinge.Branch.Wide.readSixRun,
+     ``Straight.Surround.Hinge.Branch.Wide.readSevenRun,
+     ``Straight.Surround.Hinge.Branch.Wide.readEightRun,
+     ``Straight.Sphere.fan_cover,
+     ``Straight.Sphere.fan_groups,
+     ``Straight.Sphere.fan_cover_gain,
+     ``Straight.Sphere.fan_groups_gain,
+     ``Port.Dual.Moment.Pentads.Vacancy.uncross,
+     ``Port.Dual.Moment.Pentads.Vacancy.replacement,
+     ``Port.Dual.Moment.Pentads.Vacancy.realize,
+     ``Port.Dual.Moment.Pentads.Vacancy.free,
+     ``Port.Dual.Moment.Pentads.Vacancy.send_one,
+     ``Port.Dual.Moment.Pentads.Vacancy.Grows.sub,
+     ``Port.Dual.Moment.Pentads.Vacancy.forest,
+     ``Port.Dual.Moment.Pentads.Vacancy.Sweep.check,
+     ``Port.Dual.Moment.Pentads.Vacancy.Grows.sweep,
+     ``Port.Wheel.Parallel.Plate.plan_forest,
+     ``Port.Wheel.Parallel.Plate.due_of_closed,
+     ``Port.Dual.Moment.Pentads.Vacancy.Sweep.route]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let shared := [``Port.Dual.Moment.Pentads.Curvature.Fringe.holes,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.Reached.direct,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.coalition,
+     ``Port.Wheel.Parallel.Plate.Chart.patch,
+     ``Port.Wheel.Parallel.Plate.Instruction.apply,
+     ``Port.Wheel.Parallel.Plate.Move.lift,
+     ``Port.Wheel.Parallel.Plate.Served.step,
+     ``Port.Wheel.Parallel.Plate.finish,
+     ``Port.Wheel.Parallel.Plate.Disk.rim,
+     ``Port.Wheel.Parallel.Plate.Disk.absorbs,
+     ``Port.Wheel.Parallel.Plate.Outline.keep,
+     ``Port.Wheel.Parallel.Plate.Chart.near,
+     ``Port.Wheel.Parallel.Plate.beside_contact,
+     ``Port.Wheel.Parallel.Plate.twin_contact,
+     ``Port.Wheel.Parallel.Plate.anchors_served,
+     ``Port.Wheel.Parallel.Plate.Four.works,
+     ``Port.Wheel.Parallel.Plate.RowThree.room,
+     ``Port.Wheel.Parallel.Plate.RowThree.joined,
+     ``Port.Wheel.Parallel.Plate.RowThree.blank,
+     ``Port.Wheel.Parallel.Plate.RowThree.grow,
+     ``Port.Wheel.Parallel.Plate.RowThree.supply,
+     ``Port.Wheel.Parallel.Plate.RowFour.room,
+     ``Port.Wheel.Parallel.Plate.RowFour.joined,
+     ``Port.Wheel.Parallel.Plate.RowFour.blank,
+     ``Port.Wheel.Parallel.Plate.RowFour.grow,
+     ``Port.Wheel.Parallel.Plate.RowFour.supply,
+     ``Port.Wheel.Parallel.Junction.FiveRun.reach,
+     ``Port.Wheel.Parallel.Junction.SixRun.reach,
+     ``Port.Wheel.Parallel.Junction.SevenRun.reach,
+     ``Port.Wheel.Parallel.Junction.EightRun.reach,
+     ``Straight.Surround.Hinge.Branch.Wide.readFiveRun,
+     ``Straight.Surround.Hinge.Branch.Wide.readSixRun,
+     ``Straight.Surround.Hinge.Branch.Wide.readSevenRun,
+     ``Straight.Surround.Hinge.Branch.Wide.readEightRun,
+     ``Straight.Sphere.program_windows,
+     ``Port.Dual.Moment.Pentads.direct_to]
+  for root in [``Straight.Sphere.fan_cover,
+     ``Straight.Sphere.fan_groups,
+     ``Straight.Sphere.fan_cover_gain,
+     ``Straight.Sphere.fan_groups_gain] do
+    let required := shared ++ if root == ``Straight.Sphere.fan_cover ||
+        root == ``Straight.Sphere.fan_cover_gain then
+      [``Port.Dual.Moment.Pentads.Curvature.Fringe.target,
+     ``Port.Wheel.Parallel.Plate.serve,
+     ``Port.Wheel.Parallel.Plate.cover_fans] else
+      [``Port.Dual.Moment.Pentads.Vacancy.uncross,
+     ``Port.Dual.Moment.Pentads.Vacancy.replacement,
+     ``Port.Dual.Moment.Pentads.Vacancy.realize,
+     ``Port.Dual.Moment.Pentads.Vacancy.free,
+     ``Port.Dual.Moment.Pentads.Vacancy.send_one,
+     ``Port.Dual.Moment.Pentads.Vacancy.Grows.sub,
+     ``Port.Dual.Moment.Pentads.Vacancy.forest,
+     ``Port.Dual.Moment.Pentads.Vacancy.Sweep.check,
+     ``Port.Dual.Moment.Pentads.Vacancy.Grows.sweep,
+     ``Port.Wheel.Parallel.Plate.plan_forest,
+     ``Port.Wheel.Parallel.Plate.due_of_closed,
+     ``Port.Wheel.Parallel.Plate.cover_components]
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing multiple disk argument {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 run_cmd do
