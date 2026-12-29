@@ -51,3 +51,23 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/post/sparse.
 ~~~
 
 The control checks 65,536 subset and cut pairs, combining the independent cell counts exactly over $2^{40}$ seeds per subset. A separate 17-bit example mixes two reserved columns and two residual columns of sizes 98,300 and 98,301. Omitting the exclusions creates a double assignment at point 2.
+
+## Classification at equality
+
+Suppose $Kq\le M$ and $q\ge1$. For an individual list, failure is equivalent to **equality and a partition into $K$ disjoint sets of size $q$**. On a Boolean cube this holds even when each label needs a short test of the four-piece form above. Thus when $q\ge2$ every list that can isolate every two-element set succeeds at equality. Two points of a partition block have identical membership signatures.
+
+Here is the local statement. At a point $d$ whose total charge is at most one, the only obstruction is a column through $d$ of size at most $q$. Suppose all incident sizes exceed $q$. Merge repeated columns. For any nonempty subfamily of $h$ distinct incident columns with union $T$, the charge is at least $hq/|T|$. If $h>1$ the inequality is strict since at least one column is a proper subset of $T$. For $h=1$ the size assumption supplies strict slack. Hence $|T|>hq$ and Hall's condition holds after deleting $d$.
+
+For the short description, a nonempty family needs at least one reserved column to leave **strict** slack for the residual calculation. Take $b=32768$. Charge the four counts of sizes at most $bq,2bq,3bq,4bq$ with coefficients $6,2,1,3$ respectively. Each column contributes at most $12b$ times its reciprocal charge. If none of these thresholds $tq$ had $2(\#\text{small}+1)<t$, the weighted count would be at least $25b/2-12>12b$. Reserve all the small columns at a successful threshold and one arbitrarily chosen incident column. The previous edit limits still apply. The residual family has total charge strictly less than one.
+
+If no point works then each point has charge at least one. Total charge is at most $Kq\le M$, so every point has charge exactly one. A small incident column then has size precisely $q$ and consumes the entire charge. Counting shows that no column can be unused. Conversely deletion inside any such block leaves too few points to realize all names.
+
+[LabelTight](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelTight.lean) and [LabelTightHall](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelTightHall.lean) handle slack in Hall's theorem. [LabelTightTier](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelTightTier.lean), [LabelTightReserve](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelTightReserve.lean) and [LabelTightEdit](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelTightEdit.lean) handle succinctness. [LabelBoundary](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelBoundary.lean), [LabelParts](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelParts.lean) and [LabelEquality](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelEquality.lean) prove the classification.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.LabelEquality
+lake env python3 -B ../../tools/witness-rigidity/replay.py LabelEqualityAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/post/equality.py
+~~~
+
+Direct enumeration of labelings and lists gives 211 failures out of 414,978 lists, exactly the predicted partitions. The check includes the exceptional single-label case and a separate example with $M<Kq$ where point separation is insufficient.
