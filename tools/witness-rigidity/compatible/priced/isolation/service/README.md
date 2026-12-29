@@ -183,3 +183,30 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/service/edit
 ~~~
 
 The control evaluates transformed product relations by direct cuts. For each old maximizing cut it records which edited columns break that cut. A dynamic program processes one column at a time and permits at most one alternative per column. Separately it tries every subset of globally shared edits. Over 1,583 comparisons using all supported three-by-two and two-by-three relations and their extensions at power two, 1,023 admit no strict improvement, 452 require a single edit in either model and 108 require two indexed edits versus one shared edit. Additional controls include the capacity-feasible example above and a one-copy chain requiring three edits.
+
+## Isolation with the same number of filters
+
+Let every promised input $x$ have a nonempty solution set $S_x$. Let $F_z$ be a valid indexed list of filters. Input $x$ can use index $z$ if $S_x\cap F_z$ has exactly one element. Take a replacement list $H_z$ on the same indices and assume
+$$
+|S_x\cap F_z|=1\ \Longrightarrow\ |S_x\cap H_z|=1 .
+$$
+No witness identity is required across the change. The price measures congestion when assigning one successful index to each input. A selector may still be costly to compute.
+
+At power $n$, each input and each index is a word, and solutions and filters are Cartesian products. Suppose replacing every $F$ by $H$ strictly decreases deficiency at the specified capacity $k>0$. Write $m$ for the number of base indices. **It suffices to edit at most $m-1$ product columns for $n=1$, and at most $\max(2,m-2)$ for $n\ge2$**. In each edited word replace just one factor. The resulting list is valid. This preserves the fact of a strict decrease. It need not give the full decrease.
+
+* [ServiceMatch](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceMatch.lean), [ServiceMixed](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceMixed.lean) and [ServiceVariant](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceVariant.lean) identify the offer steps for mixed columns. The product allocation is supported on old successes and each positive product entry factors into positive entries. Thus a step to a given word is exactly a tuple of allowed steps, with extra choices only in its edited coordinate.
+* [ServicePaddingOffers](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServicePaddingOffers.lean) and [ServiceLimit](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceLimit.lean) prove the uniform bound. On a single line keep only a subpath from the last high price to the first low price, with all internal prices tied. At most the tied destinations and one low destination need edits. A high offer is unused as an edit target. If another coordinate has the price of the high, tied or low factor, the entering and exiting steps give a two-step shortcut, possibly using the same step twice on different axes. Otherwise this other coordinate supplies a second unused offer. [ServiceChange](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceChange.lean) applies this to arbitrary supported match relations.
+* [ServiceFilters](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceFilters.lean) proves that a product isolates exactly when every factor isolates, including the empty product. [ServiceIsolation](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceIsolation.lean) proves the placement result in `isolate_local` and transfers the sharing bound in `list_to_base` and `base_to_list`.
+* [ServiceRepairTest](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceRepairTest.lean) identifies the observable at integral capacity. Strict improvement means that some discard budget becomes feasible. When total capacity suffices it also means that some budget for adding individual request-index pairs becomes feasible. These subsequent repairs can be arbitrary pairs, independently of the filter operations allowed in the initial change.
+
+### Where monotonicity fails
+
+[ServiceInclusion](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceInclusion.lean) checks a two-row example. Use solution sets $\{0,1\}$ and $\{2\}$. The original filters $\{0,2\}$ and $\{1\}$ can serve the two rows separately. Enlarging the second filter to $\{0,1\}$ leaves both rows with only the first index. Both lists are valid, and the deficiency at capacity one increases from zero to one.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.ServiceRepairTest
+lake env python3 -B ../../tools/witness-rigidity/replay.py ServiceRepairTestAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/service/filters.py
+~~~
+
+The control evaluates 4,096 product cases over a three-element witness set. Among the single-row inclusions it finds 27 lost successes and 48 gains. It also checks two powers where a complete replacement helps but no valid single-factor policy can improve the deficiency. Use six singleton solution rows and start with the partition $\{0,1,2,3\},\{4,5\}$. Change to $\{0,1,4\},\{2,3,5\}$. At $k=2\cdot4^{n-1}$ the two-copy test finds seven valid policies out of 81 and the three-copy test finds 108 out of 65,536. In both tests the sum of column sizes capped at $k$ already bounds service by the original optimum for every valid policy.

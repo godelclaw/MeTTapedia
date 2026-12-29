@@ -26,6 +26,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Independent products](coupling/README.md#the-exact-price-of-a-change-of-representation) multiply the exact price before rounding. A [degree-three ladder](coupling/README.md#a-symmetric-ladder-with-exponential-reuse) separates every principal test from simultaneous use. [Changing the price](service/README.md) characterizes the minimum number of new matches needed to lower it.
 
+[Editing product filters](service/README.md#isolation-with-the-same-number-of-filters) localizes the first decrease in simultaneous assignment cost to a single line or two column changes. Sharing a base edit across every occurrence can save at most one edit under the success-preservation hypothesis.
+
 ## Theorem
 
 There is an absolute integer $D>0$ with the following property. For every fixed natural number $d$ and all sufficiently large even $v$, put $t=\lceil\log_2(100v)\rceil$. For every witness dimension
