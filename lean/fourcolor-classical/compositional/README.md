@@ -15797,6 +15797,163 @@ within S can put a marked vertex across the middle edge and interrupt
 the count. The theorem leaves that situation and the general problem
 of separated components open.
 
+### When a repair must revisit a vertex
+
+Two different questions arise when filling a hole by exchanges of
+two colours.
+
+* With a specified proper target field, can each vertex change at most
+  once?
+* If the target is free and either end of a defective edge can be
+  opened, can we always arrange this?
+
+There is an exact test for the first question. The second has a
+negative answer, even for an internally six-connected triangulation
+with two adjacent vertices of degree five. There is also a way to
+use the required revisit to prepare both openings together.
+
+#### Who is waiting for whom?
+
+Let p be the initial field on a finite graph and q a proper target.
+Draw an arrow from i to a neighbour j if q(i) = p(j). The interpretation
+is that j currently holds the colour wanted by i.
+
+**Exchange criterion.** A sequence of whole two-colour component
+switches taking p to q with at most one change at each vertex exists
+exactly when every arrow on a directed cycle has a reverse arrow.
+
+Necessity follows by looking at the first change on a cycle. The
+next vertex must move at the same time, since otherwise the edge
+becomes monochromatic. The whole cycle therefore moves at once,
+and a single switch exchanges just two colours. This argument only
+needs the vertices on the cycle to obey the limit. Other vertices
+may move as often as needed.
+
+For sufficiency, take an unsettled vertex i with the fewest vertices
+reachable along the arrows. Every vertex it asks to move is itself
+unsettled, and can reach i by minimality. Thus all these requests
+are reciprocal. Following neighbours of the affected two colours
+now gives a whole component whose switch puts every member in its
+final colour. No new request points into that component, since q is
+proper. Repeat on the strictly smaller unsettled set.
+
+Equivalently assign an integer to every vertex. Along each arrow the
+integer may only decrease, with ties allowed on reciprocal arrows.
+The sizes of the reachable sets supply such integers when the test
+passes. This makes it possible to propose a target and check the
+order locally. [Proof of the criterion](../MettapediaFourColor/LocalPortExchangeOrder.lean)
+and [integer version](../MettapediaFourColor/LocalPortExchangeRank.lean).
+
+#### A sharp example with a free destination
+
+In [the 29-vertex graph](../MettapediaFourColor/LocalPortExchangeHinge.lean),
+the initial colours in vertex order 0 through 28 are
+`01202303231020133023001121321`. The unique equal edge is 0–3.
+Remove either endpoint and leave its colour free on reinsertion.
+
+| Open vertex | Closed set of intermediate fields | Minimum number of distinct vertices that must change more than once |
+|---|---:|---:|
+| 0 | 34 | 1 |
+| 3 | 42 | 1 |
+
+For the lower bound, a vertex already changed on a single-visit
+route differs from its initial colour. Check all three partitions
+into two-colour components on each field. Every component avoiding
+the previously changed vertices leads to a field still on the list.
+Every listed field shows all four colours on the rim.
+[Lean checks these inductions](../MettapediaFourColor/LocalPortExchangeObstruction.lean)
+with the removed vertex ignored. In particular every proper destination
+has an asymmetric cycle of requests. The
+[Micromath calculation](../../../tools/fourcolor/micromath/embedded#two-openings-and-one-necessary-revisit)
+proves this last assertion directly by covering possible targets with
+137 cycles. These finite checks are computer-assisted.
+
+For the upper bound use colours 0,1,2,3 with bitwise XOR as addition.
+A move (i,a) adds a to the entire component through i of edges with
+difference a. The following two lines finish with **the same colouring**.
+
+```text
+open 0     (4,1)   (5,3)   (5,1)   (2,2)   restore 0 in colour 2
+open 3     (4,1)   (5,3)   (2,2)   (5,1)   restore 3 in colour 1
+```
+
+The first two moves retain the unique defect. Vertex 5 participates
+in three moves, every other surviving vertex in at most one. The
+[sharp bound](../MettapediaFourColor/LocalPortExchangeRendezvous.lean)
+uses the three stages of the construction and protects every vertex
+except 5. The graph contains four fives in two triangles sharing an
+edge. It tests a proposed restriction on exchanges even on a map that
+can be coloured by other means.
+
+#### Why the last two moves fit together
+
+Suppose x and y have equal colours, with every other edge proper. Pick
+distinct nonzero differences a and b. Grow X from x along edges of
+difference a with y removed. Grow Y from y along edges of difference b
+with x removed. If the regions are disjoint, add a on X and b on Y.
+
+Only an edge **from X to Y with old difference a + b** can now be bad,
+and every such edge is bad. Indeed, a conflict with an untouched vertex
+would have pulled that vertex into the corresponding region. On a
+crossing edge the two changes cancel exactly the difference a + b.
+With one bad edge the defect moves to that edge. With none we have a
+complete proper colouring. Either opening admits a sequence with each
+vertex changed at most once to this common destination. Start with
+the region grown away from the missing vertex. The second region can
+then be switched in whole components since the final field is proper.
+
+The same test works for supersets closed under their respective
+exchanges. Such a pair succeeds if and only if the two smallest
+components succeed. Both a shared vertex and a forbidden crossing
+would persist under enlargement. See [conflicts](../MettapediaFourColor/LocalPortExchangeTwin.lean),
+[reconstruction](../MettapediaFourColor/LocalPortExchangeJoined.lean)
+and [the two smallest components](../MettapediaFourColor/LocalPortExchangeNearest.lean).
+
+On the example the preparations leave X = {0,2,6} and
+Y = {3,5,11,14,20,21,22,23} with a = 2 and b = 1. This accounts for
+the reversal in the last two moves. The general
+[preparation law](../MettapediaFourColor/LocalPortExchangePrepare.lean)
+allows any number of preparatory switches preserving the defect.
+
+#### A second test using three shifts
+
+One might seek a proper field q with q(i) different from p(i) at
+**every** vertex. This asks for more than colourability.
+Prescribe shifts a and b at x and y. Choose the vertices S using a.
+Off S only b and a + b remain. On every connected component of edges
+of old difference a outside S the choice must be constant. An edge
+from S with difference b forces b, and one with difference a + b
+forces a + b. The vertex y requires b as well.
+
+This is an exact test. An incompatible component gives a path joining
+opposite requirements. Every successful enlargement of S must take at
+least one vertex of that path. Branch on its vertices, always excluding
+y. Each child has fewer undecided vertices. The
+[branching theorem](../MettapediaFourColor/LocalPortShiftBranch.lean)
+proves both soundness and completeness of the resulting refutations.
+
+A [46-vertex disk](../MettapediaFourColor/LocalPortShiftPoints.lean)
+forces at least one agreement, even in a larger graph. The kernel
+checks a finite branching calculation. On its
+[54-vertex closure](../MettapediaFourColor/LocalPortShiftSleeve.lean),
+one agreement suffices. Exchanging the whole component {8,16} first
+permits zero agreements with the new starting field. An
+[explicit family of turns](../MettapediaFourColor/LocalPortExchangeContact.lean)
+also illustrates why fixing a particular target can be misleading.
+On the same graph [one target forces a return and another avoids it](../MettapediaFourColor/LocalPortShiftCourtyard.lean).
+
+**Scope.** The exchange theorems use actual graphs and shared fields.
+The two examples use explicit finite adjacency lists in Lean. The
+sphere constructions and short-cycle checks are separate executable
+checks. For a cubic sphere with the given single-defect inputs,
+[the native implication](../MettapediaFourColor/LocalPortExchangeNative.lean)
+takes a successful repair to strict gain. If there is no gain,
+every such preparation must retain all three connections between the
+endpoints, every pair of growths must collide and every choice of
+the three shifts must admit a finite refutation. Whether these
+conditions can be ruled out simultaneously somewhere in every
+remaining map is open.
+
 ### Overlapping fans and the order of filling a forest
 
 Consider the same internally six-connected duals of bridgeless cubic

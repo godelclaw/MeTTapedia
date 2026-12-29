@@ -122,6 +122,9 @@ import MettapediaFourColor.StraightStrideGain
 import MettapediaFourColor.StraightFringeGain
 import MettapediaFourColor.StraightGroupsGain
 import MettapediaFourColor.StraightFanCover
+import MettapediaFourColor.LocalPortShiftCourtyard
+import MettapediaFourColor.LocalPortExchangeNative
+import MettapediaFourColor.LocalPortExchangeRendezvous
 import MettapediaFourColor.StraightIsolatedResidual
 import MettapediaFourColor.StraightLevyResidual
 import MettapediaFourColor.LocalPortStrideTwo
@@ -13071,6 +13074,140 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing passage argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Opening both ends of a defect"
+    [``Port.Dual.Moment.Shift.restore,
+     ``Port.Dual.Moment.Shift.exact_shore,
+     ``Port.Dual.Moment.Shift.away_iff,
+     ``Port.Dual.Moment.Shift.Jam.hit,
+     ``Port.Dual.Moment.Shift.Jam.split,
+     ``Port.Dual.Moment.Shift.Refute.sound,
+     ``Port.Dual.Moment.Shift.refute_iff,
+     ``Port.Dual.Moment.Shift.all_lost,
+     ``Port.Dual.Moment.Shift.gain,
+     ``Port.Dual.Moment.Shift.locked,
+     ``Port.Dual.Moment.Shift.SmallLists.survives,
+     ``Port.Dual.Moment.Shift.Sleeve.incompatible,
+     ``Port.Dual.Moment.Shift.Sleeve.agreement,
+     ``Port.Dual.Moment.Shift.Sleeve.gaps,
+     ``Port.Dual.Moment.Shift.Sleeve.blocked,
+     ``Port.Dual.Moment.Shift.Sleeve.lost,
+     ``Port.Dual.Moment.Shift.Sleeve.whole,
+     ``Port.Dual.Moment.Shift.Sleeve.one_turn,
+     ``Port.Dual.Moment.Shift.Sleeve.unlocked,
+     ``Port.Dual.Moment.Shift.Sleeve.contact,
+     ``Port.Dual.Moment.Shift.Sleeve.exact_revisit,
+     ``Port.Dual.Moment.Shift.Sleeve.alternative,
+     ``Port.Vertex.Exchange.Plan.route,
+     ``Port.Vertex.Exchange.Direct.follow,
+     ``Port.Vertex.Exchange.Direct.rest,
+     ``Port.Vertex.Exchange.Direct.before,
+     ``Port.Vertex.Exchange.Plan.necessary,
+     ``Port.Vertex.Exchange.terminal,
+     ``Port.Vertex.Exchange.Sink.ready,
+     ``Port.Vertex.Exchange.Ready.direct,
+     ``Port.Vertex.Exchange.plan_iff,
+     ``Port.Vertex.Exchange.colour_route,
+     ``Port.Vertex.Exchange.ranks_iff,
+     ``Port.Vertex.Exchange.Plan.join,
+     ``Port.Vertex.Exchange.Sealed.plan,
+     ``Port.Vertex.Exchange.Closure.stays,
+     ``Port.Vertex.Exchange.Closure.ignore_site,
+     ``Port.Vertex.Exchange.Closure.member,
+     ``Port.Vertex.Exchange.Closure.stable,
+     ``Port.Vertex.Exchange.Closure.project,
+     ``Port.Vertex.Exchange.Turn.Contact.available,
+     ``Port.Vertex.Exchange.Turn.Contact.proper,
+     ``Port.Vertex.Exchange.Turn.Contact.finish,
+     ``Port.Vertex.Exchange.Turn.Contact.one_repeat,
+     ``Port.Vertex.Exchange.Turn.Contact.must_repeat,
+     ``Port.Vertex.Exchange.Turn.Contact.sharp,
+     ``Port.Vertex.Exchange.Turn.Contact.away,
+     ``Port.Vertex.Exchange.Turn.Contact.only_mate,
+     ``Port.Vertex.Exchange.Turn.Contact.unlocked,
+     ``Port.Vertex.Exchange.Twin.Pair.conflict,
+     ``Port.Vertex.Exchange.Twin.Pair.exact,
+     ``Port.Vertex.Exchange.Twin.Pair.relocate,
+     ``Port.Vertex.Exchange.Twin.Pair.both,
+     ``Port.Vertex.Exchange.Twin.precise,
+     ``Port.Vertex.Exchange.Twin.equal_site,
+     ``Port.Vertex.Exchange.Twin.near_edge,
+     ``Port.Vertex.Exchange.Twin.common,
+     ``Port.Vertex.Exchange.Twin.Prepare.keep,
+     ``Port.Vertex.Exchange.Twin.Prepare.plan,
+     ``Port.Vertex.Exchange.Twin.finish,
+     ``Port.Vertex.Exchange.Twin.single,
+     ``Port.Vertex.Exchange.Twin.route_of_free,
+     ``Port.Vertex.Exchange.Twin.gain,
+     ``Port.Vertex.Exchange.Twin.necessary,
+     ``Port.Vertex.Exchange.Closure.Hinge.ready,
+     ``Port.Vertex.Exchange.Closure.Hinge.runLeft,
+     ``Port.Vertex.Exchange.Closure.Hinge.runRight,
+     ``Port.Vertex.Exchange.Closure.Hinge.obstructed,
+     ``Port.Vertex.Exchange.Closure.Hinge.circuit,
+     ``Port.Vertex.Exchange.Closure.Hinge.first,
+     ``Port.Vertex.Exchange.Closure.Hinge.second,
+     ``Port.Vertex.Exchange.Closure.Hinge.pair,
+     ``Port.Vertex.Exchange.Closure.Hinge.clearSide,
+     ``Port.Vertex.Exchange.Closure.Hinge.one_revisit,
+     ``Port.Vertex.Exchange.Closure.Hinge.sharp]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Port.Vertex.Exchange.Twin.necessary,
+    [``Port.Dual.Moment.Shift.locked,
+     ``Port.Vertex.Exchange.Twin.route_of_free,
+     ``Port.Vertex.Exchange.Twin.single,
+     ``Port.Vertex.Exchange.Twin.Pair.both,
+     ``Port.Vertex.Exchange.Twin.gain,
+     ``Port.Dual.Moment.Triple.entry_at]),
+    (``Port.Vertex.Exchange.Closure.Hinge.sharp,
+    [``Port.Vertex.Exchange.Closure.Hinge.runLeft,
+     ``Port.Vertex.Exchange.Closure.Hinge.runRight,
+     ``Port.Vertex.Exchange.Closure.Hinge.one_revisit,
+     ``Port.Vertex.Exchange.Closure.Hinge.first,
+     ``Port.Vertex.Exchange.Closure.Hinge.second,
+     ``Port.Vertex.Exchange.Closure.Hinge.pair,
+     ``Port.Vertex.Exchange.Closure.Hinge.clearSide,
+     ``Port.Vertex.Exchange.Closure.stable,
+     ``Port.Vertex.Exchange.Closure.stays,
+     ``Port.Vertex.Exchange.Plan.join,
+     ``Port.Vertex.Exchange.Sealed.plan,
+     ``Port.Vertex.Exchange.Twin.Pair.both]),
+    (``Port.Dual.Moment.Shift.Sleeve.blocked,
+    [``Port.Dual.Moment.Shift.Sleeve.agreement,
+     ``Port.Dual.Moment.Shift.Sleeve.incompatible,
+     ``Port.Dual.Moment.Shift.SmallLists.survives]),
+    (``Port.Dual.Moment.Shift.Sleeve.exact_revisit,
+    [``Port.Vertex.Exchange.Turn.Contact.sharp,
+     ``Port.Vertex.Exchange.Turn.Contact.one_repeat,
+     ``Port.Vertex.Exchange.Turn.Contact.must_repeat,
+     ``Port.Vertex.Exchange.Plan.necessary]),
+    (``Port.Dual.Moment.Shift.Sleeve.alternative,
+    [``Port.Vertex.Exchange.ranks_iff,
+     ``Port.Vertex.Exchange.plan_iff])]
+  for (root,required) in checks do
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing joint exchange step {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 run_cmd do

@@ -5910,6 +5910,62 @@ Challenge SHA-256
 Shared proof SHA-256
 `252a3bd9e37a0c61a97b48bb926e8faa0f5de7ec4964221a362978b3061b3085`.
 
+### Two openings and one necessary revisit
+
+See [the exchange criterion](../../../../lean/fourcolor-classical/compositional#when-a-repair-must-revisit-a-vertex)
+for the relationship between the directed cycles and Kempe moves.
+
+```sh
+python3 -B two_openings.py "$UM" "$B" "$DK" run-openings
+python3 -B shift_sleeve.py "$UM" "$B" "$DK" run-sleeve
+```
+
+| Linked proof | Instructions | Bytes | Zstd bytes |
+|---|---:|---:|---:|
+| Two openings and the crossing rule | 421,819 | 4,255,645 | 3,303,747 |
+| Agreement on the disk and two repairs | 234,166 | 2,285,643 | 1,760,174 |
+
+[Two openings](two_openings.py) uses 116 independent bits for arbitrary
+lists of colours at 29 vertices and one bit for the end removed.
+Each list is nonempty and lists at adjacent vertices are disjoint.
+Singleton lists include every proper target. In a cycle
+`i → j → k → ... → i`, request at i the old colour at j, at j
+the old colour at k, and so on. If the old colours at i and k
+differ, j cannot give i a reciprocal exchange. Each listed cycle has
+such a triple. The readback checks every link, colour and removal
+condition. Micromath rules out avoiding all the active cycles.
+The second module proves the exact crossing rule with symbolic
+endpoint colours, shifts and region memberships. The readback tests
+all 4,096 assignments.
+
+The graph test also computes the fields reachable with no return.
+It replays both four-switch repairs with just one site revisited.
+Allowing **one extra visit in total** is stricter. By exhaustive
+search it fails at opening 0 and works at opening 3 with the extra
+visit at any of 0, 7, 9, 11, 13. This last distinction is a program
+check. The Lean proof counts the number of distinct sites revisited.
+
+[The disk](shift_sleeve.py) has 46 vertices and 128 edges. Give each
+vertex a nonempty subset of its three colours other than the original
+one. The first module shows that the lists cannot be disjoint across
+every edge. The second module checks equality and inequality tests on
+two completed fields on 54 vertices under arbitrary injective names for
+the four colours. The [surface check](port_surface.py) builds both
+spheres by attaching triangles to a disk and closing the last face.
+It also checks minimum degree five, facial triangles, a chord in every
+quadrilateral and a degree-five centre for every induced pentagon.
+
+The challenges are checked with the stock and independent C checkers.
+Both reject the changed target. These are separate mathematical tests
+and have no effect on the instruction count of the complete theorem.
+
+| Test | SHA-256 |
+|---|---|
+| Openings challenge | `67d8f36c1f9c918fb772055253a9ce6465d5ce2f3230a63f8ee999a3b38f5559` |
+| Openings proof | `61a934f48ec1db2bdb5e22dcfb21bb891195a5223a6d3a83396b79ec12ab316c` |
+| Disk challenge | `51c8057f068dc7946437bc1608ea751930242355358dce7a7acd85c5aa9297bd` |
+| Disk proof | `388babe8066ece702941316c3804282456c4744944e7367cd81fb0d3a9c6eb0d` |
+
 ### One vacancy, five possible parents
 
 In a forest of vacant degree-five vertices, insert a leaf while its
