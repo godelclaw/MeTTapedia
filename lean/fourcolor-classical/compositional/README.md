@@ -289,6 +289,8 @@ now supplies the inputs to the matching problem.
   erasure, directed requests and a local balance on edges.
 * [Ten large vertices and an incidence test](#ten-large-vertices-and-an-incidence-test)
   gives a decreasing allowance for each additional large neighbour.
+* [Branches among the fives](#branches-among-the-fives)
+  gives a colouring from the degrees inside one component of fives.
 * [Passing charge through a six](#passing-charge-through-a-six)
   bounds the combined cost of adjacent fives and contacts with large vertices.
 * [Five independent large vertices](#five-independent-large-vertices)
@@ -15790,6 +15792,99 @@ the repair operates on that same exterior colouring. A triangle
 within S can put a marked vertex across the middle edge and interrupt
 the count. The theorem leaves that situation and the general problem
 of separated components open.
+
+### Branches among the fives
+
+Take the simple internally six-connected dual triangulation of a
+bridgeless cubic sphere. Form the graph on its vertices of degree
+five with all edges between them. Choose one connected component S.
+Count f fives outside S and t vertices of degree two **in S**.
+[The colouring theorem](../MettapediaFourColor/StraightRayGain.lean)
+gives an actual Tait colouring under the two inequalities
+
+```
+f ≤ 5                 f + t ≤ 11.
+```
+
+There is no bound on large degrees, the number of large faces,
+or the number of junctions in S. Triangles in S are allowed.
+For example, if the graph of fives is connected and every member
+has one or three neighbours in it, both counts vanish.
+
+#### Counting endpoints
+
+Mark S. At a hub of degree d at least six, a marked position on
+the link scores one if it starts three consecutive marks in **either**
+direction. Starting in both directions still scores one.
+A score above 2(d − 6) gives a row of d − 3 consecutive marks.
+Indeed, each site pays at most once, so an overloaded hub has d ≤ 11.
+Begin the reading with a scoring triple. If the first and last gaps
+are at distance at most two along the rest of the reading, the arc
+after the last gap suffices. Otherwise the gaps cut the circle into
+two intervals of lengths a and b at least three. Count the left gap
+in each interval and exclude the right gap. An interval of length a
+scores at most 2(a − 3).
+
+* For three, the two inner sites cannot start a triple.
+* For four, the middle site cannot start one.
+* From five on, even a − 1 is small enough.
+
+The [interval bound](../MettapediaFourColor/LocalPortRaySpan.lean)
+then gives a total at most 2(d − 6). No search is needed.
+
+Write P for the number of fives. Euler gives total capacity 2P − 24.
+For each five p, let N(p) count the **distinct** hubs at which p
+scores. It suffices that the sum of the shortages below two is less
+than 24 plus the sum of the surpluses above two. This
+[more general criterion](../MettapediaFourColor/LocalPortRaySupply.lean)
+also works for other marked sets if we can open the selected hub.
+
+#### Why the branches pay
+
+A marked vertex with three consecutive marked neighbours already
+gives a small repair. Otherwise every branch q, meaning a vertex
+with at least three marked neighbours, has no two consecutive
+unmarked neighbours. An unmarked h next to q therefore sees a
+marked triple through q. In particular every marked p joined to q
+scores at each unmarked third vertex of the two faces on pq.
+
+For each p in S choose a neighbour q with at least two neighbours
+in S. Such a q exists since S has at least seven members. If every
+neighbour in S were a leaf, p and its neighbours would exhaust S.
+
+* If q is a branch, at least one of the two faces on pq has an
+  unmarked third vertex. When the other has a marked corner r,
+  the opposite face on pr supplies a **different** place if r is
+  a branch. Otherwise r has degree two in S and can pay for the
+  missing place.
+* If q has just two neighbours p and r in S and these are
+  nonadjacent, the short arc between them on q's link has one
+  unmarked middle vertex. The triple through q scores there.
+  Charge the other place to q. If p and r are adjacent, either
+  r is a branch and gives a place, or both q and r have degree
+  two and each can be charged once.
+
+Thus p's shortage is bounded by the number of its neighbours of
+degree two in S. [Summing](../MettapediaFourColor/LocalPortRayTwos.lean)
+counts each such vertex twice. The f outside vertices cost at most
+two each. The total is at most 2(f + t), strictly below 24.
+
+The connected group with at most five fives elsewhere supplies
+a colouring missing the selected hub by the earlier peeling and
+vacancy transport argument. The proof uses that single exterior
+for the crown or row repair. The finite repair checks remain
+computer-assisted. The [Micromath selector](../../../tools/fourcolor/micromath/embedded/ray_selector.py)
+checks actual start positions separately.
+
+In the general residual, an opening is already available on every
+edge. Mark **all** fives, without a connectivity assumption. Count
+a vertex as stalled if every marked neighbour has fewer than two
+marked neighbours. [A surviving obstruction](../MettapediaFourColor/StraightRayResidual.lean)
+needs at least twelve stalled vertices and vertices of induced
+degree two combined, counting both roles if they coincide. It
+also satisfies the full shortage inequality in the opposite direction
+and the bounds for transfers through sixes below. This leaves cases
+with many separated fives or long chains of degree-two vertices.
 
 ### Passing charge through a six
 

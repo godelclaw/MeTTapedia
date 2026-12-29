@@ -118,6 +118,7 @@ import MettapediaFourColor.StraightRunGain
 import MettapediaFourColor.LocalPortPairedNetwork
 import MettapediaFourColor.StraightSeamCharge
 import MettapediaFourColor.StraightRelayResidual
+import MettapediaFourColor.StraightRayResidual
 import MettapediaFourColor.LocalPortPairedLink
 import MettapediaFourColor.LocalPortFlankLast
 import MettapediaFourColor.StraightPoleOverlapRemaining
@@ -13063,6 +13064,83 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing passage argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Endpoints of three consecutive fives"
+    [``Port.Dual.Moment.Pentads.Curvature.Ray.interval,
+     ``Port.Dual.Moment.Pentads.Curvature.Ray.split,
+     ``Port.Dual.Moment.Pentads.Curvature.Ray.triple,
+     ``Port.Dual.Moment.Pentads.Curvature.Ray.long,
+     ``Port.Dual.Moment.Pentads.Curvature.Ray.score,
+     ``Port.Dual.Moment.Pentads.Curvature.Ray.read,
+     ``Port.Dual.Moment.Pentads.Curvature.Ray.overload,
+     ``Port.Dual.Moment.Pentads.Curvature.Ray.exchange,
+     ``Port.Dual.Moment.Pentads.Curvature.Ray.audit,
+     ``Port.Dual.Moment.Pentads.Curvature.Ray.capacity,
+     ``Port.Dual.Moment.Pentads.Curvature.Ray.required,
+     ``Port.Dual.Moment.Pentads.Curvature.Ray.supply,
+     ``Port.Dual.Moment.Pentads.Curvature.Ray.Fork.third,
+     ``Port.Dual.Moment.Pentads.Curvature.Ray.Fork.flanks,
+     ``Port.Dual.Moment.Pentads.Curvature.Ray.reach,
+     ``Port.Dual.Moment.Pentads.Curvature.Ray.two,
+     ``Port.Dual.Moment.Pentads.Curvature.Ray.bound,
+     ``Port.Dual.Moment.Pentads.Curvature.Ray.clusters,
+     ``Port.Dual.Moment.Pentads.Curvature.Ray.pair,
+     ``Port.Dual.Moment.Pentads.Curvature.Ray.neighbour,
+     ``Port.Dual.Moment.Pentads.Curvature.Ray.first,
+     ``Port.Dual.Moment.Pentads.Curvature.Ray.bend,
+     ``Port.Dual.Moment.Pentads.Curvature.Ray.shortage,
+     ``Port.Dual.Moment.Pentads.Curvature.Ray.total_twos,
+     ``Port.Dual.Moment.Pentads.Curvature.Ray.no_stall,
+     ``Port.Dual.Moment.Pentads.Curvature.Ray.charge,
+     ``Port.Dual.Moment.Pentads.Curvature.Ray.forks,
+     ``Port.Dual.Moment.Pentads.Curvature.Ray.component,
+     ``Straight.Sphere.ray_finish,
+     ``Straight.Sphere.ray_clear,
+     ``Straight.Sphere.ray_solve,
+     ``Straight.Sphere.ray_charged,
+     ``Straight.Sphere.ray_colour,
+     ``Straight.Sphere.junction_colour,
+     ``Straight.Sphere.ray_open,
+     ``Straight.Sphere.ray_gain,
+     ``Straight.Sphere.ray_pressure,
+     ``Straight.Sphere.persist_of_junction]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let required := [``Port.Dual.Moment.Pentads.Curvature.Ray.interval,
+     ``Port.Dual.Moment.Pentads.Curvature.Ray.split,
+     ``Port.Dual.Moment.Pentads.Curvature.Ray.triple,
+     ``Port.Dual.Moment.Pentads.Curvature.Ray.long,
+     ``Port.Dual.Moment.Pentads.Curvature.Ray.score,
+     ``Port.Dual.Moment.Pentads.Curvature.Ray.read,
+     ``Port.Dual.Moment.Pentads.Curvature.Ray.overload,
+     ``Port.Dual.Moment.Pentads.Curvature.Ray.exchange,
+     ``Port.Dual.Moment.Pentads.Curvature.Ray.audit,
+     ``Port.Dual.Moment.Pentads.Curvature.Ray.capacity,
+     ``Port.Dual.Moment.Pentads.Curvature.Ray.required,
+     ``Port.Dual.Moment.Pentads.Curvature.Ray.supply,
+     ``Straight.Sphere.ray_finish]
+  for root in [``Straight.Sphere.junction_colour, ``Straight.Sphere.ray_pressure] do
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing triple argument {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 run_cmd do

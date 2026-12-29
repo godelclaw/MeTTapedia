@@ -5909,3 +5909,41 @@ Challenge SHA-256
 `e382b51f2faee5bf3a6c65b6b3826fcf466110f5ca19a47ea013408a76fd83c9`.
 Shared proof SHA-256
 `252a3bd9e37a0c61a97b48bb926e8faa0f5de7ec4964221a362978b3061b3085`.
+
+### Selecting the beginning of a repair row
+
+[The selector](ray_selector.py) reads eleven mark bits and five
+independent length flags. Start with six active positions and
+continue for one more position per initial true flag. All neighbour
+lookups wrap on that actual circle. A mark scores once if it starts
+a triple of marks clockwise or counterclockwise. If the score
+exceeds twice the length minus twelve, the selector returns a
+unique start followed, counting the start, by at least d − 3 marks
+on a length d circle. Use position zero when the whole rim is marked.
+Otherwise choose a marked triple immediately after a gap.
+
+```sh
+python3 -B ray_selector.py "$UM" "$B" "$DK" run-selector
+```
+
+| Same Boolean challenge | Instructions | Bytes | zstd bytes |
+|---|---:|---:|---:|
+| Generic law and six separate proofs | 533,675 | 5,293,092 | 4,042,556 |
+| Generic proof and six substitutions | 158,838 | 1,537,309 | 1,251,284 |
+
+The six substitutions set the lengths to 6 through 11. All marks
+remain free. The local saving is 70.2%. Readback evaluates the
+actual endpoint flags, start flags, overload and failure predicates
+against a cyclic scan for every length and word. The 4,032 circular
+words with a specified origin include 118 overloads. The stock and
+independent checkers accept both streams and reject the false target
+and the damaged projection in the shared proof. The
+[unbounded interval argument](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortRayCircle.lean)
+and the [embedded colouring proof](../../../../lean/fourcolor-classical/MettapediaFourColor/StraightRayGain.lean)
+are separate Lean theorems. This local comparison does not change the
+full Four Colour instruction count.
+
+Challenge SHA-256
+`abfb8cb1f013610093b43eaa5c1423353768c02db104c40a62a7deba66f26d7e`.
+Shared proof SHA-256
+`347f512c7692d90a5c8258f88b2216ba15261f5cf270727965c1dd96314641fd`.
