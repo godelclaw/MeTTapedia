@@ -268,6 +268,7 @@ public import Mettapedia.Logic.WorldModel.DefiniteViews.Undecided
 public import Mettapedia.Logic.WorldModel.DefiniteViews.Tradeoff
 public import Mettapedia.Logic.WorldModel.DefiniteViews.Credence
 public import Mettapedia.Logic.WorldModel.DefiniteViews.PublicRecord
+public import Mettapedia.Logic.WorldModel.DefiniteViews.ExclusionGameOfReports
 public import Mettapedia.Computability.EffectivelyClosed.SixQuestions
 public import Mettapedia.Computability.EffectivelyClosed.LimitAnswers
 public import Mettapedia.Computability.EffectivelyClosed.Chance
