@@ -92,6 +92,7 @@ ADDITIONS = {
     "ServiceGapProductAudit.lean": 32,
     "WitnessCutSupplyAudit.lean": 30,
     "BoundedPhysicalAudit.lean": 18,
+    "BoundedUniversalAudit.lean": 14,
 }
 
 

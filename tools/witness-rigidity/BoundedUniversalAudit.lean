@@ -1,0 +1,16 @@
+import Mettapedia.Combinatorics.WitnessRigidity.BoundedUniversal
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BoundedSelection.medium_failure
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BoundedSelection.medium_count
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BoundedSelection.reserve
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BoundedSelection.simultaneous_rounds
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BoundedSelection.power_linear
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BoundedSelection.halve
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BoundedSelection.dense_tests
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BoundedSelection.index_size
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BoundedSelection.bounded_valid
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BoundedSelection.quintic_enough
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BoundedSelection.forces
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BoundedSelection.full
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BoundedSelection.full_quartic
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BoundedSelection.full_quintic

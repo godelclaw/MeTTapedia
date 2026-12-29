@@ -93,3 +93,34 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/selective/ro
 ~~~
 
 The control checks all 40,320 permutations of eight slots with one unused slot. It tests 196,605 nonempty subsets across three lists, including a failure caused by identical rounds. The quartic checks evaluate the exact containment bound for 170 choices of set size, up to 16,777,216 possible points.
+
+## Validity without an ambiguity bound
+
+Let $R$ be **any** relation on at most $2^P$ descriptions and $M\ge1$ possible witnesses. Under the partition hypotheses above with $a=P$, a list of
+$$
+(d+2)B+8m(P+1)
+$$
+filters of size at most $m$ isolates a witness on every description with at least one solution. The list also works on every nonempty subset of size at most $P$, whether describable or not. Sets of solutions on actual descriptions can be arbitrarily large.
+
+Here is why the extra filters are inexpensive. Keep the same random partitions. For $P<s\le B/8$, failing on a particular set in the first two rounds has probability at most $(2s/B)^s\le 2^{-2s}$. A union bound over the described sets costs at most $2^{-(P+1)}$. This fits into the unused term of the finite geometric series for sizes $1$ through $P$. Hence one choice of partitions works for both ranges.
+
+For $s>B/8$ the density is greater than $1/(8m)$. A batch of $8m$ independent uniform singleton filters misses the set with probability at most $1/2$. Taking $P+1$ batches and summing over descriptions proves existence. The batches may contain repetitions. The proof uses the elementary inequality $z^k(z+ku)\le(z+u)^k z$ for nonnegative integers. Only the partitions and singletons are charged. See [BoundedMiddle](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/BoundedMiddle.lean), [BoundedSimultaneous](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/BoundedSimultaneous.lean), [BoundedDense](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/BoundedDense.lean) and [BoundedValid](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/BoundedValid.lean).
+
+### Consequence for physical formulas
+
+Fix a header, $n$ assignment bits and a prefix slot count, with total physical length at most $P$ bits including headers. [BoundedUniversal](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/BoundedUniversal.lean) gives these two regimes.
+
+| Assignment count | Description bound | Maximum filter size | Number of filters |
+|---|---|---|---|
+| $2^n=q^4$ | $32P\le q^2$ | $q$ | $4q^3+8q(P+1)$ |
+| $2^n=q^5$ | $512P\le q^2$ | $q$ | $3q^4+8q(P+1)$ |
+
+The list is chosen before the graph and the encoding tree. For every tree in the format, require just one or more solutions on each independent input. There is no common witness requirement. If the list length is at most $2^\ell$, the [gap decoder](../shared/README.md#several-cuts-tolerate-a-linear-number-of-conflicts) requires $50s+1\le E(r+\ell+q)$ when $E\ell<v$. This follows for **any** valid list with that length and size cap. The construction proves that such lists exist. The result limits a method of transferring a lower bound through an encoding. It gives no efficient procedure for selecting an index.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.BoundedUniversal
+lake env python3 -B ../../tools/witness-rigidity/replay.py BoundedUniversalAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/selective/language.py
+~~~
+
+The control checks 2,080 small subsets and a language that includes the whole universe. The full universe defeats every partition in the example and is handled by the singleton stage. It also checks 2,840 exact containment inequalities and 30 parameter choices.
