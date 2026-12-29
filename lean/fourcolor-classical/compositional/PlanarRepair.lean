@@ -101,6 +101,7 @@ import MettapediaFourColor.StraightWideResidual
 import MettapediaFourColor.StraightBorderResidual
 import MettapediaFourColor.StraightReliefResidual
 import MettapediaFourColor.StraightMixResidual
+import MettapediaFourColor.StraightSpikeResidual
 import MettapediaFourColor.LocalPortFlankLast
 import MettapediaFourColor.StraightPoleOverlapRemaining
 import MettapediaFourColor.StraightPoleContourRemaining
@@ -12152,6 +12153,141 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing mixed contact argument {n}"
   logInfo m!"Straight.Sphere.mix_gain verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Account for the two ends of each occupied gap together"
+    [``Straight.Surround.Hinge.Branch.Axis.passage,
+     ``Straight.Surround.Hinge.Branch.Axis.pentagonal,
+     ``Straight.Surround.Hinge.Branch.Axis.fee,
+     ``Straight.Surround.Hinge.Branch.Axis.source,
+     ``Straight.Surround.Hinge.Branch.Axis.supply,
+     ``Straight.Surround.Hinge.Branch.Axis.two_arms,
+     ``Straight.Surround.Hinge.Branch.Axis.beside,
+     ``Straight.Surround.Hinge.Branch.Axis.unit,
+     ``Straight.Surround.Hinge.Branch.Axis.bound_row,
+     ``Straight.Surround.Hinge.Branch.Axis.two_each,
+     ``Straight.Surround.Hinge.Branch.Axis.display_gap,
+     ``Straight.Surround.Hinge.Branch.Axis.sevenEnd,
+     ``Straight.Surround.Hinge.Branch.Axis.sevenFree,
+     ``Straight.Surround.Hinge.Branch.Axis.eightEnd,
+     ``Straight.Surround.Hinge.Branch.Axis.at_middle,
+     ``Straight.Surround.Hinge.Branch.Axis.one_end,
+     ``Straight.Surround.Hinge.Branch.Axis.turn7,
+     ``Straight.Surround.Hinge.Branch.Axis.turn8,
+     ``Straight.Surround.Hinge.Branch.Axis.turn9,
+     ``Straight.Surround.Hinge.Branch.Axis.twoThree7,
+     ``Straight.Surround.Hinge.Branch.Axis.threeOne7,
+     ``Straight.Surround.Hinge.Branch.Axis.twoSingles7,
+     ``Straight.Surround.Hinge.Branch.Axis.singles7,
+     ``Straight.Surround.Hinge.Branch.Axis.fourTwo8,
+     ``Straight.Surround.Hinge.Branch.Axis.threeSingles8,
+     ``Straight.Surround.Hinge.Branch.Axis.pairs8,
+     ``Straight.Surround.Hinge.Branch.Axis.fiveTwo9,
+     ``Straight.Surround.Hinge.Branch.Axis.large7,
+     ``Straight.Surround.Hinge.Branch.Axis.large8,
+     ``Straight.Surround.Hinge.Branch.Axis.large9,
+     ``Straight.Surround.Hinge.Branch.Axis.high,
+     ``Straight.Surround.Hinge.Branch.Axis.budget,
+     ``Straight.Surround.Hinge.Branch.Axis.forced,
+     ``Straight.Surround.Hinge.Branch.Axis.find,
+     ``Straight.Sphere.axis_supply,
+     ``Straight.Sphere.axis_constraint,
+     ``Straight.Sphere.axis_tait,
+     ``Straight.Sphere.axis_gain]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.lower_ten, ``Straight.Sphere.mix_gain, ``Straight.Sphere.mix_supply,
+     ``Straight.Sphere.relief_tait, ``Straight.Sphere.border_tait, ``Straight.Sphere.wide_tait]
+
+run_cmd do
+  checkRepairRoots "An excess can occur only beside a branching triangle or a six"
+    [``Straight.Sphere.persist_of_spikes]
+    [``FourColor.Hypermap.MinimalCounterExample.minimal, ``Port.Dual.Moment.Native.impossible,
+     ``Straight.Strip.paint, ``Port.Region.supply, ``single_of_minimal]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.persist_of_spikes]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.lower_ten,
+      ``Straight.Sphere.persist_of_mix,
+      ``Straight.Sphere.axis_constraint,
+      ``Straight.Sphere.contract_tait,
+      ``Straight.Sphere.mix_tait,
+      ``Straight.Sphere.hinge_still,
+      ``Port.Wheel.Parallel.Plate.Chart.route_erased,
+      ``Straight.Surround.Hinge.Branch.Relief.crown,
+      ``Straight.Surround.Hinge.Branch.Axis.two_each,
+      ``Straight.Surround.Hinge.Branch.Axis.supply,
+      ``Straight.Surround.Hinge.Branch.Axis.one_end,
+      ``Straight.Surround.Hinge.Branch.Axis.at_middle,
+      ``Straight.Surround.Hinge.Branch.Axis.pairs8,
+      ``Straight.Surround.Hinge.Branch.Axis.twoThree7,
+      ``Straight.Surround.Hinge.Branch.Axis.singles7,
+      ``Straight.Surround.Hinge.Branch.Axis.forced,
+      ``Straight.Surround.Hinge.Branch.Axis.blockLadder,
+      ``Straight.Surround.Hinge.Branch.Axis.blockTine,
+      ``Straight.Surround.Hinge.Branch.Axis.blockCrossbar,
+      ``Straight.Surround.Hinge.Branch.Axis.blockShortTail,
+      ``Straight.Surround.Hinge.Branch.Axis.blockLongTail,
+      ``Straight.Surround.Hinge.Branch.Axis.blockThreeEnd,
+      ``Straight.Surround.Hinge.Branch.Axis.blockFourEnd,
+      ``Straight.Surround.Hinge.Branch.Axis.blockInnerProng,
+      ``Straight.Surround.Hinge.Branch.Axis.blockOuterProng] do
+    unless seen.contains n do
+      throwError m!"Missing common gap argument {n}"
+  logInfo m!"Straight.Sphere.persist_of_spikes verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.axis_gain]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.erase_single,
+      ``Straight.Sphere.axis_supply,
+      ``Straight.Surround.Hinge.Branch.Axis.find,
+      ``Straight.Sphere.contract_tait,
+      ``Straight.Sphere.mix_tait,
+      ``Straight.Sphere.hinge_still,
+      ``Port.Wheel.Parallel.Plate.Chart.route_erased,
+      ``Straight.Surround.Hinge.Branch.Relief.crown,
+      ``Straight.Surround.Hinge.Branch.Axis.two_each,
+      ``Straight.Surround.Hinge.Branch.Axis.supply,
+      ``Straight.Surround.Hinge.Branch.Axis.one_end,
+      ``Straight.Surround.Hinge.Branch.Axis.at_middle,
+      ``Straight.Surround.Hinge.Branch.Axis.pairs8,
+      ``Straight.Surround.Hinge.Branch.Axis.twoThree7,
+      ``Straight.Surround.Hinge.Branch.Axis.singles7,
+      ``Straight.Surround.Hinge.Branch.Axis.forced,
+      ``Straight.Surround.Hinge.Branch.Axis.blockLadder,
+      ``Straight.Surround.Hinge.Branch.Axis.blockTine,
+      ``Straight.Surround.Hinge.Branch.Axis.blockCrossbar,
+      ``Straight.Surround.Hinge.Branch.Axis.blockShortTail,
+      ``Straight.Surround.Hinge.Branch.Axis.blockLongTail,
+      ``Straight.Surround.Hinge.Branch.Axis.blockThreeEnd,
+      ``Straight.Surround.Hinge.Branch.Axis.blockFourEnd,
+      ``Straight.Surround.Hinge.Branch.Axis.blockInnerProng,
+      ``Straight.Surround.Hinge.Branch.Axis.blockOuterProng] do
+    unless seen.contains n do
+      throwError m!"Missing common gap argument {n}"
+  logInfo m!"Straight.Sphere.axis_gain verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

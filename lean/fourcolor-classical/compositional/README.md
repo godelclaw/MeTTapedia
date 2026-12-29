@@ -14646,6 +14646,119 @@ the [five-position inequality](../MettapediaFourColor/StraightBranchMixRates.lea
 over three symbols per position. The earlier finite rim checks and
 disk exchange proofs are reused. There is no new colouring table.
 
+
+### Only a branch beside another five can overload a seven
+
+A pentagon can be part of a long path of pentagons. Its two sides may
+touch different sequences of large faces. There is a way to count the
+cost without following the path to its ends.
+
+Use the same internally six-connected sphere and erasure hypotheses.
+Let E count edges between a five and a six, and L be the sum of
+max(degree − 12, 0). Count a seven once in C if its neighbours contain
+this path, read either way.
+
+    w   g   x   p   y
+    5   .   5   5   5
+            \ /
+             5
+
+The dot has degree different from five. The central p has at least three
+pentagonal neighbours. The extra five shares the edge x,p on the side
+away from the seven. The [exact incidence test](../MettapediaFourColor/StraightBranchAxisPosition.lean)
+uses just adjacency, degrees and distinct successive neighbours.
+With every triangle facial, the path follows the rim of the seven.
+
+**If 2E + C < 48 + 2L, the geometric tests supply a repair.** In
+particular, when E vanishes a surviving obstruction needs at least 48
+distinct sevens of this type, however many other large faces it has.
+This criterion and the preceding tests can all be used together.
+
+#### Pay for a whole path with one rule
+
+Call a five marked if it lies on a triangle of fives. Each five pays
+one to each non-five neighbour. Double this payment between two fives.
+Also double it opposite the edge of a triangle of fives, where neither
+flank is a five. In the absence of the crown repair no five has three
+consecutive pentagonal neighbours.
+
+| Number of adjacent fives | Total paid | Where the extra units go |
+|---|---|---|
+| 0 | 5 | None |
+| 1 | 4 | None |
+| 2 | 4 | Between them if separated, opposite their edge otherwise |
+| 3 | 4 | Both non-pentagonal positions |
+
+At a receiving hub a single five thus costs one, or two if marked.
+A consecutive run of k ≥ 2 costs 2k − 2. Only a seven can transfer
+part of its bill. It can do so across an edge to another non-five
+only when the two flanks of that edge are fives.
+
+The two flanks choose a **single amount**. For each flank record
+whether it is marked, whether it continues along the sending rim,
+and whether it continues along the receiving rim. Here continuation
+means that the next vertex on that side is another five. Call a
+flank active if exactly one of the first two answers is yes.
+
+* To a seven, send one if both flanks are unmarked and at least one
+  continues on the sending side. Otherwise send zero.
+* To an eight, normally send one if either flank is active. Send two
+  for a marked singleton paired with an unmarked flank continuing on
+  the sending side alone. Send zero for a marked singleton paired with
+  an unmarked flank continuing on the receiving side alone. Also send
+  zero if a marked run end is present without a marked singleton.
+* Elsewhere send one per active flank.
+
+The [same three bits](../MettapediaFourColor/StraightBranchAxisSend.lean)
+read from the other hub interchange the last two answers.
+Every incoming unit fits on a distinct neighbouring five that paid
+only one directly. For example, at an isolated five two incoming
+claims from opposite sides would require an unmarked five with both
+outer arms present. Those arms form a pentagonal triangle with it.
+This proves the [bound of two per five](../MettapediaFourColor/StraightBranchAxisBound.lean).
+
+#### Why just this branch remains
+
+Compare the load with 4(d − 6) at degree d. Twelve and above have
+room, with 2(d − 12) to spare. At ten at least two neighbours are
+missing from the run of fives, and at eleven at least one is missing,
+by the earlier long-run repairs. At nine, eight and seven only rims
+with at least seven, five and three pentagons respectively need
+closer inspection.
+
+For example, at a seven a triple costs four and a pair costs two.
+In the arrangement `555.55.` one must pass on two units.
+The pair cannot be marked by the tripod repair. Both ends of the
+triple cannot be marked since that gives a crown. Each unmarked end
+pays one across its gap. The sole possible missing unit is therefore
+at a marked end of the triple. Its middle has a third pentagonal
+neighbour across the marked edge. The other arrangement that can
+lose a unit is `555.5..` or its reflection, by the same mechanism.
+The [remaining rim estimates](../MettapediaFourColor/StraightBranchAxisCrowded.lean)
+allow no loss. The geometric matches use the cyclic order in the
+actual embedding.
+
+The transfers cancel in the total. Euler gives twelve more units of
+positive curvature than the large faces can absorb, each worth four.
+A six costs at most two per incident five. Hence
+[the precise inequality](../MettapediaFourColor/StraightBranchAxisEuler.lean)
+in the absence of a repair is 48 + 2L ≤ 2E + C.
+
+[Native colouring and gain](../MettapediaFourColor/StraightSpikeGain.lean)
+use a common exterior field through the selected exchanges.
+[Restriction of the remaining problem](../MettapediaFourColor/StraightSpikeResidual.lean)
+keeps the previous inequalities too. A case above the new threshold
+still needs a successful operation.
+
+**Computer-assisted steps.** The direction inequalities at a gap use
+two three-bit descriptions and three receiving degree categories.
+The rim classification checks the 128, 256 and 512 binary masks for
+sizes seven to nine. Nine additional disk proofs check exchanges on
+rings of length 10 to 13. Two start from a colouring with one specified
+cell erased. The other seven allow any proper exterior. All use the
+same disk and exchange theorems. Those finite proofs and the earlier
+window tests remain part of the argument.
+
 ### Selecting one opening before seeing any colours
 
 Fix which vertices are isolated for exterior switches. In a class
