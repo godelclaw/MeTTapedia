@@ -16,6 +16,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Directed certificates](blocks/README.md#exact-threshold-in-physical-prefix-formulas) sharpen the fixed-list guarantee to $50vK<2^N$ at an explicit prefix capacity. The threshold is exact in terms of the number of minimal violations for forcing decoding with directed supports.
 
+[Selective families](selective/README.md) extend the guarantee past the arbitrary-list threshold by counting large filters and compressing batches of test assignments.
+
 ## Theorem
 
 There is an absolute integer $D>0$ with the following property. For every fixed natural number $d$ and all sufficiently large even $v$, put $t=\lceil\log_2(100v)\rceil$. For every witness dimension
