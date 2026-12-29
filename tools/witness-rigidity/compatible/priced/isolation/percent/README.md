@@ -257,3 +257,30 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/percent/live
 ~~~
 
 The control checks 98,304 conditional probabilities on all bipartite graphs with three vertices per side. It also evaluates the exact live probability at a central edge of a degree-100 tree truncated two steps from that edge. The probability is about 0.525038. Two failures isolate the hypotheses. In the complete bipartite graph with 100 vertices per side the common-neighbor bound fails and the probability falls to 0.401410. Removing the outer leaves from the tree violates the full-degree condition and gives 0.329729.
+
+## A single sparsity allowance for internal and skipped edges
+
+Take short blocks of at most $k$ distinct probes each. On a passing input let $K$ be the skipped live vertices, $P_a$ the live vertices private to block $a$, and $R_0$ the repeated live vertices. A repeated vertex here is one probed in at least two blocks. No edge can have both ends skipped by a sound computation, since the two missing bits could both be set to one. Assume $2|K|\le n$, as follows when the graph contains a perfect matching.
+
+Write $L$ for the sum over $a$ of the number of centers in $K$ adjacent to $P_a$. Count incidences with different blocks separately. Write $I$ for the number of undirected edges within individual $P_a$, and $S$ for the number from a $P_a$ to $K$. Apply sparsity once per block to $P_a$ together with its adjacent centers. There are at most $100|P_a|$ such centers. This gives
+$$
+I+S\le L+1.01n.
+$$
+
+A center reaching $d$ blocks supplies $d(d-1)$ ordered pairs before pruning to distinct arms. The supporting line $68d-1190$ is tight at 34 and 35. By the [arm pruning estimate](../../circuits/splice/README.md) at most $4n$ ordered pairs are lost. Thus the number $H$ retained satisfies $68L\le H+599n$.
+
+From now on count **directed** arcs. Write $D$ for arcs from one private live pool to a different one. Every remaining live arc either has an endpoint in $R_0$ or comes from an edge counted in $I+S$. Combining gives the exact integer relaxation
+$$
+3400\,|\mathrm{live\ arcs}|\le 680000|R_0|+3400D+100H+66768n.
+$$
+This is the census used by the probability estimates. Each position read in exactly two blocks enters two ordered pairs. A position read in three or more blocks enters none of their exclusive overlaps. The bound by twice the repeated count holds separately after restricting to any predicate on sites.
+
+[PercentInternal](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentInternal.lean), [PercentPruned](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentPruned.lean) and [PercentCensus](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentCensus.lean) prove these counts. [PercentSolo](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentSolo.lean) and [PercentSpent](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentSpent.lean) show that among shared endpoints of revealed occupied edges, each inactive endpoint has exactly one active neighbor and hence costs at most two oriented arcs. [PercentTotals](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentTotals.lean) sums the matching and arm color classes, so their number does not multiply the charges on vertices.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.PercentTotals
+lake env python3 -B ../../tools/witness-rigidity/replay.py PercentTotalsAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/percent/census.py
+~~~
+
+The three-block control considers 63,504 graph and read configurations on four live sites. It counts 1,512 retained ordered stars, 24 pruned candidates, 12,192 internal arcs, 24,384 crossing arcs, 193,024 arcs touching repeated vertices and 32,256 occurrences of a site read in all three blocks.
