@@ -6,6 +6,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Allowing a gap between the two decisions](gap/README.md) proves an exponential deterministic state bound even with a small linear allowance for conflicting edges.
 
+[Adaptive observation masks](masks/README.md) characterizes when a change of observed coordinates preserves normalized products and applies the result to [reread bias](percent/README.md).
+
 ## Theorem
 
 There is an absolute integer $D>0$ with the following property. For every fixed natural number $d$ and all sufficiently large even $v$, put $t=\lceil\log_2(100v)\rceil$. For every witness dimension
