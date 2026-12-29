@@ -56,3 +56,29 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/shared/cuts.
 ~~~
 
 The control checks 865 pairs of fooling inputs, 84,035 filter lists with 2,718 valid decoders and 1,126,248 evaluations of the matching messages. In 2,625 valid cases the common-anchor premise fails. It also checks a crossing matching invalidated by an internal edge.
+
+## Boolean formulas with repeated variables
+
+Use any fixed formula tree built from AND, OR and NOT, with assignment atoms $y_i$, Boolean constants and input bits $x_i$ as leaves. Only the values of the input leaves vary with $x$. At each subtree count the **distinct input variables with occurrences both inside and outside**. Write $a$ for the maximum over subtrees.
+
+For a fixed witness, send the subtree value. Also send the $a$ shared input bits, once for all witnesses. The hybrid on the subtree's variables reproduces its value from the first input and all outside data from the second. It therefore agrees with the second input whenever the messages agree. Subtree supports form a splitting family after adjoining cuts for omitted variables. Supports can overlap, and equal parent and child supports can be collapsed.
+
+On the same graphs, with a common witness $d$ alone on independent inputs, every filter containing $d$ must satisfy
+$$
+a+(|F|-1)>6s.
+$$
+This holds for every successful-index decoder that is correct on the whole input cube. With no common witness but a successful filter on every independent input, $a+b>6s$ when $\sum_j2^{|F_j|}\le 2^b$. In particular the first bound needs no closure hypothesis on the supports of the witnesses. It applies to the actual packed prefix description when only fixed payloads for these parameters vary. Arbitrary changes of the parse tree with the input are outside this model.
+
+The maximum shared count is at most the number of distinct input variables appearing more than once. The gap can be large. For the disjunction of $x_i\land x_i$ over $v$ variables the counts are $1$ and $v$. Omitting the shared bits altogether is unsound. A subtree $x_0\land x_1$ can have equal output on two inputs even when its context observes different values of another occurrence of $x_0$.
+
+There is a matching obstruction in order of growth for the length of the list in the read-once case. Suppose $K\ge L=8(n+2)(B+1)$, where $n$ counts assignment bits and $B$ bounds the physical description length. If $2^n\le(K-L)m$, take a partition into $K-L$ parts of size at most $m$ and append $L$ filters for validity. This one list forces $a+(m-1)>6s$ for **every** common-witness encoding above, even when designed after seeing the list. In particular with $a=0$, $m=6s+1$ suffices to rule out the encoding. Together with the [positive bound using edge names](../blocks/README.md#exact-threshold-in-physical-prefix-formulas), both counts of required assignments per filter are linear in $v$ when $v$ is at most a fixed multiple of $s$. This is a limitation on a reduction. The list alone gives no upper bound for selection.
+
+[WitnessCutScope](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/WitnessCutScope.lean) and [WitnessCutBoundary](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/WitnessCutBoundary.lean) follow the context through each connective. [WitnessCutCopies](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/WitnessCutCopies.lean) relates the boundary to repeated variables. [WitnessCutScheme](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/WitnessCutScheme.lean) specializes the information inequalities and [WitnessCutBarrier](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/WitnessCutBarrier.lean) constructs the valid obstructing list.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.WitnessCutBarrier
+lake env python3 -B ../../tools/witness-rigidity/replay.py WitnessCutBarrierAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/shared/formulas.py
+~~~
+
+The control checks 559,598 exchanges on 160 trees. The maximum boundary is strictly smaller than the global repeated count on 38 trees. The separate family with one shared bit is checked through 64 variables.
