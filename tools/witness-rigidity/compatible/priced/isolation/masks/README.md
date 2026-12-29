@@ -162,3 +162,40 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/masks/transp
 ~~~
 
 The control checks 744 pairs of separated three-bit masks by explicit integer-scaled matrix multiplication. It checks row sums, column sums, the transported vectors and all price breakpoints, finding 6,964 strict capacity comparisons. It also checks signed common totals including zero. Each of the 3,352 other masks in the single-site search fails on a point-mass pool.
+
+## Which signed tables have invariant totals?
+
+Suppose a score $D(c,x)$ is specified jointly on the full vector of source choices $c$ and the word $x$. Neither positivity nor factorization is assumed. The alphabet and choice set are finite and nonempty. Values can lie in **any abelian group**, including groups with torsion. For a rule $M$ set
+$$
+T_M(D)=\sum_x D(M(x),x).
+$$
+The following three properties are equivalent.
+
+1. $T_M(D)$ is independent of the separated rule $M$.
+2. Summing out any one symbol $x_i$ makes the result independent of $c_i$, for every fixed setting of all remaining entries. These are the no-signalling equations.
+3. $D$ is a finite sum of signed deterministic local responses. Such a response puts a fixed group element on $x_i=p_i(c_i)$ for all $i$ and zero elsewhere.
+
+**Why local tests suffice.** Compare a constant mask to one which changes its choice at a single site on one prescribed tuple of the remaining symbols. Both are separated. Their difference in total is exactly the difference of the corresponding one-site sums. Thus even these tests force all the equations. Conversely, every deterministic response contributes its fixed value exactly once by unique splicing.
+
+**Why the equations suffice.** Choose a reference choice $a_0$ and reference symbol $b$. At one site the local table can be reconstructed from its entries $D(a,t)$ by giving each entry the following coefficient at $(c,z)$.
+$$
+[\,z=(\text{if }c=a\text{ then }t\text{ else }b)\,]-[a\ne a_0][z=b].
+$$
+The first term includes the desired entry and extra mass at $b$. After subtraction the extra is the difference of the sums for $a_0$ and $c$, hence zero. Each term is a deterministic response or its negative. Pinning the site's entries preserves the remaining equations. Induct on the remaining sites. This argument uses addition and subtraction alone.
+
+[The sheaf-theoretic structure of non-locality and contextuality](https://arxiv.org/abs/1102.0264) proves the real linear span correspondence for general measurement covers. Here the setting is a product of local choice sets, with an explicit abelian-group expansion. The connection to [classical processes](https://arxiv.org/abs/1507.01714) and [multisystem measurements](https://eprints.whiterose.ac.uk/id/document/2998883) identifies the distinction between sequential and simultaneous tests. In the [isolation application](../choices/README.md#three-sites) a table dominated by the deficiency at every entry certifies a lower bound for all valid choices. Whether the best such certificate is sharp requires a separate argument.
+
+| Sources | Result |
+|---|---|
+| [SplicePivot](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SplicePivot.lean) and [SpliceLine](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SpliceLine.lean) | Reconstruct a site by signed local responses |
+| [SpliceSpan](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SpliceSpan.lean) | Equality of the generated subgroup and the group of no-signalling tables |
+| [SpliceContraction](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SpliceContraction.lean) | Test equality of arbitrary additive maps on the generators |
+| [SpliceSignal](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SpliceSignal.lean) | Characterize all tables with invariant total by comparing one changed line at a time |
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.SpliceSignal
+lake env python3 -B ../../tools/witness-rigidity/replay.py SpliceSignalAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/masks/signals.py
+~~~
+
+The control checks all 65,536 two-site binary tables modulo two, including a table with equal totals under all fixed choices and different totals under adaptive choices. On three sites it independently computes dimensions over the two-element field. The response span has dimension 27. The marginal constraints and the 744 separated-mask comparisons each span the same 37-dimensional space of constraints on the 64 entries.

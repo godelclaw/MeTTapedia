@@ -85,6 +85,7 @@ ADDITIONS = {
     "SpliceThresholdAudit.lean": 30,
     "ServiceTwoExampleAudit.lean": 38,
     "ServiceCycleAudit.lean": 34,
+    "SpliceSignalAudit.lean": 20,
 }
 
 
