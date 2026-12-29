@@ -107,6 +107,7 @@ import MettapediaFourColor.StraightCoinResidual
 import MettapediaFourColor.ShortBoundaryCapacityPieces
 import MettapediaFourColor.StraightCreditResidual
 import MettapediaFourColor.ShortBoundaryCreditPieces
+import MettapediaFourColor.StraightBareResidual
 import MettapediaFourColor.LocalPortFlankLast
 import MettapediaFourColor.StraightPoleOverlapRemaining
 import MettapediaFourColor.StraightPoleContourRemaining
@@ -12659,6 +12660,106 @@ run_cmd do
     for n in required ++ shared do
       unless seen.contains n do
         throwError m!"Missing capacity argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Joint diagonal choices and pentagons touching large vertices"
+    [``Port.Dual.Moment.Pentads.diagonal,
+     ``Port.Dual.Moment.Pentads.four_fifths,
+     ``Port.Dual.Moment.Pentads.Family.proper,
+     ``Port.Dual.Moment.Pentads.Family.divides,
+     ``Port.Dual.Moment.Pentads.Law.condition,
+     ``Port.Dual.Moment.Pentads.Law.product,
+     ``Port.Dual.Moment.Pentads.Family.law,
+     ``Port.Dual.Moment.Pentads.Family.product,
+     ``Port.Dual.Moment.Pentads.Family.put,
+     ``Port.Dual.Moment.Pentads.Family.select,
+     ``Port.Dual.Moment.Pentads.Family.close,
+     ``Port.Dual.Moment.Pentads.odd_trace,
+     ``Port.Dual.Moment.Pentads.odd_rim,
+     ``Port.Dual.Moment.Pentads.best,
+     ``Port.Dual.Moment.Pentads.Best.keep,
+     ``Port.Dual.Moment.Pentads.Best.stop,
+     ``Port.Dual.Moment.Pentads.Best.choose,
+     ``Port.Dual.Moment.Pentads.Best.separate,
+     ``Port.Dual.Moment.Pentads.Best.fraction,
+     ``Port.Dual.Moment.Pentads.extend_rims,
+     ``Port.Dual.Moment.Pentads.Best.each,
+     ``Port.Dual.Moment.Pentads.Best.no_alternate,
+     ``Straight.Surround.mark_positions,
+     ``Straight.Surround.reverse_row,
+     ``Straight.Surround.outer_large,
+     ``Straight.Surround.marked_pair,
+     ``Straight.Surround.BareRim.flank,
+     ``Straight.Surround.BareRim.full_clear,
+     ``Straight.Surround.BareRim.local_pay,
+     ``Straight.Surround.BareRim.rim_pay,
+     ``Straight.Surround.BareRim.across,
+     ``Straight.Surround.BareRim.five_marks,
+     ``Straight.Surround.BareRim.pay_enough,
+     ``Straight.Surround.BareRim.demand,
+     ``Straight.Surround.BareRim.partition,
+     ``Straight.Surround.BareRim.exposure,
+     ``Straight.Surround.BareRim.reach_bound,
+     ``Straight.Surround.BareRim.sixteen,
+     ``Straight.Surround.BareRim.pack_five,
+     ``Straight.Surround.BareRim.eight_slots,
+     ``Straight.Surround.BareRim.pool,
+     ``Straight.Sphere.exposure_needed,
+     ``Straight.Sphere.exposure_gain,
+     ``Straight.Sphere.pool_start,
+     ``Straight.Sphere.pool_product]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample]
+
+run_cmd do
+  checkRepairRoots "Joint diagonal choices on the surviving contacts"
+    [``Straight.Sphere.persist_of_exposure]
+    [``Port.Dual.Moment.Native.impossible, ``Port.Region.supply, ``single_of_minimal]
+
+open Lean Elab Command in
+run_cmd do
+  let tests := [``Port.Dual.Moment.Pentads.Family.divides,
+     ``Port.Dual.Moment.Pentads.four_fifths,
+     ``Port.Dual.Moment.Pentads.Law.condition,
+     ``Port.Dual.Moment.Pentads.Family.law,
+     ``Port.Dual.Moment.Pentads.Best.fraction,
+     ``Port.Dual.Moment.Pentads.Best.choose,
+     ``Port.Dual.Moment.Pentads.Best.no_alternate,
+     ``Port.Dual.Moment.Pentads.odd_trace]
+  let prices := [``Straight.Surround.marked_pair,
+     ``Straight.Surround.BareRim.local_pay,
+     ``Straight.Surround.BareRim.rim_pay,
+     ``Straight.Surround.BareRim.demand,
+     ``Straight.Surround.BareRim.partition,
+     ``Straight.Surround.BareRim.exposure,
+     ``Straight.Surround.BareRim.reach_bound,
+     ``Straight.Surround.BareRim.sixteen,
+     ``Straight.Surround.BareRim.pack_five,
+     ``Straight.Surround.BareRim.eight_slots,
+     ``Straight.Surround.BareRim.pool]
+  for (root,required) in [
+      (``Straight.Sphere.exposure_gain, prices ++ [``Straight.Sphere.exposure_needed]),
+      (``Straight.Sphere.pool_product, tests ++ [``Straight.Sphere.basic_atlas]),
+      (``Straight.Sphere.persist_of_exposure, prices ++ tests ++
+        [``Straight.Sphere.pool_start, ``Straight.Sphere.pool_product,
+         ``Straight.Sphere.exposure_needed, ``Straight.Sphere.persist_of_credit])] do
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing joint pentagon argument {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 run_cmd do

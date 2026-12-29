@@ -15004,6 +15004,111 @@ now requires at least twelve large vertices and capacity at least
 684 on the dual, in addition to the earlier joint constraints.
 These are necessary conditions. Universal gain is still open.
 
+### Simultaneous choices at blocked pentagons
+
+Choose any independent set of degree-five vertices in the triangulation.
+Remove their spokes and keep the vertices as isolated sites. Their
+neighbouring five-cycles may share vertices and edges. Fix **one**
+Kempe class on this common exterior. A step swaps two colours on a
+whole connected component of those colours.
+
+Suppose every rim uses all four colours throughout the class. Each
+rim then has exactly one diagonal with equal ends. Specify a diagonal
+at each of the k holes, in advance. The
+[product law](../MettapediaFourColor/LocalPortFiveProduct.lean)
+says that exactly one field in 5^k has all the prescribed repeats.
+The product is a conclusion about a joint distribution. There is no
+assumption that a swap near one hole leaves the other rims alone.
+
+1. For a single rim the [pentagon identity](../MettapediaFourColor/LocalPortMomentShort.lean)
+   makes the counts of singleton positions equal. Each word has three
+   singletons, so each position is a singleton three times in five.
+   Number the rim 0 through 4. Among positions 3 and 4 there is always
+   one singleton and a second one precisely when 0 and 2 agree.
+   The [fraction](../MettapediaFourColor/LocalPortFiveFraction.lean)
+   with this repeat is therefore twice 3/5 minus one, or 1/5.
+2. First impose *inequalities* on earlier diagonals. Draw those chords.
+   The old class restricted to fields proper on the new graph is closed
+   under its swaps. A component can split on forgetting the chords,
+   and swapping all the parts gives the same field. The geometric
+   [separation proof](../MettapediaFourColor/LocalPortFiveChords.lean)
+   at a fresh hole still works. For each chord copy the colour of one
+   end to the old centre. Ends on the same side of a two-colour cut
+   are connected through that centre by the two original spokes.
+   Each successive inequality therefore retains four fifths.
+3. Subtract the counts with an inequality from those without it.
+   This imposes the corresponding equality, preserving the four-fifths
+   identity at every remaining hole. Repeat until all prescribed
+   equalities hold. This avoids identifying vertices in the graph.
+
+For example, consider an odd rim of length 2n+1 with a degree-five
+neighbour at every odd index. Open these n holes. At each hole choose
+the diagonal joining its predecessor and successor on the rim.
+All even positions would have to agree, yet the last and first are
+adjacent. Thus in *every* starting class
+[one hole can be filled](../MettapediaFourColor/LocalPortFiveOdd.lean).
+The proof gives a sequence of actual component exchanges and one
+proper field on the enlarged graph. It gives no bound on the number
+of exchanges.
+
+Now [restore as many centres as possible](../MettapediaFourColor/LocalPortFiveOptimal.lean)
+within the starting class. Work in the orbit that keeps the restored
+spokes proper. The product law holds on the remaining holes, or we
+could restore one more. Even a [subset](../MettapediaFourColor/LocalPortFiveSubfamily.lean)
+of them cannot occupy alternate positions of an odd rim.
+
+#### Why there are several pentagons to test
+
+In the [surviving dual geometry](../MettapediaFourColor/StraightBareResidual.lean)
+let H count the large vertices (degree at least seven), L sum their
+degrees in excess of seven and D count distinct pentagons touching
+large vertices. Write B for the other pentagons. Let R count both
+directions of large-to-large edges plus the large neighbours of each
+pentagon beyond its first. Euler gives B + D = 12 + H + L.
+
+Mark a six touching a pentagon counted by B. The local exclusions
+ensure that it touches just one such pentagon and sees a large vertex.
+Charge two per incident large vertex if there is just one, one otherwise.
+Two consecutive marks from different pentagons
+[force another large neighbour](../MettapediaFourColor/StraightBarePair.lean)
+at both ends. Three consecutive marks cannot have the same source
+by the four-cycle condition. Thus a mark paying two has an unmarked
+six next to it on the rim. Give each unmarked six room two and every
+other vertex room zero. For consecutive rim positions x, z, y we have
+
+    3 pay(z) + 2 room(z) ≤ 4 [degree(z) = 6] + room(x) + room(y).
+
+[Sum around the rim](../MettapediaFourColor/StraightBareWindow.lean).
+The room terms cancel for every rim length. Each of the B pentagons
+has five marked neighbours costing at least ten in total. Hence
+15 B ≤ 2 E, where E counts edges from large vertices to sixes.
+[Counting incidences](../MettapediaFourColor/StraightBareCount.lean)
+gives E + D + R = 7 H + L and therefore
+
+    180 + H + 13 L + 2 R ≤ 13 D.
+
+With H at least twelve, D is at least 15 + L. To get D below sixteen
+we would need L = 0 and R at most one. A seven without a large
+neighbour cannot see a five under the surviving local exclusions.
+More generally D ≤ 6 R + 8 L, ruling out that possibility.
+
+[Select a pentagon of least remaining degree](../MettapediaFourColor/StraightBarePack.lean)
+among the D, deleting it and its neighbours in that set. A step
+removes at most four. If four are removed, the pruning lemma says all
+four see a vertex of degree at least eight, since no leaf remains.
+At most 8 L pentagons do. Hence for k selections, D ≤ 4 k and
+D ≤ 3 k + 2 L. Together the bounds force at least five independent
+pentagons. [Low erasure](../MettapediaFourColor/StraightBareGain.lean)
+supplies an actual starting field for every nonempty subset of these.
+
+The last hole remains the difficulty. Starting from a field proper
+except at one centre already permits every other centre to be restored.
+The product law on that last hole gives all five repeats in its class.
+It does not produce a missing colour there or put the starts for
+different holes in the same class. The argument retains the earlier
+computer-checked local exclusions and the five-position word checks.
+No classical catalogue entry is removed here.
+
 ### Selecting one opening before seeing any colours
 
 Fix which vertices are isolated for exterior switches. In a class
