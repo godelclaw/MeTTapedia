@@ -27,6 +27,6 @@ run_cmd do
         unless #[``propext, ``Classical.choice, ``Quot.sound].contains ax do
           throwError "Unexpected axiom {ax} in {c.name} from {mod.module}"
         used := used.insert ax
-  unless modules == 3989 do throwError "Expected 3989 modules, found {modules}"
+  unless modules == 3993 do throwError "Expected 3993 modules, found {modules}"
   logInfo m!"{modules} project modules, {constants} constant entries, {theorems} theorem entries"
   logInfo m!"Axioms: {used.toArray.qsort Name.lt}"

@@ -40,3 +40,27 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/coupling/tai
 ~~~
 
 The control exhausts permutations for 6,144 score and mass combinations including ties and negative scores. It also counts strings by integer multiplicity at all 101 group sizes. The affine estimate has its least slack at 100.
+
+## Simultaneous gains with overlapping neighborhoods
+
+Fix a collection of neighborhoods $D_j$ of at most 100 coordinates each, indexed by $j\in S$, and a set $T$ of coordinates that must stay fixed. For a home word $x$ use a single permuted guest word $\sigma x$ for the whole collection. A neighborhood gains one unit per active home coordinate in it if its guest neighborhood is empty, and zero otherwise.
+
+Write $L=(\bigcup_{j\in S}D_j)\setminus T$. [FiniteCouplingAssign](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiniteCouplingAssign.lean) proves that some permutation fixing every coordinate in $T$ has expected total gain at least
+$$
+0.77637|S|-0.013055(100|S|-|L|).
+$$
+The loss term counts missing incidences, fixed coordinates and repeated uses of the same external coordinate.
+
+Assign each element of $L$ to one neighborhood containing it. Within the resulting disjoint groups, perform the optimal permutations independently. [FiniteCouplingBlocks](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiniteCouplingBlocks.lean) glues them to a permutation on all words. The remaining members of each neighborhood still need to be inactive. Even if they are assigned to other groups, uniformity of the **guest** word makes these coin tests independent of the local gain on the assigned group. To see this, use the inverse permutation to recover the home values of the group from the guest values of just that group. [FiniteCouplingPassive](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiniteCouplingPassive.lean) proves the identity and [FiniteCouplingCompatible](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiniteCouplingCompatible.lean) sums the contributions with the incidence bound.
+
+### Why optimizing each neighborhood separately can fail
+
+Take three coordinates with active probability $1/4$ and the three two-element neighborhoods. For a single pair, at most $7/16$ of home words have a hit, and $9/16$ of guest words are clear. A permutation can put every home hit opposite a clear pair. If all three pairs attain that full gain simultaneously, **any** active home coordinate forces all three guest coordinates to be inactive. This requires mapping 37 of the 64 words into 27. The same marginal obstruction applies to randomized couplings.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.FiniteCouplingAssign
+lake env python3 -B ../../tools/witness-rigidity/replay.py FiniteCouplingAssignAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/coupling/groups.py
+~~~
+
+The control checks 225 permutations on four-letter words with one fixed coordinate, including overlapping neighborhoods. Of 450 neighborhood bounds, 121 are strict. It also checks the three-coordinate obstruction.

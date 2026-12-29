@@ -1,0 +1,14 @@
+import Mettapedia.Combinatorics.WitnessRigidity.FiniteCouplingAssign
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.glue
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.project_expect
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.count_project
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.clear_split
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.inactive_mean
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.group_mean
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.gain_le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.enough_gain
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.selected_same
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.compatible
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.assignment
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.simultaneous
