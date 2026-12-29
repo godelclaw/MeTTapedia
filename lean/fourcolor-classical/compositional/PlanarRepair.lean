@@ -109,6 +109,7 @@ import MettapediaFourColor.StraightCreditResidual
 import MettapediaFourColor.ShortBoundaryCreditPieces
 import MettapediaFourColor.StraightBareResidual
 import MettapediaFourColor.StraightPentagonCapacity
+import MettapediaFourColor.StraightPentagonTravel
 import MettapediaFourColor.LocalPortFlankLast
 import MettapediaFourColor.StraightPoleOverlapRemaining
 import MettapediaFourColor.StraightPoleContourRemaining
@@ -12821,6 +12822,85 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing density argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Moving holes among touching pentagons while prescribing all repeat pairs"
+    [``Port.Dual.Moment.Pentads.reopen,
+     ``Port.Dual.Moment.Pentads.reopen_route,
+     ``Port.Dual.Moment.Pentads.Best.rebase,
+     ``Port.Dual.Moment.Pentads.send,
+     ``Port.Dual.Moment.Pentads.Best.clear,
+     ``Port.Dual.Moment.Pentads.Best.forward,
+     ``Port.Dual.Moment.Pentads.Best.separate_at_minimum,
+     ``Port.Dual.Moment.Pentads.Best.sparse,
+     ``Port.Dual.Moment.Pentads.Best.same_size,
+     ``Port.Dual.Moment.Pentads.Best.across,
+     ``Port.Dual.Moment.Pentads.Best.single_component,
+     ``Port.Dual.Moment.Pentads.Best.shared_low,
+     ``Port.Dual.Moment.Pentads.Best.reach_cover,
+     ``Port.Dual.Moment.Pentads.restore_to,
+     ``Port.Dual.Moment.Pentads.spare,
+     ``Port.Dual.Moment.Pentads.after_change,
+     ``Port.Dual.Moment.Pentads.replace,
+     ``Port.Dual.Moment.Pentads.outside_card,
+     ``Port.Dual.Moment.Pentads.Best.pass,
+     ``Port.Dual.Moment.Pentads.footprint_size,
+     ``Port.Dual.Moment.Pentads.Best.area,
+     ``Port.Dual.Moment.Pentads.Best.pair,
+     ``Port.Dual.Moment.Pentads.Best.triad,
+     ``Port.Dual.Moment.Pentads.Best.path,
+     ``Port.Dual.Moment.Pentads.Best.reroute,
+     ``Port.Dual.Moment.Pentads.Best.all_paths,
+     ``Port.Dual.Moment.Pentads.links_mem,
+     ``Port.Dual.Moment.Pentads.sees_inside,
+     ``Port.Dual.Moment.Pentads.Best.range_limit,
+     ``Port.Dual.Moment.Pentads.Best.range_price,
+     ``Port.Dual.Moment.Pentads.no_four,
+     ``Port.Dual.Moment.Pentads.fill_free,
+     ``Port.Dual.Moment.Pentads.Best.plan,
+     ``Port.Dual.Moment.Pentads.Best.jump,
+     ``Straight.Sphere.travel,
+     ``Straight.Sphere.travel_start]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let tests := [``Port.Dual.Moment.Pentads.Family.product,
+     ``Port.Dual.Moment.Pentads.Best.choose,
+     ``Port.Dual.Moment.Pentads.Best.plan,
+     ``Port.Dual.Moment.Pentads.Best.jump,
+     ``Port.Dual.Moment.Pentads.Best.forward,
+     ``Port.Dual.Moment.Pentads.no_four,
+     ``Port.Dual.Moment.Pentads.Best.all_paths,
+     ``Port.Dual.Moment.Pentads.Best.single_component,
+     ``Port.Dual.Moment.Pentads.Best.area,
+     ``Port.Dual.Moment.Pentads.Best.range_limit,
+     ``Port.Dual.Moment.Pentads.Best.range_price,
+     ``Port.Dual.Moment.Pentads.Best.across,
+     ``Port.Dual.Moment.Pentads.Best.fraction,
+     ``Port.Dual.Moment.Pentads.restore_to]
+  for (root,required) in [
+      (``Straight.Sphere.travel, tests ++ [``Straight.Sphere.dual_size]),
+      (``Straight.Sphere.travel_start, [``Straight.Sphere.open_edge,
+        ``Port.Dual.Moment.Pentads.reopen])] do
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing mobility argument {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 run_cmd do

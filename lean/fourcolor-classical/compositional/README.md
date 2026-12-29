@@ -15154,6 +15154,55 @@ degree sum 6 N − 12 at N vertices gives
 These bounds give simultaneous restoration in a single class. A final
 isolated hole can still satisfy all of them.
 
+### Moving the remaining holes and choosing their diagonals
+
+The [mobility theorem](../MettapediaFourColor/StraightPentagonTravel.lean)
+allows **any** set of pentagons in the spherical dual. Remove their
+spokes and take a proper colouring of the resulting graph. All moves
+below stay in the Kempe class of this field on that graph. A restored
+vertex can change colour.
+
+For a pentagonal hole x choose a neighbour y. Ignore y for a moment.
+If the other four neighbours have four distinct colours, the two
+alternating pairs cannot both be connected by their respective
+two-colour paths in the disk. Interchange one component to make one
+pair equal. The colour freed fits at x, with a possible conflict only
+at y. This [sends the hole](../MettapediaFourColor/LocalPortFiveSend.lean)
+to y. In particular two adjacent holes cannot survive at a minimum.
+
+There is also a [move across a common neighbour](../MettapediaFourColor/LocalPortFiveJump.lean).
+At a five choose another selected pentagon incident to it. At a six
+offer two such pentagons. Reopen just the offered sites after making
+the two flanks of the common neighbour agree. This frees a colour
+there, which releases the original hole. At most one offered site
+can remain open by the local bound above. At a minimum exactly one
+must remain open, and every other hole stays in place.
+
+Link selected pentagons that touch or have a common neighbour of
+degree five. Choose a minimum in the given class.
+
+* Each connected component of links has at most one remaining hole.
+  Choose **any destination in its component** for each hole. The
+  [path theorem](../MettapediaFourColor/LocalPortFivePath.lean) moves
+  all the holes to these destinations in one field.
+* At every destination choose the diagonal that should have equal
+  ends. The [joint theorem](../MettapediaFourColor/LocalPortFivePlan.lean)
+  realizes all these requests together. In the orbit with every
+  other vertex restored, exactly one field in 5ᵏ realizes each
+  specified tuple for k holes.
+* Charge the entire closed neighbourhood of each component carrying
+  a hole. A vertex of degree d belongs to at most ⌊(d − 3)/2⌋ of
+  these neighbourhoods. To see this, move every hole that can reach
+  a neighbour of that vertex to one there, then use the local bound.
+  Inside a selected component only the hole of that component can
+  count. For N vertices the [sum of neighbourhood sizes](../MettapediaFourColor/LocalPortFiveArea.lean)
+  B, counted with multiplicity, satisfies
+
+      6 k ≤ B,     2 B + 12 + number of even degrees ≤ 3 N.
+
+This transports vacancies and puts restrictions on several surviving
+vacancies. A single surviving vacancy can still satisfy the bounds.
+
 ### Selecting one opening before seeing any colours
 
 Fix which vertices are isolated for exterior switches. In a class
