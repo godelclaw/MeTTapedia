@@ -14556,6 +14556,96 @@ largest of these seven disks has twelve boundary sites. The proof
 uses neither the classical catalogue nor the earlier heptagon
 reservations. The remaining implication assumes both contact bounds.
 
+### The same pentagon must see both kinds of large face
+
+One could try to defeat the two arguments in separate regions.
+Use sevens in one region and put all the larger neighbours of
+triangles of fives in another. The following test rules this out
+when there are few contacts with sixes.
+
+Count every edge from a five to a six once, and call that count E.
+Count each **pentagon with neighbours of all three kinds 5, 7 and
+8 or more** just once, and call that number J. Keep the internally
+six-connected sphere and erasure hypotheses above. Then
+
+    E + J < 20   implies a full colouring.
+
+In particular, without a 5–6 edge, twenty distinct pentagons
+must each see all three kinds or the method already succeeds.
+The [selection theorem](../MettapediaFourColor/StraightBranchMixSelection.lean)
+uses just geometry. The [colouring and gain theorem](../MettapediaFourColor/StraightMixGain.lean)
+uses the selected operation. The matching version uses the
+defect fields as a source of erasures.
+
+#### Count the cost of crossing between the two rules
+
+Use the heptagon bill and its two-unit reservations at sevens.
+Use the octagon rule from eight upwards. On an edge to a six
+spend six when the pentagon sees no eight or larger neighbour,
+and otherwise use the octagon fee. The estimates at each
+receiving vertex continue to hold. The possible difficulty is
+that a transfer leaving a seven can go to an eight or larger,
+or a transfer leaving an eight can go to a seven. The two
+estimates account for different transfers across such an edge.
+
+                     p
+                   /   \
+                  7 --- H       H has degree at least eight
+                   \   /
+                     q
+
+Both transfers require fives at p and q. Around p read the
+consecutive neighbours x, 7, H, y in either orientation.
+Allow two units if x is a five and one if y is a five. Do the
+same on q's side. These allowances cover the cost of taking
+out the transfers where the two rules meet. At a single pentagon
+add the allowances over its five angles to obtain D. This uses
+the actual neighbouring hubs and their shared fives. Its upper
+bound can also be read on the five positions alone, by charging
+even for a missing q and treating six like H.
+
+With the crown excluded, D is at most four. Each run of
+non-fives of length at least two can contribute only from its
+two ends. Each end contributes at most two and the pentagon
+has room for at most one such run.
+
+A pentagon off triangles of fives already sends ten. A pentagon
+on a triangle might also need to restore two units for the
+lost reservation of a neighbouring branch. It can owe this to
+at most one branch. Here is why the total deficit, including D,
+is at most six.
+
+* With a single consecutive pair of fives and three other
+  neighbours, each end pays at least three. A seven in the
+  middle pays two, and then each end contributes at most one
+  to D. Otherwise the middle pays four and D is at most four.
+* With an additional isolated five, the other two neighbours
+  each pay at least four and D vanishes.
+
+Thus even if twelve units are required, the fees plus six cover
+twelve and D together. Outside this mixed case the earlier
+one-sided estimates apply.
+
+#### Keep the full inequality
+
+Let T be six for a pentagon on a triangle of fives seeing both a
+seven and an eight or larger. Else let T be its actual D. A
+nonzero T requires all three kinds in the definition of J.
+On summing, transfers within each system cancel. The
+[combined Euler calculation](../MettapediaFourColor/StraightBranchMixEuler.lean)
+forces, in the absence of a repair,
+
+    120 + 5 L ≤ 6 E + sum of T ≤ 6 (E + J).
+
+The [remaining implication](../MettapediaFourColor/StraightMixResidual.lean)
+keeps the sharper first inequality as well as the simpler test.
+It still requires a proof of progress when all the lower bounds hold.
+
+**Computer-assisted steps.** The extra local check in Lean is
+the [five-position inequality](../MettapediaFourColor/StraightBranchMixRates.lean)
+over three symbols per position. The earlier finite rim checks and
+disk exchange proofs are reused. There is no new colouring table.
+
 ### Selecting one opening before seeing any colours
 
 Fix which vertices are isolated for exterior switches. In a class

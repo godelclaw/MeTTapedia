@@ -5561,3 +5561,64 @@ Both checkers accepted the stream and rejected the false target.
 [Lean](../../../../lean/fourcolor-classical/compositional/README.md#keeping-a-spoke)
 proves the counting argument, lifting, composition and geometric
 application.
+
+### Counting runs at a mixed contact
+
+[Three laws](joint_angles.py) cover the numerical parts of
+[the mixed pentagon](../../../../lean/fourcolor-classical/compositional/README.md#the-same-pentagon-must-see-both-kinds-of-large-face)
+and the [two larger receivers](../../../../lean/fourcolor-classical/compositional/README.md#where-two-octagons-share-a-load).
+Each law has an explicit local hypothesis. Lean supplies their
+geometric meaning and the application to a sphere. These are
+separate Boolean proofs, outside the complete classical replay.
+
+* On a pentagon with no three consecutive fives, the crossing
+  expense D is at most four and the income plus six covers 12 + D.
+  Use a bit for five and, at the other positions, a bit for seven.
+  The baseline income of two per non-five plus one per bordering
+  five sums to ten less two per adjacent pair of fives. Add the
+  extras for the third symbol. Compare the resulting counts,
+  keeping only the first four thresholds for D after checking its cap.
+* On an eight without five consecutive fives or two triples separated
+  by individual gaps, the upper charge fits twenty unless the runs
+  are four and two. Then the upper charge is exactly 22.
+* On a nine without six consecutive fives the upper charge fits thirty.
+
+For the last two laws start at five units per position. A run of
+length at least two with endpoints saves two at each end. A lone
+five saves one. A gap saves four plus another unit if it cannot
+receive. Thus total savings are 4A + B, where A counts gaps and
+starts of nonsingleton runs and B counts lone fives and gaps
+unable to receive. A solid ring of fives has no start. This is
+why the same counting circuit works on both larger rings.
+
+Run in this directory with the Micromath checkout, the pinned
+curriculum lowerer directory, the Dedukti executable and fresh
+output directories.
+
+```sh
+python3 -B joint_angles.py "$UM" "$B" "$DK" angles
+python3 -B joint_angles.py "$UM" "$B" "$DK" direct-angles --direct
+```
+
+| Encoding | Instructions | Bytes | zstd level 3 |
+| --- | ---: | ---: | ---: |
+| Sum site by site | 579,390 | 6,175,481 | 4,440,188 |
+| Count runs | 257,082 | 2,506,888 | 1,961,037 |
+
+The challenges have different syntax. For **both**, readback from
+the serialized expressions checks the numerical totals and the
+separate guard and failure predicates against direct cyclic walks
+on all 1,024 assignments. The three laws share ten input bits.
+Unused bits are free. Every input to each individual law occurs
+under this projection. Dedukti checks the join. The stock and
+independent checkers accept both proofs. Both reject each of
+three altered claims, decreasing the pentagon allowance to five,
+omitting the eight's exception, or removing the nine's guard.
+
+The run-based challenge has SHA-256
+`20903a44e0d71c034dadaad5b6f1645de8acf848aebd0e4c7008f389a334f239`
+and its proof has SHA-256
+`45c4005d704c9b6f9f4ed90717456b2284ecf26b8e706265c34cff349f504b4e`.
+The corresponding direct hashes are
+`ed79f8afd5bbc43b97525f3068dd5d75f3e58151e0baaffd6b7304f3301bde62`
+and `0061ad5d947768334e96f52675dd7bed69694b3910e596e7860068ef4d6b1818`.
