@@ -55,6 +55,7 @@ ADDITIONS = {
     "LabelMinimaxAudit.lean": 29,
     "LabelWorstAudit.lean": 36,
     "LabelPostAudit.lean": 11,
+    "LabelSuccinctAudit.lean": 21,
 }
 
 
