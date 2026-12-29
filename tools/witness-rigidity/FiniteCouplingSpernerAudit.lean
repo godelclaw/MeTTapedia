@@ -1,0 +1,21 @@
+import Mettapedia.Combinatorics.WitnessRigidity.FiniteCouplingSperner
+import Mettapedia.Combinatorics.WitnessRigidity.FiniteCouplingThree
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.rectangle_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.rectangle_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.dominated_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.matches_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.three_sites
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.mem_access
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.routes_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.routes_one
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.charges
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.route_width
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.passes
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.pool_forced
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.pool_width
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.width_exact
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.cone_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.principal_exact
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.boolean_width
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.boolean_exact

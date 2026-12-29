@@ -109,3 +109,41 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/coupling/gra
 ~~~
 
 The control checks 131,072 assemblies over all 512 bipartite graphs on three plus three vertices and four partitions. It uses a four-symbol alphabet to enumerate whole permutations, then checks the degree-100 aggregate inequalities separately with rational arithmetic.
+
+## How much reuse pays for separate observations?
+
+Suppose a finite sample $x$ requests $d(x)$ and offers $s(x)$ in an ordered space $Y$. Think of $d(x)$ as a set of features that must survive a change of representation. An offer $s(z)$ can satisfy $d(x)$ if $d(x)\le s(z)$. A principal test at $t$ compares the number of requests and offers above $t$.
+
+**Exact price.** Suppose $Y$ has binary meets and a bottom element, requests take values in $A\subseteq Y$ containing bottom, and offers can take any value. Fix arbitrary nonnegative integer capacities $c(y)$. The following are equivalent.
+
+* For every finite sample space and every pair $d,s$ passing every principal test, all requests can be assigned simultaneously. An offer at position $z$ may be used at most $c(s(z))$ times.
+* For every $y$, each finite antichain in $A\cap{\downarrow}y$ has size at most $c(y)$.
+
+The result holds for infinite $Y$ as well. If the widths below a value are unbounded, no finite price at that value suffices. For a finite set of features $y$, with arbitrary subsets as requests, the sharp price is
+$$
+c(y)=\binom{|y|}{\lfloor |y|/2\rfloor}.
+$$
+Each offer is charged by its own size, independently of the size of the feature vocabulary. See [FiniteCouplingSharp](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiniteCouplingSharp.lean) and [FiniteCouplingSperner](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiniteCouplingSperner.lean). A particular sample may need much less. The lower bound varies the sample size.
+
+### Proof
+
+* **Service with capacities.** For any subfamily $U$ of requests, let $N(U)$ be all positions that could serve at least one of them. Hall's theorem on separate copies of the offers gives the exact test $|U|\le\sum_{z\in N(U)}c(s(z))$. See [FiniteCouplingRoutes](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiniteCouplingRoutes.lean).
+* **Upper bound.** Take the minimal generators of $d(U)$ from [IsolationBasis](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/IsolationBasis.lean). Every request in $U$ lies above one. Sum the principal comparisons over these generators. An offer contributes at most the width below its own value, and only positions in $N(U)$ contribute. This proof in [FiniteCouplingWidth](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiniteCouplingWidth.lean) works for arbitrary partial orders, different demand and supply sample spaces, position-dependent capacities, and tests at attained requests alone.
+* **Lower bound.** For a nonempty antichain $B$ below $y$, take sample space $B\times B$. Put requests at the diagonal, one per element. A single diagonal position offers $y$. Off the diagonal $(a,b)$ offers $a\wedge b$. Fill every unused entry with bottom. A nonbottom threshold passed by $j>0$ requests is passed by at least $1+j(j-1)$ offers. Yet only the distinguished position can serve any diagonal request. This forces $c(y)\ge |B|$ regardless of all the other prices. See [FiniteCouplingMeets](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiniteCouplingMeets.lean) and [FiniteCouplingSharp](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiniteCouplingSharp.lean).
+* **Single use.** Every pair of allowed requests with a common upper bound must be comparable, and that condition suffices. The common-upper-bound condition matters when $Y$ has no greatest element. See [FiniteCouplingCones](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiniteCouplingCones.lean).
+
+This is a quantitative comparison of [upper orthant order](https://link.springer.com/article/10.1007/s10687-024-00486-0) with ordinary stochastic order. The [finite Hall proof of Strassen's theorem](https://galton.uchicago.edu/~lalley/Courses/388/Matching.pdf) supplies the simultaneous criterion. [FiniteCouplingHall](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiniteCouplingHall.lean) specializes it to permutations of uniform samples and upper sets of any preorder. The set-valued price uses [Sperner's theorem in Mathlib](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Combinatorics/SetFamily/LYM.html). The extra conclusion here is the sharp local capacity required to upgrade principal comparisons to simultaneous service.
+
+### Coordinate application
+
+For an iid word let each active site $i$ require inactivity in a second word at every $j$ related to $i$. The demand is the neighborhood of the active set. The offer is the inactive set. [FiniteCouplingHall](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiniteCouplingHall.lean) proves that a single permutation avoiding all conflicts exists exactly when every increasing event has at least as much supply as demand.
+
+For the relation $S\times T$ this reduces to $(1-p)^{|S|}+(1-p)^{|T|}\ge 1$ where $p$ is the activity probability. Necessity follows by counting words. Sufficiency uses the quantile permutation in [FiniteCouplingRectangle](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiniteCouplingRectangle.lean). With three sites and $p=1/4$, every square on two sites admits a permutation. A simultaneous permutation would have to serve all 37 words with some activity using the 27 completely inactive words. [FiniteCouplingThree](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiniteCouplingThree.lean) verifies the separation. This example tests overlapping relations. It does not show that all principal tests on the full relation pass.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.FiniteCouplingSperner Mettapedia.Combinatorics.WitnessRigidity.FiniteCouplingThree
+lake env python3 -B ../../tools/witness-rigidity/replay.py FiniteCouplingSpernerAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/coupling/width.py
+~~~
+
+The independent control enumerates 50 naturally labelled meet orders of at most five points and all request alphabets containing bottom. Among 88,802 passing pairs of three-element multisets, 851 fail single use. An augmenting-path matcher verifies 3,373 sharp prices and six Boolean middle layers. The control uses one offer per unordered pair, so even the smaller sample with $1+\binom{|B|}{2}$ positions suffices for the obstruction.

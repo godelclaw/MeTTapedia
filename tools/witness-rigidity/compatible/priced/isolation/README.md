@@ -22,6 +22,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Recombining independent sets](hybrids/README.md) bounds covers with a different variable partition for each certificate, even when each assembly can violate up to $7v/40$ edges. [Correlating the pieces](coupling/README.md#three-eighths-of-the-vertices-in-conflicting-edges) raises the allowance to $3v/8$ for smaller pieces and gives exponential lower bounds for decomposable circuits with arbitrary sharing.
 
+[The price of separate observations](coupling/README.md#how-much-reuse-pays-for-separate-observations) proves that the number of times a supplier must be reusable is exactly the maximum size of an antichain of allowed requests below its value, in the worst case over samples.
+
 ## Theorem
 
 There is an absolute integer $D>0$ with the following property. For every fixed natural number $d$ and all sufficiently large even $v$, put $t=\lceil\log_2(100v)\rceil$. For every witness dimension
