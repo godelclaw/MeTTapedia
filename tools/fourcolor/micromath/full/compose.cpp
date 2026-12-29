@@ -172,6 +172,90 @@ struct Graph {
     }
     vector<Fact> library; // optional dependency audit of the finitary module
     vector<U> module_name;
+    // A folded instance has a proof d = F(p,q) in slot 3 of a SUB2,
+    // deriving d = H(u,v) from H = F(A,B), p = A(u,v), q = B(u,v).
+    // If a second SUB2 uses that instance to fold w = H(u,v) into t,
+    // a final SUB1 with m: d = F(p,q) can be replaced by the original
+    // H law applied directly to w = H(u,v). Both pairs must stay fixed.
+    // Keys are immutable graph IDs. Eviction just misses an opportunity.
+    struct Fold { U key; Row row; bool unchanged; };
+    static constexpr U window = 1u << 18;
+    vector<Fold> folds;
+    Wide unfolded = 0;
+    bool bypass(const Fact& m, const Fact& x, const Fact& y, const Fact& t, Row& r) {
+        if ((r.tag & direct) || m.x != x.out || m.y != y.out) return false;
+        const Fold& b = folds[t.id % window];
+        if (b.key != t.id || !b.unchanged) return false;
+        const Fold& a = folds[b.row.a[0] % window];
+        if (a.key != b.row.a[0] || a.row.a[3] != m.id) return false;
+        r = {SUB1, {a.row.a[0], a.row.a[1], a.row.a[2], b.row.a[3]}};
+        ++unfolded;
+        return true;
+    }
+    // The Four Colour challenge uses 3 for conjunction and 8 for truth.
+    // Enable the rewrite only on finding proofs of right neutrality and
+    // both constant diagonals. It adds no initial equations.
+    bool lowering = false;
+    Wide simplified = 0;
+    Fact peek(Memo& memo, U o, U f, U x, U y) {
+        Fact want{o,f,x,y,0,0};
+        auto p = memo.first(want);
+        if (!p.same(want) && p.rhs(want)) p = memo.alternate(want);
+        if (p.same(want)) return p;
+        return {};
+    }
+    Fact insert(Memo& memo, Fact z, const Row& r) {
+        auto& first = memo.first(z);
+        auto& dest = first.id && first.out != z.out ? memo.alternate(z) : first;
+        if (dest.same(z)) return dest;
+        z.id = push(r);
+        z.flags = r.tag;
+        dest = z;
+        return z;
+    }
+    // Get 8 = 8(x,y) by projecting onto a known diagonal. If neither
+    // diagonal exists yet, derive one for x by substituting into 8 = 8(0,0).
+    Fact weaken(Memo& memo, U x, U y, Fact fst, Fact snd) {
+        auto known = peek(memo,8,8,x,y);
+        if (known.id) return known;
+        auto pair = peek(memo,8,8,x,x);
+        auto alt = peek(memo,8,8,y,y);
+        if (alt.id && (!pair.id || peek(memo,y,1,x,y).id)) {
+            auto a = insert(memo, {y,1,x,y,0,0},{PROJ2,{x,y,0,0}});
+            return insert(memo, {8,8,x,y,0,0},{SUB2,{snd.id,a.id,a.id,alt.id}});
+        }
+        if (!pair.id) {
+            U b = peek(memo,x,0,x,0).id ? 0 : 1;
+            auto p = insert(memo, {x,0,x,b,0,0},{PROJ1,{x,b,0,0}});
+            auto q = insert(memo, {b,1,x,b,0,0},{PROJ2,{x,b,0,0}});
+            auto witness = insert(memo, {8,8,x,b,0,0},{SUB2,{snd.id,q.id,q.id,b ? snd.id : fst.id}});
+            pair = insert(memo, {8,8,x,x,0,0},{SUB1,{fst.id,p.id,p.id,witness.id}});
+        }
+        if (x == y) return pair;
+        auto a = insert(memo, {x,0,x,y,0,0},{PROJ1,{x,y,0,0}});
+        return insert(memo, {8,8,x,y,0,0},{SUB2,{fst.id,a.id,a.id,pair.id}});
+    }
+    // Instead of proving 8 = d(0,1) and then 8 = F(x,y), use
+    // F = 3(F,8), d = F(x,y), 8 = 8(x,y) and 8 = 3(d,8) once.
+    void lower(Memo& memo, Fact m, Fact x, Fact y, Fact t, Row& r) {
+        if (m.x != x.out || m.y != y.out || x.x || x.y != 1 ||
+            t.out != 8 || m.out == m.f || m.f < 2 || (r.tag & direct)) return;
+        auto q = peek(memo,8,3,m.out,8);
+        if (!q.id) return;
+        auto neutral = peek(memo,0,3,0,8);
+        auto fst = peek(memo,8,8,0,0), snd = peek(memo,8,8,1,1);
+        if (!neutral.id || !fst.id || !snd.id) return;
+        auto law = peek(memo,m.f,3,m.f,8);
+        if (!law.id) {
+            auto a = insert(memo, {m.f,0,m.f,1,0,0},{PROJ1,{m.f,1,0,0}});
+            auto b = insert(memo, {1,1,m.f,1,0,0},{PROJ2,{m.f,1,0,0}});
+            auto u = insert(memo, {8,8,m.f,1,0,0},{SUB2,{snd.id,b.id,b.id,snd.id}});
+            law = insert(memo, {m.f,3,m.f,8,0,0},{SUB1,{neutral.id,a.id,u.id,a.id}});
+        }
+        auto truth = weaken(memo,m.x,m.y,fst,snd);
+        r = {SUB2,{law.id,m.id,truth.id,q.id}};
+        ++simplified;
+    }
     void ingest(Memo& memo, const Dump& source, FILE* in, bool module) {
         char h[8];
         check(fread(h, 1, 8, in) == 8 && !memcmp(h, "MiPROOF\1", 8), "need v1 proof");
@@ -244,6 +328,7 @@ struct Graph {
             }
             Row r{op,{}};
             Fact z{};
+            bool unchanged = false;
             if (op == DEFINE) {
                 U a = fresh(), f = sym(), x = sym(), y = sym();
                 r = {op,{a,f,x,y}};
@@ -279,6 +364,9 @@ struct Graph {
                 } else if (z.out == z.f && !z.x && z.y == 1) {
                     r = {direct | REFL,{z.out,0,0,0}};
                 }
+                if (lowering && op == SUB1 && !bypass(m,x,y,t,r))
+                    lower(memo,m,x,y,t,r);
+                unchanged = x.out == m.x && y.out == m.y;
             }
             U dest = operand(in);
             opcode = getc_unlocked(in);
@@ -344,6 +432,8 @@ struct Graph {
                 } else {
                     z.id = push(r);
                     z.flags = r.tag & code_mask;
+                    if (lowering && op == SUB2 && z.flags == SUB2)
+                        folds[z.id % window] = {z.id,r,unchanged};
                     if (module && !join) library.push_back(z);
                     // Keep the module visible across all scratch frames.
                     if (!p->id || p->id <= dump.slots || p->id > module_end) *p = z;
@@ -599,10 +689,11 @@ int main(int argc, char** argv) {
     try {
         bool layout = argc == 4 && std::string(argv[3]) == "--layout-only";
         bool join = argc >= 4 && std::string(argv[3]) == "--join";
-        bool intern = join || (argc >= 4 && std::string(argv[3]) == "--intern");
+        bool lowering = argc >= 4 && std::string(argv[3]) == "--reduce";
+        bool intern = lowering || join || (argc >= 4 && std::string(argv[3]) == "--intern");
         check(argc == 2 || argc == 3 || layout || (join && argc <= 256) || (intern && argc <= 68) ||
               (!intern && argc >= 5 && argc <= 70),
-              "usage: compose CHALLENGE.umd [cache-exponent [--layout-only | --intern [input-row ...] | "
+              "usage: compose CHALLENGE.umd [cache-exponent [--layout-only | (--intern | --reduce) [input-row ...] | "
               "module.umd module.ump [cut-row [module-row ...]] | "
               "(--join module.umd module.ump cut-row [module-row ...])+ --host [input-row ...]]] < in.ump > out.ump");
         size_t digits = 0;
@@ -615,6 +706,8 @@ int main(int argc, char** argv) {
         Graph g(dump);
         g.layout_only = layout;
         g.intern = intern;
+        g.lowering = lowering;
+        if (lowering) g.folds.resize(Graph::window);
         g.join = join;
         {
             Memo memo(k,intern);
@@ -665,6 +758,9 @@ int main(int argc, char** argv) {
             g.ingest(memo,dump,stdin,false);
         }
         fprintf(stderr,"dependency graph ready\n");
+        if (g.lowering)
+            fprintf(stderr,"neutral %llu, unfolded %llu\n",
+                    (unsigned long long)g.simplified,(unsigned long long)g.unfolded);
         Output out;
         out.write(g);
         return 0;

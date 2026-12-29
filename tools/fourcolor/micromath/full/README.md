@@ -6,6 +6,8 @@ meeting only at common endpoints has chromatic number at most four.
 The starting dump is the published one-universe challenge. The final
 equation is still `true = challenge(X,Y)`.
 
+For the shortest streams here, see [Shorter substitutions](#shorter-substitutions-in-the-complete-proof).
+
 ## Sharing equations across the entire proof
 
 The [triangle application](../triangle/stock/) and Josef Urban's
@@ -237,6 +239,73 @@ Exit 141 from the decoder is allowed only on that diagnostic pipeline.
 [Small tests](schedule_test.py) cover a hidden dependency, an independent
 derivation, overwritten slots, malformed input and a change of window
 that prevents moving the later proof.
+
+## Shorter substitutions in the complete proof
+
+The same equation can have several proofs. Two laws shorten those
+proofs *after* scheduling and sharing. Both work by substitution in
+ordinary Micromath. The joint proof now uses **570,704,642 instructions**,
+28,450,945 fewer than the 599,155,587 in the published stream.
+
+| Complete proof | Instructions | Raw bytes | Zstandard bytes |
+|---|---:|---:|---:|
+| Urban with the same reductions | 569,707,872 | 6,592,632,575 | 3,464,200,065 |
+| One guarded repair with two consumers | 570,704,642 | 6,603,874,874 | 3,467,328,744 |
+
+The reductions save 4,790,556 instructions on the scheduled joint
+proof. The mathematical change still costs 996,770 steps relative to
+the equally optimized control. The [ledger](reduce.json) gives digests,
+sizes and the images of the six proof rows. Both streams prove the same
+one-universe challenge. The smaller of the two uses the original
+configuration arguments.
+
+**Prove neutrality once per operator.** Write T for truth and & for
+conjunction. Given a name d = F(x,y) and a proof T = d & T, we want
+T = F(x,y). Instead of identifying T with the name first, prove
+F = F & T as a binary function by substituting into the right unit law
+for the first projection. Prove T = T(x,y) by weakening a constant
+diagonal. Substitution then gives
+
+    T = d & T = F(x,y) & T(x,y) = F(x,y).
+
+The implementation looks for the actual unit and diagonal proofs.
+It uses symbols 3 and 8 for & and T in this challenge. This rule
+fired 572,135 times on the joint input.
+
+**Avoid folding a name twice.** Suppose a law H = F(A,B) and proofs
+p = A(u,v), q = B(u,v) let us fold d = F(p,q) to d = H(u,v).
+A later equation w = H(u,v) can now be folded to w = d(X,Y) on
+projections and unfolded to w = F(p,q). Use the law for H directly
+on w = H(u,v) instead. The rule checks both pairs of arguments and
+the identity of the original proof of d = F(p,q). This shortcut
+occurred 490,603 times on the joint input. These two counts refer to
+candidate applications before pruning unreachable instructions.
+
+### Replay the shorter substitutions
+
+Start with the outputs and logs of [the two passes](#replay-the-two-passes).
+The [small tests](reduce_test.py) include three changes of arguments
+where the shortcut must stay disabled.
+
+```sh
+set -euo pipefail
+c++ -O3 -std=c++17 -Wall -Wextra -Werror compose.cpp -o compose
+python3 -B reduce_test.py "$UM"
+for kind in joint control; do
+  mapfile -t rows < <(awk '/^input row/{print $6}' "${kind}2.compose")
+  zstd -qdc "${kind}2.ump.zst" |
+    ./compose "$challenge" 28 --reduce "${rows[@]}" 2>"$kind.reduce" |
+    zstd -q --single-thread -3 -o "${kind}3.ump.zst"
+  python3 -B check_schedule.py "$UM" "$kind" "${kind}3.ump.zst" \
+    --reduced --reduce-log "$kind.reduce" \
+    --logs "${kind}"{1.schedule,1.compose,2.schedule,2.compose}
+done
+```
+
+The check compares the uncompressed digest, verifies the two dependency
+paths for the joint proof, checks the original conclusion with both
+checkers and requires both to reject a changed conclusion. Compression
+sizes use Zstandard 1.4.8 on each complete stream.
 
 ## Direct application of the triangle theorem
 
