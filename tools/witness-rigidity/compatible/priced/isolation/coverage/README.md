@@ -98,3 +98,35 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/coverage/loo
 ~~~
 
 The control evaluates all 4,096 two-stage binary tables on three bits, obtaining 128 distinct functions. It compares 8,192 direct and factored absence counts, and recovers 1,111,168 bad deletions by two independent enumerations over all subsets and all tables.
+
+## Leading coefficient for decoding incidence tables
+
+The [shorter dimension result](../advice/README.md#a-shorter-witness-dimension) has a complementary limit. Fix an integer $d\ge2$ and let $B$ be the description length in bits, $N$ the witness arity and $v$ a lower bound for the vertex count. Assume
+$$
+B\ge v,\qquad B\ge32(N+2),\qquad 2^N\le v^{d+1}.
+$$
+For **any** satisfiability relation with at most $2^B$ possible input words, there is a valid list of at most $B^d$ filters with the following property.
+
+No exact decoder of every successful index exists for any common-witness incidence template on a rich bipartite graph with at least $v$ vertices. The same list defeats all the choices of graph, common witness, labeling function and representing table. Here rich means $10^9 n\le10^7 M+n$ for $n$ vertices and $M$ directed arcs, as in the [graph construction](../percent/README.md). In particular $M\ge98n$.
+
+This pins down the leading coefficient $d+1$ of $\log_2 v$ for the universal exact-decoding argument in this model, with the upper construction paying an additional $O_d(\log\log v)$ witness bits. The conclusion concerns decoding. A successful answer shared across two opposite inputs precludes decoding from that index, but gives no general fast selector.
+
+### Proof
+
+A representation uses a common witness $u$ and a labeling $g$. Every label names a nonempty conjunction of vertex bits, or is unused. Some conjunction holds exactly when the selected vertices contain an edge. On independent inputs only $u$ satisfies. Otherwise $u$ and every witness carrying a true label satisfy.
+
+Every enabled label must require both endpoints of some edge. To see this, turn on exactly the bits required by its conjunction. Thus a label enabled by the word selecting just two adjacent vertices can only be shared by the same unordered edge. On a column containing $u$, a second witness is necessary for every such edge word, since otherwise the column succeeds both there and on the empty independent set. Each of these extra witnesses can account for at most two directed arcs. Therefore each column containing $u$ must have size at least $1+M/2$.
+
+Now cover the witness space by $\lfloor B^d/2\rfloor$ columns of size at most $49v$. A partition into blocks of that size suffices, allowing empty columns. Every choice of $u$ lies in a column too small for decoding. Append the [universal isolation list](../README.md) of $(N+2)8(B+1)$ columns to ensure validity. The inequalities above ensure both the space for the partition and the list budget. When $N=a+b$, one may instead use all $2^a$ restrictions fixing the same $a$ coordinates if $2^{b+1}\le M$. The resulting list, including its validity extension, is affine.
+
+### Replay
+
+[IsolationEdges](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/IsolationEdges.lean) and [IsolationBlocks](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/IsolationBlocks.lean) prove the necessary size and the graph specialization. [IsolationPartition](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/IsolationPartition.lean) supplies the arbitrary and affine partitions. [IsolationBarrier](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/IsolationBarrier.lean) proves that appending a valid list preserves the obstruction. [IsolationSlope](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/IsolationSlope.lean) accounts for all columns.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.IsolationSlope
+lake env python3 -B ../../tools/witness-rigidity/replay.py IsolationSlopeAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/coverage/edges.py
+~~~
+
+The control checks 3,888 templates for a two-edge path with three potentially redundant terms. The two-point partition forces a collision for every template. Among all three-point columns, 3,888 template and column pairs attain the required size and separate the two decisions. The arithmetic control checks 2,560 budget choices.

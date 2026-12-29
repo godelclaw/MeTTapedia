@@ -30,7 +30,7 @@ states. [The replication proof](replication/README.md#isolation-selectors) permi
 
 Here $v$ counts varying bits in a hard family. In particular this is an exponential bound in $v$, with a polylogarithmic loss when expressed in terms of physical input length. Neither the exponent nor the reread allowance is claimed to be a constant fraction of $B$. The bound allows skipping, adaptive query order, cycles, merged histories, arbitrary preprocessing of the list and free relabeling of terminal states. Malformed and unsatisfiable inputs impose no obligations. A list without coverage cannot have such a selector.
 
-A [two-stage label table](advice/README.md#a-shorter-witness-dimension) reduces the leading term of the sufficient witness dimension to $(d+1)t$ with an explicit additive margin and length $B\le24000vt^7$.
+A [two-stage label table](advice/README.md#a-shorter-witness-dimension) reduces the leading term of the sufficient witness dimension to $(d+1)t$ with an explicit additive margin and length $B\le24000vt^7$. For $d\ge2$ a [matching limit on the leading coefficient](coverage/README.md#leading-coefficient-for-decoding-incidence-tables) holds for exact decoding from incidence templates.
 
 ### Input representation
 
