@@ -180,6 +180,8 @@ lake env python3 -B "$audit"
 
 ## Simultaneous affine coverage after a deletion
 
+[For unrestricted maps](post/README.md) the exact threshold for obtaining at least one such point on every list is $M>Kq$, where $M$ is the size of the universe. This section gives a quantitative guarantee with a single affine map.
+
 Let $Y$ be a Boolean cube of dimension $N$. Fix any $K$ subsets $S_j$ of $Y$, possibly empty, and a finite abelian group of $q\ge2$ labels. There is one map
 
 $$
