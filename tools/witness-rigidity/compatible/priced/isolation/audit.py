@@ -60,6 +60,7 @@ ADDITIONS = {
     "IsolationNormalAudit.lean": 30,
     "AdviceEdgeLawAudit.lean": 25,
     "LabelEqualityAudit.lean": 26,
+    "AdviceIntervalAudit.lean": 20,
 }
 
 

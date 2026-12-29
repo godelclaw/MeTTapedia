@@ -105,3 +105,36 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/blocks/edges
 ~~~
 
 The control checks two-column lists on eight points. All 65,536 admit the three required labels for a four-vertex path. At four labels exactly 70 lists fail, the ordered partitions into two four-point sets. A separate prefix evaluator checks 5,632 formula and witness pairs with partial labels, sampling both active and inactive assignments. It checks all successful indices and includes a three-filter list valid for a particular matching template. If no column contains the common witness, decoding alone does not force any additional solution on a bad input.
+
+## Validity and the remaining interval
+
+For an individual list with $Kq\le 2^n$, where $q\ge2$ counts the minimal violations, directed decoding in the same prefix capacity fails **exactly** for [partitions at equality](../post/README.md#classification-at-equality). Such a list cannot be valid. Indeed every prescribed set of at most $a$ assignments is expressible in $1+a(2+3n)$ slots by a disjunction of point tests. So validity forces the filters to isolate a member of each nonempty set of size at most $a$ whenever these slots fit. This is the selective family condition studied in [broadcasting](https://scholars.lib.ntu.edu.tw/entities/publication/eb436f63-f305-43c2-a7c6-a6e5b99a4ec7). Here the case $a=2$ separates all membership signatures. In contrast, the demand to realize every name in each column through a chosen point after deletion is a [polychromatic coloring](https://people.maths.ox.ac.uk/~scott/Papers/coveringsjournal.pdf) condition on those residual columns.
+
+This extends the selector bound to $Kq=2^n$ on the same resistant graph when there are at least two edges. A selector itself certifies pair validity by executing on the corresponding formulas. For the uniform sufficient condition using $50v$ in place of $q$, equality is arithmetically impossible for positive $v,K$ since $50$ has an odd prime factor. The useful boundary statement uses the actual edge count or the general minimal-violation count.
+
+For the converse, let $B$ bound the number of physical description bits. A universal list for validity costs at most
+
+$$
+L=8(n+2)(B+1)
+$$
+
+columns. Append it to a partition into $K-L$ sets of size at most $q$. The resulting list has exactly $K$ entries and defeats every directed decoder for every proper violation family with at least $q$ minimal violations. No choice of the common point avoids all the small columns.
+
+Writing $E$ for the existence of a directed encoding for **every valid list of at most $K$ filters**, the two results give
+
+$$
+Kq\le 2^n \quad\Longrightarrow\quad E
+\quad\Longrightarrow\quad (K-L)_+ q < 2^n.
+$$
+
+When $2L\le K$ this confines the uncertainty to $2^n<Kq<2^{n+1}$ at fixed dimensions. The condition holds for $K=B^d$, $d\ge2$ and $32(n+2)\le B$. The converse rules out this particular transfer. It gives no upper bound for computing the selector. The two dimensions $B$ and $n$ must be checked together if the encoding changes.
+
+[IsolationSmallSets](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/IsolationSmallSets.lean) and [PrefixSmallSets](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrefixSmallSets.lean) supply the exact-one and realizability lemmas. [AdvicePair](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AdvicePair.lean) and [AdviceValid](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AdviceValid.lean) prove the fixed-list classification and the graph bound. [AdviceNecessary](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AdviceNecessary.lean) and [AdviceInterval](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AdviceInterval.lean) establish the converse and the numerical interval.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.AdviceInterval
+lake env python3 -B ../../tools/witness-rigidity/replay.py AdviceIntervalAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/blocks/valid.py
+~~~
+
+The control checks 5,040 lists valid on singletons and pairs, 5,040 extensions of a partition and 5,520 numerical instances. The small examples check pair validity separately from full formula validity.

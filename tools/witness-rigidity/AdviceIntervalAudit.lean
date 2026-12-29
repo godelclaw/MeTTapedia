@@ -1,0 +1,22 @@
+import Mettapedia.Combinatorics.WitnessRigidity.AdviceInterval
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Isolation.success_card
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Isolation.Valid.small
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Isolation.IsolatesSmall.separates
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrefixFormula.finite_realization
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrefixFormula.finite_valid
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrefixFormula.finite_selector
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.individual
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.pair_formula
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.pair_slots
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.valid_formula
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.graph_pair
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.graph_selector
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.valid_lower
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.small_guard
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.guard_obstruction
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.guarded_list
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.enough
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.enough_needed
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.one_doubling
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.quadratic_room
