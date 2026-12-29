@@ -44,3 +44,40 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/choices/pair
 ~~~
 
 The control evaluates all 64 masks passing the single-site tests directly on all 729 inputs. Exactly 28 are valid. The four fixed costs at capacity 81 are 252, 198, 198 and 180.
+
+### Three sites
+
+At capacity 999 the cyclic rule below leaves **3,348** of $27^3=19,683$ requests unserved. This is optimal over all valid masks. The sequential optimum is **3,402**. Both numbers refer to actual assignments to slots, by [ServiceCycle](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceCycle.lean) (`assignment_gap`).
+
+Call a symbol high if it is 2. At site $i$ use $A$ precisely when the next symbol is high and the following one low, with indices modulo three. Use $B$ otherwise. On the high/low bits this is the [Araújo–Feix/Baumeler–Wolf process](https://arxiv.org/abs/1507.01714) up to cyclic direction and output naming, also called the [Lugano process](https://pdf.pirsa.org/files/26030084.pdf#page=11). Here the objective is the number of unserved requests in a finite assignment problem. The choice at each site depends on the other two labels of a proposed column. A direct check on eight bit patterns proves separation, since two words with identical patterns use identical options. See [ServiceOrientation](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceOrientation.lean).
+
+**Sequential policies.** Choose any remaining site and its option before seeing that site's symbol. After observing the symbol, the next pair of choices may depend on the whole history. This definition allows arbitrary memory and changes of order. [ServiceSequential](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceSequential.lean) proves separation. For a remaining depth $n$ and accumulated load $p$ use
+$$
+V_0(p)=(p-999)_+,\qquad
+V_{n+1}(p)=\min_c \sum_z V_n(pw_c(z)).
+$$
+Splitting the sum by the next symbol gives the lower bound. Combining optimal children constructs an attaining policy. [ServiceBellman](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceBellman.lean), [ServiceValue](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceValue.lean) and [ServiceSequentialCost](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceSequentialCost.lean) give the full argument and $V_3(1)=3402$. Mixing deterministic policies before the run preserves this lower bound on expected cost by linearity.
+
+**Simultaneous policies.** For a label at any site define two features from its load.
+
+| load | 3 | 12 | 6 | 15 |
+|---|---:|---:|---:|---:|
+| $u$ | 0 | 1 | 0 | 2 |
+| $v$ | 0 | 1 | 1 | 0 |
+
+Each feature has sum 2 under either choice of list, with multiplicity. For the three sites write
+$$
+H=\tfrac{27}{8}\left(88u_1u_2u_3
++24\sum_{\rm cyc} v_1u_2u_3-12\sum_{\rm cyc}v_1v_2u_3\right).
+$$
+All $4^3$ combinations satisfy $H\le(L-999)_+$, proved by integer arithmetic in [ServiceDualCell](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceDualCell.lean). Each of the seven products sums to $2^3$ over the output words of any separated rule by the [signed product identity](../masks/README.md). Hence $\sum H=27(88+72-36)=3348$ by [ServiceDual](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceDual.lean). The cyclic rule has eight columns of load 216, six of 270, twelve of 1080 and one of 3375. It meets the bound.
+
+The restriction concerns **when the policy commits to an option**. Given a proposed column, all three choices are easy to compute. This separation alone implies no circuit or running time lower bound.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.ServiceCycle
+lake env python3 -B ../../tools/witness-rigidity/replay.py ServiceCycleAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/choices/triple.py
+~~~
+
+The independent control starts with the $2^{27}$ possible masks in which each site ignores its own symbol. It enumerates the 155,384 masks that pass the two-site slice tests and checks every remaining type of pair. Of the 154,952 valid masks only the two cyclic directions attain the optimum. The script also enumerates the successful columns of all 19,683 inputs for each winning rule. The Lean proof of optimality does not use this enumeration or the count of optimizers.

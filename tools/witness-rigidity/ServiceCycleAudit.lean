@@ -1,0 +1,36 @@
+import Mettapedia.Combinatorics.WitnessRigidity.ServiceCycle
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.outside_update
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.Sequential.separates
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.Sequential.separated
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.subbill_zero
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.Sequential.change
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.subbill_step
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.subbill_congr
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.subbill_full
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.Bellman.bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.Bellman.attained
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.Bellman.optimum
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.bellman
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.V_nat
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.V_three
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.sequential_cost
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.size_kind
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.feature_mass
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.finite_certificate
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.cell_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.lower_valid
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.portion_mass
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.lower_mass
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.three_lower
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.binary
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.cyclic_separated
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.cyclic_valid
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.histogram_form
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.load_raw
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.cyclic_histogram
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.pure_histogram
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.cyclic_cost
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.three_optimum
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.no_first_site
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.assignment_gap
