@@ -5622,3 +5622,50 @@ and its proof has SHA-256
 The corresponding direct hashes are
 `ed79f8afd5bbc43b97525f3068dd5d75f3e58151e0baaffd6b7304f3301bde62`
 and `0061ad5d947768334e96f52675dd7bed69694b3910e596e7860068ef4d6b1818`.
+
+### Counting missing payments
+
+[Six comparisons](coin_capacity.py) implement the numerical part of
+[the large vertex allowance](../../../../lean/fourcolor-classical/compositional/README.md#ten-large-vertices-and-an-incidence-test).
+They cover the five and six with their low-vertex restrictions, a
+seven with a specified large neighbour, an eight with one or zero
+large neighbours and a nine with none. At a large receiver the
+claim says that an overrun forces one of the specified repair
+patterns. Lean supplies the geometry of each repair, cancellation
+over the sphere and the decreasing induction.
+
+The direct circuit adds up the payments in binary. The second
+circuit measures how much of a possible payment of 18 is missing
+at each large receiver. At a seven combine the k missing payments
+from large neighbours with the reduction in the allowance. For
+k from one through seven the combined contributions are
+18, 35, 37, 41, 47, 65 and 83. At a six the constant offsets of 18
+on spokes to low neighbours can also be grouped by counting large
+neighbours. Use threshold comparisons on these nonnegative rows.
+
+Run in this directory with fresh output directories.
+
+```sh
+python3 -B coin_capacity.py "$UM" "$B" "$DK" direct-coin --direct
+python3 -B coin_capacity.py "$UM" "$B" "$DK" coin
+```
+
+| Encoding | Instructions | Bytes | zstd level 3 |
+| --- | ---: | ---: | ---: |
+| Binary sums | 2,282,701 | 29,165,760 | 17,226,293 |
+| Grouped offsets and missing payments | 1,279,089 | 17,383,189 | 9,083,118 |
+
+Each challenge uses at most twelve active input bits. Readback
+recovers the totals, hypotheses and failure predicates separately
+for every assignment, verifies padding independence and checks
+that each payment row is exclusive. Dedukti checks the join. The
+stock and independent checkers accept both proofs. Both reject
+each of six altered claims that tighten a low bound or omit repairs.
+The 44% instruction saving concerns these comparisons only.
+
+The challenge and proof SHA-256 digests for the second circuit are
+`9f031dd23a4e3f5acd093ff801efed876efe8c82dd7c2be01fb298666611615a`
+and `037f7dde289fd7c1641f59ac8bbce7fc2459b25912e2c5d2fba090b3956cf1a9`.
+For binary sums they are
+`607c8262149f2521a04092aa5e49e55bcab822eff70b0ad085c9f942843f3e68`
+and `0217bf879a9a33e0a3cee9ae24da35ada22d376e0638926b2f8474acdde32bca`.

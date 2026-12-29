@@ -103,6 +103,8 @@ import MettapediaFourColor.StraightReliefResidual
 import MettapediaFourColor.StraightMixResidual
 import MettapediaFourColor.StraightSpikeResidual
 import MettapediaFourColor.StraightResponseResidual
+import MettapediaFourColor.StraightCoinResidual
+import MettapediaFourColor.ShortBoundaryCapacityPieces
 import MettapediaFourColor.LocalPortFlankLast
 import MettapediaFourColor.StraightPoleOverlapRemaining
 import MettapediaFourColor.StraightPoleContourRemaining
@@ -12402,6 +12404,123 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing four-exit argument {n}"
   logInfo m!"Straight.Sphere.response_gain verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Capacity of the surviving large vertices"
+    [``Port.Wheel.Parallel.Ternary.pairedShort_repair,
+     ``Port.Wheel.Parallel.Ternary.pairedLong_repair,
+     ``Port.Wheel.Parallel.Ternary.shortPass_open,
+     ``Port.Wheel.Parallel.Ternary.longPass_open,
+     ``Straight.Surround.Pay.Account.net_zero,
+     ``Straight.Surround.Pay.Account.coin_cap,
+     ``Straight.Surround.Pay.Account.coin_low,
+     ``Straight.Surround.Pay.Account.low_net,
+     ``Straight.Surround.Pay.Account.high_on_rim,
+     ``Straight.Surround.Pay.Account.coarse,
+     ``Straight.Surround.Pay.Account.seven,
+     ``Straight.Surround.Pay.cannot_land,
+     ``Straight.Surround.Pay.seven_check,
+     ``Straight.Surround.Pay.eight_check,
+     ``Straight.Surround.Pay.marked_check,
+     ``Straight.Surround.Pay.nine_check,
+     ``Straight.Surround.Pay.seven_net,
+     ``Straight.Surround.Pay.eight_net_alone,
+     ``Straight.Surround.Pay.eight_net_marked,
+     ``Straight.Surround.Pay.nine_net_alone,
+     ``Straight.Surround.Pay.upper,
+     ``Straight.Surround.Pay.vertex,
+     ``Straight.Surround.Pay.demand,
+     ``Straight.Surround.Pay.allowance_anti,
+     ``Straight.Surround.Pay.max_capacity,
+     ``Straight.Surround.Pay.total,
+     ``Straight.Surround.Pay.eleven,
+     ``Straight.Surround.Pay.ten,
+     ``Straight.Surround.Pay.linked,
+     ``Straight.Sphere.capacity_required,
+     ``Straight.Sphere.low_capacity_tait,
+     ``Straight.Sphere.capacity_gain,
+     ``Straight.Sphere.ten_large_tait,
+     ``Straight.Sphere.ten_large_gain,
+     ``Straight.Surround.Pay.inherited,
+     ``FourColor.ShortBoundary.capacity_kept,
+     ``FourColor.ShortBoundary.erasure_edges,
+     ``FourColor.ShortBoundary.capacity_reduced,
+     ``FourColor.ShortBoundary.capacity_descent,
+     ``FourColor.ShortBoundary.capacity_colourable,
+     ``FourColor.ShortBoundary.ten_large_colourable,
+     ``FourColor.ShortBoundary.eleven_linked_colourable]
+    [``Straight.Sphere.lower_ten,
+     ``Straight.Sphere.nine_large_tait,
+     ``Straight.Sphere.nine_large_gain,
+     ``FourColor.ShortBoundary.nine_large_colourable,
+     ``Straight.Surround.Balance.ten_large,
+     ``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample]
+
+run_cmd do
+  checkRepairRoots "Atom assembly and the surviving capacity constraint"
+    [``FourColor.ShortBoundary.capacity_pieces_colourable, ``Straight.Sphere.persist_of_capacity]
+    [``Port.Dual.Moment.Native.impossible, ``Port.Region.supply, ``single_of_minimal]
+
+open Lean Elab Command in
+run_cmd do
+  let shared := [``Port.Wheel.Parallel.Ternary.pairedShort_repair,
+     ``Port.Wheel.Parallel.Ternary.pairedLong_repair,
+     ``Port.Wheel.Parallel.Ternary.shortPass_open,
+     ``Port.Wheel.Parallel.Ternary.longPass_open,
+     ``Straight.Surround.Pay.Account.net_zero,
+     ``Straight.Surround.Pay.Account.coin_cap,
+     ``Straight.Surround.Pay.Account.coin_low,
+     ``Straight.Surround.Pay.Account.low_net,
+     ``Straight.Surround.Pay.Account.high_on_rim,
+     ``Straight.Surround.Pay.Account.coarse,
+     ``Straight.Surround.Pay.Account.seven,
+     ``Straight.Surround.Pay.cannot_land,
+     ``Straight.Surround.Pay.seven_check,
+     ``Straight.Surround.Pay.eight_check,
+     ``Straight.Surround.Pay.marked_check,
+     ``Straight.Surround.Pay.nine_check,
+     ``Straight.Surround.Pay.seven_net,
+     ``Straight.Surround.Pay.eight_net_alone,
+     ``Straight.Surround.Pay.eight_net_marked,
+     ``Straight.Surround.Pay.nine_net_alone,
+     ``Straight.Surround.Pay.upper,
+     ``Straight.Surround.Pay.vertex,
+     ``Straight.Surround.Pay.demand,
+     ``Straight.Sphere.capacity_required,
+     ``Straight.Sphere.low_capacity_tait,
+     ``Straight.Sphere.quiet_of_erase,
+     ``Straight.Sphere.guards_of_erase]
+  let steps := [``Straight.Surround.Pay.inherited,
+     ``FourColor.ShortBoundary.capacity_kept,
+     ``FourColor.ShortBoundary.erasure_edges,
+     ``FourColor.ShortBoundary.capacity_reduced,
+     ``FourColor.ShortBoundary.capacity_descent,
+     ``FourColor.ShortBoundary.capacity_colourable]
+  for (root,required) in [
+      (``FourColor.ShortBoundary.ten_large_colourable, steps ++ [``Straight.Surround.Pay.ten]),
+      (``FourColor.ShortBoundary.eleven_linked_colourable, steps ++ [``Straight.Surround.Pay.linked]),
+      (``FourColor.ShortBoundary.capacity_pieces_colourable,
+        steps ++ [``FourColor.ShortBoundary.four_choices_colourable]),
+      (``Straight.Sphere.persist_of_capacity,
+        [``Straight.Sphere.capacity_gain, ``Straight.Sphere.persist_of_response])] do
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required ++ shared do
+      unless seen.contains n do
+        throwError m!"Missing capacity argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

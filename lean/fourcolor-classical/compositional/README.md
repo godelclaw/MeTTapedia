@@ -287,6 +287,8 @@ now supplies the inputs to the matching problem.
   and three compatible colours to lower the average capacity.
 * [Nine large vertices](#nine-large-vertices) combines ordinary
   erasure, directed requests and a local balance on edges.
+* [Ten large vertices and an incidence test](#ten-large-vertices-and-an-incidence-test)
+  gives a decreasing allowance for each additional large neighbour.
 * [Five independent large vertices](#five-independent-large-vertices)
   gives a hereditary bound by sharing the cost at an overlap.
 * [Mixed neighbourhood covers](#mixed-neighbourhood-covers)
@@ -14819,6 +14821,93 @@ lemmas. Each signed sum vanishes by a reversible component exchange.
 [A verified index](../MettapediaFourColor/LocalPortMomentIndex.lean)
 skips zero contributions. No enumeration of surrounding maps is
 needed.
+
+### Ten large vertices and an incidence test
+
+Every finite connected simple spherical triangulation with **at most
+ten vertices of degree at least seven** is four-colourable. Their
+degrees are unrestricted. [The same proof](../MettapediaFourColor/ShortBoundaryCapacity.lean)
+allows eleven if at least three of the eleven each have at least
+three large neighbours.
+
+The idea is to bound the charge a large vertex can receive by how
+many of its neighbours are large. Two large neighbours pay each
+other nothing. When a large vertex has many such neighbours its
+allowance falls sharply.
+
+#### The payments
+
+Give each vertex of degree d a balance of 36(6−d). Euler gives 432
+in total. Write A for a vertex of degree at least seven. Label an
+edge by the degrees at the opposite corners of the two triangles
+on it, grouping all large degrees together. Use the column of that
+unordered pair in this [account](../MettapediaFourColor/StraightCoinAccount.lean).
+
+| Payment | 55 | 56 | 5A | 66 | 6A | AA |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Five to its only large neighbour | 18 | 17 | 18 | 18 | 18 | 18 |
+| Five to any other large neighbour | 18 | 15 | 15 | 4 | 12 | 8 |
+| Six to large | 18 | 14 | 7 | 10 | 7 | 14 |
+| Five to six | 0 | 5 | 9 | 0 | 14 | 8 |
+
+A five with no large neighbour also pays eight to each neighbour.
+These transfers cancel in the total. If no repair applies, the
+[low vertex tests](../MettapediaFourColor/StraightCoinLow.lean)
+leave fives and sixes with nonpositive balances. A large vertex
+with k large neighbours has the following upper bound on its
+**final** balance.
+
+| k | 0 | 1 | 2 | 3 | 4 | ≥5 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| allowance | 43 | 43 | 42 | 26 | 12 | 0 |
+
+For example, the coarse bound is 36(6−d) + 18(d−k), or 216−18(d+k).
+It suffices for d ≥ 10, for nines with a large neighbour and for
+eights with at least two. A seven with no large neighbour sees
+only sixes in the surviving case. Its balance is at most 70−36.
+The [remaining comparisons](../MettapediaFourColor/StraightCoinRows.lean)
+use the actual cyclic order.
+
+Two [open rows at a seven](../MettapediaFourColor/LocalPortTernaryShortPass.lean)
+are 555665 and 556665 with one more neighbour. At an eight use
+[5555565 and 5556565](../MettapediaFourColor/LocalPortTernaryLongPass.lean)
+with one more neighbour. Reflections also work. Where all eight
+neighbours have degree five or six, two layouts use a pair of
+consecutive fives and a third five with [one gap on the right](../MettapediaFourColor/LocalPortTernaryPairedShort.lean)
+or [one gap on the left](../MettapediaFourColor/LocalPortTernaryPairedLong.lean).
+The other sites may be fives or sixes. These repairs use the shared
+boundary method, with at most thirteen boundary positions. The
+finite cyclic comparisons and repair checks still use computation.
+[Micromath](../../../tools/fourcolor/micromath/embedded/README.md#counting-missing-payments)
+checks the six numerical comparisons separately.
+
+#### Why the induction works
+
+[Summing](../MettapediaFourColor/StraightCoinEuler.lean) over the
+sphere leaves at least 432 for the large vertices. Ten can absorb
+at most 430. With eleven and the stated three incidences the
+maximum is 11 × 43 − 3 × (43−26) = 422.
+
+For the [general test](../MettapediaFourColor/StraightCoinCapacity.lean),
+take **every subset** of the large vertices. Within the subset
+count each vertex's neighbours in that subset, look up its
+allowance and require the sum to be below 432. A smaller map may
+lose large neighbours. Testing only the original full set would
+miss precisely that problem. Each surviving subset injects into
+the original large vertices retaining their mutual edges. Extra
+edges can only lower the allowances. The same test therefore
+passes to every smaller sphere used in the induction. All proper
+subsets in the eleven-vertex example already pass the ten-vertex
+test.
+
+The induction descends in actual darts, uses planar erasures and
+reconstructs one compatible colouring. [Different pieces](../MettapediaFourColor/ShortBoundaryCapacityPieces.lean)
+cut at separating triangles may independently use this test,
+the bound of four independent large vertices, even degrees or the
+capped antiprism construction. [In the unrestricted problem](../MettapediaFourColor/StraightCoinResidual.lean)
+a surviving obstruction must have at least eleven large vertices
+and absorb at least 432 on the full large set. The allowance
+argument alone leaves open how to escape when it can do so.
 
 ### Selecting one opening before seeing any colours
 
