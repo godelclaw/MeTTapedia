@@ -1,0 +1,27 @@
+import Mettapedia.Combinatorics.WitnessRigidity.AdviceEdgeLaw
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrefixFormula.split_test
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrefixFormula.piece_test
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrefixFormula.four_test
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrefixFormula.finite_test
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrefixFormula.edited_test
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PrefixFormula.edited_row
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Isolation.forbidden_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Isolation.forbidden_proper
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Isolation.forbidden_basis
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Isolation.edge_card
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Isolation.edge_rows
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Isolation.edge_represents
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.palette_size
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.edit_template
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.edit_for_list
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.directed_prefix
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.edge_prefix
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.RareIssue.of_projection
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.DirectedFormula.rare
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.RareIssue.lower
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.geometric
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.graph_law
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.slots_increase
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.edited_large
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.edited_lower

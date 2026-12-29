@@ -74,3 +74,34 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/blocks/princ
 ~~~
 
 The control checks 22 predicates from 134 tables, enumerates 467,878 directed support assignments and compares every successful index on 29,004 lists. It also checks the example where directedness fails.
+
+## Exact threshold in physical prefix formulas
+
+Fix a proper increasing violation predicate on $v$ varying bits with $q>0$ minimal violations. Suppose no coordinate belongs to more than 100 of them. Use the [ordinary prefix representation](../README.md) with $n$ witness bits, arbitrary injective symbol headers and at least the following number of slots.
+
+$$
+\operatorname{editSlots}(v,n,\lceil\log_2 q\rceil)
+$$
+
+**Equivalence.** For every list of $K$ filters one can encode all inputs into well-formed satisfiable formulas, using each varying bit at most once, with a common witness, directed supports and a decoder for every successful index, exactly when $Kq<2^n$. The encoding and decoder may depend on the list. The reverse direction bounds any such encoding, even if it uses more slots. Validity is a separate condition. The strict converse quantifies over all filter lists, including ones that fail validity.
+
+For a symmetric bipartite graph of maximum degree 100 with at least one edge, take the bad inputs to be those containing an edge. Then $q$ is exactly the undirected edge count. Counting endpoint vectors gives a bijection of directed arcs with minimal violations tagged by the side of their first endpoint. Row minimality bounds the size at each vertex by its degree.
+
+### Consequence for selectors
+
+There is a constant $D>0$ such that for every sufficiently large even $v$, every $n$ and every list with $50vK<2^n$, taking at least $\operatorname{editSlots}(v,n,\lceil\log_2(100v)\rceil)$ slots suffices for both conclusions below.
+
+* Some distribution on uniquely satisfiable well-formed descriptions bounds the probability of a cheap answer by $\exp(-v/D)$ simultaneously for all reliable partial deterministic selectors with at most $2^{\lfloor v/D\rfloor}$ states. Reliability requires correctness whenever an index is returned on a promised input, even over budget. The distribution may depend on the list.
+* Every deterministic selector answering within budget on every satisfiable well-formed input needs strictly more than $2^{\lfloor v/D\rfloor}$ states.
+
+A cheap answer retests at most $\lfloor v/95\rfloor$ distinct physical bit positions, each arbitrarily many times. The actual input length can be much larger than $v$. The argument uses [resistant graphs](../advice/README.md) and post-choice of witnesses. It does not give a single distribution for all lists at this threshold. On smaller lists one can use the separate simultaneous law.
+
+[PrefixFour](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrefixFour.lean) and [PrefixEdit](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrefixEdit.lean) check the size of the tests, including exclusions to prevent double activation. [IsolationEdgeSet](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/IsolationEdgeSet.lean) and [IsolationEdgeCount](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/IsolationEdgeCount.lean) count the necessary edge names. [AdviceEdits](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AdviceEdits.lean) and [AdviceNormal](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AdviceNormal.lean) prove the physical equivalences. [AdviceDirected](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AdviceDirected.lean), [AdviceForest](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AdviceForest.lean) and [AdviceEdgeLaw](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AdviceEdgeLaw.lean) give the distributional and deterministic results.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.AdviceEdgeLaw
+lake env python3 -B ../../tools/witness-rigidity/replay.py AdviceEdgeLawAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/blocks/edges.py
+~~~
+
+The control checks two-column lists on eight points. All 65,536 admit the three required labels for a four-vertex path. At four labels exactly 70 lists fail, the ordered partitions into two four-point sets. A separate prefix evaluator checks 5,632 formula and witness pairs with partial labels, sampling both active and inactive assignments. It checks all successful indices and includes a three-filter list valid for a particular matching template. If no column contains the common witness, decoding alone does not force any additional solution on a bad input.

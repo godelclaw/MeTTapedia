@@ -58,6 +58,7 @@ ADDITIONS = {
     "LabelSuccinctAudit.lean": 21,
     "PricedEditedAudit.lean": 11,
     "IsolationNormalAudit.lean": 30,
+    "AdviceEdgeLawAudit.lean": 25,
 }
 
 
