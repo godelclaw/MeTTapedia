@@ -129,3 +129,42 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/hybrids/sign
 ~~~
 
 The control evaluates both signs on all simple graphs on five vertices and all inputs. It finds 12,625 first-index cases and 20,143 second-index cases.
+
+## Correlated samples without simultaneous conditioning
+
+Independent components can underestimate the largest possible number of conflicts. Can a proof use positively or negatively correlated donors even if the probability that they all carry the chosen record is zero?
+
+Let $\Omega$ be a product of finite uniform spaces. The random variables $A_j$ each have this marginal law and may be arbitrarily correlated. Fix a nonempty class $E\subseteq\Omega$ of mass at least $2^{-\ell}$ and a real score $V$ of the tuple of donors. Assume $V(u)\le a$ whenever every $u_j$ belongs to $E$. Suppose local costs $d_j$ and nonnegative coordinate weights $c_i$ satisfy
+$$
+V(u)-V(v)\le\sum_j d_j(u_j,v_j),
+\qquad \sum_j d_j(x,z)\le\sum_i c_i [x_i\ne z_i].
+$$
+The second bound is only required when **all components undergo the same change** from $x$ to $z$. Then [ReadProductTransport](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ReadProductTransport.lean) proves
+$$
+2\max(0,\mathbb E V(A)-a)^2 \le \ell\log(2)\sum_i c_i^2.
+$$
+No separate factor for the number of components occurs. The costs and the coupling can both depend on $E$.
+
+Let $T$ map each word to a nearest word in $E$ for the weighted Hamming distance. Use the same map on every donor. Taking expectations in the first inequality and using equal marginals gives a sum of costs evaluated on one random pair $(x,T(x))$. The second inequality bounds this by the expected distance to $E$. This argument in [ReadProductCoupling](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ReadProductCoupling.lean) does not assume that $T(x)$ is uniform on $E$.
+
+The distance changes by at most $c_i$ upon editing coordinate $i$. Apply bounded differences to its negative times $t\ge0$, using that the distance vanishes throughout $E$. This gives
+$$
+t\,\mathbb E\, \operatorname{dist}(x,E) \le \ell\log(2) + t^2\sum_i c_i^2/8 .
+$$
+Optimizing gives the stated result, including zero total weight. For background see [McDiarmid on concentration and Hamming distance](https://www.math.cmu.edu/~ctsourak/T797003/Readings/concentration/mcdiamird-conc-survey.pdf#page=41) and [Marton's distance-divergence inequality](https://isl.stanford.edu/groups/elgamal/abbas_publications/M003.pdf#page=5).
+
+### The constant in the finite proof
+
+Write $\Phi(f)=\log\mathbb E e^f$. When the range of $f$ has width at most $c$, [ReadProductHalf](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ReadProductHalf.lean) proves
+$$
+\Phi(f)\le 2\Phi(f/2)+c^2/16 .
+$$
+Indeed, for $a$ the midpoint of the range, $\cosh((f-a)/2)\le e^{c^2/32}$. Multiply by $2e^{(f+a)/2}$ and average. Completing the square gives the inequality. [ReadProductDyadic](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ReadProductDyadic.lean) iterates it starting with the coarse bound $\Phi(f)\le \mathbb E f+c^2$. The error after $n$ halvings is at most $c^2/2^n$ above Hoeffding's $c^2/8$. [ReadProductBounded](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ReadProductBounded.lean) eliminates one coordinate at a time, retaining the oscillation bounds on all other coordinates. [ReadProductRepair](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ReadProductRepair.lean) specializes this to the nearest-word map.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.ReadProductTransport
+lake env python3 -B ../../tools/witness-rigidity/replay.py ReadProductTransportAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/hybrids/transport.py
+~~~
+
+The three-bit control includes zero coordinate weights. It checks all nonempty classes, three partitions and eight translations for each weight vector. Of 18,360 couplings, 5,040 never put both donors inside the class simultaneously. A constant donor shows why preserving the marginal is essential.

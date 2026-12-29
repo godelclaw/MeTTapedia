@@ -69,6 +69,7 @@ ADDITIONS = {
     "HybridMassAudit.lean": 33,
     "GatePiecesLargeAudit.lean": 24,
     "GatePiecesContrastAudit.lean": 10,
+    "ReadProductTransportAudit.lean": 21,
 }
 
 
