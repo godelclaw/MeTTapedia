@@ -111,6 +111,7 @@ import MettapediaFourColor.StraightBareResidual
 import MettapediaFourColor.StraightPentagonCapacity
 import MettapediaFourColor.StraightPentagonTravel
 import MettapediaFourColor.StraightVacancyGain
+import MettapediaFourColor.StraightTenGain
 import MettapediaFourColor.LocalPortFlankLast
 import MettapediaFourColor.StraightPoleOverlapRemaining
 import MettapediaFourColor.StraightPoleContourRemaining
@@ -12979,6 +12980,69 @@ run_cmd do
       (``Straight.Sphere.region_joint, offer),
       (``Straight.Sphere.region_gain, geometric ++ [``Straight.Sphere.from_colour,
         ``Port.Dual.Moment.Pentads.openings_at, ``Port.Dual.Moment.Pentads.point_conflict])] do
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing passage argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Boundary classes and forced paths around unreachable vertices"
+    [``Port.Dual.Moment.Hex.cuts_valid,
+     ``Port.Dual.Moment.Hex.measure,
+     ``Port.Dual.Moment.Hex.relation,
+     ``Port.Dual.Moment.Hex.signs,
+     ``Port.Dual.Moment.Hex.solve,
+     ``Port.Dual.Moment.Hex.uniform,
+     ``Port.Dual.Moment.Hex.whole,
+     ``Port.Dual.Moment.Pentads.Arrives.fork,
+     ``Port.Dual.Moment.Pentads.Arrives.push,
+     ``Port.Dual.Moment.Pentads.OneOutside.visits,
+     ``Port.Dual.Moment.Pentads.Visits.flank,
+     ``Port.Dual.Moment.Pentads.Visits.neighbour,
+     ``Port.Dual.Moment.Pentads.Visits.packing,
+     ``Port.Dual.Moment.Pentads.Visits.spacing,
+     ``Port.Dual.Moment.Pentads.across,
+     ``Port.Dual.Moment.Pentads.arrival,
+     ``Port.Dual.Moment.Pentads.covers_tail,
+     ``Port.Dual.Moment.Pentads.ends,
+     ``Port.Dual.Moment.Pentads.held,
+     ``Port.Dual.Moment.Pentads.tail_arc,
+     ``Port.Dual.Moment.Pentads.ten_at,
+     ``Port.Dual.Moment.Pentads.ten_routes,
+     ``Port.Dual.Moment.Pentads.vacant_rim,
+     ``Straight.Sphere.missed_gain]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let tests := [``Port.Dual.Moment.Pentads.ends,
+     ``Port.Dual.Moment.Pentads.across,
+     ``Port.Dual.Moment.Pentads.ten_at,
+     ``Port.Dual.Moment.Pentads.Visits.packing,
+     ``Port.Dual.Moment.Pentads.Visits.spacing,
+     ``Port.Dual.Moment.Pentads.OneOutside.visits,
+     ``Port.Dual.Moment.Pentads.OneOutside.region,
+     ``Port.Dual.Moment.Pentads.Visits.flank,
+     ``Port.Dual.Moment.Pentads.ten_routes,
+     ``Port.Dual.Moment.Pentads.held]
+  let required := tests ++ [``Port.Dual.Moment.Hex.uniform, ``Port.Dual.Moment.Hex.signs,
+    ``Port.Dual.Moment.sum_zero, ``Port.Vertex.forced_chain, ``Straight.Sphere.from_colour]
+  let root := ``Straight.Sphere.missed_gain
+  do
     let env ← getEnv
     let mut seen : NameSet := {}
     let mut todo := [root]

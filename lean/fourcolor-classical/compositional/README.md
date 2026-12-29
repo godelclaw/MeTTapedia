@@ -15267,6 +15267,49 @@ the result either gives a strict improvement or forces actual openings
 around the neighbours of every five in that region, in the starting
 class. The argument does not eliminate the last vacancy.
 
+### Where the last vacancy can go
+
+Keep the same exterior colouring and allow actual two-colour component
+switches on that exterior. Call a site *visited* if we can restore every
+other vertex. A fully proper colouring visits every site. Different
+destinations can use different continuations from the same start.
+
+In a connected region of fives and sixes containing a five, with at
+most one neighbour outside per site, **at least four sites in five are
+visited**. Indeed, the preceding steering law visits one end of every
+edge. A missed site can only have visited sixes as neighbours within
+the region, since a visited five could send the vacancy to it. Two
+missed sites cannot share a neighbour, since a six can send to one of
+any two. Each missed five needs four distinct visited sixes and each
+missed six needs five. This is a [packing bound](../MettapediaFourColor/LocalPortTenPacking.lean)
+on simultaneous failures in a single starting class.
+
+There is more information at each such six. Call it x and call the
+missed site y. Open both. List the other neighbours of x in order
+starting just past y. Every field reached by further switches with
+both sites open must use all four colours on this five-term list.
+Otherwise restore x in a missing colour and arrive at y.
+
+* The ends of the list always differ. If they agree, each interior
+  colour occurs just once. The second and fourth sites must be linked
+  in their two colours, since a separate switch would remove a colour.
+  The middle site must also be linked to one of the ends in their two
+  colours. Either choice crosses the first link, impossible in the
+  punctured sphere. Now a separate switch making the ends equal is
+  impossible as well, so they are always linked in their own two
+  colours. See the [five-site argument](../MettapediaFourColor/LocalPortFiveArc.lean).
+* Starting with only x open, the five-term list repeats one of the five
+  nonconsecutive pairs other than its ends. There are two ways to colour
+  y for each pair. The [signed crossing equations](../MettapediaFourColor/LocalPortTenSigns.lean)
+  give [equal frequencies](../MettapediaFourColor/LocalPortTenUniform.lean)
+  for all ten possibilities within that orbit. The
+  [twelve short equations](../../../tools/fourcolor/micromath/embedded/README.md#ten-choices-at-a-missed-exit)
+  can also be checked by hand.
+
+The [native conclusion](../MettapediaFourColor/StraightTenGain.lean)
+gives strict gain or all these restrictions. Reaching a prescribed
+vacancy still leaves the problem of filling it.
+
 ### Selecting one opening before seeing any colours
 
 Fix which vertices are isolated for exterior switches. In a class

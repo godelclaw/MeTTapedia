@@ -5701,3 +5701,78 @@ and `45a3a4f8c41b565a3d7dfbc97f55bc63645c817ef7d519dff3f5f2fd9467704b`.
 For binary sums they are
 `3e9ffd8056f1acad99f1e7ec0136edce546bdce73f03249f39a1c0590f8eeff2`
 and `1ad35758af3d5351be6bd1b437a05d5798fc5b9504443ecc6901bb5018e2c5be`.
+
+### Ten choices at a missed exit
+
+Consider a properly coloured six-cycle on which all four colours occur
+and position zero never has a unique colour. Number the positions from
+zero. Name the colours in order of first appearance. The last five
+positions must contain four colours and one repeated pair. There are
+ten patterns with different endpoints at positions 1 and 5, followed
+by three with equal endpoints.
+
+```text
+label      0      1      2      3      4      5      6      7      8      9
+pattern 010123 012103 010203 012023 010232 012303 010213 012013 012032 012302
+label     10     11     12
+pattern 010231 012031 012301
+```
+
+Split the four colours into two pairs. Mark where the pair containing
+the first colour occurs. Each mask below has four runs around the
+cycle. Compare the colours at the starts of the first and third runs,
+and at the starts of the second and fourth. Give each equality sign
++1 and each inequality sign −1. Multiply the signs. The score is zero
+if no partition fits, and at most one fits. Scanning the thirteen
+patterns gives this table.
+
+| Mask | Positive labels | Negative labels |
+| --- | --- | --- |
+| 101001 | 6 | 0 |
+| 111010 | 6 | 2 |
+| 101110 | 3 | 2 |
+| 101011 | 9 | 2 |
+| 101100 | 6, 11 | 10, 7 |
+| 101101 | 4 | 8 |
+| 110110 | 1 | 7 |
+| 100101 | 3 | 7 |
+| 110100 | 3 | 8 |
+| 110101 | 11 | |
+| 100110 | 11, 9 | 8, 12 |
+| 110010 | 9 | 5 |
+
+For a Kempe-closed family on the exterior, the scores in each row
+sum to zero. Disjoint paths in the two pairs cannot both connect
+opposite run starts. Switch the component of one separated start,
+giving priority to the first comparison when both are separated.
+Connectivity for this partition stays fixed. The same choice undoes
+the switch and the score changes sign. Nine two-term rows therefore
+equate the counts of labels 0 through 9. Row 110101 rules out label
+11. The two remaining rows rule out labels 10 and 12. Lean proves
+the [orbital and geometric statements](../../../../lean/fourcolor-classical/compositional/README.md#where-the-last-vacancy-can-go).
+
+[Micromath](hexagon_choices.py) proves the twelve pointwise identities
+in the table. Reflection around position zero exchanges five pairs of
+rows. Reflection reads run ends instead of starts. Each step within
+a run flips between its two colours, and the total number of these
+steps is 6−4 = 2. Thus the product of signs is unchanged. The shared
+proof obtains five rows by reversing the five free inputs to earlier
+proofs. Dedukti checks the join. Readback tests the guard on all 1,024
+inputs with the first colour fixed, then the signs and indicators on
+all 78 admissible inputs in the original order.
+
+```sh
+python3 -B hexagon_choices.py "$UM" "$B" "$DK" run-choices
+```
+
+| Same challenge | Instructions | Bytes | zstd level 3 |
+| --- | ---: | ---: | ---: |
+| Twelve separate proofs | 542,058 | 5,372,417 | 3,913,693 |
+| Seven proofs and five reflections | 311,890 | 3,058,564 | 2,260,623 |
+
+The two checkers accept both proofs and reject all twelve individual
+sign reversals and an incorrect substitution. The 42.5% instruction
+saving applies to this local table. The SHA-256 challenge digest is
+`3a637c4af5333bb41279f45c07d1752b968166bfbe2ef4a02b8557c78376c6b3`.
+The shared proof digest is
+`827331db9eee8344f18f8a991ae6458989e41c1d394adcac2153de01ce1643c5`.
