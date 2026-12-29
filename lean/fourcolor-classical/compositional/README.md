@@ -15797,6 +15797,79 @@ within S can put a marked vertex across the middle edge and interrupt
 the count. The theorem leaves that situation and the general problem
 of separated components open.
 
+### Four detours around two pentagons
+
+In a dual triangulation write the two adjacent degree-five vertices
+as x and y. In order round the opening the six sites are r,u,v,s,w,t.
+The neighbours of x outside the pair are r,u,v,s. Those of y are
+s,w,t,r. Suppose the only bad edge is xy, of colour 3 at both ends.
+
+**A rule for sharing requests.** Every vertex of colour 3 requests
+a different colour from its old one. Give it that colour and move
+every neighbour carrying the requested colour to 3. Two neighbours
+can receive the same request without any ambiguity. There are exactly
+two things to check.
+
+* Adjacent requesters must ask for distinct colours.
+* A walk from one requester to another through two intermediate
+  vertices must never have the two requested colours, in order, at
+  those intermediate vertices. Otherwise both become 3 on one edge.
+
+The [rule and its converse](../MettapediaFourColor/LocalPortExchangeOffer.lean)
+apply to arbitrary graphs and arbitrarily many bad edges in one colour.
+The second test concerns walks, including returns. It checks choices
+together even when far apart on the six-site rim.
+
+Prescribe a set K of 3-sites including x and excluding y. Let K ask
+for a. The others have options b and c, with y required to ask for b.
+A walk with colours 3,a,b,3 from K to a site outside K forces its end
+to ask for c. Propagate c along all 3,c,b,3 walks between 3-sites
+outside K. Failure occurs exactly if this reaches y or a site also
+reached from K via 3,a,c,3. In the absence of either conflict, ask
+for b at all unforced sites outside K. No further constraint remains.
+This is the [exact propagation test](../MettapediaFourColor/LocalPortExchangeBarrier.lean).
+
+To keep the change small, leave default requests in place. Change the
+other requesters, their targets, and the original b-neighbours of
+those targets. The latter two layers get b and 3 respectively.
+[Least support](../MettapediaFourColor/LocalPortExchangeMinimum.lean)
+proves that every such change is necessary among the local realizations
+for this K and this choice of colours. It allows comparison with every
+other feasible assignment in that class. It makes no claim of global
+optimality over all colourings.
+
+**What geometry forces.** In a nonempty Kempe class of the punctured
+graph with no fill, the previously proved frequency law forces
+[a representative](../MettapediaFourColor/LocalPortExchangeStagger.lean)
+with rim 0,1,2,0,1,2, up to renaming. Give x and y colour 3.
+Choose either centre first and take K to be that singleton. Ask
+for a at this centre and b at the other, in either order of 1 and 2.
+Use c = 0. The a-neighbour P of the first centre and b-neighbour Q
+of the other are unique. They cannot be adjacent, by the chord
+condition on four-cycles and the actual vertex stars.
+
+A failed test now has a very specific shape. Start at P, follow
+b,3, repeat 0,b,3 any number of times, then pass through 0 to P
+or Q. The intermediate 3-sites all lie outside the two centres.
+The [detour equivalence](../MettapediaFourColor/LocalPortExchangeDetour.lean)
+proves both directions. A missing detour gives a complete proper
+colouring and [strict gain](../MettapediaFourColor/StraightStarSupply.lean)
+in the native signed matching problem.
+
+In the absence of gain, **all four detours must occur in the same
+field**. Even the tests for every larger K with the specified ends
+must fail there. The native theorem supplies an opening and a
+representative in each exterior class at each of the five disjoint
+pairs given by the contact theorem. The five exteriors can overlap
+and their representatives may differ. No contradiction from these
+simultaneous restrictions is assumed. The finite signature
+classification and its frequency law still involve machine checks.
+
+A [28-vertex example](../../../tools/fourcolor/micromath/embedded#the-five-site-repair)
+separates this construction from applying one colour map on an
+arbitrary region. The repair changes two vertices of old colour 0
+to **different** colours, and it is globally shortest for that input.
+
 ### When a repair must revisit a vertex
 
 Two different questions arise when filling a hole by exchanges of

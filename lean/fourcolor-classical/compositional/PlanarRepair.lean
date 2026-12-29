@@ -125,6 +125,7 @@ import MettapediaFourColor.StraightFanCover
 import MettapediaFourColor.LocalPortShiftCourtyard
 import MettapediaFourColor.LocalPortExchangeNative
 import MettapediaFourColor.LocalPortExchangeRendezvous
+import MettapediaFourColor.StraightStarSupply
 import MettapediaFourColor.StraightIsolatedResidual
 import MettapediaFourColor.StraightLevyResidual
 import MettapediaFourColor.LocalPortStrideTwo
@@ -13074,6 +13075,142 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing passage argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Colour requests around adjacent pentagons"
+    [``Port.Vertex.Exchange.Star.Arc.turn,
+     ``Port.Vertex.Exchange.Star.Arc.diff,
+     ``Port.Vertex.Exchange.Star.Realizes.demand,
+     ``Port.Vertex.Exchange.Star.Realizes.offer,
+     ``Port.Vertex.Exchange.Star.Offer.separate,
+     ``Port.Vertex.Exchange.Star.Offer.realize,
+     ``Port.Vertex.Exchange.Star.offer_iff,
+     ``Port.Vertex.Exchange.Star.Fault.ground,
+     ``Port.Vertex.Exchange.Star.Fault.split,
+     ``Port.Vertex.Exchange.Star.Offer.forced,
+     ``Port.Vertex.Exchange.Star.Offer.follow,
+     ``Port.Vertex.Exchange.Star.binary,
+     ``Port.Vertex.Exchange.Star.binary_exact,
+     ``Port.Vertex.Exchange.Star.Offer.driven,
+     ``Port.Vertex.Exchange.Star.Offer.opened,
+     ``Port.Vertex.Exchange.Star.send_assign,
+     ``Port.Vertex.Exchange.Star.send_out,
+     ``Port.Vertex.Exchange.Star.send_rest,
+     ``Port.Vertex.Exchange.Star.send_clear,
+     ``Port.Vertex.Exchange.Star.delivered,
+     ``Port.Vertex.Exchange.Star.pivot_exact,
+     ``Port.Vertex.Exchange.Star.Directly.source,
+     ``Port.Vertex.Exchange.Star.Support.near,
+     ``Port.Vertex.Exchange.Star.Offer.vacate,
+     ``Port.Vertex.Exchange.Star.Offer.no_edge,
+     ``Port.Vertex.Exchange.Star.on_source,
+     ``Port.Vertex.Exchange.Star.on_direct,
+     ``Port.Vertex.Exchange.Star.on_behind,
+     ``Port.Vertex.Exchange.Star.on_field,
+     ``Port.Vertex.Exchange.Star.fixed,
+     ``Port.Vertex.Exchange.Star.active_safe,
+     ``Port.Vertex.Exchange.Star.direct_safe,
+     ``Port.Vertex.Exchange.Star.behind_safe,
+     ``Port.Vertex.Exchange.Star.safe,
+     ``Port.Vertex.Exchange.Star.localize,
+     ``Port.Vertex.Exchange.Star.Localized.force,
+     ``Port.Vertex.Exchange.Star.Localized.back,
+     ``Port.Vertex.Exchange.Star.Localized.offer,
+     ``Port.Vertex.Exchange.Star.Localized.needed,
+     ``Port.Vertex.Exchange.Star.changes,
+     ``Port.Vertex.Exchange.Star.Support.mono,
+     ``Port.Vertex.Exchange.Star.Assign.moves,
+     ``Port.Vertex.Exchange.Star.follows,
+     ``Port.Vertex.Exchange.Star.least,
+     ``Port.Vertex.Exchange.Star.localized_iff,
+     ``Port.Vertex.Exchange.Star.Step.pass,
+     ``Port.Vertex.Exchange.Star.Exits.short,
+     ``Port.Vertex.Exchange.Star.Exits.near,
+     ``Port.Vertex.Exchange.Star.Exits.cross,
+     ``Port.Vertex.Exchange.Star.beyond_end,
+     ``Port.Vertex.Exchange.Star.through,
+     ``Port.Vertex.Exchange.Star.Exits.path,
+     ``Port.Vertex.Exchange.Star.Exits.detour_iff,
+     ``Port.Vertex.Exchange.Star.Exits.repair,
+     ``Port.Vertex.Exchange.Star.Double.room,
+     ``Port.Vertex.Exchange.Star.Double.joined,
+     ``Port.Vertex.Exchange.Star.Double.grows,
+     ``Port.Vertex.Exchange.Star.Double.read,
+     ``Port.Vertex.Exchange.Star.Double.distinct,
+     ``Port.Vertex.Exchange.Star.Double.recognize,
+     ``Port.Vertex.Exchange.Star.Double.stagger,
+     ``Port.Vertex.Exchange.Star.Double.possible,
+     ``Port.Vertex.Exchange.Star.Double.set_centres,
+     ``Port.Vertex.Exchange.Star.Double.prescribed,
+     ``Port.Vertex.Exchange.Star.Double.fault,
+     ``Port.Vertex.Exchange.Star.Double.palette,
+     ``Port.Vertex.Exchange.Star.Double.rows,
+     ``Port.Vertex.Exchange.Star.Double.opposite,
+     ``Port.Vertex.Exchange.Star.Double.portal,
+     ``Port.Vertex.Exchange.Star.Double.exits,
+     ``Port.Vertex.Exchange.Star.Double.either,
+     ``Port.Vertex.Exchange.Star.Double.escape,
+     ``Port.Vertex.Exchange.Star.Double.held,
+     ``Port.Vertex.Exchange.Star.Double.in_class,
+     ``Port.Vertex.Exchange.Star.Double.patching,
+     ``Straight.Sphere.detour_gain,
+     ``Straight.Sphere.detour_supply,
+     ``Straight.Sphere.screens]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Straight.Sphere.screens,
+    [``Port.Vertex.Exchange.Star.Double.in_class,
+     ``Port.Vertex.Exchange.Star.Double.escape,
+     ``Port.Vertex.Exchange.Star.Double.held,
+     ``Port.Vertex.Exchange.Star.Double.read,
+     ``Port.Vertex.Exchange.Star.Double.distinct,
+     ``Port.Vertex.Exchange.Star.Double.opposite,
+     ``Port.Vertex.Exchange.Star.Double.prescribed,
+     ``Port.Vertex.Exchange.Star.Double.stagger,
+     ``Straight.Sphere.detour_supply,
+     ``gain_of_tait,
+     ``Port.Vertex.Exchange.Star.Exits.detour_iff,
+     ``Port.Vertex.Exchange.Star.localized_iff,
+     ``Port.Vertex.Exchange.Star.least,
+     ``Port.Vertex.Exchange.Twin.route_of_free,
+     ``Port.Dual.Moment.Triple.entry_at]),
+    (``Straight.Sphere.detour_gain,
+    [``Port.Vertex.Exchange.Star.Double.escape,
+     ``Port.Vertex.Exchange.Star.Double.portal,
+     ``Port.Vertex.Exchange.Star.Exits.repair]),
+    (``Port.Vertex.Exchange.Star.Double.patching,
+    [``Port.Vertex.Exchange.Star.Exits.detour_iff,
+     ``Port.Vertex.Exchange.Star.changes,
+     ``Port.Vertex.Exchange.Star.localize]),
+    (``Port.Vertex.Exchange.Star.least,
+    [``Port.Vertex.Exchange.Star.Localized.needed,
+     ``Port.Vertex.Exchange.Star.Support.mono,
+     ``Port.Vertex.Exchange.Star.changes,
+     ``Port.Vertex.Exchange.Star.delivered,
+     ``Port.Vertex.Exchange.Star.follows,
+     ``Port.Vertex.Exchange.Star.localize])]
+  for (root,required) in checks do
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing colour request step {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 run_cmd do

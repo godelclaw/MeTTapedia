@@ -5910,6 +5910,39 @@ Challenge SHA-256
 Shared proof SHA-256
 `252a3bd9e37a0c61a97b48bb926e8faa0f5de7ec4964221a362978b3061b3085`.
 
+### The five-site repair
+
+[The instance and the proof generator](five_site.py) use 28 vertices
+and 78 edges. Initially only edge 0–3 is bad. The two endpoints have
+colour 0. To separate them, vertex 0 asks for 3. The walk 0–4–1–6
+has colours 0,3,1,0 and forces vertex 6 to abandon the default 1.
+It asks for 2. Vertices 4 and 2 give up their colours for 1, and
+vertex 1 gives up 1 for 0. This is the
+[shared request rule](../../../../lean/fourcolor-classical/compositional#four-detours-around-two-pentagons)
+with a different naming of the four colours.
+
+Two universal Boolean statements determine the cost of this repair.
+
+* A proposed field is proper and differs from the original in at most
+  five places if and only if it is exactly this field.
+* For every function f from four colours to four colours, there is no
+  proper field that at each site either keeps the original colour d
+  or substitutes f(d). Each site can make that decision independently.
+
+The second claim has no size limit on the region changed. It allows
+non-injective functions. Neither claim bounds the length of a history
+of exchanges. The Python readback checks both statements with 56 bits
+for the destination and eight for f. The sphere, short-cycle and
+request checks are separate from the Boolean proof.
+
+```sh
+python3 -B five_site.py "$UM" "$B" "$DK" run-five-site
+```
+
+The two proofs link into 377,056 instructions, 3,708,373 bytes or
+2,927,197 bytes compressed with Zstd. Both checkers accept the
+original and reject the changed conclusion. These are local costs.
+
 ### Two openings and one necessary revisit
 
 See [the exchange criterion](../../../../lean/fourcolor-classical/compositional#when-a-repair-must-revisit-a-vertex)
