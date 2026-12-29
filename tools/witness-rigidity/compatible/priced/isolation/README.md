@@ -190,6 +190,8 @@ $$
 \forall j,\quad d\in S_j\ \Longrightarrow\ g(S_j\setminus\{d\})=\text{the whole group}.
 $$
 
+For $q\ge3$ the [exact collision bound](coverage/README.md) improves the exceptional count to $K(q-1)^2$, even under the weaker assumption that distinct points collide with probability at most $1/q$.
+
 In particular $Kq(q-1)<2^N$ suffices for a joint choice of $g,d$. The subsets precede the choice. The test only concerns subsets containing $d$. It does not impose surjectivity on arbitrary small subsets. For binary labels the threshold is sharp, even allowing all functions as maps. At $2^N=2K$, partition the cube into pairs. Deleting any point leaves a singleton in its pair.
 
 ### Proof
