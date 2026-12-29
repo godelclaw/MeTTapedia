@@ -173,3 +173,35 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/coupling/pro
 ~~~
 
 The control checks 1,449 single extensions and finds 30 pairs of individually safe changes that jointly lower the price. It also checks all 1,323 products of supported two-by-three and three-by-two relations. Direct slot matching agrees with the tight subset calculation, with 234 strict savings from multiplying before rounding.
+
+## A symmetric ladder with exponential reuse
+
+Take the simple bipartite graph with two sides numbered $1,2,3,4$ and an edge from left $i$ to right $j$ exactly when $|i-j|\le1$. This is a ladder of maximum degree three. Independently at each vertex choose a uniform symbol from eleven, active on three of them. A word requests inactivity at every neighbor of each active site. A second word supplies its own inactive sites.
+
+For $n$ disjoint ladders **all** $2^{8n}$ principal comparisons pass, yet the least whole number of times one must allow any one word to be used is
+$$
+\left\lceil(7473/7168)^{2n}\right\rceil.
+$$
+The assignment may depend jointly on the entire input word. [LadderLaw](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LadderLaw.lean) proves both conclusions and rules out a permutation for every positive $n$. [LadderGraph](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LadderGraph.lean) checks the degree and proves that the comparisons mean exactly the absence of a conflict across every graph edge.
+
+### The separating observation
+
+On one half the attainable demands are two chains sharing their endpoints. Here $123$ means the subset containing sites 1, 2 and 3. Counts are out of $11^4=14641$.
+
+| Exact demand | Empty | 12 | 34 | 123 | 234 | 1234 |
+|---|---:|---:|---:|---:|---:|---:|
+| Count | 4096 | 1536 | 1536 | 2112 | 2112 | 3249 |
+
+Testing for the pair $23$ gives 7473 requests and 7744 offers. The combined test “contains $123$ or $234$” keeps all 7473 requests but discards the 576 offers that contain exactly $23$. Only 7168 offers remain. Every separate comparison still passes, including the ones for $123$ and $234$.
+
+[LadderSlots](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LadderSlots.lean) reduces an exact four-symbol count to four binary sums. [LadderPrices](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LadderPrices.lean) bounds every increasing test by the ratio $7473/7168$ using monotonicity of its indicators. [LadderOne](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LadderOne.lean) checks all 16 principal tests and exhibits the attaining union. Swapping the two offer halves yields the symmetric graph. Multiplicativity then gives the full formula.
+
+This is an obstruction to combining coordinate tests by one permutation. It has no read restriction and supplies no circuit size conclusion on its own. In particular, its ten edges on eight vertices violate the small-set sparsity hypothesis used for the earlier circuit bound.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.LadderLaw
+lake env python3 -B ../../tools/witness-rigidity/replay.py LadderLawAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/coupling/ladder.py
+~~~
+
+The control enumerates all 167 nonempty increasing events on one half and checks the unique maximum. On the full graph it checks 256 principal comparisons and runs an integral flow calculation on 36 request types and 256 offer types. At single use it leaves 4,465,505 of the $11^8$ requests unserved.
