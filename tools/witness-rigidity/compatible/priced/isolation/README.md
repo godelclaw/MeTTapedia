@@ -18,6 +18,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Selective families](selective/README.md) extend the guarantee past the arbitrary-list threshold by counting large filters and compressing batches of test assignments.
 
+[Shared witness tests](shared/README.md) give additive information bounds across a common family of input cuts, including ambiguous isolation without a common witness.
+
 ## Theorem
 
 There is an absolute integer $D>0$ with the following property. For every fixed natural number $d$ and all sufficiently large even $v$, put $t=\lceil\log_2(100v)\rceil$. For every witness dimension

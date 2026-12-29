@@ -63,6 +63,7 @@ ADDITIONS = {
     "AdviceIntervalAudit.lean": 20,
     "LabelAffordableAudit.lean": 29,
     "AdviceBeyondAudit.lean": 40,
+    "WitnessCutBudgetAudit.lean": 38,
 }
 
 
