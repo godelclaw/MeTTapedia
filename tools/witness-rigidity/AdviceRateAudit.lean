@@ -1,0 +1,36 @@
+import Mettapedia.Combinatorics.WitnessRigidity.AdviceRate
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.Reliable.sound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.Reliable.within
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.Resistant.transfer
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.Ensemble.price
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.Ensemble.random
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.Ensemble.worst_case
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.Ensemble.information
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.Ensemble.cover
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.Template.promised
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.Template.decodes
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.Template.rare
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.common
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.observed
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.observed_bulk
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.observed_support
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.lottery_law
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.lottery_support
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.lottery_bulk
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.lottery_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.AnswerBound.observe
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.AnswerBound.lottery
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.flat_law
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.flat_bulk
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.flat_loss
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.affine_loss
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.Template.only
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.tail_le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.universal
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.fixed
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.prefix_at
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.polynomial
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.loss_rate
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.mixed_rate
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.InputLaws.random

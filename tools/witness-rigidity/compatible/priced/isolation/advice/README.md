@@ -70,3 +70,39 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/advice/progr
 ~~~
 
 The control checks 33,824 program runs on up to three disjoint four-cycles. A program checks that one specified shore of each cycle is empty. Choosing a program uniformly and choosing uniformly among the successful programs give the same distribution of program names. Only the latter succeeds with certainty. The control checks the mass formulas exactly for three vertex weights and evaluates mutual information numerically on 1,752 positive joint atoms. These small graphs test the probability and soundness arguments only.
+
+## Isolation on a visible distribution of formulas
+
+Use the [ordinary prefix encoding](../README.md) with $v$ varying bits, $N$ assignment bits, $t=\lceil\log_2(100v)\rceil$, $q=2^t$ and physical size $B\le6000vt^6$. Fix any exponent $d$. For every sufficiently large even $v$, every $(8d+3)t\le N\le t^2$, and any legal header assignment, the following holds for an absolute $D>0$.
+
+A component consists of a list of $K$ filters, a deterministic program with at most $2^{\lfloor v/D\rfloor}$ states and a terminal map into the indices with an option to abstain. A component is **reliable** if every issued index on every well-formed satisfiable input isolates exactly one solution. This includes outputs produced over budget or on inputs where the component would never be chosen. The measured event is issuing an index while retesting at most $\lfloor v/95\rfloor$ distinct physical bit positions.
+
+Write $\alpha=\exp(-v/D)$ and $\beta=Kq(q-1)/2^N$.
+
+1. For a fixed list with $K\le B^d$, there is a distribution on uniquely satisfiable formulas for which every reliable component using that list has event probability at most $\alpha$.
+2. There is also **one distribution before any lists are chosen** on which every reliable component with any list has event probability at most $\alpha+(1-\alpha)\beta$. The trivial bound one may be used if $\beta>1$. An arbitrary finite lottery on list and program pairs independent of the input inherits the bound for a common list size. The number of distinct lists carries no penalty.
+3. For $K\le B^d$ and $(8d+2)t+r\le N$, the second bound is at most $\alpha+2^{-r}$. In particular $r=t$ is always available, and at $N=t^2$ the error decays faster than any inverse polynomial in $v$ for fixed $d$.
+
+The correctness domain includes satisfiable formulas with several solutions. A promise of uniqueness *for correctness* would change the problem, since the whole cube would then work as a filter. The distribution tests the cost of reliable output on unique instances.
+
+For correlated selection, if the bound is $u>0$ and issue probability is $p$, the choice must reveal at least $p\ln(1/u)-h(p)$ nats about the **visible formula** under the corresponding input law. The choice includes the program and output map. This assertion follows by taking the joint law directly on choices and physical bitstrings.
+
+### Proof and limits
+
+A template encodes each graph word $x$ with the same dummy assignment and affine labeling. For a good template every successful answer contains the dummy precisely on independent words. Accept on issued indices containing the dummy and reject abstentions. Reliability makes this graph program sound also on non-independent words, which have zero probability under the hard distribution. Its state set is unchanged, and the exact replication inequality transfers the budget. This proves the first assertion by choosing a good template after seeing the list. One template also works for a family of lists when the sum of their sizes times $q(q-1)$ is strictly below $2^N$.
+
+For the second assertion, sample the dummy and affine coefficients uniformly, independently of the graph word. Freeze an arbitrary list and program. The fraction of bad templates is at most $\beta$ by the simultaneous deletion count. On each good template the issue event has mass at most $\alpha$, and on each bad template at most one. Average, then forget the template and graph word. All probability bounds survive coincident encodings. The last estimate uses $B\le2^{8t}$.
+
+There are two distinct hazards. A fixed list of $K$ distinct singleton filters already gives at least $K/2^N$ exceptional probability. If instead a chooser is allowed to see the dummy for free, its singleton succeeds on every encoded input. Separately, enforcing reliability only where a component is used would allow a choice between issuing the whole cube on independent words and abstaining on the other words of a good template. That advice is constant under the hard law.
+
+### Replay
+
+[AdviceProjection](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AdviceProjection.lean) and [AdviceEnsemble](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AdviceEnsemble.lean) give the partial-output model and transfer. [AdviceTemplate](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AdviceTemplate.lean) gives the common template. [AdviceObservation](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AdviceObservation.lean), [AdviceExceptional](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AdviceExceptional.lean) and [AdviceUniform](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AdviceUniform.lean) prove the pushforward and counting bounds. [AdviceMenus](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AdviceMenus.lean) constructs the two laws, [AdvicePrefix](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AdvicePrefix.lean) checks the dimensions and [AdviceRate](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AdviceRate.lean) proves the explicit randomized guarantee.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.AdviceRate
+lake env python3 -B ../../tools/witness-rigidity/replay.py AdviceRateAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/advice/menus.py
+~~~
+
+On three assignment bits and two labels, the control checks 32,768 template and column pairs, including 68,096 individual rows requiring abstention for that column. Of 65,536 ordered two-column lists, 420 attain the exceptional fraction $1/2$. This checks the combinatorial loss term separately from program hardness.

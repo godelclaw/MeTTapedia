@@ -47,6 +47,7 @@ ADDITIONS = {
     "ReplicationPrefixAudit.lean": 7,
     "AdviceSharpAudit.lean": 25,
     "AdviceRandomAudit.lean": 17,
+    "AdviceRateAudit.lean": 34,
 }
 
 
