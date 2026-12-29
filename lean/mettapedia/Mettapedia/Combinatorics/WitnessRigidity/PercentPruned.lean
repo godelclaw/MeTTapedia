@@ -45,17 +45,25 @@ theorem centered_pruned (hg : Sparse G k) (hd : Apart D K)
 def armCount (G : I → I → Prop) (d : B → Block I) (x : Bits I) (a c : B) :=
   (pruned G (pool G d x) (spare G d x) a c).card
 
+theorem pruned_owned_pools (hg : Sparse G k) (halfG : Half G)
+    (hc : Correct G d) (hx : Pass d x) (ha : ∀ a, (pool G d x a).card ≤ k) :
+    3400 * (countTo G (owned G d x) (owned G d x) +
+      2 * countTo G (owned G d x) (spare G d x)) ≤
+      3400 * (∑ a, ∑ c, acrossCount G d x a c) +
+      100 * (∑ a, ∑ c, armCount G d x a c) + 66768 * Fintype.card I := by
+  have hh := internal_owned_pools hg ha
+  have hu := centered_pruned hg (pool_apart G d x)
+    ha (spare_half halfG hc hx)
+  unfold armCount
+  omega
+
 theorem pruned_owned (hg : Sparse G k) (halfG : Half G)
     (hc : Correct G d) (hx : Pass d x) (ha : ∀ a, ((d a).reads x).card ≤ k) :
     3400 * (countTo G (owned G d x) (owned G d x) +
       2 * countTo G (owned G d x) (spare G d x)) ≤
       3400 * (∑ a, ∑ c, acrossCount G d x a c) +
-      100 * (∑ a, ∑ c, armCount G d x a c) + 66768 * Fintype.card I := by
-  have hh := internal_owned hg ha
-  have hu := centered_pruned hg (pool_apart G d x)
-    (fun a => pool_cap (ha a)) (spare_half halfG hc hx)
-  unfold armCount
-  omega
+      100 * (∑ a, ∑ c, armCount G d x a c) + 66768 * Fintype.card I :=
+  pruned_owned_pools hg halfG hc hx (fun a => pool_cap (ha a))
 
 end
 

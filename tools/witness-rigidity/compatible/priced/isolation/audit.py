@@ -41,6 +41,7 @@ ADDITIONS = {
     "PercentTotalsAudit.lean": 21,
     "PercentCapacityAudit.lean": 16,
     "PercentHundredAudit.lean": 11,
+    "PercentCoverAudit.lean": 13,
 }
 
 

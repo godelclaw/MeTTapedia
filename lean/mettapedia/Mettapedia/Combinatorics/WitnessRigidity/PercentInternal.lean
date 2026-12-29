@@ -34,7 +34,7 @@ theorem internal_total (hg : Sparse G k) (hd : Apart D K) (ha : ∀ a, (D a).car
   simp only [← mul_sum,sum_add_distrib] at hh
   exact hh.trans (Nat.add_le_add_left (Nat.mul_le_mul_left _ hd.total) _)
 
-theorem internal_owned (hg : Sparse G k) (ha : ∀ a, ((d a).reads x).card ≤ k) :
+theorem internal_owned_pools (hg : Sparse G k) (ha : ∀ a, (pool G d x a).card ≤ k) :
     100 * (countTo G (owned G d x) (owned G d x) +
       2 * countTo G (owned G d x) (spare G d x)) ≤
       100 * (∑ a, ∑ c, acrossCount G d x a c) +
@@ -46,8 +46,16 @@ theorem internal_owned (hg : Sparse G k) (ha : ∀ a, ((d a).reads x).card ≤ k
   rw [between_owned hg,from_owned]
   conv_lhs => arg 2;lhs;arg 2;ext a;arg 2;ext c;rw [he a c]
   simp only [sum_add_distrib,sum_ite_eq,mem_univ,ite_true]
-  have hh := internal_total hg (pool_apart G d x) (fun a => pool_cap (ha a))
+  have hh := internal_total hg (pool_apart G d x) ha
   omega
+
+theorem internal_owned (hg : Sparse G k) (ha : ∀ a, ((d a).reads x).card ≤ k) :
+    100 * (countTo G (owned G d x) (owned G d x) +
+      2 * countTo G (owned G d x) (spare G d x)) ≤
+      100 * (∑ a, ∑ c, acrossCount G d x a c) +
+      200 * (∑ a, (centers G (pool G d x) (spare G d x) a).card) +
+      202 * Fintype.card I :=
+  internal_owned_pools hg (fun a => pool_cap (ha a))
 
 end
 

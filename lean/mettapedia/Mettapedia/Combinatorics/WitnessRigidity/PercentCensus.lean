@@ -50,8 +50,8 @@ theorem refined_cover (hc : Correct G d) (hx : Pass d x) :
 
 variable [Nonempty I]
 
-theorem census (hg : Sparse G k) (halfG : Half G)
-    (hc : Correct G d) (hx : Pass d x) (ha : ∀ a, ((d a).reads x).card ≤ k) :
+theorem census_pools (hg : Sparse G k) (halfG : Half G)
+    (hc : Correct G d) (hx : Pass d x) (ha : ∀ a, (pool G d x a).card ≤ k) :
     3400 * (edges G x).card ≤ 680000 * (liveGroup G x (repeated d x)).card +
       3400 * (∑ a, ∑ c, acrossCount G d x a c) +
       100 * (∑ a, ∑ c, armCount G d x a c) + 66768 * Fintype.card I := by
@@ -62,8 +62,15 @@ theorem census (hg : Sparse G k) (halfG : Half G)
         (Nat.add_le_add le_rfl ((card_union_le _ _).trans ?_)))))
     change countTo G _ _ + countTo G _ _ ≤ _
     rw [reverse hg.sym (spare G d x),two_mul]
-  have hu := pruned_owned hg halfG hc hx ha
+  have hu := pruned_owned_pools hg halfG hc hx ha
   omega
+
+theorem census (hg : Sparse G k) (halfG : Half G)
+    (hc : Correct G d) (hx : Pass d x) (ha : ∀ a, ((d a).reads x).card ≤ k) :
+    3400 * (edges G x).card ≤ 680000 * (liveGroup G x (repeated d x)).card +
+      3400 * (∑ a, ∑ c, acrossCount G d x a c) +
+      100 * (∑ a, ∑ c, armCount G d x a c) + 66768 * Fintype.card I :=
+  census_pools hg halfG hc hx (fun a => pool_cap (ha a))
 
 end
 

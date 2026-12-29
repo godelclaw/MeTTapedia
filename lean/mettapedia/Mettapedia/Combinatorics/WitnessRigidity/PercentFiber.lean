@@ -23,22 +23,23 @@ variable [Nonempty I]
 
 variable {P : Bits I → Prop}
 
-/-- No single record can carry a large fraction of the original law. -/
-theorem rare_record (hg : Host G side paint k) (hc : Correct G d)
-    (ht : Plenty G x) (hx : Allowance d x k)
+/-- A sufficiently heavy passing cell supplies all three local prices at once.
+This depends only on the observed statistics, with no bound on block duration. -/
+theorem costs_of_mass (hg : Host G side paint k) (hc : Correct G d)
     (he : ∀ y, P y → Pass d y ∧ record G side paint d y = record G side paint d x)
-    (hp : 0 < bulk (source G) P) :
-    (Fintype.card I : ℝ) < amplitude (Fintype.card B) (Fintype.card C) *
-      (1 - Real.log (bulk (source G) P)) := by
+    (hp : 0 < bulk (source G) P)
+    (hh : amplitude (Fintype.card B) (Fintype.card C) *
+        (1 - Real.log (bulk (source G) P)) ≤ (Fintype.card I : ℝ)) :
+    ∃ ε : ℝ, 1000000 * (Fintype.card B : ℝ)^2 * ε ≤ Fintype.card I ∧
+      Costs G side paint d x (1 - Real.log (bulk (source G) P)) ε := by
   let δ := bulk (source G) P
   have hl : ∀ i, ¬ G i i := fun i hi => hg.across i i hi rfl
   have hm := source_law hg.sym hl
   have hu : δ ≤ 1 := (sum_le_sum (s := univ) (fun y _ => keep_le hm.pos P y)).trans_eq hm.total
   have hz : 1 ≤ 1 - Real.log δ := by
     linarith only [Real.log_le_sub_one_of_pos (show 0 < δ from hp),hu]
-  by_contra! hh
   obtain ⟨ε,θ,hε,hc',hz',hf,h₁,h₂,h₃⟩ := scale Fintype.card_pos hz hh
-  refine Costs.surplus (ε := ε) (z := 1 - Real.log δ) ?_ hg hc hx ht hf
+  refine ⟨ε,hf,?_⟩
   have hA (a c : B) (t : Bool) (y) (hy : P y) :=
     arm_profile hg.across (he _ hy).1 (he _ hy).2 a c t
   refine ⟨le_trans zero_le_one hz,hε,hc',hz',?_,?_,?_⟩
@@ -57,6 +58,17 @@ theorem rare_record (hg : Host G side paint k) (hc : Correct G d)
     dsimp only [δ] at h₃ ⊢
     apply le_of_mul_le_mul_left _ h₁
     linarith only [hw,h₃]
+
+/-- No single record can carry a large fraction of the original law. -/
+theorem rare_record (hg : Host G side paint k) (hc : Correct G d)
+    (ht : Plenty G x) (hx : Allowance d x k)
+    (he : ∀ y, P y → Pass d y ∧ record G side paint d y = record G side paint d x)
+    (hp : 0 < bulk (source G) P) :
+    (Fintype.card I : ℝ) < amplitude (Fintype.card B) (Fintype.card C) *
+      (1 - Real.log (bulk (source G) P)) := by
+  by_contra! hh
+  obtain ⟨ε,hε,hu⟩ := costs_of_mass hg hc he hp hh
+  exact hu.surplus hg hc hx ht hε
 
 end
 
