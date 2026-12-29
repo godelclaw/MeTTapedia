@@ -14759,6 +14759,67 @@ cell erased. The other seven allow any proper exterior. All use the
 same disk and exchange theorems. Those finite proofs and the earlier
 window tests remain part of the argument.
 
+### Starting from any spoke at a seven
+
+At a vertex h of degree seven, take three consecutive neighbours of
+degree five. The other four degrees are unrestricted. Consider one
+class of assignments under exchanges of two colours on connected
+components with the patch vertices isolated. The isolated vertices
+can be recoloured individually. Use the same class throughout.
+
+Let X(e) count the complete labelled assignments in the class which
+are proper except at the single edge e. If the class contains no
+proper colouring, [the seven counts in cyclic order](../MettapediaFourColor/LocalPortResponseExchange.lean)
+must have the following form.
+
+    degree       5     5     5     *     *     *     *
+    X            T     T     T     N     F     F     N
+
+                N + 9F = 23T
+                9T/4 ≤ F ≤ 5T/2
+
+Thus T/2 ≤ N ≤ 11T/4. Starting from a single conflict on **any**
+spoke, one can either finish or obtain a single conflict on **any
+specified** spoke. The [route theorem](../MettapediaFourColor/LocalPortResponseExchange.lean)
+also works for an arbitrarily long chain of these choices and the
+earlier transfers, with one common set of isolated vertices. The
+underlying exchange sequence need not stay in single-conflict states.
+
+There are two ways to finish.
+
+* Follow a transfer of factor at least 9/4, then one of factor at
+  least 5/4 arriving at any spoke of a qualifying seven. If the
+  middle five there leads back to the start without decreasing its
+  count, the arrival must have at least 45/16 times the starting
+  count and at most 44/16 times that count. A positive starting
+  count is impossible in a class with no proper colouring.
+* Suppose the first N lies at a six u and the next F at a five v.
+  If the other triangle along uv has a five at its tip, the
+  [six-spoke balance and adjacent pair](../MettapediaFourColor/LocalPortResponseCorner.lean)
+  give 2N + T = 4F. This would require N ≥ 4T. The reflected
+  arrangement works too. Earlier tests already exclude this rim
+  pattern under stronger erasure inputs. Here a single opening on
+  any spoke suffices.
+
+[The closing argument](../MettapediaFourColor/LocalPortResponseClose.lean)
+returns a proper colouring in the same class. The [spherical application](../MettapediaFourColor/StraightResponseGain.lean)
+gives strict gain. [The remaining existence question](../MettapediaFourColor/StraightResponseResidual.lean)
+keeps the previous geometric restrictions and all these count
+equations. A route to either finish has yet to be supplied in general.
+
+**Computer-assisted steps.** The proof isolates h and the three
+fives. For each assignment at the eight exposed sites it counts
+ways to put back the three fives and tests for a unique occurrence
+of a colour on the rim. [The counting identity](../MettapediaFourColor/LocalPortResponseCount.lean)
+cancels the common multiplicity 64 × 4 of the isolated choices.
+[Signed tests](../MettapediaFourColor/LocalPortResponseTest.lean)
+use 160 terms for the equation and 30 for a lower bound, together
+with their reflections and the earlier opposite-exit and five-spoke
+lemmas. Each signed sum vanishes by a reversible component exchange.
+[A verified index](../MettapediaFourColor/LocalPortMomentIndex.lean)
+skips zero contributions. No enumeration of surrounding maps is
+needed.
+
 ### Selecting one opening before seeing any colours
 
 Fix which vertices are isolated for exterior switches. In a class

@@ -102,6 +102,7 @@ import MettapediaFourColor.StraightBorderResidual
 import MettapediaFourColor.StraightReliefResidual
 import MettapediaFourColor.StraightMixResidual
 import MettapediaFourColor.StraightSpikeResidual
+import MettapediaFourColor.StraightResponseResidual
 import MettapediaFourColor.LocalPortFlankLast
 import MettapediaFourColor.StraightPoleOverlapRemaining
 import MettapediaFourColor.StraightPoleContourRemaining
@@ -12288,6 +12289,119 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing common gap argument {n}"
   logInfo m!"Straight.Sphere.axis_gain verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Reach every spoke of a seven with three consecutive fives"
+    [``Port.Dual.Moment.Index.pick_eq,
+     ``Port.Dual.Moment.Index.total_eq,
+     ``Port.Dual.Moment.Opposite.Response.fee_eq,
+     ``Port.Dual.Moment.Opposite.Response.fee_fix,
+     ``Port.Dual.Moment.Opposite.Response.indexed,
+     ``Port.Dual.Moment.Opposite.Response.reversed,
+     ``Port.Dual.Moment.Opposite.Response.tests_valid,
+     ``Port.Dual.Moment.Opposite.Response.reflected_valid,
+     ``Port.Dual.Moment.Opposite.Response.lower_valid,
+     ``Port.Dual.Moment.Opposite.Response.pointwise,
+     ``Port.Dual.Moment.Opposite.Response.equal_sum,
+     ``Port.Dual.Moment.Opposite.Response.measure,
+     ``Port.Dual.Moment.Opposite.Response.ports,
+     ``Port.Dual.Moment.Opposite.Response.Profile.range,
+     ``Port.Dual.Moment.Opposite.Response.Profile.transfer,
+     ``Port.Dual.Moment.Opposite.Response.profile,
+     ``Port.Dual.Moment.Opposite.Response.Pass.live,
+     ``Port.Dual.Moment.Opposite.Response.transport,
+     ``Port.Dual.Moment.Opposite.Response.turn_six,
+     ``Port.Dual.Moment.Opposite.Response.empty,
+     ``Port.Dual.Moment.Opposite.Response.Stop.zero,
+     ``Port.Dual.Moment.Opposite.Response.closes,
+     ``Port.Dual.Moment.Opposite.Response.repair,
+     ``Straight.Sphere.response_profile,
+     ``Straight.Sphere.response_repair,
+     ``Straight.Sphere.response_gain,
+     ``Straight.Sphere.response_chain_gain]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.lower_ten, ``Straight.Sphere.mix_gain, ``Straight.Sphere.mix_supply,
+     ``Straight.Sphere.relief_tait, ``Straight.Sphere.border_tait, ``Straight.Sphere.wide_tait]
+
+run_cmd do
+  checkRepairRoots "Every remaining chart obeys the four-exit equations"
+    [``Straight.Sphere.persist_of_response]
+    [``FourColor.Hypermap.MinimalCounterExample.minimal, ``Port.Dual.Moment.Native.impossible,
+     ``Straight.Strip.paint, ``Port.Region.supply, ``single_of_minimal]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.persist_of_response]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.lower_ten,
+      ``Straight.Sphere.persist_of_spikes,
+      ``Straight.Sphere.axis_constraint,
+      ``Straight.Sphere.response_chain_gain,
+      ``Straight.Sphere.response_profile,
+      ``Straight.Sphere.response_gain,
+      ``Straight.Sphere.basic_atlas,
+      ``Straight.Sphere.opposite_cuts,
+      ``Port.Dual.Moment.sum_zero,
+      ``Port.Dual.Moment.Index.total_eq,
+      ``Port.Dual.Moment.Opposite.ports,
+      ``Port.Dual.Moment.Opposite.Response.profile,
+      ``Port.Dual.Moment.Opposite.Response.turn_six,
+      ``Port.Dual.Moment.Opposite.Response.ports,
+      ``Port.Dual.Moment.Opposite.Response.Pass.live,
+      ``Port.Dual.Moment.Opposite.Response.pointwise,
+      ``Port.Dual.Moment.Opposite.Response.transport,
+      ``Port.Dual.Moment.Opposite.Response.closes,
+      ``Port.Dual.Moment.Opposite.Response.Stop.zero,
+      ``Port.Dual.Moment.Opposite.Response.empty,
+      ``Port.Dual.Moment.Opposite.Response.repair] do
+    unless seen.contains n do
+      throwError m!"Missing four-exit argument {n}"
+  logInfo m!"Straight.Sphere.persist_of_response verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.response_gain]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.response_repair,
+      ``Straight.Sphere.open_edge,
+      ``Straight.Sphere.from_colour,
+      ``Straight.Sphere.basic_atlas,
+      ``Straight.Sphere.opposite_cuts,
+      ``Port.Dual.Moment.sum_zero,
+      ``Port.Dual.Moment.Index.total_eq,
+      ``Port.Dual.Moment.Opposite.ports,
+      ``Port.Dual.Moment.Opposite.Response.profile,
+      ``Port.Dual.Moment.Opposite.Response.turn_six,
+      ``Port.Dual.Moment.Opposite.Response.ports,
+      ``Port.Dual.Moment.Opposite.Response.Pass.live,
+      ``Port.Dual.Moment.Opposite.Response.pointwise,
+      ``Port.Dual.Moment.Opposite.Response.transport,
+      ``Port.Dual.Moment.Opposite.Response.closes,
+      ``Port.Dual.Moment.Opposite.Response.Stop.zero,
+      ``Port.Dual.Moment.Opposite.Response.empty,
+      ``Port.Dual.Moment.Opposite.Response.repair] do
+    unless seen.contains n do
+      throwError m!"Missing four-exit argument {n}"
+  logInfo m!"Straight.Sphere.response_gain verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"
