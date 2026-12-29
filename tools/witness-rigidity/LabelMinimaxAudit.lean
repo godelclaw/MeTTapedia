@@ -1,0 +1,31 @@
+import Mettapedia.Combinatorics.WitnessRigidity.LabelMinimax
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.mem_classOf
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.moved
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.stayed
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.class_loss
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.class_gain
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.class_other
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.class_sum
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.redirect
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.lost_class
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.exchange
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.sum_replace
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.balanced_exists
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.class_permutation
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.counts_permute
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.quota
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.maximal
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.penalty_eq
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.onto_map
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.penalty_map
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.counts_eq
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.missed_count
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.risk_sum
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.risk_size
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.risk_min
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.shuffle_law
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.attained
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.lower_average
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.adversary
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.minimax

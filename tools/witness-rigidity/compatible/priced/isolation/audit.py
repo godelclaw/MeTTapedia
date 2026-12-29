@@ -52,6 +52,7 @@ ADDITIONS = {
     "LabelLookupAudit.lean": 27,
     "AdviceCompactAudit.lean": 20,
     "IsolationSlopeAudit.lean": 17,
+    "LabelMinimaxAudit.lean": 29,
 }
 
 
