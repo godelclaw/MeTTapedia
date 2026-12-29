@@ -106,3 +106,25 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/advice/menus
 ~~~
 
 On three assignment bits and two labels, the control checks 32,768 template and column pairs, including 68,096 individual rows requiring abstention for that column. Of 65,536 ordered two-column lists, 420 attain the exceptional fraction $1/2$. This checks the combinatorial loss term separately from program hardness.
+
+## A shorter witness dimension
+
+For polynomial list size $K\le B^d$, set $t=\lceil\log_2(100v)\rceil$ and
+$$
+a(t,d)=(d+1)t+(7d+1)\lceil\log_2 t\rceil+8d+5.
+$$
+For each fixed $d$, all sufficiently large even $v$ and every $a(t,d)\le N\le t^2$, there is an ordinary formula capacity with $B\le24000vt^7$ physical bits. The deterministic selector bound remains more than $2^{\lfloor v/D\rfloor}$ states with at most $\lfloor v/95\rfloor$ distinct retested bit positions. The leading term of the sufficient witness arity drops from $(8d+3)t$ to $(d+1)t$, at the cost of one additional power of $t$ in the physical length estimate.
+
+Use the [two-stage label distribution](../coverage/README.md#a-two-stage-distribution-with-logarithmic-overhead) with $q=2^t$. Each vertex test is now a disjunction over the cells. Test both membership of the witness in the cell and membership of its label under that cell's map in the vertex row. This duplicates witness tests while keeping each varying vertex bit at a single address. For $N\le t^2$, each test fits in $5665t^6$ symbols. The length bound follows from the same outer guard formula.
+
+More generally a cost $c$ bounding the expected number of bad deletions per column suffices for the distributional proof whenever the family admits these tests. The fixed-list guarantee uses $Kc<2^N$. The universal distribution gives the bound $\alpha+(1-\alpha)Kc/2^N$ for reliable partial output, with $\alpha=\exp(-v/D)$. For the two-stage family $c=24t2^t$ suffices. Since $100v\le2^t$, we have $B\le2^{8+t+7\lceil\log_2 t\rceil}$. The strict inequality $24<2^5$ then leaves enough room even at $N=a(t,d)$.
+
+[AdviceReserve](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AdviceReserve.lean) transfers a general deletion bound. [AdviceLookup](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AdviceLookup.lean) realizes the tests. [AdviceDeterministic](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AdviceDeterministic.lean) recovers deterministic lower bounds from the distributions, and [AdviceFormula](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AdviceFormula.lean) proves both forms at explicit capacities. [AdviceLength](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AdviceLength.lean), [AdviceArity](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AdviceArity.lean) and [AdviceCompact](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AdviceCompact.lean) check the polynomial regime.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.AdviceCompact
+lake env python3 -B ../../tools/witness-rigidity/replay.py AdviceCompactAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/advice/compact.py
+~~~
+
+The control evaluates 16,384 concrete prefix inputs and witness assignments, with 79 of 128 sampled tables giving non-affine label functions. It also checks 780 choices of dimensions by integer arithmetic.

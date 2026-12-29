@@ -1,0 +1,22 @@
+import Mettapedia.Combinatorics.WitnessRigidity.AdviceCompact
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.deletion_probability
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.Realizes.laws
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.tests_realize
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.row_test
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.lookup_test
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.lookup_realizes
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.guaranteed
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.always_issues
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.Laws.lower
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.lookup_laws
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.lookup_large
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.lookup_deterministic
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.lookup_size
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.allocation_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.physical_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.arity_le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.count_bits
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.lookup_room
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.physical_exact
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AdviceChannel.compact_large

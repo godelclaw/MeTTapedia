@@ -30,6 +30,8 @@ states. [The replication proof](replication/README.md#isolation-selectors) permi
 
 Here $v$ counts varying bits in a hard family. In particular this is an exponential bound in $v$, with a polylogarithmic loss when expressed in terms of physical input length. Neither the exponent nor the reread allowance is claimed to be a constant fraction of $B$. The bound allows skipping, adaptive query order, cycles, merged histories, arbitrary preprocessing of the list and free relabeling of terminal states. Malformed and unsatisfiable inputs impose no obligations. A list without coverage cannot have such a selector.
 
+A [two-stage label table](advice/README.md#a-shorter-witness-dimension) reduces the leading term of the sufficient witness dimension to $(d+1)t$ with an explicit additive margin and length $B\le24000vt^7$.
+
 ### Input representation
 
 Use prefix notation for formulas built from variables, Boolean constants, NOT, AND and OR. A symbol consists of a header naming a variable or one of four operations, followed by one data bit. Only a constant uses the data bit. Every other data bit and all trailing padding are zero. Any fixed injective header code into $k+1$ bits works, where $k=\lceil\log_2 N\rceil$. All $N$ assignment coordinates count, including unused variables. The program can query individual bits at arbitrary positions.
