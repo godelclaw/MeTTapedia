@@ -86,6 +86,7 @@ ADDITIONS = {
     "ServiceTwoExampleAudit.lean": 38,
     "ServiceCycleAudit.lean": 34,
     "SpliceSignalAudit.lean": 20,
+    "ServiceRepetitionAudit.lean": 35,
 }
 
 

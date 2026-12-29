@@ -81,3 +81,29 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/choices/trip
 ~~~
 
 The independent control starts with the $2^{27}$ possible masks in which each site ignores its own symbol. It enumerates the 155,384 masks that pass the two-site slice tests and checks every remaining type of pair. Of the 154,952 valid masks only the two cyclic directions attain the optimum. The script also enumerates the successful columns of all 19,683 inputs for each winning rule. The Lean proof of optimality does not use this enumeration or the count of optimizers.
+
+## Independent local capacities
+
+Group $3b$ sites into $b$ triples. Inside each output column let $L_j$ be the product of the three loads used by triple $j$. Consider the product score
+$$
+\sum_x \prod_{j=1}^b \min(L_j(x),999).
+$$
+For each proposed column this counts tuples formed from the locally served sets. The options supplying the labels can depend on the entire column. Local capacities are essential. Clipping the product once at $999^b$ defines a different quantity.
+
+**Exact optima.** The best simultaneous score is $16335^b$. The best sequential score is $16281^b$, even with arbitrary history dependence and interleaving across triples. The ratio is $(605/603)^b$. These identities hold also at $b=0$.
+
+**Simultaneous upper bound.** The table $U=L-H$ from the three-site proof dominates $\min(L,999)$ pointwise. It has invariant total $19683-3348=16335$. The [local characterization](../masks/README.md#which-signed-tables-have-invariant-totals) turns this fact into no-signalling equations. The tensor product of such tables on disjoint blocks satisfies the same equations. Its total on every separated rule equals its total on the product rule. Since $U$ is nonnegative, the pointwise upper bound survives multiplication. The product cyclic rule attains equality. This argument works for every nonnegative reward with a sharp invariant upper certificate. See [SpliceTensor](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SpliceTensor.lean), [SpliceEnvelope](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SpliceEnvelope.lean) and [ServiceLocal](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceLocal.lean).
+
+**Sequential upper bound.** For each block track the number of uncommitted sites $n_j$ and the product $p_j$ of loads already observed. The best prospective one-block score is
+$$
+T(n,p)=27^n p-V_n(p).
+$$
+The product of these values bounds the sum of future rewards. On a move in block $j$, the sum of the child values for that factor is at most its present value. All other factors are unchanged and nonnegative. At any history one can choose an attaining move and combine the attaining subpolicies. Thus even a policy that switches blocks after every symbol cannot improve this product. [ServiceBlocks](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceBlocks.lean), [ServicePotential](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServicePotential.lean) and [ServiceInterleave](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceInterleave.lean) prove this argument for arbitrary partitions, block-specific menus and nonnegative Bellman values. [ServiceClipping](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceClipping.lean) derives the recurrence for service from the deficiency recurrence. [ServiceRepetition](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceRepetition.lean) combines the results.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.ServiceRepetition
+lake env python3 -B ../../tools/witness-rigidity/replay.py ServiceRepetitionAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/choices/repetition.py
+~~~
+
+The control optimizes directly over the next block and choice in 27,931 states through three blocks. On two blocks it also tests two rules with choices depending on other blocks. Aligning the cycles with the capacity groups yields 266,832,225. Crossing those groups yields 236,954,889. The invariant upper table sums to the same value in both cases.

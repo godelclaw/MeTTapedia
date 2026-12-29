@@ -1,0 +1,37 @@
+import Mettapedia.Combinatorics.WitnessRigidity.ServiceRepetition
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SpliceMasks.section_update
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SpliceMasks.section_other
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SpliceMasks.Separated.parallel
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SpliceMasks.tensor_step
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SpliceMasks.NoSignal.tensor
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SpliceMasks.parallel_mass
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SpliceMasks.NoSignal.power
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SpliceMasks.power_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SpliceMasks.power_optimum
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.W_sum
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.W_pos
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.load_total
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.majorant_mass
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.majorant_signal
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.local_nonneg
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.local_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.local_sharp
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.joint_optimum
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.reward_zero
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.reward_step
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.reward_congr
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.MaxValue.advance_nonneg
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.potential_move
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.MaxValue.bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.MaxValue.attain
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.MaxValue.interleave
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.Bellman.clip_start
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.clip_step
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.Bellman.clip_sharp
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.Bellman.clip
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.single_sites
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.single_size
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.reward_service
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.sequence_value
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceChoice.repeat_optimum
