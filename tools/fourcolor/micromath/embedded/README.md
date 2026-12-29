@@ -5776,3 +5776,60 @@ saving applies to this local table. The SHA-256 challenge digest is
 `3a637c4af5333bb41279f45c07d1752b968166bfbe2ef4a02b8557c78376c6b3`.
 The shared proof digest is
 `827331db9eee8344f18f8a991ae6458989e41c1d394adcac2153de01ce1643c5`.
+
+### When the five petals cannot be coloured directly
+
+Walk around the outside of a pentagon surrounded by hexagons. Write
+the ten colours alternately as corner and hat. Petal i must avoid
+corner i, hat i and corner i+1. The five petals must also form a
+proper cycle. Suppose both 0 and 1 occur on the corners and no other
+corner colours occur. There are three corner patterns up to rotating
+the starting position and swapping 0 and 1. Mark a hat when it is
+2 or 3. At a change of corner the hat must be marked, and the petal
+has to take the other marked colour.
+
+The following list gives **exactly** the obstructions with the
+exterior held fixed. Positions start at zero.
+
+* **00001**. Write a,b for hats 3 and 4. The petals fail if a=b
+  or if the first three hats are 111, 1aa or bb1.
+* **00011**. Write a,b for hats 2 and 4. If a=b, the two long-arc
+  hats 0 and 1 block exactly when they are 11 or aa. If a and b
+  differ, failure means hat 3 is 0 or the long-arc hats are ba.
+* **00101**. Colouring succeeds exactly when hat 0 is marked and
+  hats 1 through 4 alternate.
+
+One can check these rules with pencil and paper. Start with the forced
+petal at a change. At the next site with equal corners there are two
+choices before comparing with the previous petal. If the previous
+colour occurs in that pair, take the other one. If both remain possible,
+the next step has the whole of its own list available. A gap fails
+exactly when the last step leaves only the colour already forced at
+the far end. The longest gap has three steps.
+
+[The proof generator](annulus_obstruction.py) computes the joint
+relation between the first and last petals and tests closure. It
+proves equivalence to the three rules for all five cyclic placements.
+Readback compares the serialized formulas with direct petal tuples and
+the obstruction conditions for all 1,024 possible hat assignments at
+each placement. The three shapes have 108, 108 and 48 proper assignments.
+Respectively 60, 34 and 44 block direct filling. The
+[Lean argument](../../../../lean/fourcolor-classical/compositional/README.md#moving-inward-through-a-pentagonal-star)
+then changes the exterior using genuine Kempe components.
+
+```sh
+python3 -B annulus_obstruction.py "$UM" "$B" "$DK" run-annulus
+```
+
+| Same challenge | Instructions | Bytes | zstd level 3 |
+| --- | ---: | ---: | ---: |
+| Fifteen separate proofs | 499,432 | 4,939,390 | 1,505,419 |
+| Three proofs and twelve rotations | 102,872 | 975,811 | 740,474 |
+
+Dedukti checks the typed joins. The stock and independent checkers
+accept both streams and reject all fifteen reversed tests and a
+miswired projection. The 79.4% instruction saving is local to these
+fifteen placements. The challenge SHA-256 is
+`3ceacd34fb712fdadfa7be6138dc75e9c92e7cf42e5d59e6155ab62243602500`.
+The shared proof SHA-256 is
+`709cb212a4d1953b0a0efa943b628bc7f0b7637d36fc06789d7842e14df23cea`.

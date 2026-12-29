@@ -112,6 +112,7 @@ import MettapediaFourColor.StraightPentagonCapacity
 import MettapediaFourColor.StraightPentagonTravel
 import MettapediaFourColor.StraightVacancyGain
 import MettapediaFourColor.StraightTenGain
+import MettapediaFourColor.StraightSeamGain
 import MettapediaFourColor.LocalPortFlankLast
 import MettapediaFourColor.StraightPoleOverlapRemaining
 import MettapediaFourColor.StraightPoleContourRemaining
@@ -13056,6 +13057,93 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing passage argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Pentagonal annuli and simultaneous star transport"
+    [``Port.Dual.Divides.through,
+     ``Port.Dual.Divides.trade,
+     ``Port.Wheel.Layout.installRim,
+     ``Port.Dual.RingWalk.remove,
+     ``Port.Dual.RingWalk.replace,
+     ``Port.Dual.RingWalk.Tight.hit,
+     ``Port.Dual.RingWalk.Tight.keeps,
+     ``Port.Dual.RingWalk.Tight.other,
+     ``Port.Dual.RingWalk.Tight.choose,
+     ``Port.Dual.RingWalk.Tight.fill,
+     ``Port.Dual.RingWalk.Tight.all_turns,
+     ``Port.Dual.RingWalk.Locked.switch,
+     ``Port.Dual.RingWalk.Locked.command,
+     ``Port.Dual.RingWalk.Locked.rotate,
+     ``Port.Dual.RingWalk.Locked.shape,
+     ``Port.Dual.RingWalk.single_tie,
+     ``Port.Dual.RingWalk.long_tie,
+     ``Port.Dual.RingWalk.split_ties,
+     ``Port.Dual.RingWalk.long_clear,
+     ``Port.Dual.RingWalk.short_clear,
+     ``Port.Dual.RingWalk.close_long,
+     ``Port.Dual.RingWalk.close_short,
+     ``Port.Dual.RingWalk.close_four,
+     ``Port.Dual.RingWalk.unlocked,
+     ``Port.Dual.RingWalk.release,
+     ``Port.Dual.RingWalk.trace,
+     ``Port.Dual.RingWalk.centre,
+     ``Port.Dual.Moment.Pentads.FiveStar.pulls,
+     ``Port.Dual.Moment.Pentads.FiveStar.spokes,
+     ``Port.Dual.Moment.Pentads.FiveStar.blocked,
+     ``Port.Dual.Moment.Pentads.FiveStar.enter,
+     ``Port.Dual.Moment.Pentads.Guide.bind,
+     ``Port.Dual.Moment.Pentads.Best.guide,
+     ``Port.Dual.Moment.Pentads.Best.stars,
+     ``Port.Dual.Moment.Pentads.guide_path,
+     ``Port.Dual.Moment.Pentads.Best.transport,
+     ``Port.Dual.Moment.Pentads.Best.rail_separation,
+     ``Port.Dual.Moment.Pentads.FiveStar.attains,
+     ``Port.Dual.Moment.Pentads.OneOutside.interior,
+     ``Straight.Sphere.star_cuts,
+     ``Straight.Sphere.star_interior,
+     ``Straight.Sphere.star_transport,
+     ``Straight.Sphere.star_gain]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let tests := [``Port.Dual.RingWalk.Locked.switch,
+     ``Port.Dual.RingWalk.Locked.command,
+     ``Port.Dual.RingWalk.Tight.choose,
+     ``Port.Dual.RingWalk.Locked.shape,
+     ``Port.Dual.RingWalk.long_tie,
+     ``Port.Dual.RingWalk.split_ties,
+     ``Port.Dual.RingWalk.long_clear,
+     ``Port.Dual.RingWalk.short_clear,
+     ``Port.Dual.RingWalk.close_long,
+     ``Port.Dual.RingWalk.close_short,
+     ``Port.Dual.RingWalk.close_four,
+     ``Port.Dual.RingWalk.unlocked,
+     ``Port.Dual.RingWalk.release,
+     ``Port.Dual.RingWalk.trace]
+  let required := tests ++ [``Port.Dual.Divides.through, ``Port.Dual.Divides.trade,
+    ``Port.Wheel.Layout.installRim, ``Port.Height.Flood.divides,
+    ``Port.Dual.Moment.Pentads.FiveStar.blocked, ``Port.Dual.Moment.Pentads.FiveStar.enter,
+    ``Port.Dual.Moment.Pentads.Best.stars]
+  for root in [``Straight.Sphere.star_transport, ``Straight.Sphere.star_gain] do
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing star argument {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 run_cmd do

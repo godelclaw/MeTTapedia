@@ -15310,6 +15310,170 @@ The [native conclusion](../MettapediaFourColor/StraightTenGain.lean)
 gives strict gain or all these restrictions. Reaching a prescribed
 vacancy still leaves the problem of filling it.
 
+### Moving inward through a pentagonal star
+
+A star here consists of a degree-five vertex and all five neighbours.
+Take **any** set of open sites and any proper colouring away from
+them. Minimize the number of remaining vacancies within its exterior
+Kempe class. Suppose the entire star belongs to the original set and
+each neighbour has degree five or six.
+
+**Inward move.** A vacancy on any neighbour can move to the centre
+while every other vacancy keeps its position. The field may change
+far away. All choices belong to one sequence from the supplied start.
+
+This reverses a previously available outward move. Join each such
+centre to its spokes. By [following paths](../MettapediaFourColor/LocalPortSeamTravel.lean),
+each connected component of this graph holds at most one vacancy
+at a minimum. Prescribe any destination in each occupied component.
+All prescriptions can be met in a single field, including along
+chains of stars sharing just one spoke. More generally
+[Guide](../MettapediaFourColor/LocalPortSeamGuide.lean) interleaves
+these moves with the two-exit rule. The proof uses the field after
+the previous move, so a change of exterior connectivity is allowed.
+Two vacancies arriving at one site would contradict minimality.
+
+**Supply on the sphere.** In a connected region of fives and sixes
+with at most one outside neighbour per site, every interior five can
+be the last vacancy. First use the spanning triangles above to reach
+one of its incident edges, then move inward. If the starting class
+does not yield a complete colouring, every edge at that pentagon
+can in turn carry the only conflict. A missed five has exactly one
+outside neighbour. These [native conclusions](../MettapediaFourColor/StraightSeamGain.lean)
+place a vacancy. Filling that last site remains a further obligation.
+
+#### Why the other vacancies do not get in the way
+
+The [spoke argument](../MettapediaFourColor/LocalPortSeamSpokes.lean)
+steers to any specified neighbour of the centre. Go round the ring,
+offering the centre and the next neighbour at every six. The centre
+itself can go straight to the specified neighbour. If a neighbour
+is a five it can send the vacancy inward. If some second vacancy
+touches the ring, steer to a spoke next to it and offer that site and
+the centre. Minimality forbids landing on the occupied site.
+
+This leaves a pentagon surrounded by hexagons with its next ring
+clear. Open the whole star. Its ten outer vertices, in the order
+read from the rotation system, are
+
+```text
+          u0 v0 u1 v1 u2 v2 u3 v3 u4 v4
+petal i avoids  ui vi u(i+1)   and its two neighbouring petals
+```
+
+The u are corners and the v are hats. Choose an exterior field
+reachable from the given one that minimizes the number of turns,
+positions with unequal consecutive corners. Throughout the argument
+a cut in the exterior acts on whole two-colour components. The
+[installation lemma](../MettapediaFourColor/LocalPortSeamInstall.lean)
+uses the actual vertices of a wheel of arbitrary size. The
+[decagon application](../MettapediaFourColor/LocalPortSeamPatch.lean)
+checks each attachment and returns to the original class.
+
+#### Why turns can be controlled together
+
+Suppose the corners at a turn are A and B. Switch the C,D component
+at its hat, where C,D are the other two colours. If the component
+reaches another boundary site, no A,B component crosses between the
+two intervening arcs. Hence one can instead switch A,B on precisely
+one arc. This erases the first turn and can add a turn only at the
+other end. To keep the count minimal, the other end must be a hat
+at a tie. This [alternative trade](../MettapediaFourColor/LocalPortTrade.lean)
+proves that the original C,D switch fixes every corner and every
+other turn hat. One may [prescribe the hats at all turns](../MettapediaFourColor/LocalPortSeamPreserve.lean)
+in a single field. A changed tied hat always offers the alternative
+of sliding the turn there. This part works at any length.
+
+#### Five corners by hand
+
+Use the colour names 0,1,2,3. There are eleven cases up to rotation
+and renaming. With all corners equal the existing constant-corner
+argument applies. When all five positions turn, use petals 23201
+for corners 01012 and 23101 for 01023. Prescribe the other available
+hat at each turn. For corners 00102, 00121 and 00123 use the last
+four digits of 13213, 12032 and 12012 respectively. The two neighbours
+of petal zero now agree, leaving room even after seeing its actual hat.
+
+For 00012 prescribe petals 303 at positions 2,3,4. The two tied sites
+block only with hats 11 or 22. In the first case switch at position 2,
+leaving both fixed because 1 is a corner there. Use petals 23203.
+In the second switch at position 4 and use 31301.
+
+For 00112 prescribe hats 2,0,3 at positions 1,3,4. Failure forces
+hat 0 to be 2. Switch positions 4 then 3, preserving hat 0. Another
+failure forces hat 2 to be 2. Switch at 1. Touching either tied hat
+would allow a slide to the preceding case. Finally switch at 4,
+preserving both tied hats, and use petals 32301.
+
+The three remaining cases use both 0 and 1 on the corners. Mark
+hats in 2 or 3. Steering turns preserves the marks. A slide even
+preserves the colours of all marked hats. The
+[direct filling rules](../../../tools/fourcolor/micromath/embedded/README.md#when-the-five-petals-cannot-be-coloured-directly)
+give the following deductions.
+
+* At 00001, set turn hats 23. Unless we can fill, the tied hats
+  are 111, 122 or 331. Thus a marked outer tie has a marked middle
+  neighbour and an unmarked opposite end. At 00011 setting equal
+  turn hats shows that the two long ties have the same mark status.
+  Sliding either turn of 00001 to a marked outer tie violates one
+  of these two facts. That hat must stay fixed. Replacing 23 by 32
+  would require it to change. Hence all ties at 00001 are unmarked.
+* At 00011 the short tie cannot change, as a slide there gives
+  00001 with a marked tie. If marked, set both turn hats to the
+  other marked colour d. Now change the first turn hat. To block
+  both choices the long tie next to that turn has to change to its
+  new colour. Sliding the turn onto that tie instead gives 00011
+  again with equal turn hats d and with the old short tie now a long
+  tie forced to be d, impossible. With the short tie unmarked the
+  adjacent long tie cannot change either. A slide would give 00001
+  with a marked tie or 00011 with unequal mark status on the long
+  ties. The prescriptions 22 and 33 therefore force both long ties
+  to be unmarked.
+* At 00101, alternating the four turn hats works whenever the single
+  tied hat is marked.
+
+Only rows with every tie unmarked remain. Prescribe the turn hats
+so the alternating corner-hat string is A, B or C in the following
+table. Rows D and E are intermediate. For a request (a,i), take the
+pairs of colours differing by bitwise XOR a. At boundary edge i
+the pair changes. Planarity supplies a second such edge j bounding
+a switchable interval. Check each possible j by switching one or
+both pairs on the positions strictly after the lesser index through
+the greater index. The grouped entries list one possible result
+for each j. A suffix in parentheses gives petals, a named row continues,
+and a dash returns to an excluded pattern at the original turn count.
+
+```text
+      row       a i    j          result
+A 0101010212    3 0    1,2        0201010212 -
+                       3,4        0202010212 -
+                       5          0202020212 -
+                       6,9        0131313212 (20203)
+B 0101021013    2 0    1,2        0301021013 -
+                       3,5        0303021013 -
+                       6          D
+                       7,9        0121201213 (30302)
+C 0102120212    2 4    0          0302320212 -
+                       1,3        0102320212 -
+                       7,8        0102102012 -
+D 0121201013    1 4    1          E
+                       2,3        0121301013 (30232)
+                       8,9        0121210103 (30321)
+E 0131301013    3 0    1,2        0231301013 (10232)
+                       3,5        0232301013 (10232)
+                       6          0232302013 (10132)
+                       7,8        0101031313 -
+```
+
+[Lean checks the five cut requests](../MettapediaFourColor/LocalPortSeamFinish.lean),
+including the two higher-turn intermediate rows. Its finite checks
+also include 64 corner assignments after fixing the first change,
+short palette identities and the tied-site choices above. The proof
+uses the planar separation law and the earlier constant-corner
+lemma. No general colouring theorem or catalogue certificate enters.
+The complete classical proof retains 633 coverage entries, 473
+original certificates and 32 discharging rules.
+
 ### Selecting one opening before seeing any colours
 
 Fix which vertices are isolated for exterior switches. In a class
