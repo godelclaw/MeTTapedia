@@ -1,0 +1,30 @@
+import Mettapedia.Combinatorics.WitnessRigidity.ReplicationObserve
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.mem_reused
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.reused_cons
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.reused_append
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.retested_cons
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.retested_halt
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.mem_aliases
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.aliases_mono
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.aliases_empty
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.mem_trace
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.trace_cons
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.reused_trace
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.reused_sub
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.reused_nodup
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.support_empty
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.aliases_list
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.aliases_comp
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.support_sub
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.support_card
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.optimal
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.lift_set
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.attained
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.exact_budget
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.mem_above
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.above_snoc
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.distinguish
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.capped
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.contexts
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.reuse_contexts

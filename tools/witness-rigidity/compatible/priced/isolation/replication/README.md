@@ -77,3 +77,43 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/replication/
 ~~~
 
 The control checks 65,536 endpoint experiments on two-variable programs, including 41,984 missing exits. Assigning the empty observation to a missing exit would fail in 10,400 ordered comparisons. On all three-symbol traces through length eight, 29,523 cut systems include 21,186 intervals with more than $k$ distinct sites. The private counts still satisfy the bound. Reconstructing 322,000 intervals on 148,000 accepting runs of programs with three query nodes recovers all probes in order.
+
+## What must a history remember?
+
+For a trace $h$ let $N_i(h)$ count its occurrences of address $i$. Suppose the observer returns only the **number** of addresses probed more than $r$ times. Two traces give the same answer after every possible suffix exactly when
+$$
+\min(r+1,N_i(h))=\min(r+1,N_i(h'))
+\quad\text{for every }i .
+$$
+The forward direction needs only suffixes containing at most $r+1$ copies of one address. Compare the answers with $j$ and $j+1$ extra copies. An increase occurs exactly at $j=r-N_i(h)$ if the site has yet to cross the threshold. In the converse direction each entry adds the suffix count and saturates again. Thus on $m$ freely queryable addresses the exact number of equivalence classes is $(r+2)^m$. All capped vectors occur by concatenating runs of each address. This is a statement about retaining the answer for every continuation. It does not impose that memory cost on a particular decision program.
+
+For replication, $r=1$. The minimal information consists of two sets, the support $S(h)$ and the set $R(h)$ retested at least once. Under concatenation,
+$$
+R(hu)=R(h)\cup R(u)\cup(S(h)\cap S(u)).
+$$
+The final term explains why a counter alone cannot compose.
+
+## Exact transfer through copies and fixed addresses
+
+Allow the [bit projections](../README.md) with arbitrary fixed addresses and optional polarity changes. Write $p(U)$ for the image of the active addresses of $U$. Let $A_p(U)$ consist of sites with two or more preimages in $U$. On a trace, $p$ erases fixed probes and maps each active one to its source site. Then
+$$
+R(p(h))=p(R(h))\cup A_p(S(h)),\qquad
+A_{p\circ q}(U)=p(A_q(U))\cup A_p(q(U)).
+$$
+These are unions because the two sources of repeated use can overlap. An address occurring in a hundred separate copies adds at most one to replication.
+
+Given an allowed physical support $U$ and a replication budget $r$, the **exact** worst value of $|R(p(h))|$ is
+$$
+\min\{|p(U)|,\; |A_p(U)|+r\}.
+$$
+The upper bound follows from the union. For equality probe every physical site once. Then probe one representative of each of up to $r$ further image sites outside $A_p(U)$, choosing as many as possible. As a result the optimal additive overhead, uniformly in $r$, is $|A_p(U)|$. A trace probing all sites once attains it.
+
+[ReplicationTrace](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ReplicationTrace.lean) connects halting paths and finite lists. [ReplicationAlias](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ReplicationAlias.lean) and [ReplicationImage](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ReplicationImage.lean) prove the two transport identities. [ReplicationBudget](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ReplicationBudget.lean) proves the exact worst bound and [ReplicationObserve](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ReplicationObserve.lean) characterizes equivalence for all suffixes.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.ReplicationObserve
+lake env python3 -B ../../tools/witness-rigidity/replay.py ReplicationObserveAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/replication/observations.py
+~~~
+
+The control checks 1,260 capped profiles with thresholds zero through four, 65,536 word projections, 20,480 exact maxima and 13,824 compositions. The two sources of retesting overlap on 27,480 word projections, so adding their cardinalities can overstate the actual charge.
