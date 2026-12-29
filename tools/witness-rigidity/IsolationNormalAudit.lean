@@ -1,0 +1,32 @@
+import Mettapedia.Combinatorics.WitnessRigidity.IsolationNormal
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Isolation.mem_basis
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Isolation.basis_subset
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Isolation.basis_forced
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Isolation.basis_covers
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Isolation.basis_exact
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Isolation.generators_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Isolation.Supported.separate
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Isolation.Supported.alone
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Isolation.Supported.extra
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Isolation.Supported.spans
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Isolation.principal_support
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Isolation.principal_decodes
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Isolation.directed_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Isolation.directed_capacity
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Isolation.mem_rows
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Isolation.bit_order
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Isolation.rows_enabled
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Isolation.rows_represent
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Isolation.incidence_support
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Isolation.name_forced
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Isolation.rows_embed
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Isolation.rows_min
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Isolation.inactive
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Isolation.active
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Isolation.Represents.blanks
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Isolation.table_principal
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Isolation.blanks_decode
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Isolation.canonical_eq
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Isolation.normal_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Isolation.normal_capacity

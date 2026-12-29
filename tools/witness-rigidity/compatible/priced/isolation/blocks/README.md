@@ -41,3 +41,36 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/blocks/group
 ~~~
 
 The control evaluates exact-one success directly on 7,507,152 placement and column pairs and compares the universal statement on 34,224 lists. It includes incomparable prices, context-dependent prices, an infeasible menu and a permission rule that prevents optimal grouping.
+
+## Directed certificates and a normal form
+
+Let $X$ be a partially ordered input space. Declare $x$ bad exactly if it lies above some generator in a fixed finite set $s$. Assume some input is good. The minimal generators $B$ form the unique least representative subfamily, using the order as continuation relation and constant price.
+
+Keep a common witness $d$. For every other witness require two properties.
+
+* It can certify only bad inputs.
+* Any two inputs it certifies have a common lower bound that it also certifies.
+
+This second condition is downward directedness of each nonempty support. It allows nonmonotone supports. For example, among subsets of four elements, the bit masks $\{1,7,11\}$ have a common minimum but omit the intersection of 7 and 11.
+
+**For each individual list and fixed $d$**, there is a directed certificate system with some Boolean decoder on all successful indices if and only if there is a partial labeling by $B$ that places every name in each column containing $d$, away from $d$. The new system can just accept the entire principal up-set of each name, and decode by membership of $d$. Only existence of a decoder is preserved. The set of successful indices may change.
+
+Indeed, good inputs have only the common witness. If an incident column lacks another solution to a minimal violation, its index succeeds on both sides. A witness shared by two minimal violations would supply a bad input below both, forcing equality. These are precisely the two facts needed to extract the partial labeling. In reverse, every bad input dominates a minimal violation. The name of that violation supplies another solution in each incident column.
+
+Consequently, when $B$ is nonempty, feasibility against **every** $K$-column list is equivalent to $K|B|<M$. Allowing an arbitrary decoder and arbitrary directed supports gains nothing over one name per point. If one drops directedness, the set of all nonempty subsets of two elements can share a certificate. On two points, with the full set as the only filter, that single extra certificate suffices for decoding. A directed system requires two extras. The full filter alone is invalid as a selector list for that example, illustrating why decoding and validity are separate.
+
+### Boolean inputs
+
+For a proper increasing bad predicate, every minimal violation is a nonempty conjunction of coordinates. Put its name in precisely those rows. This is the usual minimal monotone DNF viewed by input coordinate. Every equivalent incidence table must contain those same columns up to an injective renaming. Evaluating a minimal violation forces some active name, and the support of that name must be the full violation by minimality. Thus all row sizes are simultaneously minimal.
+
+On $n$ witness bits, the exact universal threshold $K|B|<2^n$ still holds with this single table and succinct [edited labels](../post/README.md#the-same-threshold-with-short-descriptions), using the all-zero input as the good control. A blank never enables any conjunction. The conclusion concerns the existence of an encoding after the list is fixed. It supplies neither a uniform algorithm to find it nor a lower bound against all read-once formulas.
+
+[IsolationBasis](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/IsolationBasis.lean), [IsolationDirected](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/IsolationDirected.lean) and [IsolationPrincipal](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/IsolationPrincipal.lean) prove the order-theoretic statement. [IsolationRows](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/IsolationRows.lean), [IsolationMinimal](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/IsolationMinimal.lean), [IsolationBlank](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/IsolationBlank.lean) and [IsolationNormal](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/IsolationNormal.lean) prove the Boolean normal form, row optimality and exact succinct threshold.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.IsolationNormal
+lake env python3 -B ../../tools/witness-rigidity/replay.py IsolationNormalAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/blocks/principal.py
+~~~
+
+The control checks 22 predicates from 134 tables, enumerates 467,878 directed support assignments and compares every successful index on 29,004 lists. It also checks the example where directedness fails.
