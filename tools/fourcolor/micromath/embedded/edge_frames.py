@@ -37,9 +37,9 @@ EDGES = (
 )
 
 
-def outside(a):
-    return [(u, v) for u, v in EDGES if u not in CENTER and v not in CENTER
-            and START[u] ^ START[v] == a]
+def outside(a, edges=EDGES, start=START):
+    return [(u, v) for u, v in edges if u not in CENTER and v not in CENTER
+            and start[u] ^ start[v] == a]
 
 
 def switched(adjacent, first, last, moves):
@@ -90,10 +90,12 @@ def samples():
 
 
 class Row(Law):
+    edges, start = EDGES, START
+
     def __init__(self, terms, k):
         super().__init__(terms, f"row{k}")
         fields = []
-        for i in range(29):
+        for i in range(len(self.start)):
             x, y = 2+2*i, 3+2*i
             fields.append(((x, y), (y, x), (self.xor(x, y), y))[k])
         self.args = [self.sym(b) for colour in fields for b in colour]
@@ -102,14 +104,15 @@ class Row(Law):
             return self.any(map(self.xor, fields[i], fields[j]))
 
         def separated(a):
-            return -self.any(-self.xor(fields[i][0], fields[j][0]) for i, j in outside(a))
+            cls = outside(a, self.edges, self.start)
+            return -self.any(-self.xor(fields[i][0], fields[j][0]) for i, j in cls)
 
-        self.finish([proper(i, j) for i, j in EDGES] +
+        self.finish([proper(i, j) for i, j in self.edges] +
                     [self.any(separated(a) for a in range(1, 4))])
         self.broken = terms.neg(self.goal)
 
 
-def inspect(raw, cases):
+def inspect(raw, cases, edges=EDGES, start=START):
     """Recover the three projections and the graph from serialized terms."""
     source = cases[0].terms.base
     end, size = unpack_from("<QQ", raw, 8)
@@ -166,21 +169,22 @@ def inspect(raw, cases):
             a = meet(a, bit)
         return a
 
-    require(len({position(i) for i in range(58)}) == 58, "distinct slots")
+    width = 2*len(start)
+    require(len({position(i) for i in range(width)}) == width, "distinct slots")
     roots = []
     for case in range(3):
         low, high = [], []
-        for i in range(29):
+        for i in range(len(start)):
             x, y = position(2*i), position(2*i+1)
             low.append((x, y, different(x, y))[case])
             high.append((y, x, y)[case])
         proper = [join(different(low[i], low[j]), different(high[i], high[j]))
-                  for i, j in EDGES]
-        classes = [serial(different(low[i], low[j]) for i, j in outside(a))
+                  for i, j in edges]
+        classes = [serial(different(low[i], low[j]) for i, j in outside(a, edges, start))
                    for a in (1, 2, 3)]
         roots.append(read(-tree(proper + [-serial(-t for t in classes)])))
     require(goal == tree(roots), "all three projections, all three original names")
-    print("Decoded the nine obligations on one field of 58 bits")
+    print("Decoded the nine obligations on one field of", width, "bits")
 
 
 def certify(um, curriculum, dk, output):

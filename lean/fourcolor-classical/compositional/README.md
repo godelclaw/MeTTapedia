@@ -15797,6 +15797,135 @@ within S can put a marked vertex across the middle edge and interrupt
 the count. The theorem leaves that situation and the general problem
 of separated components open.
 
+### Choosing the paths for a repair
+
+Fix an exterior colouring p of a triangulated disk and a desired word
+w on its cyclic rim z. A round exchanges two colours on any collection
+of current two-colour components with the same colour difference.
+**Which words can we reach in two rounds?** The following test asks
+for paths in the original graph. It works for every rim length.
+The paths need to agree on the choices they make, even if they never
+meet at a vertex.
+
+Use two-bit colours and XOR for addition. For each nonzero direction
+a, let A be the bit with kernel {0,a}. For example if a changes the
+low bit, A reads the high bit. Choose two distinct nonzero directions
+a and b in order, and write B for the bit with kernel {0,b}. These
+two bits determine a colour. Two rounds in the same direction reduce
+to one, so one can always use an idle second round in that case.
+
+The first round keeps A fixed. The second keeps B fixed. On the rim
+the intermediate B values c and the switches m for the second round
+are therefore known in advance.
+
+```text
+c[i] = B(w[i])
+m[i] = A(p(z[i])) + A(w[i])
+```
+
+Call the gap after i marked when m changes there. Indices wrap around.
+
+1. Pair the marked gaps. At each one c must change too.
+2. For each pair i,j take a simple path from z[i] to z[j+1] and
+   another from z[j] to z[i+1]. They request the constant values
+   c[i] and c[j], respectively, at **every** vertex on the paths.
+   Single-vertex paths are allowed. Each rim vertex also requests
+   its value of c.
+3. At a vertex x a request for value v asks for the first switch bit
+   B(p(x)) + v. All requests in any one old a-component must ask
+   for the same switch bit.
+
+The [path theorem](../MettapediaFourColor/LocalPortTrailRepair.lean)
+says that such a choice exists **if and only if** the two rounds can
+reach w. This is an existence criterion. Finding the paths may still
+require a search. There is one path per marked gap, whose length has
+no a priori bound. It suffices to try noncrossing pairings of gaps.
+
+#### Why the test works
+
+Switch exactly the old components that request a change. This gives
+a proper intermediate colouring q. Every compatible solution using
+those paths must switch at least these components, by
+[constancy of each decision](../MettapediaFourColor/LocalPortTrailRequest.lean).
+An edge now has name b exactly when its endpoints have equal B bits.
+To choose a second switch we must therefore extend m from the rim to
+a constant on each connected region of equal B.
+
+For any binary colouring of a triangulated disk, draw a small line
+in each mixed triangle joining its two edges where the bit changes.
+The lines continue in pairs across interior edges. Each line starting
+at the rim ends at a different rim gap. Its two sides give paths of
+constant opposite bits. This is the pairing the test exploits.
+
+Here is why *any* successful choice of the paths gives that pairing.
+At a change after i there is a cut marking the rim interval from
+i+1 to a return j, constant on each region. Conversely, paths on
+both sides of a proposed pair force every region marker to take
+the two values at i and i+1 in reverse order at the return. Apply
+this to the cut just constructed. Its only changes are at i and j,
+so the proposed return must be j. Applying the same marker to another
+pair also proves that the pairs cannot interlace.
+
+Thus any valid second switch has jumps in whole pairs. Conversely
+for each chosen pair add its interval marker to m. This erases
+exactly its two jumps, without affecting any others. After all pairs
+are removed the remaining bit is constant. Add back the same markers
+on the entire disk. This constructs a legal second switch, and both
+bits on the rim now agree with w. For necessity, read the region
+markers of the real second switch, follow the two sides of each
+selected interval and take simple paths there. The real first switch
+meets every request.
+
+The Lean argument uses [triangle parity](../MettapediaFourColor/LocalPortTrailReflection.lean)
+and the actual disk separation theorem for the two sides, then
+[uniqueness](../MettapediaFourColor/LocalPortTrailPair.lean) and
+[induction on the jumps](../MettapediaFourColor/LocalPortTrailMask.lean).
+In [spherical geometry](../MettapediaFourColor/StraightTrailGain.lean)
+the rim belongs to a connected patch with the stated chart and
+boundary hypotheses. A single jointly fillable word passing this
+test yields a sequence of actual component exchanges, a complete
+colouring, and strict gain for the deficient state.
+
+#### What a blocked crossing must contain
+
+For two adjacent degree-five vertices take the exterior word ABCABC
+and write D for the unused colour. If the opposite B vertices are
+disconnected in BD, or the opposite C vertices are disconnected in CD,
+one exchange suffices. Now exchange A and D on **all** AD components
+that miss both A terminals. This leaves B and C in place and preserves
+the rim. If either link disappears, we have a two-round repair.
+
+Suppose that fails too. Take any old BD path and any new CD path.
+Their endpoints alternate, so the paths meet. At a meeting the
+colour is D in both views. Such a vertex must belong to an AD
+component reaching an A terminal, since every other D moved. It
+has two different B neighbours, two different C neighbours, and
+at least one A neighbour along its connection to the rim. Call
+such a vertex a guard. Interchanging the roles of the paths proves
+that every old path of either kind encounters a guard. If there is
+only one guard then **all** those paths use it.
+
+Pick both paths in both views. Either a pair in the same view
+meets at a guard or there are at least four distinct vertices
+with two B and two C neighbours. Indeed the two crossed meetings
+give different guards, the old meeting gives a D that moved and
+the new meeting gives an A that moved. All four neighbour tests
+refer to the same original colouring.
+
+The [four-path argument](../MettapediaFourColor/LocalPortPinnedSquare.lean)
+and [geometric supply theorem](../MettapediaFourColor/StraightGuardSupply.lean)
+apply at every adjacent pair of fives in the specified spherical
+domain. From any proper exterior we get a repair or a reachable
+staggered field with these guards, all the edge restrictions below,
+and no compatible path plan for any fillable word. The latter is a
+restriction on failed starts. Excluding permanent failure at every
+available contact remains open.
+
+[An explicit 28-vertex example](../../../../tools/fourcolor/micromath/embedded#when-every-old-component-is-a-tree)
+needs three rounds even though every old two-colour component is a
+tree reaching the rim. The obstruction can be read from six odd
+cycles after checking the triangles incident to the two holes.
+
 ### When a repair must change direction
 
 Erase two adjacent vertices of degree five. Their six neighbours

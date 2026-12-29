@@ -128,6 +128,7 @@ import MettapediaFourColor.LocalPortExchangeRendezvous
 import MettapediaFourColor.StraightStarSupply
 import MettapediaFourColor.LocalPortFreezeOptimum
 import MettapediaFourColor.StraightCubeGain
+import MettapediaFourColor.StraightGuardSupply
 import MettapediaFourColor.StraightIsolatedResidual
 import MettapediaFourColor.StraightLevyResidual
 import MettapediaFourColor.LocalPortStrideTwo
@@ -13224,6 +13225,143 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing frame argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Joint path selection and pinned intersections"
+    [``Port.Vertex.Pinned.PairAt.changeField,
+     ``Port.Vertex.Pinned.join,
+     ``Port.Vertex.Pinned.guard_crossing,
+     ``Port.Vertex.Pinned.barrier,
+     ``Port.Vertex.Pinned.escape,
+     ``Port.Vertex.Pinned.anchor_hue,
+     ``Port.Vertex.Pinned.counts,
+     ``Port.Vertex.Pinned.locked,
+     ``Port.Vertex.Pinned.must,
+     ``Port.Vertex.Pinned.unique_barrier,
+     ``Port.Vertex.Pinned.Joins.subgraph,
+     ``Port.Vertex.Pinned.Joins.hue,
+     ``Port.Vertex.Pinned.Joins.pair,
+     ``Port.Vertex.Pinned.crossing,
+     ``Port.Vertex.Pinned.together,
+     ``Port.Vertex.Pinned.mirrored,
+     ``Port.Vertex.Pinned.at_rim,
+     ``Port.Vertex.Pinned.at_colour,
+     ``Port.Vertex.Pinned.fixed,
+     ``Port.Vertex.Pinned.sub,
+     ``Port.Vertex.Pinned.keeps,
+     ``Port.Vertex.Pinned.trimmed,
+     ``Port.Vertex.Pinned.has_arms,
+     ``Port.Vertex.Pinned.pairs,
+     ``Port.Vertex.Pinned.rays,
+     ``Port.Vertex.Pinned.square,
+     ``Port.Vertex.Trail.path_of_link,
+     ``Port.Vertex.Trail.link_of_path,
+     ``Port.Vertex.Trail.bridge,
+     ``Port.Vertex.Trail.can_finish,
+     ``Port.Vertex.Trail.lines,
+     ``Port.Vertex.Trail.Lines.collate,
+     ``Port.Vertex.Trail.guide,
+     ``Port.Vertex.Trail.jump_iff,
+     ``Port.Vertex.Trail.closed,
+     ``Port.Vertex.Trail.remove_iff,
+     ``Port.Vertex.Trail.erase_pair,
+     ``Port.Vertex.Trail.restore,
+     ``Port.Vertex.Trail.Sides.apart,
+     ``Port.Vertex.Trail.Sides.symm,
+     ``Port.Vertex.Trail.has_partner,
+     ``Port.Vertex.Trail.Sides.turn,
+     ``Port.Vertex.Trail.Sides.unique,
+     ``Port.Vertex.Trail.Sides.noncrossing,
+     ``Port.Vertex.Trail.pairing,
+     ``Port.Vertex.Trail.Carries.closed,
+     ``Port.Vertex.Trail.Carries.unique,
+     ``Port.Vertex.Trail.Carries.planar,
+     ``Port.Vertex.Trail.Pairing.size,
+     ``Port.Vertex.Trail.sides_of_shore,
+     ``Port.Vertex.Trail.sides_of_separate,
+     ``Port.Vertex.Trail.Sides.divide,
+     ``Port.Vertex.Trail.separate_iff,
+     ``Port.Vertex.Trail.chart,
+     ``Port.Vertex.Trail.complete,
+     ``Port.Vertex.Trail.census,
+     ``Port.Vertex.Trail.read_shores,
+     ``Port.Vertex.Trail.plane,
+     ``Port.Vertex.Trail.two,
+     ``Port.Vertex.Trail.legal,
+     ``Port.Vertex.Trail.chosen,
+     ``Port.Vertex.Trail.consistent,
+     ``Port.Vertex.Trail.support,
+     ``Port.Vertex.Trail.assign,
+     ``Port.Vertex.Trail.forced,
+     ``Port.Vertex.Trail.requests,
+     ``Port.Vertex.Trail.on_rim,
+     ``Port.Vertex.Trail.steady,
+     ``Port.Vertex.Trail.layer,
+     ``Port.Vertex.Trail.final_phase,
+     ``Port.Vertex.Trail.around,
+     ``Port.Vertex.Trail.connected,
+     ``Port.Vertex.Trail.change,
+     ``Port.Vertex.Trail.along_bit,
+     ``Port.Vertex.Trail.shore,
+     ``Port.Vertex.Trail.interval,
+     ``Straight.Sphere.plate_plane,
+     ``Straight.Sphere.trail_iff,
+     ``Straight.Sphere.trail_route,
+     ``Straight.Sphere.trail_gain,
+     ``Straight.Sphere.guard_gain,
+     ``Straight.Sphere.guard_supply]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Straight.Sphere.guard_supply,
+    [``Straight.Sphere.cube_supply,
+     ``Straight.Sphere.trail_iff,
+     ``Port.Vertex.Pinned.locked,
+     ``Port.Vertex.Pinned.square,
+     ``Port.Vertex.Pinned.guard_crossing,
+     ``Port.Vertex.Pinned.has_arms,
+     ``Port.Vertex.Cube.nine_iff]),
+    (``Straight.Sphere.guard_gain,
+    [``Port.Vertex.Pinned.escape,
+     ``Straight.Sphere.trail_gain]),
+    (``Straight.Sphere.trail_gain,
+    [``Straight.Sphere.trail_route,
+     ``Straight.Sphere.plate_plane,
+     ``Port.Height.Flood.plate_divides,
+     ``Port.Height.Flood.plate_integrates,
+     ``Port.Vertex.Trail.complete,
+     ``Port.Vertex.Trail.two,
+     ``Port.Vertex.Cube.Phase.route,
+     ``gain_of_tait]),
+    (``Port.Vertex.Trail.two,
+    [``Port.Vertex.Trail.assign,
+     ``Port.Vertex.Trail.lines,
+     ``Port.Vertex.Trail.restore,
+     ``Port.Vertex.Trail.has_partner,
+     ``Port.Vertex.Trail.Sides.unique,
+     ``Port.Vertex.Trail.pairing,
+     ``Port.Vertex.Trail.final_phase])]
+  for (root,required) in checks do
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing path argument {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 run_cmd do

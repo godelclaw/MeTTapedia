@@ -5972,6 +5972,97 @@ Challenge SHA-256
 Shared proof SHA-256
 `71da56f47e0924c858bfe6c74f0e98f6a856e3b9b0c6382eab5b1e7b0d01cda0`.
 
+### When every old component is a tree
+
+Could two rounds suffice if every two-colour component in the
+exterior is a tree touching the rim? [This example](forest_frames.py)
+shows that even those starts can require three. Use its edge list
+on vertices 0 through 27. Erase vertices 0 and 3. In the following
+start the two zeroes in their positions are placeholders.
+
+```text
+p      0120320332101210023022113103
+rim    vertices 2,1,4,5,10,7 with colours 213213
+```
+
+Name an edge by the XOR of its old endpoint colours. For each
+nonzero name a there are 23 exterior edges on 26 vertices forming
+three trees. Follow each tree starting at the first unvisited rim
+vertex and number them in order.
+
+| a | Tree numbers on the rim |
+| --- | --- |
+| 1 | 012210 |
+| 2 | 011211 |
+| 3 | 001221 |
+
+In two rounds with distinct directions a then b, **some binary
+projection of the final colours must separate every old a edge**.
+Take the projection with kernel {0,b}. After the first round the
+a edges still have difference a, and the second round preserves
+the projection. An idle round covers shorter sequences.
+
+Here is a hand check against all such projections. Assign opposite
+bits along each of the three trees. Fix the bit at vertex 2 to
+zero by complementation. This leaves two tree choices and the
+bits at the two centres, giving 16 assignments per name. For
+each, discard it if any of the eight triangles meeting a centre
+is monochromatic in the bit. Three vertices with the same bit
+can use only two colours. The same argument excludes every
+monochromatic odd cycle.
+
+| a | Rim bits | Bits at 0,3 | Odd cycle |
+| --- | --- | --- | ---: |
+| 1 | 010111 | 10 | 2 |
+| 1 | 001001 | 11 | 1 |
+| 1 | 000101 | 10 | 3 |
+| 2 | 010010 | 11 | 4 |
+| 2 | 001001 | 11 | 1 |
+| 3 | 011101 | 01 | 5 |
+| 3 | 010010 | 11 | 4 |
+| 3 | 010100 | 01 | 6 |
+
+These are all the surviving assignments. Each line below closes
+from its last vertex to its first.
+
+```text
+1   3  7  6  8 15 27 26 24 11  4  0
+2   1  9 14 20 22 21 23 24 10  5  0
+3   2  3 10 13 12  8  1
+4   3 10 11 23 26 25 16 12  6  1  0
+5   4  5  3  7 13 24 23 18 14  8  1
+6   2  7 10 24 25 27 21 18  9  4  0
+```
+
+Three individual component switches do work. Add 2 at {5,9,11},
+then 1 at {5,10}, then 2 at {7}. Give the centres 0 and 3,
+respectively. This attains five relative triangle frames. With just
+four changes to the start, the same rim and the same answers to the
+three opposite-link tests admit a two-switch solution attaining four
+frames. The [path theorem](../../../../lean/fourcolor-classical/compositional#choosing-the-paths-for-a-repair)
+explains what else must agree. Neither field is permanently trapped.
+
+```sh
+python3 -B forest_frames.py "$UM" "$B" "$DK" run-forest
+```
+
+The check uses the three-projection construction above with all
+56 inputs free. Stock Micromath and the independent checker verify
+the nine comparisons for every proper final colouring. Python
+reconstructs the target from serialized terms and separately checks
+the embedding, the forests, the hand proof, and the two histories.
+The controls change the goal and break a substitution.
+
+| Same 56-input challenge | Instructions | Bytes | Zstd bytes |
+| --- | ---: | ---: | ---: |
+| Direct | 589,045 | 5,894,080 | 4,598,888 |
+| Shared | 188,874 | 1,829,359 | 1,472,483 |
+
+Challenge SHA-256
+`4545c6ebad76854b43c13f057b5013c0c797cbbb56c93aa83d8aa51a5fa864ab`.
+Shared proof SHA-256
+`07086145b5c26a8b997996a5aefe91fa5e036f926963e746bf7086fb0330de96`.
+
 ### One triangle test in both directions
 
 Put the four colours into two pairs. Three distinct colours always
