@@ -71,3 +71,43 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/hybrids/edge
 ~~~
 
 The control enumerates all 64 bipartite graphs on two plus three labeled vertices and all nonempty conditioning sets of left patterns. Direct weighted enumeration of assemblies verifies 3,840 mean identities. In 1,483 cases the identity fails if the pair count includes internal edges.
+
+## Decomposable circuits with shared gates
+
+The gap above applies to circuits with unlimited sharing among gates. We use [DynamicCoverDAG](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/DynamicCoverDAG.lean). Each gate has a variable scope. At a conjunction the scopes of the two inputs must be disjoint and their union must be the scope of the output. A true choice gate has a true lower alternative of smaller or equal scope that implies it on every input. This permits unbounded fan-in, ambiguity and choices that skip variables. A leaf may compute any predicate on at most $k$ variables.
+
+By [GatePiecesLarge](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/GatePiecesLarge.lean), for some absolute positive $B,E$ and every sufficiently large even $v$, there is a graph as above and $a>v/B$ such that a circuit must have more than $2^{\lfloor v/E\rfloor}$ gates if
+
+* $k\le 10100a$,
+* the designated root accepts every independent set, and
+* every accepted input induces at most $7v/40$ edges.
+
+There is also a distributional bound. Write $S$ for the number of gates. For any circuit satisfying just the soundness condition, its acceptance probability under the bipartite input law is at most
+$$
+(S^2+1)^b 2^{-\ell}
+$$
+whenever $k\le 2s$, $\max(1,2s)\le 10101a$, the root scope has size less than $(s+1)(b+1)$, and $2040000000\ell<v$. The partition, the inputs accepted and the circuit itself need not be fixed before the input law is chosen.
+
+### The certificate
+
+For comparison, the [balanced rectangle method](https://florent.capelli.me/publi/kc_meets_cc.pdf) uses a cut into two large pieces. Here we need many small pieces. A variable that a branch entirely skips need not fit into the same piece as the branch test.
+
+Process one accepting trace in postorder. Its record consists of pairs of gate identifiers. Let $U$ be the union of the scopes of the first gates of all earlier pairs. A new pair $(p,q)$ asserts that if all earlier first gates hold then agreement with the donor on
+$$
+\operatorname{scope}(q)\setminus U
+$$
+forces $p$. Require the displayed set to have size at most $2s$. Then add **the full scope of $p$** to $U$. This is important at a choice that skips many variables.
+
+Under each gate keep a list together with an unrecorded final test on at most $s$ residual variables. At an AND, concatenate the lists. The regions in the second list are unchanged because the scopes are disjoint. The two residual tests together use at most $2s$ variables. At an OR follow one true child $q$. If the parent's residual scope has more than $s$ variables, append $(p,q)$, where $q=p$ for a conjunction or a leaf. This uses at most $2s$ variables for the test but removes at least $s+1$ fresh variables from further consideration. Otherwise keep the parent as the unrecorded test. The root is fixed, so its final test needs no identifier.
+
+All test regions are disjoint. Put skipped variables in singletons. Taking the input of any donor carrying the record on each region forces the earlier gates successively, then the root. The record costs at most $b$ pairs, and padding with a blank symbol gives at most $(S^2+1)^b$ records. The same gate identifier can occur in many different accepting traces.
+
+[GatePiecesStep](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/GatePiecesStep.lean), [GatePiecesCharge](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/GatePiecesCharge.lean) and [GatePiecesList](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/GatePiecesList.lean) prove the list invariant. [GatePiecesOwner](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/GatePiecesOwner.lean) proves the recombination property. [GatePiecesCode](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/GatePiecesCode.lean) counts records and [GatePiecesCover](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/GatePiecesCover.lean) applies the mass bound.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.GatePiecesLarge
+lake env python3 -B ../../tools/witness-rigidity/replay.py GatePiecesLargeAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/hybrids/gates.py
+~~~
+
+For 200 shared circuits on seven variables and three thresholds, the control compares full truth tables with all assemblies from each record, allowing unrestricted values at skipped sites. It checks 71,510 assemblies over 1,618 records, including 1,546 with skipped sites.

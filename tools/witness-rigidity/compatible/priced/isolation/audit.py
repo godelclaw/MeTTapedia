@@ -67,6 +67,7 @@ ADDITIONS = {
     "WitnessCutBarrierAudit.lean": 20,
     "ReadProductRecordsAudit.lean": 27,
     "HybridMassAudit.lean": 33,
+    "GatePiecesLargeAudit.lean": 24,
 }
 
 
