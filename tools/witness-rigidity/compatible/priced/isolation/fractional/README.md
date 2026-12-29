@@ -57,3 +57,42 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/fractional/c
 ~~~
 
 The control enumerates all exact covers by branching on the first remaining pool, among 729 pools and 216 candidate tiles. Of 154,952 partitions, 1,056 attain the maximum. It also checks the two certificates and runs the attaining policy on all 46,656 physical inputs.
+
+## The gap survives joint choices
+
+Multiply the locally clipped scores over $n$ triples. Allow the chosen lists at **every** site to depend on the entire label word. If $I_n$ is the largest score of such a valid rule, then
+$$
+1293^n\le I_n\le (3907/3)^n,\qquad
+\frac{I_n}{1307^n}\le(3907/3921)^n.
+$$
+The lower bound repeats the sequential policy. The upper bound even holds for packings that leave some pools uncovered. It gives a factor greater than four by 388 triples. The exact integral growth rate remains open here. A single capacity pooled across triples would define a different objective.
+
+We use a weighted version of the orthogonal representation argument in [Lovász, *On the Shannon Capacity of a Graph*](https://people.orie.cornell.edu/miketodd/orie6327/lovshannon.pdf#page=1). Choose a handle $h$ and vectors $v_t$ in rational coordinates with nonnegative coordinate weights. Require disjoint tiles to have orthogonal vectors and
+$$
+0\le S(t)\le\langle h,v_t\rangle,\qquad
+\|v_t\|^2\le\langle h,v_t\rangle.
+$$
+Expand $\|h-\sum v_t\|^2\ge0$ over selected tiles to bound the total by $\|h\|^2$. Products preserve these inequalities. Two disjoint product tiles are disjoint in some factor, so their tensor vectors are orthogonal. See [PackingBound](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PackingBound.lean) and [PackingTensor](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PackingTensor.lean). The next two contributions combine by weighted direct sum in [PackingSum](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PackingSum.lean).
+
+* Give each pool $p$ a coordinate of weight $Q(p)/6$. Use the all-ones handle and the incidence vector of a tile. The nonnegative integers $Q$ sum to 7,506. [The table](vectors.py) uses the digits 0 through 8 in order $1b,1c,1d,2b,2c,2d,3b,3c,3d$, and assigns each weight to every distinct permutation. The cost is 1,251. See [PackingIncidence](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PackingIncidence.lean) and [ServiceGapPool](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceGapPool.lean).
+* Use seven orthogonal axes $e_i,f_i$ for $1\le i\le3$ and $g$. They have unit length except $\|g\|^2=3$. Put $E=\sum e_i$, $F=\sum f_i$, and $h=3(E+F)+2g$. Use zero vectors except on twelve tiles as follows.
+
+| Tile up to permutation | Vector | Squared norm and handle product |
+|---|---|---:|
+| $c22$ with $c$ at $i$ | $E+F-2(e_i+f_i)+2g$ | 18 |
+| $b22$ with $b$ at $j$ | $2(E-e_j+2f_j)$ | 24 |
+| $db2$ with $d$ at $i$ and $b$ at $j$ | $3(e_i+f_j)$ | 18 |
+
+The second handle has squared norm 66. Scale this inner product by $7/9$, giving cost $154/3$. For all 216 tiles we check
+$$
+18 S(t)\le 3\sum_{p\in t}Q(p)+14\langle h,v_t\rangle
+$$
+using the unscaled seven coordinates on the right. The integer checks and their transfer to rational coordinates are in [ServiceGapRays](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceGapRays.lean), [ServiceGapFrame](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceGapFrame.lean) and [ServiceGapResidual](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceGapResidual.lean). The power bound and the comparison with the fractional optimum are in [ServiceGapProduct](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceGapProduct.lean). Linear optimization helped find the weights. The proof uses only the explicit certificate.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.ServiceGapProduct
+lake env python3 -B ../../tools/witness-rigidity/replay.py ServiceGapProductAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/fractional/vectors.py
+~~~
+
+The independent control derives disjointness by intersecting sets of pools, checks all 16,416 disjoint pairs, and tests a two-triple policy that mixes sites across triples. Of the 216 score inequalities, 169 hold with equality.

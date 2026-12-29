@@ -1,0 +1,34 @@
+import Mettapedia.Combinatorics.WitnessRigidity.ServiceGapProduct
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PackingBound.dot_nonneg
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PackingBound.dot_comm
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PackingBound.dot_sum
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PackingBound.dot_square
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PackingBound.packing
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PackingBound.dot_power
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PackingBound.Frame.power_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PackingBound.Covers.power_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PackingBound.Covers.mono
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PackingBound.dot_scale
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PackingBound.Covers.scale
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PackingBound.dot_join
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PackingBound.Covers.add
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PackingBound.incidence
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceGap.index_sound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceGap.ray_data
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceGap.ip_cast
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceGap.ray_orthogonal
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceGap.ray_cover
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceGap.fits_fill
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceGap.rest_fill
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceGap.fill_rest
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceGap.separate
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceGap.contribution_sum
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceGap.token_total
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceGap.token_cover
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceGap.finite_domination
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceGap.domination
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceGap.service_cover
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceGap.product_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceGap.product_attained
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ServiceGap.exponential_gap
