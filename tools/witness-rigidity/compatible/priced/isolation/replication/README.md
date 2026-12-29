@@ -117,3 +117,23 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/replication/
 ~~~
 
 The control checks 1,260 capped profiles with thresholds zero through four, 65,536 word projections, 20,480 exact maxima and 13,824 compositions. The two sources of retesting overlap on 27,480 word projections, so adding their cardinalities can overstate the actual charge.
+
+## Isolation selectors
+
+Apply the [ordinary formula reduction](../README.md) with $v$ varying bits and $t=\lceil\log_2(100v)\rceil$. For every fixed $d$ and all sufficiently large even $v$, every arity $(8d+3)t\le N\le t^2$ admits a capacity of physical length $B\le6000vt^6$ with the following property.
+
+Allow any list of up to $B^d$ filters fixed at those dimensions. Every deterministic selector returning any successful index on each satisfiable well-formed formula, with at most $\lfloor v/95\rfloor$ **different physical bit positions retested** on those inputs, requires more than $2^{\lfloor v/D\rfloor}$ states for an absolute positive integer $D$. A program may read the same header or data bit arbitrarily many times once that bit has been charged. The fraction refers to the number of varying bits, with a polylogarithmic loss compared with physical length.
+
+For the proof use the formula template with dummy $d_0$ and edge labels. Each source bit controls one data address, so $A_p(U)$ is empty. Fixed probes disappear when pulling the selector back, and the set of retested input bits can only shrink. Every successful output on the template tells us the independence answer through membership of $d_0$ in the selected filter. Relabel terminals accordingly. All formula instances used in this argument contain the dummy solution. The [state-preserving simulation](../README.md) already handles cycles of fixed probes.
+
+More generally, on any template admitting such a decoder, the exact charge on an accepting trace $h$ is $|p(R(h))\cup A_p(S(h))|$. Only the positive source words need the charge bound. Requiring a budget on all satisfiable formulas is one sufficient condition.
+
+[ReplicationTransfer](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ReplicationTransfer.lean) proves the simulation bound, [ReplicationSelection](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ReplicationSelection.lean) instantiates the isolation relation, and [ReplicationPrefix](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ReplicationPrefix.lean) proves the physical length theorem for every polynomial list bound.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.ReplicationPrefix
+lake env python3 -B ../../tools/witness-rigidity/replay.py ReplicationPrefixAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/replication/selection.py
+~~~
+
+On the two-edge template the control uses a list containing the full set and every singleton except the dummy. It checks every nonempty row for coverage and executes selectors tailored to individual templates. It parses every physical formula on every possible assignment. Among 14,336 runs the number of retested positions drops strictly on 7,168, at least one source coordinate is skipped on 12,544, and 6,720 incur several extra probes while retesting just one source position.

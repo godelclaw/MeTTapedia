@@ -18,13 +18,13 @@ $$
 (8d+3)t \le N \le t^2
 $$
 
-there is a capacity for ordinary Boolean formulas with physical bit length $B\le6000vt^6$. For **every** fixed list of at most $B^d$ filters, every selector with at most $\lfloor v/10000\rfloor$ rereads on satisfiable inputs needs at least
+there is a capacity for ordinary Boolean formulas with physical bit length $B\le6000vt^6$. For **every** fixed list of at most $B^d$ filters, every selector that retests at most $\lfloor v/95\rfloor$ distinct physical bit positions on each satisfiable input needs more than
 
 $$
 2^{\lfloor v/D\rfloor}
 $$
 
-states. The same $N=t^2$ works eventually for each polynomial bound on the list length. The smaller endpoint allows logarithmically many assignment bits if the exponent is fixed in advance.
+states. [The replication proof](replication/README.md#isolation-selectors) permits arbitrarily many probes of each of those positions. The same $N=t^2$ works eventually for each polynomial bound on the list length. The smaller endpoint allows logarithmically many assignment bits if the exponent is fixed in advance.
 
 Here $v$ counts varying bits in a hard family. In particular this is an exponential bound in $v$, with a polylogarithmic loss when expressed in terms of physical input length. Neither the exponent nor the reread allowance is claimed to be a constant fraction of $B$. The bound allows skipping, adaptive query order, cycles, merged histories, arbitrary preprocessing of the list and free relabeling of terminal states. Malformed and unsatisfiable inputs impose no obligations. A list without coverage cannot have such a selector.
 
@@ -79,6 +79,7 @@ All sources below are in [WitnessRigidity](../../../../../lean/mettapedia/Mettap
 | Bit addressing, padding, prefix uniqueness and occurrence accounting | [ProbeRows](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ProbeRows.lean), [PrefixFormula](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrefixFormula.lean), [PrefixScheme](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrefixScheme.lean) |
 | Balanced parity, equality, membership, one-use guards | [PrefixParity](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrefixParity.lean), [PrefixTests](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrefixTests.lean), [PrefixGuards](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrefixGuards.lean) |
 | Finite theorem for all sufficiently large even source sizes | [PrefixSelection](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrefixSelection.lean) |
+| Replication bound at the same dimensions | [ReplicationPrefix](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ReplicationPrefix.lean) |
 | Explicit physical length, polynomial lists and both arity choices | [PrefixScale](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrefixScale.lean), [PrefixPolynomial](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrefixPolynomial.lean) |
 
 From the Lean project run

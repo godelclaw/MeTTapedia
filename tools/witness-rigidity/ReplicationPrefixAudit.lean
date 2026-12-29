@@ -1,0 +1,9 @@
+import Mettapedia.Combinatorics.WitnessRigidity.ReplicationPrefix
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.hard_histories
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.hard_selector
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.hard_separate
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.instance_lower
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.selection_lower
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.prefix_at
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Replication.polynomial

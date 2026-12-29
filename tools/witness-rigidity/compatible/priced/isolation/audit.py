@@ -44,6 +44,7 @@ ADDITIONS = {
     "PercentCoverAudit.lean": 13,
     "ReplicationHostsAudit.lean": 34,
     "ReplicationObserveAudit.lean": 28,
+    "ReplicationPrefixAudit.lean": 7,
 }
 
 
