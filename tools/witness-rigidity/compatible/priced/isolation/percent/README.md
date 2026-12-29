@@ -284,3 +284,48 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/percent/cens
 ~~~
 
 The three-block control considers 63,504 graph and read configurations on four live sites. It counts 1,512 retained ordered stars, 24 pruned candidates, 12,192 internal arcs, 24,384 crossing arcs, 193,024 arcs touching repeated vertices and 32,256 occurrences of a site read in all three blocks.
+
+## From a single record to a cover bound
+
+Fix $b$ short blocks and a partition of the directed arcs into $c$ induced matchings. For each ordered pair of blocks and each matching, record four counts from the crossing estimate. For each ordered pair and each side of the bipartition, record the four counts from the skipped-center estimate. Each count is less than $(n+1)^3$. Thus there are at most $(n+1)^F$ records with $F=12b^2(c+2)$. Only counts are fixed. The sets of sites and the paths within the blocks can vary.
+
+Let a family of passing inputs of mass $\delta>0$ share a record, and suppose one of its members has the plentiful live arcs above, at most $k$ distinct reads per block and at most $n/95$ sites repeated across blocks. Set
+$$
+z=1-\ln\delta,\qquad T=10^6(b^2+1),\qquad M=2\cdot10^6 T^2(c+1).
+$$
+Suppose $Mz\le n$. Taking $\epsilon=n/T$ and $\theta=1/(300000T)$ gives $cz\le\epsilon$, $z\le\epsilon$ and $128164\theta^2 n+2z\le\theta\epsilon$.
+
+For an ordered pair of distinct blocks write $l,r,y,s$ for the numbers of sites in their exclusive overlap that are live, active, nonlive with at most one active neighbor, or adjacent to at least two active sites, respectively. Here $y+s$ counts all nonlive sites, including the $r$ active ones. On a legal input every active site has zero active neighbors and so contributes to $y$ as well. Let $Q$ count directed arcs from the first private live pool to the second, $H$ count the retained ordered stars, and $L$ count the lit arcs of the pair. Sum over the appropriate colors in each price estimate, using the [two-mask bound](../masks/README.md) for the third.
+$$
+\begin{aligned}
+2Q &\le 820l+L/20+110000r+1100y+53706\epsilon,\\
+H &\le 37500s+1400000r+1500l+777600\epsilon,\\
+179r &\le l+2\epsilon .
+\end{aligned}
+$$
+Multiply the first line by 1700 and the second by 100. Eliminate $r$ using the third. This gives
+$$
+3400Q+100H\le 3400000l+3750200(y+s)+85L+200000000\epsilon .
+$$
+A site with a single active neighbor and one with several neighbors are charged by different estimates. Keeping these cases disjoint is essential for these constants.
+
+Summing over pairs uses $\sum L\le 400A$ where $A$ is the total number of active sites. Each repeated site occurs in at most two exclusive overlaps. Adding the census above costs another 680000 for each repeated live site. The total charge on any repeated site is thus at most 7500400. If $R$ sites are repeated and $e$ directed arcs are live, this gives
+$$
+3400e\le7500400R+34000A+66768n+200000000 b^2\epsilon .
+$$
+Since $e\ge43n+10A$, $95R\le n$ and $10^6 b^2\epsilon\le n$, the left side exceeds the right by at least $(5328/19)n$. Hence $n<M(1-\ln\delta)$.
+
+Now suppose a family indexed by $Y$ of sound block systems covers every independent set, with at least one passing choice meeting the block and repetition budgets on each input. A record and a choice in $Y$ together account for mass at least $1/(200|Y|(n+1)^F)$ among the plentiful inputs meeting those budgets. Overlaps in the cover cause no difficulty. We obtain the general bound
+$$
+n<M\big(200+\ln|Y|+F\ln(n+1)\big).
+$$
+
+[PercentPrices](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentPrices.lean), [PercentPair](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentPair.lean) and [PercentSurplus](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentSurplus.lean) prove the charge calculation. [PercentScale](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentScale.lean) supplies the parameters, [PercentRecord](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentRecord.lean) freezes the counts, [PercentFiber](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentFiber.lean) rules out a large cell and [PercentCapacity](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentCapacity.lean) proves the cover inequality.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.PercentCapacity
+lake env python3 -B ../../tools/witness-rigidity/replay.py PercentCapacityAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/percent/prices.py
+~~~
+
+The rational control reconstructs the coefficients and checks 240 scale choices. At a budget of $n/100$ the slack per vertex is 4228. At $n/94$ this relaxation loses its positive margin. This last calculation only identifies a limit of the numerical argument.
