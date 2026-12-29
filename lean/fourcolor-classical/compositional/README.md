@@ -15797,6 +15797,133 @@ within S can put a marked vertex across the middle edge and interrupt
 the count. The theorem leaves that situation and the general problem
 of separated components open.
 
+### Colouring many groups of pentagons together
+
+The [group theorem](../MettapediaFourColor/StraightGroupsGain.lean)
+starts with a bridgeless cubic sphere with the geometry and internally
+six-connected dual required by `groups_colour`. On the dual triangulation
+a pentagon is a vertex of degree five. Call it a *five*. Group the fives
+by connected components, joining fives that share an edge. Mark a group
+when it contains two triangles of fives sharing an edge.
+
+```text
+            u
+           / \
+          x---y       all four vertices have degree five
+           \ /
+            v
+```
+
+The four-vertex disk is the classical **Birkhoff diamond**. See
+[Figure 3(a) and the historical discussion](https://arxiv.org/pdf/2603.24880#page=6).
+The argument below concerns propagation between groups, the selection
+of several disks and the construction of their common exterior field.
+
+**If at most eleven fives altogether are in unmarked groups, the map
+has a Tait colouring.** There is no bound on the number, sizes or
+separation of marked groups. The proof constructs a common colouring.
+`groups_gain` turns it into strict improvement from any narrow signed
+matching state. The proof needs neither a minimal counterexample nor
+a supplied exterior colouring.
+
+#### Why several groups can be used at once
+
+Grow a set S of vertices we intend to erase. Initially S is empty.
+Each step adds vertices. Read the steps backwards to colour.
+
+* **Open a disk.** Around the four fives in the picture, their
+  rotations determine all four rows and the six exterior positions.
+  We can erase a cell of a fresh disk. To undo the step we may clear
+  its whole interior, perform actual two-colour component exchanges
+  on the exterior, and fill its interior with a colouring matching
+  the resulting rim. Other holes stay open. The
+  [disk law](../MettapediaFourColor/LocalPortPlatePending.lean)
+  even permits overlaps if the rim and every cell the entrance reads
+  are available. The [six-site check](../MettapediaFourColor/LocalPortPlateFour.lean)
+  needs no interior colour on entry.
+* **Grow toward the next group.** Add a five adjacent to S, a six
+  with two distinct neighbours in S, or use one of the specified
+  three-contact or star rules. The
+  [joint transfer](../MettapediaFourColor/LocalPortFringeCoalition.lean)
+  can use vertices reached from different roots in the same step.
+  On reversal, take a field with the fewest vacancies available by
+  exterior exchanges. A directed vacancy can move into S while the
+  others remain vacant. Two vacancies meeting at one destination would give
+  fewer vacancies, contradicting minimality. The destinations thus
+  refer to a single compatible field.
+
+Choose a [maximal construction](../MettapediaFourColor/LocalPortPlateFrontier.lean)
+by the number of erased vertices. Every disk in the picture must
+meet S, or we could open it. A hit on the rim touches a five inside.
+A hit inside propagates by adjacency. Thus the
+[whole marked group](../MettapediaFourColor/LocalPortPlateGroups.lean)
+belongs to S and every vertex in it has a neighbour in S. The more
+general `cooperative_colour` uses the full set of growth rules,
+including propagation across sixes and sevens.
+
+#### Why eleven suffice
+
+Count every five with **no neighbour in S**, including an isolated
+erased five. This count can only fall as S grows. We can colour the
+exterior of any S where the count is below twelve.
+
+For a set A, define its curvature by summing
+`6 - m - 2r` over vertices of A. Here m counts neighbours in A,
+and r counts starts of runs of such neighbours around the vertex.
+A full circle has zero starts. The curvatures of S and its complement
+add to twelve by the triangle identities and Euler's formula.
+
+Try to enlarge S one vertex at a time until nothing remains. On the way
+back a vertex with at most three surviving neighbours has a free colour.
+A boundary vertex with nonnegative curvature and at least four surviving
+neighbours has exactly four in a row. Opposite pairs cannot both be
+joined by disjoint two-colour chains across the same disk. One exchange
+therefore frees a colour.
+
+Suppose this procedure stalls on a nonempty exterior. Each boundary
+vertex has negative curvature and at least four surviving neighbours.
+Its contribution is at most minus the number of runs, even if several
+different holes meet it. Interior vertices have positive contribution
+only at fives with no erased neighbour, one unit apiece.
+
+Each connected hole contributes at most six. A nonsingleton hole has
+at least six boundary vertices. Indeed, the stalled exterior has at
+least seven vertices. Across a boundary edge in that exterior at most
+one common neighbour survives, so two sets of four neighbours cover
+at least seven vertices. Five or fewer boundary vertices would leave
+at least two beyond them. The
+[short-separator lemma](../MettapediaFourColor/LocalPortFringeSeparator.lean)
+excludes this using the facial triangle, four-cycle chord and
+five-cycle filling properties. A singleton hole contributes six and
+has at least six neighbours unless it is an isolated erased five.
+
+At each boundary vertex, two different holes must occupy different
+runs, since consecutive neighbours are adjacent. Thus the negative
+contributions cover all the holes together, except for one unit per
+isolated erased five. In total,
+
+```text
+12 = curvature of S + curvature of its exterior
+   <= isolated erased fives + interior surviving fives
+   <= 11.
+```
+
+This contradiction supplies the
+[restoration sequence](../MettapediaFourColor/LocalPortFringeHoles.lean).
+The last step is to reverse the disk and growth operations.
+
+#### Scope of the calculation
+
+The six-site repair uses a finite kernel computation. Its row order,
+boundary incidences and choices are given in the source. The growth,
+boundary accounting, termination and reconstruction are uniform in
+the size of the graph. The [dependency audit](PlanarRepair.lean)
+requires the disk repair, vacancy direction, joint turn count and
+spherical geometry in all four endpoints. The complete proof ledger
+remains 633 / 473 / 32. A triangulation can have many fives and no
+pair of triangles of fives. Existence of a sufficient sequence on
+every such remaining map is open.
+
 ### Five disjoint pairs of touching pentagons
 
 The [contact theorem](../MettapediaFourColor/StraightIsolatedReference.lean)

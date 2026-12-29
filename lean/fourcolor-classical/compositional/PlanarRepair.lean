@@ -120,6 +120,7 @@ import MettapediaFourColor.StraightSeamCharge
 import MettapediaFourColor.StraightRelayResidual
 import MettapediaFourColor.StraightStrideGain
 import MettapediaFourColor.StraightFringeGain
+import MettapediaFourColor.StraightGroupsGain
 import MettapediaFourColor.StraightIsolatedResidual
 import MettapediaFourColor.StraightLevyResidual
 import MettapediaFourColor.LocalPortStrideTwo
@@ -13069,6 +13070,125 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing passage argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Joint disk growth from arbitrary groups of pentagons"
+    [``Port.Dual.Moment.Pentads.Curvature.Fringe.short_ring,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.room,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.turn_to,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.single_shore,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.clamped,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.distant,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.close_up,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.length,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.component_sum,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.Sealed.boundary,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.Sealed.first,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.Sealed.agree,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.Sealed.support,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.tax_mono,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.expense,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.debt,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.seven,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.credit,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.opening,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.restore_three,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.schedule,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.Schedule.realize,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.holes,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.in_arena,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.Reached.mem,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.Reached.direct,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.coalition,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.target,
+     ``Port.Wheel.Parallel.Plate.Chart.read_available,
+     ``Port.Wheel.Parallel.Plate.Chart.write_available,
+     ``Port.Wheel.Parallel.Plate.Chart.patch,
+     ``Port.Wheel.Parallel.Plate.Instruction.apply,
+     ``Port.Wheel.Parallel.Plate.Move.lift,
+     ``Port.Wheel.Parallel.Plate.Program.field,
+     ``Port.Wheel.Parallel.Plate.Program.colour,
+     ``Port.Wheel.Parallel.Plate.maximal_program,
+     ``Port.Wheel.Parallel.Plate.Stalled.fixed,
+     ``Port.Wheel.Parallel.Plate.Stalled.five,
+     ``Port.Wheel.Parallel.Plate.Stalled.together,
+     ``Port.Wheel.Parallel.Plate.Available.missing,
+     ``Port.Wheel.Parallel.Plate.Stalled.meets,
+     ``Port.Wheel.Parallel.Plate.Four.local_chart,
+     ``Port.Wheel.Parallel.Plate.Four.joined,
+     ``Port.Wheel.Parallel.Plate.Four.covers,
+     ``Port.Wheel.Parallel.Plate.Four.works,
+     ``Port.Wheel.Parallel.Plate.Four.grow,
+     ``Port.Wheel.Parallel.Plate.Stalled.reach_disk,
+     ``Port.Wheel.Parallel.Plate.Four.pinned,
+     ``Port.Wheel.Parallel.Plate.Stalled.twins,
+     ``Port.Wheel.Parallel.Plate.Stalled.outside,
+     ``Port.Wheel.Parallel.Plate.cover_groups,
+     ``Port.Wheel.Parallel.Plate.Stalled.propagate,
+     ``Port.Wheel.Parallel.Plate.cover_pairs,
+     ``Straight.Sphere.program_windows,
+     ``Straight.Sphere.program_colour,
+     ``Straight.Sphere.groups_colour,
+     ``Straight.Sphere.groups_gain,
+     ``Straight.Sphere.cooperative_colour,
+     ``Straight.Sphere.cooperative_gain]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let required := [``Port.Dual.Moment.Pentads.Curvature.Fringe.short_ring,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.clamped,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.length,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.component_sum,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.Sealed.support,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.expense,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.debt,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.seven,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.credit,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.opening,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.schedule,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.Schedule.realize,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.holes,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.Reached.direct,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.coalition,
+     ``Port.Wheel.Parallel.Plate.Chart.read_available,
+     ``Port.Wheel.Parallel.Plate.Chart.write_available,
+     ``Port.Wheel.Parallel.Plate.Chart.patch,
+     ``Port.Wheel.Parallel.Plate.Instruction.apply,
+     ``Port.Wheel.Parallel.Plate.Move.lift,
+     ``Port.Wheel.Parallel.Plate.Program.field,
+     ``Port.Wheel.Parallel.Plate.Program.colour,
+     ``Port.Wheel.Parallel.Plate.maximal_program,
+     ``Port.Wheel.Parallel.Plate.Stalled.meets,
+     ``Port.Wheel.Parallel.Plate.Four.works,
+     ``Port.Wheel.Parallel.Plate.Four.pinned,
+     ``Port.Wheel.Parallel.Plate.Stalled.twins,
+     ``Straight.Sphere.program_windows,
+     ``Straight.Sphere.program_colour,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.restore,
+     ``Port.Dual.Moment.Pentads.direct_to]
+  for root in [``Straight.Sphere.groups_colour,
+     ``Straight.Sphere.groups_gain,
+     ``Straight.Sphere.cooperative_colour,
+     ``Straight.Sphere.cooperative_gain] do
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing joint argument {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 run_cmd do
