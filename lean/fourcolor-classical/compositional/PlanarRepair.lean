@@ -129,6 +129,7 @@ import MettapediaFourColor.StraightStarSupply
 import MettapediaFourColor.LocalPortFreezeOptimum
 import MettapediaFourColor.StraightCubeGain
 import MettapediaFourColor.StraightGuardSupply
+import MettapediaFourColor.StraightBinaryGain
 import MettapediaFourColor.StraightIsolatedResidual
 import MettapediaFourColor.StraightLevyResidual
 import MettapediaFourColor.LocalPortStrideTwo
@@ -13226,6 +13227,150 @@ run_cmd do
       unless seen.contains n do
         throwError m!"Missing frame argument {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Binary exchange and two different extensions of a trapped rim"
+    [``Port.Vertex.Binary.copies,
+     ``Port.Vertex.Binary.Trapped.lower,
+     ``Port.Vertex.Binary.Trapped.many,
+     ``Port.Vertex.Binary.Trapped.detour,
+     ``Port.Vertex.Binary.Trapped.westward,
+     ``Port.Vertex.Binary.Trapped.eastward,
+     ``Port.Vertex.Binary.Rounds.concat,
+     ``Port.Vertex.Binary.collect,
+     ``Port.Vertex.Binary.route_iff,
+     ``Port.Vertex.Binary.extend_left,
+     ``Port.Vertex.Binary.Chain.last,
+     ``Port.Vertex.Binary.projections,
+     ``Port.Vertex.Binary.Different.ne,
+     ``Port.Vertex.Binary.flat_iff,
+     ``Port.Vertex.Binary.Flat.stable,
+     ``Port.Vertex.Binary.Flat.route,
+     ``Port.Vertex.Binary.member,
+     ``Port.Vertex.Binary.levels_pos,
+     ``Port.Vertex.Binary.card_record,
+     ``Port.Vertex.Binary.accounting,
+     ``Port.Vertex.Binary.adjusted,
+     ``Port.Vertex.Binary.take,
+     ``Port.Vertex.Binary.Tight.rules,
+     ``Port.Vertex.Binary.Tight.step,
+     ``Port.Vertex.Binary.accept,
+     ``Port.Vertex.Binary.proper_iff,
+     ``Port.Vertex.Binary.first,
+     ``Port.Vertex.Binary.second,
+     ``Port.Vertex.Binary.Has.move,
+     ``Port.Vertex.Binary.Has.next,
+     ``Port.Vertex.Binary.Has.tight,
+     ``Port.Vertex.Binary.Offer.third,
+     ``Port.Vertex.Binary.gap_iff,
+     ``Port.Vertex.Binary.two_rounds,
+     ``Port.Vertex.Binary.Rounds.project,
+     ``Port.Vertex.Binary.three,
+     ``Port.Vertex.Binary.Span.lift,
+     ``Port.Vertex.Binary.exact_steps,
+     ``Port.Vertex.Binary.realize,
+     ``Port.Vertex.Binary.comparison,
+     ``Port.Vertex.Binary.opposite,
+     ``Port.Vertex.Binary.parity,
+     ``Port.Vertex.Binary.together,
+     ``Port.Vertex.Binary.shared_iff,
+     ``Port.Vertex.Binary.three_iff,
+     ``Port.Vertex.Binary.beyond,
+     ``Port.Vertex.Binary.Fits.symm,
+     ``Port.Vertex.Binary.Fits.third,
+     ``Port.Vertex.Binary.read,
+     ``Port.Vertex.Binary.write,
+     ``Port.Vertex.Binary.stays,
+     ``Port.Vertex.Binary.palette_route,
+     ``Port.Vertex.Binary.palette_add,
+     ``Port.Vertex.Binary.palette_inj,
+     ``Port.Vertex.Binary.indexed,
+     ``Port.Vertex.Binary.Flat.constant,
+     ``Port.Vertex.Binary.named,
+     ``Port.Vertex.Binary.Trapped.fresh,
+     ``Port.Vertex.Binary.Trapped.start,
+     ``Port.Vertex.Binary.Trapped.twice,
+     ``Port.Vertex.Binary.sum_west,
+     ``Port.Vertex.Binary.sum_east,
+     ``Port.Vertex.Binary.Tight.force,
+     ``Port.Vertex.Binary.Tight.depart,
+     ``Port.Vertex.Binary.Tight.fork,
+     ``Port.Vertex.Binary.Tight.westStep,
+     ``Port.Vertex.Binary.Tight.eastStep,
+     ``Port.Vertex.Binary.Tight.midStep,
+     ``Port.Vertex.Binary.Tight.lowStep,
+     ``Port.Vertex.Binary.Tight.highStep,
+     ``Port.Vertex.Binary.Tight.altStep,
+     ``Port.Vertex.Binary.split_short,
+     ``Port.Vertex.Binary.split_long,
+     ``Port.Vertex.Binary.different,
+     ``Port.Vertex.Binary.different_first,
+     ``Port.Vertex.Binary.different_sum,
+     ``Port.Vertex.Binary.dir_add,
+     ``Port.Vertex.Binary.distinct,
+     ``Port.Vertex.Binary.triple,
+     ``Port.Vertex.Binary.six_labels,
+     ``Port.Vertex.Binary.Chain.pad,
+     ``Port.Vertex.Binary.Span.prepend,
+     ``Port.Vertex.Binary.Rounds.route,
+     ``Port.Vertex.Binary.Rounds.endpoints,
+     ``Port.Vertex.Binary.Rounds.pad,
+     ``Straight.Sphere.binary_pair,
+     ``Straight.Sphere.binary_gain,
+     ``Straight.Sphere.binary_supply,
+     ``Straight.Sphere.shared_route]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Straight.Sphere.binary_supply,
+    [``Port.Vertex.Exchange.Star.Double.read,
+     ``Straight.Sphere.binary_pair,
+     ``Port.Vertex.Binary.Trapped.twice,
+     ``Port.Vertex.Binary.Trapped.many,
+     ``Port.Vertex.Binary.different_sum,
+     ``Port.Vertex.Binary.split_long,
+     ``Port.Vertex.Binary.six_labels,
+     ``Port.Vertex.Binary.split_short,
+     ``Port.Vertex.Binary.Trapped.detour,
+     ``Port.Vertex.Binary.Tight.fork,
+     ``Port.Vertex.Binary.Trapped.start,
+     ``Port.Vertex.Trail.Sides.divide,
+     ``Port.Vertex.Trail.has_partner,
+     ``Port.Vertex.Trail.Sides.unique,
+     ``Straight.Sphere.plate_plane,
+     ``Port.Height.Flood.plate_integrates,
+     ``Port.Dual.Moment.Chamber.rigid,
+     ``Port.Vertex.Binary.accounting]),
+    (``Straight.Sphere.binary_gain,
+    [``Straight.Sphere.binary_pair,
+     ``gain_of_tait]),
+    (``Straight.Sphere.shared_route,
+    [``Port.Vertex.Binary.exact_steps,
+     ``Port.Vertex.Binary.three_iff,
+     ``Port.Vertex.Binary.shared_iff,
+     ``Port.Vertex.Cube.Phase.route])]
+  for (root,required) in checks do
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing binary exchange argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
 
 run_cmd do
   checkRepairRoots "Joint path selection and pinned intersections"

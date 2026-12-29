@@ -5972,6 +5972,65 @@ Challenge SHA-256
 Shared proof SHA-256
 `71da56f47e0924c858bfe6c74f0e98f6a856e3b9b0c6382eab5b1e7b0d01cda0`.
 
+### Six labels around a disk
+
+The [six-label rule](../../../../lean/fourcolor-classical/compositional#the-six-label-rule)
+constrains a closed walk of binary labels on any triangulated disk.
+Here it is applied to the [28-vertex example](forest_frames.py)
+with the two centres erased, leaving 26 vertices and 44 triangles.
+There are 156 free bits. For each of six consecutive pairs, including
+the last and first, the bits together must separate the ends of every
+edge. Write the three XORs of opposite labels as L,M,N. At each
+vertex read the two bits (L+M,M+N). Count a boundary edge if its
+first bit changes and its endpoint with first bit zero has second bit
+one. The conclusion is that this count is even.
+
+The [prover](six_column.c) builds two proofs of this same implication
+using the stock Boolean library. Both share the local rule across
+faces and prove each swap and cancellation in the sum of the 44
+triangle equations. The direct rule works with the eighteen bits of
+a triangle. The shorter one first proves a statement about twelve
+differences on two of its sides. The third side is determined. Two
+of the three opposite sums of the difference pairs agree, leaving
+at most two vertex labels. An implication on just six bits then
+gives even parity. This reasoning is independent of the order in
+which the triangles are attached.
+
+| Proof | Instructions | Bytes | zstd bytes |
+|---|---:|---:|---:|
+| Direct rule | 642,418 | 7,175,056 | 5,339,020 |
+| Opposite sums | 149,266 | 1,540,862 | 1,194,935 |
+
+The 76.8% instruction reduction is local. The challenge contains
+only the input projections, Boolean gates, hypotheses and boundary
+conclusion. It assumes no triangle theorem or distinction between
+which edges should cancel. Each interior edge disappears by an actual
+checked equality. The [driver](six_column.py) reconstructs the guards
+and boundary terms from the serialized challenge. Both checkers
+accept both proofs and reject a boundary missing edge 1–2. The
+driver supplies an explicit assignment disproving that altered claim.
+
+The long rim sequence W,V,B,C,D,A from the Lean argument has odd
+parity and cannot close. The short sequence W,V,A can close after
+two circuits. The six integers in RETURN encode that assignment
+using bit i for vertex i. The driver checks every consecutive pair,
+including the last and first, against all 69 exterior edges, and
+checks that the columns really change on the first return. These
+concrete checks and the embedding check are separate from the
+universal Boolean implication on this disk.
+
+Run from this directory with the pinned Micromath checkout and
+a fresh output directory.
+
+~~~sh
+python3 -B six_column.py "$MICROMATH" "$OUTPUT"
+~~~
+
+Challenge SHA-256
+`9deacf77d2383995db8ebdd6daca809d92a90ede48dc6deea6c8db2bd8d13769`.
+Opposite sums proof SHA-256
+`3a0ff636451f3c264f369c99014f966abfb714b69461daf0c0dd2d00c1aecff6`.
+
 ### When every old component is a tree
 
 Could two rounds suffice if every two-colour component in the

@@ -16,6 +16,9 @@ lake exe cache get
 lake build
 ```
 
+[Trapped six-site rims](#why-a-trapped-rim-must-have-different-interiors)
+require at least 216 distinct exterior edge assignments.
+
 [LocalRepair](LocalRepair.lean) checks the selected roots and their
 dependencies. It allows only propositional extensionality, classical choice
 and quotient soundness as axioms, and rejects dependencies on the classical
@@ -15797,6 +15800,182 @@ within S can put a marked vertex across the middle edge and interrupt
 the count. The theorem leaves that situation and the general problem
 of separated components open.
 
+### Why a trapped rim must have different interiors
+
+Erase two adjacent degree-five vertices in the spherical domain below.
+Number the boundary sites from 0 to 5. The first centre needs a colour
+missing on 0123, the second one a **different** colour missing on 3450.
+Allow exchanges on whole connected two-colour components of the exterior.
+Call a reachable class trapped if no member admits this joint choice.
+
+**A trapped class induces at least 216 distinct exterior edge labellings.**
+An edge label is the XOR of its two endpoint colours. In particular,
+changing colours at the two erased vertices contributes nothing to the
+count. The [native result](../MettapediaFourColor/StraightBinaryGain.lean)
+applies at every adjacent pair of fives. From any proper exterior it gives
+a route to a restored colouring or the lower bound together with two
+different edge labellings on the same named rim. A smaller class gives
+strict improvement of the signed matching. There is no upper bound of
+215 in the argument.
+
+#### Walking between binary labels
+
+Write a colour as two bits. The two bits and their XOR are the three
+projections. Call two binary vertex labels compatible if, between them,
+they distinguish the ends of every edge. Two such labels give **one
+proper colouring on the whole exterior**. Any two projections of a
+proper colouring are compatible.
+
+A round chooses a nonzero colour difference a and adds a to any union
+of components of the edges with difference a. This preserves the bit
+with kernel {0,a}. Conversely two proper colourings with this same bit
+can be joined in one round. The change is either zero or a at each
+vertex, and must agree at the ends of every a-edge. On finite graphs
+each round is a sequence of individual exchanges.
+
+This gives an [exact distance rule](../MettapediaFourColor/LocalPortBinaryLift.lean).
+For k at least three, reaching a prescribed colouring in at most k rounds
+is equivalent to a list of k binary labels, neighbours compatible,
+beginning with a projection of the start and ending with a projection
+of the target. For necessity, read off the preserved projections.
+Consecutive equal projections can be collapsed, and between compatible
+X and Y we can always insert X+Y. Conversely assign distinct directions
+to consecutive positions, respecting the prescribed endpoint directions.
+Three available directions suffice. Each consecutive pair then specifies
+the entire intermediate colouring.
+
+For [three rounds](../MettapediaFourColor/LocalPortBinaryOverlap.lean)
+choose one old and one new edge label. The middle bit has to separate
+every edge with the chosen old label and every edge with the chosen
+new label. Thus one of nine unions of edge sets must be bipartite.
+An odd closed walk in each union rules out all three-round routes to
+that target. With no limit on rounds, [connectivity of the binary
+labels](../MettapediaFourColor/LocalPortBinaryDistance.lean) is exactly
+Kempe reachability.
+
+#### A forced return
+
+Use the following seven binary rim words. Each letter in the argument
+stands for a label on **all vertices** with that restriction.
+
+~~~text
+W  010001     V  011011     U  001010    (W + V)
+A  010101     B  010010     C  000101     D  010011
+~~~
+
+Suppose a class is trapped. It contains a field with rim ABCABC by
+the [frequency argument](../MettapediaFourColor/LocalPortExchangeStagger.lean).
+Here A,B,C in ABCABC are names of three distinct colours. Two projections
+of this field have words V,B. We can now use the following small
+[transition table](../MettapediaFourColor/LocalPortBinaryRows.lean).
+A row starts with compatible labels P,X, keeps X, and produces Y
+compatible with X in the same class. The last column gives the new
+word for each possible partner of the indicated gap.
+
+| P | X | Gap after | Partner gap and new word |
+|---|---|---:|---|
+| W | V | 0 | 2 gives B, 5 gives A |
+| V | A | 0 | 5 gives W, 1 requires the next row |
+| V | A | 2 | 3 gives U, 1 is already used in the preceding case |
+| A | W | 0 | 5 gives V |
+| A | U | 1 | 4 gives V |
+| V | B | 0 | 4 gives C |
+| B | C | 2 | 3 gives D |
+| C | D | 0 | 1 gives A |
+| D | A | 4 | 3 gives W |
+
+To check a row, mark a gap where X changes. Its partner has the
+opposite transition. The two constant sides of the interface give
+paths, so [the cut between them](../MettapediaFourColor/LocalPortTrailPaths.lean)
+allows us to toggle P strictly after the smaller gap through the larger
+one while keeping X. Call the result T. Reject a partner if X,T fill
+the centres. Read the indicated word from T or X+T. For example, on
+the first row the possible partners are 2 and 5. Toggling W at 1,2
+gives 001001, which added to V gives B. Toggling at 1 through 5
+gives 001110, which added to V gives A. The same gap cannot have two
+partners, by [uniqueness](../MettapediaFourColor/LocalPortTrailPair.lean).
+
+The last four rows take V,B to W, then the fourth gives V again.
+Thus some W,V occur together, with rim ABCACB. Starting there, the
+table forces one of three walks.
+
+~~~text
+W V A W'
+W V A U'
+W V B C D A W'
+~~~
+
+In each case add a last V' by the fourth or fifth row. In the U'
+case put W' = U'+V'. We have returned to the exact named rim.
+Why must an exterior edge have changed?
+
+* On any triangle a binary label from a compatible pair leaves
+  precisely one side uncut. Consecutive labels leave different sides
+  uncut. If three labels are pairwise compatible, every side must be
+  uncut once. But W,V,A all change across gap 0, and U,V,A all
+  change across gap 3. Each gap lies on a triangle. Thus A cannot fit
+  the original W in the first case or the original U in the second.
+* For the last walk, suppose A could fit the original W. We would
+  have a circuit of six compatible consecutive labels. The following
+  parity rule forbids it.
+
+#### The six-label rule
+
+On one triangle, represent each of the six labels by the two differences
+along its first two sides. This gives a cyclic sequence of six nonzero
+two-bit values, adjacent values distinct. Form three sums by pairing
+opposite positions. **Two of the sums agree.** If an opposite pair
+agrees, the other four positions avoid that value. All sums are then
+zero or that value. Otherwise every even position differs from every
+odd position. One parity is monochromatic and the other uses at most
+two values.
+
+On vertices, form the three opposite sums L,M,N and label each vertex
+by (L+M,M+N). The preceding observation says that the first coordinate,
+the second, or their sum is constant on each triangle. So at most two
+labels occur there. Mark an edge when its first bit changes and the
+endpoint with first bit zero has second bit one. Each triangle has
+zero or two marks. Interior edges occur twice, hence the rim has
+even parity. Yet W,V,B,C,D,A give
+
+~~~text
+00  10  11  11  01  01
+~~~
+
+with just one mark, between sites 3 and 4. This proves the
+[parity obstruction](../MettapediaFourColor/LocalPortBinaryOpposite.lean).
+If the original and returning edge labellings were identical then
+compatibility with the returning W' or U' would imply compatibility
+with the original. Each walk contradicts that conclusion.
+[The return theorem](../MettapediaFourColor/LocalPortBinaryReturn.lean)
+retains the two actual witnesses.
+
+#### Counting and scope
+
+The frequency equations give the ABCACB equality pattern one eighteenth
+of the class. The two assignments just obtained each have six distinct
+permutations of the three edge labels. They remain disjoint because
+the named rim already fixes two different edge labels. Every edge
+assignment has exactly the same number of lifts, one shift per connected
+component, since all componentwise translations are reachable.
+[Cancel that factor](../MettapediaFourColor/LocalPortBinaryEdge.lean)
+and the [lower bound](../MettapediaFourColor/LocalPortBinaryCopies.lean)
+is 2 times 6 times 18.
+
+This excludes the [108-state boundary model](../../../tools/fourcolor/classical/check_p2_joint_cube.py)
+as a full list of the edge assignments of a trapped exterior. Its
+abstract switches can still describe a quotient that identifies
+different interiors. A forced change alone supplies no decreasing
+measure. The [28-vertex disk](../../../tools/fourcolor/micromath/embedded#six-labels-around-a-disk)
+admits the short circuit W,V,A twice in succession, returning to the
+original labels. That example has successful repairs. The general
+question of escape remains open.
+
+The local parity proof and the small transition table can be checked
+by hand. The inherited frequency and geometric supply arguments still
+include finite machine checks. The new results leave the classical
+catalogue and its independent certificate count unchanged.
+
 ### Choosing the paths for a repair
 
 Fix an exterior colouring p of a triangulated disk and a desired word
@@ -15921,7 +16100,7 @@ and no compatible path plan for any fillable word. The latter is a
 restriction on failed starts. Excluding permanent failure at every
 available contact remains open.
 
-[An explicit 28-vertex example](../../../../tools/fourcolor/micromath/embedded#when-every-old-component-is-a-tree)
+[An explicit 28-vertex example](../../../tools/fourcolor/micromath/embedded#when-every-old-component-is-a-tree)
 needs three rounds even though every old two-colour component is a
 tree reaching the rim. The obstruction can be read from six odd
 cycles after checking the triangles incident to the two holes.
