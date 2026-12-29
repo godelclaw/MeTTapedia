@@ -108,6 +108,7 @@ import MettapediaFourColor.ShortBoundaryCapacityPieces
 import MettapediaFourColor.StraightCreditResidual
 import MettapediaFourColor.ShortBoundaryCreditPieces
 import MettapediaFourColor.StraightBareResidual
+import MettapediaFourColor.StraightPentagonCapacity
 import MettapediaFourColor.LocalPortFlankLast
 import MettapediaFourColor.StraightPoleOverlapRemaining
 import MettapediaFourColor.StraightPoleContourRemaining
@@ -12760,6 +12761,66 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing joint pentagon argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Counting the unfilled pentagons by the changes on other rims"
+    [``Port.Dual.Moment.Pentads.leave,
+     ``Port.Dual.Moment.Pentads.changes,
+     ``Port.Dual.Moment.Pentads.places,
+     ``Port.Dual.Moment.Pentads.recolour,
+     ``Port.Dual.Moment.Pentads.fixed_tip,
+     ``Port.Dual.Moment.Pentads.Family.blocked,
+     ``Port.Dual.Moment.Pentads.Family.forced,
+     ``Port.Dual.Moment.Pentads.coordinate,
+     ``Port.Dual.Moment.Pentads.density,
+     ``Port.Dual.Moment.Pentads.restore_dense,
+     ``Port.Dual.Moment.Pentads.rim_count,
+     ``Port.Dual.Moment.Pentads.limit,
+     ``Port.Dual.Moment.Pentads.Best.limit,
+     ``Port.Dual.Moment.Pentads.Best.separated_low,
+     ``Port.Dual.Moment.Pentads.incidence,
+     ``Port.Dual.Moment.Pentads.Best.global,
+     ``Port.Dual.Moment.Pentads.Best.price,
+     ``Port.Dual.Moment.Pentads.Best.cover,
+     ``Port.Dual.Moment.Pentads.restore_near,
+     ``Straight.Sphere.restore_bounds,
+     ``Straight.Sphere.simultaneous]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let tests := [``Port.Dual.Moment.Pentads.Family.forced,
+     ``Port.Dual.Moment.Pentads.Family.select,
+     ``Port.Dual.Moment.Pentads.places,
+     ``Port.Dual.Moment.Pentads.changes,
+     ``Port.Dual.Moment.Pentads.Best.global,
+     ``Port.Dual.Moment.Pentads.Best.limit,
+     ``Port.Dual.Moment.Pentads.density,
+     ``Port.Dual.Moment.Pentads.coordinate,
+     ``Port.Dual.Moment.Pentads.incidence,
+     ``Port.Dual.Moment.Pentads.Best.price]
+  for (root,required) in [
+      (``Straight.Sphere.restore_bounds, tests ++ [``Straight.Sphere.dual_size]),
+      (``Straight.Sphere.simultaneous, tests ++ [``Straight.Sphere.restore_bounds,
+        ``Port.Dual.Moment.Pentads.restore_near, ``Port.Dual.Moment.Pentads.Best.cover])] do
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing density argument {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 run_cmd do

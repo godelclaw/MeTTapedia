@@ -15109,6 +15109,51 @@ different holes in the same class. The argument retains the earlier
 computer-checked local exclusions and the five-position word checks.
 No classical catalogue entry is removed here.
 
+### How many pentagons can remain open together?
+
+Start from **any** proper colouring outside the chosen independent
+pentagons. Keep one field with as few holes as possible in its Kempe
+class. The next bounds all apply to that field.
+
+Take any vertex h of degree d beside k remaining holes. Use the
+product law to repeat the two positions flanking h on the rim of
+each hole at once. The field witnessing these ties may depend on h.
+The set of remaining holes stays the same.
+
+* If k is positive, h is now the sole occurrence of its colour at
+  each of these holes. Its other neighbours must use all three
+  remaining colours. Otherwise [recolour h](../MettapediaFourColor/LocalPortFiveForced.lean)
+  with the missing colour by a singleton swap. Its old colour then
+  fits in a hole, contradicting minimality.
+* Walk around h and temporarily write the common flank colour at
+  each hole. This word is just for counting. Each hole prevents
+  two colour changes and these pairs of edges are disjoint.
+  Every colour in a nonconstant cyclic word has a [last occurrence
+  before a change](../MettapediaFourColor/LocalPortFiveEnds.lean).
+  There are at least three changes, so [2 k + 3 ≤ d](../MettapediaFourColor/LocalPortFiveDensity.lean).
+  For k zero this follows from minimum degree.
+
+Consequently any vertex of degree five or six touches at most one
+remaining hole. Of three alternating holes around a six, at least
+two are restored. If m such vertices together see all the selected
+holes, [at most m remain](../MettapediaFourColor/StraightPentagonCapacity.lean).
+For [weights](../MettapediaFourColor/LocalPortFivePrice.lean), give
+each vertex h a nonnegative integer weight w(h). If every remaining
+hole sees total weight at least r then
+
+    r × holes ≤ sum over h of w(h) × floor((degree(h) − 3)/2).
+
+There is also a [global bound](../MettapediaFourColor/LocalPortFiveCeiling.lean).
+In the sum of 2 k + 3 ≤ d, each hole is counted at five neighbours.
+Each even degree gives one more unit of slack. At a hole itself the
+degree is five and k is zero, giving two units. Using the spherical
+degree sum 6 N − 12 at N vertices gives
+
+    12 × (holes + 1) + number of even degrees ≤ 3 N.
+
+These bounds give simultaneous restoration in a single class. A final
+isolated hole can still satisfy all of them.
+
 ### Selecting one opening before seeing any colours
 
 Fix which vertices are isolated for exterior switches. In a class
