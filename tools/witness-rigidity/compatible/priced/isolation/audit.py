@@ -34,6 +34,7 @@ ADDITIONS = {
     "PercentSavingsAudit.lean": 24,
     "PercentPriceAudit.lean": 40,
     "PercentStarPriceAudit.lean": 9,
+    "PercentBalanceAudit.lean": 16,
 }
 
 

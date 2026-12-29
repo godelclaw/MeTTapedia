@@ -172,3 +172,56 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/percent/star
 ~~~
 
 On four vertices the control tests every completion directly. It finds 580 two-arm hits among 13,474 sound crossing patterns. Dropping one crossing allows 2,624 violations of the double-read conclusion. With a single active arm there are 1,264 patterns where the center escapes the double read even with both crossings. A separate enumeration checks the exact price on 13,312 cylinders.
+
+## Bias on a shared set
+
+Let $U(x)$ be a set of addresses chosen on input $x$. Call it stable if changing unobserved values preserves $U$. For example, the set of addresses read by a deterministic program through a fixed time is stable. A union of stable sets is stable.
+
+### Normalization under observation
+
+[PercentObservation](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentObservation.lean) proves a rule for a finite distribution $m$ on Boolean words, including distributions with zeros. At each address $i$, either the test $T_i$ is identically one or both conditions hold.
+
+1. All other tests ignore $x_i$.
+2. For every $f$ ignoring $x_i$, one has $\mathbb E_m[T_i f]=\mathbb E_m[f]$.
+
+Then, for every stable $U$,
+
+$$
+\mathbb E_m\prod_{i\in U(x)} T_i(x)=1.
+$$
+
+The tests may be signed. For the proof, add one fixed address $i$ to $U$. The change equals $(T_i-1)$ times the previous product restricted to inputs with $i$ unread. That restricted product ignores $x_i$ by stability and the first condition. Its contribution cancels by the second. Expose all addresses in this way, starting once from $U$ and once from the empty observation.
+
+### When universality of the product fails
+
+Even two sequential readers can have an unstable intersection. On two fair bits each first reads a different bit and reads the other exactly if the first is one. On $00$ the shared set is empty. On $11$ it is full. For tests $T_i=2x_i$, the shared products in input order $00,01,10,11$ are $1,0,0,4$. Their mean is $5/4$.
+
+What survives is a bound for **sums**. Suppose $|a_i(x)|\le b$ and $1+\theta a_i(x)$ obeys the test conditions for all real $\theta$. Fix any event $P$ of mass $\delta>0$. For $|\theta|b\le1/2$ and stable $U$,
+
+$$
+\theta\,\mathbb E_m\left[\sum_{i\in U}a_i\mid P\right]
+\le 2b^2\theta^2 n-\log\delta.
+$$
+
+Indeed $u\le\log(1+u)+2u^2$ for $|u|\le1/2$. Apply this to each factor and use $\log v\le v-1$ on $\delta$ times the product. For stable $A,B,O$ the sum over $(A\cap B)\setminus O$ is the sum over $A\cup O$ and $B\cup O$ minus those over $A\cup B\cup O$ and $O$. Applying both signs of the bound gives four times the right hand side. No address guesses enter this estimate.
+
+### Application to the independent-set law
+
+Fix one color. Score a vertex of this color with all neighbors zero by $179$ if active and $-1$ if inactive. Score all other vertices by zero. Local balance proves both test conditions since all neighbors are of the other color. In the notation of the skipped-center test the sum over the exclusive overlap equals $179r-e$. Hence
+
+$$
+\theta(179r-e)\le 256328\theta^2 n-4\log\delta,
+\qquad (179r-e)^2\le -4101248\, n\log\delta.
+$$
+
+The second estimate uses $\theta=(179r-e)/(512656 n)$ for $n>0$. In particular a discrepancy linear in the input length requires exponentially small mass. The event may specify the complete profile of the computation.
+
+[PercentEntropy](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentEntropy.lean) and [PercentDeviation](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentDeviation.lean) give the event estimate. [PercentOverlap](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentOverlap.lean) supplies the four-set law. [PercentScore](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentScore.lean) checks local balance and [PercentBalance](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentBalance.lean) gives the two displayed bounds.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.PercentBalance
+lake env python3 -B ../../tools/witness-rigidity/replay.py PercentBalanceAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/percent/observations.py
+~~~
+
+There are 154 stable observations on three bits. The control checks 3,696 product identities, including 1,118 with a negative product on some input. Of the 23,716 ordered pairs of stable observations, 17,012 have unstable intersection. For the fair-bit test above, 9,470 intersections fail normalization. All intersections preserve the mean of the sum of the centered bits.
