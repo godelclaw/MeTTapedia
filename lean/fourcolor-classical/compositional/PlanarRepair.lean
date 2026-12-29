@@ -117,6 +117,7 @@ import MettapediaFourColor.StraightBasinGain
 import MettapediaFourColor.StraightRunGain
 import MettapediaFourColor.LocalPortPairedNetwork
 import MettapediaFourColor.StraightSeamCharge
+import MettapediaFourColor.StraightRelayResidual
 import MettapediaFourColor.LocalPortPairedLink
 import MettapediaFourColor.LocalPortFlankLast
 import MettapediaFourColor.StraightPoleOverlapRemaining
@@ -13062,6 +13063,93 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing passage argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Passing charge through shared sixes"
+    [``Straight.Surround.Relay.directed,
+     ``Straight.Surround.Relay.send,
+     ``Straight.Surround.Relay.Pass.ends_unique,
+     ``Straight.Surround.Relay.Pass.clears,
+     ``Straight.Surround.Relay.beside,
+     ``Straight.Surround.Relay.total,
+     ``Straight.Surround.Relay.clear,
+     ``Straight.Surround.Relay.credit,
+     ``Straight.Surround.Relay.quota,
+     ``Straight.Surround.Relay.apart,
+     ``Straight.Surround.Relay.discounts,
+     ``Straight.Surround.Relay.slot,
+     ``Straight.Surround.Relay.upper,
+     ``Straight.Surround.Relay.ends,
+     ``Straight.Surround.Relay.half,
+     ``Straight.Surround.Relay.nine,
+     ``Straight.Surround.Relay.two,
+     ``Straight.Surround.Relay.endpoint,
+     ``Straight.Surround.Relay.two_per_end,
+     ``Straight.Surround.Relay.budget,
+     ``Straight.Surround.Relay.all_bills,
+     ``Straight.Surround.Relay.required,
+     ``Straight.Surround.Relay.none,
+     ``Straight.Surround.Relay.exchange,
+     ``Straight.Surround.Relay.limit,
+     ``Straight.Surround.Relay.risk_limit,
+     ``Straight.Surround.Relay.limit_sum,
+     ``Straight.Surround.Relay.scarcity,
+     ``Straight.Surround.Relay.nine_sites,
+     ``Straight.Surround.Relay.allowance,
+     ``Straight.Surround.Relay.nine_count,
+     ``Straight.Sphere.relay_needed,
+     ``Straight.Sphere.relay_colour,
+     ``Straight.Sphere.relay_sparse,
+     ``Straight.Sphere.relay_separate,
+     ``Straight.Sphere.relay_gain,
+     ``Straight.Sphere.persist_of_relay]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let required := [``Straight.Surround.Relay.directed,
+     ``Straight.Surround.Relay.send,
+     ``Straight.Surround.Relay.Pass.ends_unique,
+     ``Straight.Surround.Relay.Pass.clears,
+     ``Straight.Surround.Relay.beside,
+     ``Straight.Surround.Relay.total,
+     ``Straight.Surround.Relay.clear,
+     ``Straight.Surround.Relay.credit,
+     ``Straight.Surround.Relay.quota,
+     ``Straight.Surround.Relay.apart,
+     ``Straight.Surround.Relay.discounts,
+     ``Straight.Surround.Relay.slot,
+     ``Straight.Surround.Relay.upper,
+     ``Straight.Surround.Relay.ends,
+     ``Straight.Surround.Relay.half,
+     ``Straight.Surround.Relay.nine,
+     ``Straight.Surround.Relay.two,
+     ``Straight.Surround.Relay.endpoint,
+     ``Straight.Surround.Relay.two_per_end,
+     ``Straight.Surround.Relay.budget,
+     ``Straight.Surround.Relay.all_bills,
+     ``Straight.Surround.Relay.required,
+     ``Straight.Sphere.relay_needed,
+     ``Straight.Sphere.relay_colour]
+  for root in [``Straight.Sphere.relay_sparse, ``Straight.Sphere.relay_gain] do
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing relay argument {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 run_cmd do

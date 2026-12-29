@@ -289,6 +289,8 @@ now supplies the inputs to the matching problem.
   erasure, directed requests and a local balance on edges.
 * [Ten large vertices and an incidence test](#ten-large-vertices-and-an-incidence-test)
   gives a decreasing allowance for each additional large neighbour.
+* [Passing charge through a six](#passing-charge-through-a-six)
+  bounds the combined cost of adjacent fives and contacts with large vertices.
 * [Five independent large vertices](#five-independent-large-vertices)
   gives a hereditary bound by sharing the cost at an overlap.
 * [Mixed neighbourhood covers](#mixed-neighbourhood-covers)
@@ -15788,6 +15790,103 @@ the repair operates on that same exterior colouring. A triangle
 within S can put a marked vertex across the middle edge and interrupt
 the count. The theorem leaves that situation and the general problem
 of separated components open.
+
+### Passing charge through a six
+
+Take the simple internally six-connected dual of a bridgeless cubic
+sphere in the residual problem. Call degrees five and six *fives*
+and *sixes*, and degrees at least seven *large*. Count two things.
+
+* E counts edges joining two fives, once each.
+* S counts vertices of degree seven, eight or nine that touch both
+  a five and another large vertex.
+
+[The colouring theorem](../MettapediaFourColor/StraightRelayGain.lean)
+gives a Tait colouring whenever
+
+```
+4E + 7S < 60.
+```
+
+It needs either `EraseLow` (a proper exterior after deleting any
+low neighbour of a large vertex) or the geometric condition
+`¬ CrowdedHigh`. The residual's single-zero flows already give
+`EraseLow`. The proof permits arbitrarily many large vertices and
+arbitrary degrees. For instance, with no adjacent fives, eight
+vertices of the stated kind are allowed. With no such vertices,
+fourteen edges between fives are allowed. The strict inequality
+does not settle the equality case.
+
+#### Why the two counts suffice
+
+Work in tenths of a unit of curvature. Euler gives the fives 120
+more than the total capacity 10(d − 6) of the large vertices.
+If the existing small repairs all fail, the following transfers
+assign at least ten units per five.
+
+1. A five touching one large vertex pays it ten. Call this five
+   private. A five touching more pays five to each.
+2. A five touching none uses its five neighbouring sixes. At
+   each of them it pays two to the sole large neighbour, or one
+   to each if there are several. The [bare-five rules](../MettapediaFourColor/StraightBareCount.lean)
+   ensure the routes exist.
+3. At a large vertex a, a position on its rim normally costs at
+   most two in indirect payments. Beside a private five p it
+   costs zero. Read the five neighbours of p in order as
+   a, x, u, v, y. Take a discount of two on the x side when
+   neither x nor u is a five, and likewise on the y side when
+   neither y nor v is a five. Each missing discount has its
+   [own five neighbour](../MettapediaFourColor/StraightRelaySides.lean).
+4. What if a six z gets **both** discounts? Its net cost has
+   to be at most −2. The [opposite vertex](../MettapediaFourColor/StraightRelayGap.lean)
+   b on the link of z is large. Indeed z needs a second large
+   neighbour and the other positions are all accounted for.
+
+```
+link of z       a   p   u   b   v   q   (a)
+degree         7+   5   6  7+   6   5
+transfer        +----------->
+```
+
+Move two from a to b via z. The [uniqueness and clearance proof](../MettapediaFourColor/StraightRelayAccount.lean)
+identifies a single sender and receiver at z and shows that both u
+and v have zero indirect load at b. In particular these transfers
+can be made all at once. For a rim with no fives, let L be the
+indirect load at a position and let s be two when L is zero and
+zero otherwise. A full load has an empty neighbour. Thus
+3L + 2s ≤ 4 + s(left) + s(right). Summing cancels the s terms,
+so even a seven has room.
+
+For a rim with fives begin with 2d. Each private five adds eight
+and can claim two discounts of two. Each shared five adds three.
+Each large neighbour saves two. For a first bound charge four for
+each run of fives, counting a run by its last position. Restore
+four for each edge within a run, including the closing edge on
+an all-five rim. Count losses from unavailable discounts separately.
+
+* There are at most ⌊d/2⌋ run ends. At a nine touching no other
+  large vertex, four ends would force four alternating fives in
+  seven places and allow the nine-rim repair. An isolated seven
+  has no rim fives and an isolated eight has at most one.
+* After putting aside the edge costs, only the S vertices can
+  exceed their capacities. The respective maxima are 14, 10 and
+  2 for degrees seven, eight and nine.
+* Each edge between fives costs at most eight in total. Charge
+  two at either endpoint for each large vertex on a triangle
+  containing that edge. A private endpoint pays this at most
+  once and can also lose one discount. A shared endpoint can
+  pay on two triangles and loses no discount.
+
+[Counting both endpoints](../MettapediaFourColor/StraightRelayPairs.lean)
+and [summing the budgets](../MettapediaFourColor/StraightRelayEuler.lean)
+gives 120 ≤ 8E + 14S. The sharper version retains the actual
+excess at each small rim and the spare capacity above degree
+nine. Lean's `partners` is 2E. [The residual implication](../MettapediaFourColor/StraightRelayResidual.lean)
+keeps the sharper bound and all the original opening and
+persistence hypotheses. The transfers only redistribute charge.
+The underlying small disk repairs still use computer-checked
+finite arguments. A universal improvement in the remaining
+geometry is open.
 
 ### A path of pairs as a single constraint on its exterior
 
