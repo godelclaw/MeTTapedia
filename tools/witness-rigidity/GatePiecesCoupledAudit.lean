@@ -1,0 +1,36 @@
+import Mettapedia.Combinatorics.WitnessRigidity.GatePiecesCoupled
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.mem_right
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.outside_le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.from_right
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.exterior
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.all_right
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.part_count
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.from_parts
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.total_exterior
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.even_right
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.donors
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.left_draw
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.right_draw
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.across_left
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.legal_draw
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.coupled_score
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.score_eq
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.Allowed.score_le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.adjacent
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.toll
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.score_lip
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.right_edit
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.draw_lip
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.prices
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.energy
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.charge
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.record_cost
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.Stable.small
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.union_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.cover
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GatePieces.stable
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GatePieces.gap_mass
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GatePieces.gap_gates
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GatePieces.coupled_lower
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GatePieces.coupled_large

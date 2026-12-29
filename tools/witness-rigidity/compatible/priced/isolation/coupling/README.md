@@ -64,3 +64,48 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/coupling/gro
 ~~~
 
 The control checks 225 permutations on four-letter words with one fixed coordinate, including overlapping neighborhoods. Of 450 neighborhood bounds, 121 are strict. It also checks the three-coordinate obstruction.
+
+## Three eighths of the vertices in conflicting edges
+
+[GatePiecesCoupled](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/GatePiecesCoupled.lean) proves the following two results on the same family. There are absolute constants $B,E>0$ such that for every sufficiently large even $v$ a simple bipartite graph on $v$ vertices of maximum degree 100 has a scale $a>v/B$ with these properties.
+
+1. Cover the independent sets by arbitrary certificates, each with its own partition into parts of size at most $100a$. For each part one can choose any independent set with that certificate and keep its values on the part. If every assembly induces at most **$3v/8$ undirected edges**, there are more than $2^{\lfloor v/(4\cdot10^{15}+1)\rfloor}$ certificates.
+2. A decomposable circuit accepting every independent set and inducing at most $3v/8$ edges on every accepted input has more than $2^{\lfloor v/E\rfloor}$ gates. It can reuse gates arbitrarily, choose among overlapping alternatives and use arbitrary predicates on up to $100a$ variables as leaves.
+
+The threshold counts edges per vertex. At degree 100 it permits about $0.75\%$ of the edges of these graphs. The [independent donor proof](../hybrids/README.md) has a larger exponent and allows larger pieces at a smaller conflict threshold. Both are statements about restricted computations. A circuit with unrestricted conjunctions tests independence by combining all individual edge constraints.
+
+### Incidence budget
+
+The graphs have equal parts, at least $(50-1/20000000)v$ edges, and each set of at most $10101a$ vertices induces at most $1.00005$ times its size in edges. For a piece $T$ of the certificate let $S$ be its right vertices and $L$ their neighbors outside the piece. Then $|T\cup L|\le101|T|$. Every edge touching $S$ is internal to this enlarged set, so
+$$
+\sum_{j\in S}\deg(j) \le 1.00005(|T|+|L|)\le 1.00005|T| + |L| + 0.005|S|.
+$$
+Summing gives $\sum_T (100|S|-|L|)\le1.003v$. See [FiniteCouplingExterior](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiniteCouplingExterior.lean) and [FiniteCouplingExteriorTotal](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiniteCouplingExteriorTotal.lean).
+
+### One shared source of randomness
+
+Choose each left vertex with probability $21/1838$ independently, and include each right vertex if all its neighbors are absent. The word of uniform symbols generating this independent set is called the home word. For each piece, transform that word by its own permutation from the simultaneous gain lemma. Use the resulting guest word to generate the donor for the piece. As the permutation fixes the coordinates in the piece, every left vertex keeps its home value in the assembly.
+
+Each right vertex now earns the gain of its neighborhood as the number of conflicting edges touching it. The expected total is at least
+$$
+0.77637v/2-0.013055\cdot1.003v\ge0.37508v .
+$$
+[FiniteCouplingDonors](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiniteCouplingDonors.lean), [FiniteCouplingSource](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiniteCouplingSource.lean) and [FiniteCouplingScore](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiniteCouplingScore.lean) give this construction and identify its score with half the number of directed conflicts.
+
+### Moving into a certificate
+
+Use the [transport inequality](../hybrids/README.md#correlated-samples-without-simultaneous-conditioning) with one donor per piece. A local cost is 100 times the number of changed vertex values on that piece. Upon changing the same input word for all donors, the sum is at most 10100 times the number of modified left symbols. Each such symbol can alter at most 101 vertices, each touching at most 100 edges. Therefore the sum of squared weights is at most $51005000v$. See [FiniteCouplingCharge](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiniteCouplingCharge.lean) and [FiniteCouplingEdits](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiniteCouplingEdits.lean).
+
+Suppose a certificate has probability at least $2^{-\ell}$ under the independent-set law. Repairing the donors into its preimage bounds the score by $0.375v$, so
+$$
+2(0.00008v)^2 \le \ell\log(2)\cdot51005000v.
+$$
+This gives $v\le 4\cdot10^{15}\ell$. The argument in [FiniteCouplingCost](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiniteCouplingCost.lean) and [FiniteCouplingCover](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiniteCouplingCover.lean) works with a different coupling for every certificate, while the independent-set law stays fixed. [GatePiecesStable](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/GatePiecesStable.lean) applies the resulting mass bound to the short gate records, including for circuits accepting only some of the independent sets. The constants are conservative. The proof gives no optimality claim for the threshold.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.GatePiecesCoupled
+lake env python3 -B ../../tools/witness-rigidity/replay.py GatePiecesCoupledAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/coupling/graph.py
+~~~
+
+The control checks 131,072 assemblies over all 512 bipartite graphs on three plus three vertices and four partitions. It uses a four-symbol alphabet to enumerate whole permutations, then checks the degree-100 aggregate inequalities separately with rational arithmetic.

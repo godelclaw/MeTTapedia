@@ -20,7 +20,7 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Shared witness tests](shared/README.md) give additive information bounds across a common family of input cuts, including ambiguous isolation without a common witness.
 
-[Recombining independent sets](hybrids/README.md) bounds covers with a different variable partition for each certificate, even when each assembly can violate up to $7v/40$ edges.
+[Recombining independent sets](hybrids/README.md) bounds covers with a different variable partition for each certificate, even when each assembly can violate up to $7v/40$ edges. [Correlating the pieces](coupling/README.md#three-eighths-of-the-vertices-in-conflicting-edges) raises the allowance to $3v/8$ for smaller pieces and gives exponential lower bounds for decomposable circuits with arbitrary sharing.
 
 ## Theorem
 
