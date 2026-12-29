@@ -1,0 +1,29 @@
+import Mettapedia.Combinatorics.WitnessRigidity.LabelLookup
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.thin_charge
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.thin_point
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.Collisions.thin
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.heavy_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.Collisions.scarce
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.cell_size
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.cell_loss
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.independent_tests
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.amplify
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.absent
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.spread_one
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.spread_all
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.spread_fallback
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.spread
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.deletion_from_loss
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.split_loss
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.DeletionBound.mono
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.DeletionBound.total
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.DeletionBound.coarse
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.DeletionBound.loss
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.DeletionBound.reserve
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.DeletionBound.exists_complete
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.letters
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.cells
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.lookup_raw
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.lookup_deletions
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.lookup_complete

@@ -53,3 +53,48 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/coverage/sha
 ~~~
 
 The independent control optimizes over mixtures of occupancy profiles with one mean collision constraint. After symmetrizing the points and label names, every profile is attainable and an optimum uses at most two profiles. The control checks 146,770 profiles for two through seven labels and sizes through eleven beyond the bound. It also checks 70 full pair histograms and 63,144 deletions in the equality examples.
+
+## A two-stage distribution with logarithmic overhead
+
+The quadratic threshold above is a worst case over the choice of family. A small description of a **specific** family can do much better. Let $q=2^t$, $t\ge1$ and let $h$ be the least power of two at least $2t$. Take an affine partition $P$ of the Boolean cube into $h$ named cells, allowing empty cells. Independently sample an affine $q$-label map $g_i$ for each cell. Use
+$$
+g(y)=g_{P(y)}(y).
+$$
+
+For any single fixed column of any size, the expected number of bad deletions is at most
+$$
+8h+4h(q-1)+1 \le 24tq .
+$$
+For $K$ columns, $2^N>24Ktq$ suffices for one table and one good deletion in the $N$-cube. One can also sum the minimum of each column's size and the per-column cost. The affine coefficients of the complete table on $N$ bits take $(N+1)(\log_2 h+ht)$ bits. The probability bound is over the initial sampling of that table.
+
+The proof also works with any partition family satisfying the collision bound with $h$ labels. The secondary maps need only the single-label first moment and the same-label pair bound of [LabelMoments](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelMoments.lean), with independent choices across the cells.
+
+### Proof
+
+First fix a set of $s$ points, before addressing deletions. A cell is heavy if it contains at least $s/(2h)$ points. Let $N_i$ be the cell counts. The pair collision bound implies
+$$
+\mathbb E\sum_i(N_i-s/h)^2\le s .
+$$
+For $s>0$ the chance that fewer than $t$ cells are heavy is at most $8h/s$, since then at least $h/2$ cells have squared deviation at least $(s/(2h))^2$.
+
+Assume $s\ge4h(q-1)$. Given a partition with at least $t$ heavy cells, each heavy cell misses a prescribed label with probability at most $2h(q-1)/s\le1/2$ by the single-label moment bound. Since the choices are independent, the probability of missing some label is at most
+$$
+q\left(\frac{2h(q-1)}s\right)^t\le\frac{4h(q-1)}s .
+$$
+Add the exceptional partition probability. At smaller sizes the trivial probability bound one suffices. Thus $s$ times the probability of missing a label is bounded by $8h+4h(q-1)$ for every size.
+
+For a column of size $s+1$, apply this estimate separately to every remainder of size $s$. The extra factor from $s+1$ costs at most one by the trivial probability bound. This step requires no independence between deletions.
+
+Sharing the same secondary map in all cells would erase the improvement under these hypotheses. Use the uniformly shuffled square array above for the secondary family. Regardless of the partition, the shared map misses a name on every input. For $q=4096$, the independent bound is 524,417 and the shared example loses all 16,769,025 points. These are mathematical bounds for the stated families. No speedup or optimal constant for affine maps is implied.
+
+### Replay
+
+[LabelPartition](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelPartition.lean) and [LabelHeavy](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelHeavy.lean) bound the number of small cells. [LabelAmplify](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelAmplify.lean) proves the independent product estimate, [LabelSpread](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelSpread.lean) and [LabelSplit](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelSplit.lean) combine the estimates and handle the extra deletion factor, [LabelBudget](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelBudget.lean) aggregates the loss over columns and [LabelLookup](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelLookup.lean) instantiates the construction with two affine stages.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.LabelLookup
+lake env python3 -B ../../tools/witness-rigidity/replay.py LabelLookupAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/coverage/lookup.py
+~~~
+
+The control evaluates all 4,096 two-stage binary tables on three bits, obtaining 128 distinct functions. It compares 8,192 direct and factored absence counts, and recovers 1,111,168 bad deletions by two independent enumerations over all subsets and all tables.

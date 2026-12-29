@@ -49,6 +49,7 @@ ADDITIONS = {
     "AdviceRandomAudit.lean": 17,
     "AdviceRateAudit.lean": 34,
     "LabelThresholdAudit.lean": 44,
+    "LabelLookupAudit.lean": 27,
 }
 
 
