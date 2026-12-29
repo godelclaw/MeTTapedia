@@ -14463,6 +14463,99 @@ retains both tests. It still needs an improvement where enough
 such edges coexist. The argument reuses the earlier computer-assisted
 disk and rim checks. It adds no disk tables or classical certificates.
 
+### Where two octagons share a load
+
+Here is a second way to locate the obstruction. In the internally
+six-connected sphere setting, count edges from fives to sixes or
+sevens. Write s for the number of sevens. Add up d−12 over vertices
+of degree d above twelve to obtain L. The
+[geometric supply theorem](../MettapediaFourColor/StraightBranchReliefEuler.lean)
+says that if
+
+    E56 + E57 < 24 + 2s + L
+
+then a repair window or a disk occurs. It uses Euler and the
+geometry alone. In particular it works if **every five touches
+only fives and vertices of degree at least eight**. There is no
+upper bound on the other degrees. The
+[native consumer](../MettapediaFourColor/StraightReliefGain.lean)
+uses low vertex erasures to obtain a colouring. With a one-edge
+defect field at every edge it gives a strict matching improvement.
+
+#### The rule at a five
+
+Send to each neighbour of degree other than five. Look on both
+sides of that edge and count the flanking fives.
+
+| Flanking fives | 0 | 1 | 2 |
+| --- | ---: | ---: | ---: |
+| Sender outside all triangles of fives | 2 | 3 | 4 |
+| Sender on a triangle of fives | 4 | 3 | 5 |
+
+Three consecutive fives around a five give the crown window. In
+its absence the five sends at least ten. With no two consecutive,
+each skipped five saves two and adds one to both adjacent fees.
+With a consecutive pair the fees are 3, 4, 3. If there is a third
+five it must be isolated and the fees become 5, 5.
+
+#### One unit through each gap
+
+A vertex of degree d at least seven has capacity 10(d−6).
+Read its cyclic rim, writing a dot for any neighbour other than a five.
+On an eight, four fives opposite two can cost 22 against capacity 20.
+Pass one unit to the neighbour at each dot.
+
+```
+           5 5 5 5
+           .  8  .    each dot receives one
+             5 5
+```
+
+The same recipient could receive from several such octagons.
+The [joint disk argument](../MettapediaFourColor/StraightBranchReliefAcross.lean)
+shows why this works. On a receiving eight the sending position
+has a five on each side. If a run of three extends from either of
+these fives away from that position, one of two disks occurs,
+according to which side of the sending octagon it faces. The disks
+share *both* hubs and the two intervening fives. The cyclic orders
+identify these vertices in the actual graph, also after reflection.
+Thus, without repair, an incoming gap at an eight touches no triple.
+
+To check the rest by hand, a singleton costs at most four, a pair
+six and a run of length k ≥ 2 at most 5k−4. At any degree assign
+each incoming unit to the next five. Its preceding flank is a dot,
+so it costs at most four before that unit. This bounds the receipt
+by five times the number of fives, including all transfers.
+
+* At eight, four or fewer fives fit. A run of five or two triples
+  gives a disk. Six fives leave only the paying pattern above.
+  For five fives the possible run lengths are 4+1, 3+2, 3+1+1,
+  2+2+1. Their direct totals are at most 20, 17, 19, 16.
+  At 4+1 no gap can receive. At 3+1+1 only the gap between
+  singletons can receive. In the other two cases even three
+  receipts fit.
+* At nine, six fives fit. Six successive fives give a disk. Seven
+  fives leave 5+2 or 4+3. Both cost at most 27 plus two receipts.
+* At ten, nine fives force seven successive ones. At eleven,
+  eleven fives force eight successive ones. Each run gives a disk.
+  All other words fit by the five-per-five estimate.
+* For d ≥ 12, even 5d leaves at least 5(d−12) unused.
+
+The transfers cancel between senders and receivers. Each five
+supplies at least ten and Euler gives twelve more fives than
+the total degree excess above six. So sixes and sevens together
+must receive at least 120 + 10s + 5L. Divide by five to get the
+claimed test. The [remaining implication](../MettapediaFourColor/StraightReliefResidual.lean)
+also keeps the stronger inequality using the actual receipts.
+
+**Computer-assisted steps.** Lean checks the small binary rim
+inequalities and the disk incidences and boundary exchanges. This
+uses the crown, consecutive runs at degrees eight through eleven,
+two triples on an eight and the two new joint octagon disks. The
+largest of these seven disks has twelve boundary sites. The proof
+uses neither the classical catalogue nor the earlier heptagon
+reservations. The remaining implication assumes both contact bounds.
+
 ### Selecting one opening before seeing any colours
 
 Fix which vertices are isolated for exterior switches. In a class
