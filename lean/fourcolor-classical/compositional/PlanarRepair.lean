@@ -129,6 +129,8 @@ import MettapediaFourColor.StraightStarSupply
 import MettapediaFourColor.LocalPortFreezeOptimum
 import MettapediaFourColor.StraightCubeGain
 import MettapediaFourColor.StraightGuardSupply
+import MettapediaFourColor.LocalPortWidenDrawing
+import MettapediaFourColor.LocalPortWidenEscape
 import MettapediaFourColor.StraightBinaryGain
 import MettapediaFourColor.StraightIsolatedResidual
 import MettapediaFourColor.StraightLevyResidual
@@ -13226,6 +13228,112 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing frame argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Splitting a widened cut and transporting whole exchanges"
+    [``Port.Vertex.Widen.cap,
+     ``Port.Vertex.Widen.Spread.old,
+     ``Port.Vertex.Widen.Spread.proper,
+     ``Port.Vertex.Widen.Spread.projection,
+     ``Port.Vertex.Widen.Spread.phase,
+     ``Port.Vertex.Widen.Spread.first_phase,
+     ``Port.Vertex.Widen.Spread.observe,
+     ``Port.Vertex.Widen.Spread.rounds,
+     ``Port.Vertex.Widen.Spread.route,
+     ``Port.Vertex.Widen.Spread.keep_injective,
+     ``Port.Vertex.Widen.Spread.equal,
+     ``Port.Vertex.Widen.Spread.carries,
+     ``Port.Vertex.Widen.Spread.restrict,
+     ``Port.Vertex.Widen.Spread.fits,
+     ``Port.Vertex.Widen.Spread.push,
+     ``Port.Vertex.Widen.Spread.connected,
+     ``Port.Vertex.Widen.Spread.sides,
+     ``Port.Vertex.Widen.Side.source,
+     ``Port.Vertex.Widen.Side.ne,
+     ``Port.Vertex.Widen.cut_proper,
+     ``Port.Vertex.Widen.cut_observe,
+     ``Port.Vertex.Widen.cut_preserves,
+     ``Port.Vertex.Widen.Side.retained,
+     ``Port.Vertex.Widen.injection,
+     ``Port.Vertex.Widen.fewer,
+     ``Port.Vertex.Widen.descent,
+     ``Port.Vertex.Widen.Panel.initial_ok,
+     ``Port.Vertex.Widen.Panel.change,
+     ``Port.Vertex.Widen.Panel.collision,
+     ``Port.Vertex.Widen.Spread.offered,
+     ``Port.Vertex.Widen.Spread.tight,
+     ``Port.Vertex.Widen.Spread.unique,
+     ``Port.Vertex.Widen.Spread.recovered,
+     ``Port.Vertex.Widen.Spread.free,
+     ``Port.Vertex.Widen.Spread.anchored_iff,
+     ``Port.Vertex.Widen.Face.key_add,
+     ``Port.Vertex.Widen.Face.keys,
+     ``Port.Vertex.Widen.panel,
+     ``Port.Vertex.Widen.OddPath.cross,
+     ``Port.Vertex.Widen.OddPath.reach,
+     ``Port.Vertex.Widen.OddPath.substitute,
+     ``Port.Vertex.Widen.advances,
+     ``Port.Vertex.Widen.attach,
+     ``Port.Vertex.Widen.turn,
+     ``Port.Vertex.Widen.seven,
+     ``Port.Vertex.Widen.Seam.around,
+     ``Port.Vertex.Widen.Seam.panel,
+     ``Port.Vertex.Widen.assign_rim,
+     ``Port.Vertex.Widen.assign_add,
+     ``Port.Vertex.Widen.Seam.rim,
+     ``Port.Vertex.Widen.Seam.sound,
+     ``Port.Vertex.Widen.Seam.complete,
+     ``Port.Vertex.Widen.split_iff,
+     ``Port.Vertex.Widen.independent,
+     ``Port.Vertex.Widen.order_pair,
+     ``Port.Vertex.Widen.thread,
+     ``Port.Vertex.Widen.third_ink]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Port.Vertex.Widen.descent,
+    [``Port.Vertex.Widen.fewer,
+     ``Port.Vertex.Widen.smaller,
+     ``Port.Vertex.Widen.split_iff,
+     ``Port.Vertex.Widen.Seam.complete,
+     ``Port.Vertex.Widen.Seam.panel,
+     ``Port.Vertex.Widen.seven,
+     ``Port.Vertex.Widen.cap,
+     ``Port.Vertex.Widen.thread,
+     ``Port.Vertex.Widen.order_pair]),
+    (``Port.Vertex.Widen.Spread.observe,
+    [``Port.Vertex.Widen.Spread.first_phase,
+     ``Port.Vertex.Widen.Spread.restrict,
+     ``Port.Vertex.Widen.Spread.phase]),
+    (``Port.Vertex.Widen.Spread.anchored_iff,
+    [``Port.Vertex.Widen.Spread.free,
+     ``Port.Vertex.Widen.Spread.recovered]),
+    (``Port.Vertex.Widen.Panel.collision,
+    [``Port.Vertex.Widen.Panel.change,
+     ``Port.Vertex.Widen.cut,
+     ``Port.Vertex.Widen.Spread.proper,
+     ``Port.Vertex.Binary.Rounds.route])]
+  for (root,required) in checks do
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing cut argument {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 run_cmd do

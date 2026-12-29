@@ -16,6 +16,9 @@ lake exe cache get
 lake build
 ```
 
+[A widened cut](#splitting-a-widened-cut) combines independent colourings of the two sides
+while preserving one phase of exchanges from a specified lift.
+
 [Trapped six-site rims](#why-a-trapped-rim-must-have-different-interiors)
 require at least 216 distinct exterior edge assignments.
 
@@ -15799,6 +15802,125 @@ the repair operates on that same exterior colouring. A triangle
 within S can put a marked vertex across the middle edge and interrupt
 the count. The theorem leaves that situation and the general problem
 of separated components open.
+
+### Splitting a widened cut
+
+A line of patches can let the two sides choose their colours independently
+even when an exchange sees **all** the old connections across the line.
+The distinction comes from asking which complete colourings extend, and
+which exchanges start at a *particular* extension.
+
+#### Reconstructing the colours
+
+Start with any simple graph, partition its vertices into two sets and
+replace each edge crossing the cut by a path of three edges. Leave
+all other edges in place. Select any family of triangles touched by the
+cut. Each is now a heptagon. Inside each, add a seven-cycle with a hub.
+Each new cycle vertex touches both ends of one outer edge in cyclic
+order. Adjacent heptagons use **the same path** along their common edge.
+See the [sites](../MettapediaFourColor/LocalPortWidenSites.lean) and
+[edges](../MettapediaFourColor/LocalPortWidenCut.lean).
+
+Delete the crossing edges of the original graph and properly four-colour
+the two sides independently. Every such pair of assignments extends over
+the widened cut, with every old colour unchanged. Conversely, restricting
+any complete colouring gives just such a pair.
+
+1. For different ends x,y, colour the path x,y,x,y. For equal ends x,x,
+   use x,u,v,x for **any** two different colours u,v off x, once for
+   this edge. At most one of the two paths around a heptagon has equal
+   ends, since the base edge of the triangle still joins different
+   colours.
+2. In cyclic order the boundary with no conflict is A B C B C A C.
+   With one conflict the repeated colour still occurs at three alternate
+   positions. For example, if A=C, the word is C B C B C u v. Rotating
+   or reversing gives the same condition for B=C. Thus for some h the
+   boundary is of the form
+   `h x₁ h x₂ h d e` with h,d,e distinct.
+3. This works with any number of pairs. For the word
+   `h x₁ h ... xₙ h d e` put h at the hub. Put e, the fourth colour,
+   d in the last three inner positions along h,d,e,h. Start with left
+   pin d. Each h,x,h needs a pair of different colours avoiding h,x.
+   Pick two such colours. Order them so the first differs from the
+   left pin and the second from e. If the first order fails, the
+   reverse works because the two pins differ. The second colour becomes
+   the next left pin. It differs from e all the way to the end.
+
+Lean proves the [pair rule](../MettapediaFourColor/LocalPortWidenThread.lean),
+[odd ring](../MettapediaFourColor/LocalPortWidenCap.lean) and
+[attachment to an arbitrary exterior](../MettapediaFourColor/LocalPortWidenRotate.lean).
+The [seam](../MettapediaFourColor/LocalPortWidenSeam.lean) allows both
+sides of a path to use its colours, and
+[the exact restriction theorem](../MettapediaFourColor/LocalPortWidenSplit.lean)
+keeps the complete witnesses. For a finite graph and a finite family,
+a nonempty cut gives [strict descent](../MettapediaFourColor/LocalPortWidenDrawing.lean)
+in actual darts. A plane drawing of the widened graph restricts to
+a drawing of the original graph minus the crossing edges. No
+colouring theorem is needed. This is a reduction for graphs of the
+specified form. Its occurrence in a general sphere is a separate question.
+
+#### Which exchanges survive
+
+Start instead from a proper colouring of the original graph, including
+the crossing edges. Read the colours as pairs of bits and write + for XOR.
+On the outer word A B C B C A C, take D=A+B+C and use
+`D A D A B D B` on the inner row, starting between A and B, with C at
+the hub. Every new edge reads an old edge difference. Moreover each old
+edge has an odd path reading that same difference at every step.
+These properties [compose](../MettapediaFourColor/LocalPortWidenPaths.lean)
+and the [triangle formula](../MettapediaFourColor/LocalPortWidenPanel.lean)
+works on both bits at once.
+
+Fix one binary projection. Components along edges keeping that bit
+correspond exactly on the old sites. Every old path lifts.
+For the converse, mark one old component by 1 and everything else by 0.
+Lift that indicator by the same linear formula. It is constant along any
+new edge keeping the fixed bit, since that edge reads both differences
+from a single old edge. Two different old components therefore stay
+separate. A second bit that changes on each edge keeping the first
+bit is called a mate. Every new mate restricts to an old one since
+an odd number of changes gives different values at the two ends.
+See [connectivity](../MettapediaFourColor/LocalPortWidenComponents.lean)
+and [complete mate recovery](../MettapediaFourColor/LocalPortWidenFreedom.lean).
+
+Every old sequence lifts with the same number of phases. From this
+particular lift **all one-phase outcomes on old sites** are exactly the
+old ones, with their original colour names and joint constraints.
+See [phase transport](../MettapediaFourColor/LocalPortWidenColour.lean).
+For a projection admitting a mate, all new mates are determined by
+their old values exactly when each component meets an old site.
+
+Already at the second phase, a hidden choice matters. For a triangle
+with old colours 0,1,2 isolate corner 2 by the cut. In the following
+[Lean example](../MettapediaFourColor/LocalPortWidenEscape.lean)
+the original corners are outer positions 0,1,4, counted from zero.
+
+```text
+                  outer     inner     hub
+lift              0121202   3030131    2
+add 1             0120212   3031031    2
+then add 2        2120210   3031031    2
+```
+
+The first exchange is invisible at all old sites. The second makes
+the two ends of an original edge agree. All three rows are proper
+on the widened graph. Thus iterating the one-phase observation while
+forgetting the intermediate field would lose legal choices.
+
+#### A return around two erased pentagons
+
+The [six-label rule](#the-six-label-rule) below rules out returning
+to the original internal edge differences on one particular six-step
+tour. Could repeating that tour always force further progress?
+[Two explicit spheres](../../../tools/fourcolor/micromath/embedded/double_return.py)
+show the limit of such an argument. Six steps change the interior.
+Twelve steps return exactly to the start, using all the indicated path
+pairings twice. A different first component fills the two vacancies.
+
+The geometric examples and the two finite
+[Micromath ring proofs](../../../tools/fourcolor/micromath/embedded#two-pins-on-an-odd-ring)
+can be replayed separately. Returning along one schedule does not
+establish that a whole class is trapped.
 
 ### Why a trapped rim must have different interiors
 

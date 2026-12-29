@@ -5972,6 +5972,78 @@ Challenge SHA-256
 Shared proof SHA-256
 `71da56f47e0924c858bfe6c74f0e98f6a856e3b9b0c6382eab5b1e7b0d01cda0`.
 
+### Two pins on an odd ring
+
+In the [widened cut](../../../../lean/fourcolor-classical/compositional#splitting-a-widened-cut)
+two independently coloured regions can meet along any number of
+heptagons. Adjacent panels have to agree on their entire common path.
+The same inner construction works on longer odd rings.
+
+The outer word is `h x₁ h ... xₙ h d e`, with h,d,e distinct. Each
+inner site touches both ends of the corresponding outer edge and the
+hub h. The last three inner colours are e, the unused colour, d.
+The intervening pairs have to avoid the left pin L and finish off e.
+Initially L=d. Use + for XOR of two-bit colours.
+
+| Free site x | Next pair | New left pin |
+|---|---|---|
+| h or e | (h+e+L, L) | L |
+| Either of the other colours | (e, h+e+x) | h+e+x |
+
+Only two values of L can occur. The first line keeps that bit and the
+second replaces it. The statement even permits x=h when checking the
+new edges, though a proper outer boundary would exclude it.
+
+The [statement builder and reader](ring_pair.py) recover the actual
+pins and every colour inequality from the challenge. Each pair has
+different colours off h and x, starts off L and ends off e. Each new
+left pin is the preceding output wire. The [producer](ring_pair.c)
+first proves two pairs together, then proves a single pair and joins
+the implications on that wire. Both runs share their respective local
+rule across the whole ring. They check the same statement for each size.
+
+| Ring | Pairs per rule | Instructions | Raw bytes | Zstd bytes |
+|---:|---:|---:|---:|---:|
+| 7 | 2 | 272,705 | 2,821,435 | 2,094,763 |
+| 7 | 1 | 105,695 | 1,055,677 | 775,828 |
+| 27 | 2 | 275,088 | 2,850,071 | 2,156,904 |
+| 27 | 1 | 108,210 | 1,085,572 | 816,287 |
+
+Both checkers also reject the extra requirement that the final pin
+differ from d. Setting every free site to e keeps d throughout.
+These are finite instances of the ring law. Lean proves arbitrary
+length and the assembly of the panels. The counts here are separate
+from the complete theorem.
+
+From this directory use a fresh output directory and the stock
+Four Colour checkout.
+
+```sh
+python3 -B ring_pair.py "$UM" "$OUT"
+python3 -B double_return.py
+```
+
+The second command is a separate [geometric replay](double_return.py).
+Start with six sites around two vacancies. Each of twenty exterior
+vertices carries twelve bits. Widen a cut crossing twenty edges and
+fill its twenty panels, lifting all bits by the same linear formula.
+The resulting sphere has 222 vertices. Widening again at one new hub
+gives 292. Disk growth checks the embedding, then the code checks
+minimum degree five, facial triangles, absence of induced four-cycles
+and triviality of pentagonal cuts.
+
+Read consecutive pairs of bits, alternating the order to keep one
+coordinate while changing the other. The six boundary words in the
+[next section](#six-labels-around-a-disk) repeat. Each step changes
+a union of whole components and the code checks both paths of the
+required pairing. At every visit six phases later an edge difference
+has changed inside. After twelve phases the complete field returns.
+From the start, switching a different component of twelve vertices
+allows both missing centres to be coloured. This tests one proposed
+schedule, leaving other choices available. A separate complete
+colouring of the first sphere exhibits the hidden two-phase effect
+using components of 30 and 93 sites.
+
 ### Six labels around a disk
 
 The [six-label rule](../../../../lean/fourcolor-classical/compositional#the-six-label-rule)
