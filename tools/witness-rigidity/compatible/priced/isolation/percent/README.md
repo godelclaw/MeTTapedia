@@ -225,3 +225,35 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/percent/obse
 ~~~
 
 There are 154 stable observations on three bits. The control checks 3,696 product identities, including 1,118 with a negative product on some input. Of the 23,716 ordered pairs of stable observations, 17,012 have unstable intersection. For the fair-bit test above, 9,470 intersections fail normalization. All intersections preserve the mean of the sum of the centered bits.
+
+## Retaining enough live edges
+
+Let $G$ be a bipartite graph of maximum degree 100 on $n>0$ vertices, with $100n-2|E(G)|\le n/10^7$. Suppose every set of at most $10101k$ vertices, for some $k\ge1$, spans at most $1.00005$ times its size in undirected edges. Give an independent set $x$ probability proportional to $179^{n-|x|}$. A live edge has neither endpoint nor any neighbor of its endpoints in $x$.
+
+**At least $1/200$ of the probability lies on inputs with at least $21.5n+5|x|$ live edges.**
+
+Write $Z(S)$ for the probability that all vertices of $S$ are zero. Local balance gives the exact recurrence, for $i\notin S$,
+
+$$
+Z(S\cup\{i\})=Z(S)-Z(S\cup N(i))/180.
+$$
+
+It follows that each additional zero costs a conditional factor at least $179/180$. Applying this at all neighbors shows the conditional probability of a one is at least $(179/180)^{100}/180>0.00318$. Applying this lower bound back to the neighbors gives an upper bound $(1-0.00318)^{98}/180<0.0041$ whenever at least 98 neighbors are still unpinned.
+
+For an edge $ij$ with all its neighbors of degree 100, pin $i,j$ first. There are at most 198 further vertices in $N(i)\cup N(j)$. Each has at most two neighbors in this union. Indeed bipartiteness locates these neighbors among the common neighbors of two distinct vertices, and three common neighbors would span at least six edges on five vertices. Thus the live probability is at least
+
+$$
+(179/180)^2 (9959/10000)^{198}>0.438.
+$$
+
+Each deficient vertex can spoil at most $2\cdot100^2$ directed edges by proximity. At least $99.99n$ directed edges remain eligible. The mean live arc count is therefore at least $99.99\cdot0.438n$, whereas the mean of $|x|$ is at most $n/180$. The claimed mass follows by bounding the live arc count on the selected event by $100n$.
+
+[PercentDark](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentDark.lean) and [PercentMarginal](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentMarginal.lean) derive the single-site and neighborhood inequalities. [PercentLeaves](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentLeaves.lean) and [PercentLive](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentLive.lean) control the edge. [PercentDeficit](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentDeficit.lean) and [PercentPlenty](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentPlenty.lean) count exceptions and prove the mass statement. [PercentRich](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentRich.lean) sharpens the collision estimate for the [existing random wiring construction](../../circuits/splice/README.md), so the graphs exist for every sufficiently large even size with the same sparsity condition and induced matching decomposition.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.PercentRich
+lake env python3 -B ../../tools/witness-rigidity/replay.py PercentRichAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/percent/live.py
+~~~
+
+The control checks 98,304 conditional probabilities on all bipartite graphs with three vertices per side. It also evaluates the exact live probability at a central edge of a degree-100 tree truncated two steps from that edge. The probability is about 0.525038. Two failures isolate the hypotheses. In the complete bipartite graph with 100 vertices per side the common-neighbor bound fails and the probability falls to 0.401410. Removing the outer leaves from the tree violates the full-degree condition and gives 0.329729.

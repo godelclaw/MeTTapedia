@@ -37,6 +37,7 @@ ADDITIONS = {
     "PercentBalanceAudit.lean": 16,
     "SpliceBalanceAudit.lean": 46,
     "SpliceSinkAudit.lean": 8,
+    "PercentRichAudit.lean": 26,
 }
 
 
