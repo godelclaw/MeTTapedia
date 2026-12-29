@@ -30,6 +30,7 @@ ADDITIONS = {
     "PrivateGraphAudit.lean": 25,
     "PrivateSquareAudit.lean": 21,
     "TripleDichotomyAudit.lean": 28,
+    "PercentPartnersAudit.lean": 13,
 }
 
 
