@@ -41,3 +41,43 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/service/atom
 ~~~
 
 The control evaluates 2,793 supported relations. It finds 1,269 already at baseline and 1,524 admitting a strict decrease, including 24 requiring several new pairs. It also checks 87,808 product subsets and finds 396 nonrectangular tight sets. The three-by-three identity relation supplies a separating case for the latter test. The two-by-three and three-by-two products alone yielded only rectangular tight sets.
+
+## A single profile for every capacity
+
+To make every request serviceable with $k$ slots per offer, how many new pairs are needed? With insufficient total capacity the answer is infinite. Otherwise the minimum is exactly
+$$
+\max_{U\subseteq X} \bigl(|U|-k|N(U)|\bigr).
+$$
+Allowing the empty request set makes this quantity nonnegative. It is also the minimum number of requests one must discard, even if total capacity is insufficient.
+
+[ServiceDefect](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceDefect.lean) adds universal slots and identifies the requests consuming them. [ServiceRepair](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceRepair.lean) then lets those requests use any real slot and runs Hall's theorem again. The selected new pairs suffice. Conversely, discarding the requests incident to any proposed changes leaves a feasible instance whenever the changes succeed. These costs count individual pairs. There is no locality or description-length restriction on the edits.
+
+### A canonical price assignment
+
+[ServiceExistence](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceExistence.lean) proves existence and uniqueness of rational prices $r_x>0$ for requests and $w_z\ge0$ for offers as soon as every request has a neighbor. There are three laws.
+
+1. An allowed pair satisfies $r_x\le w_z$.
+2. Every $U$ satisfies $|U|\le \sum_{z\in N(U)} w_z$.
+3. For each function $f$ on prices, $\sum_x f(r_x)=\sum_z w_z f(w_z)$.
+
+In the last identity it suffices to check indicators of individual levels. It says that a level of price $t$ contains $t$ times as many requests as offers. These prices have the interpretation of the minimum neighboring load and the server load in a balanced fractional assignment. [Bernstein, Holm and Rotenberg, Section 3](https://arxiv.org/pdf/1707.06063#page=7) establish uniqueness of balanced server loads. Related [bottleneck decompositions](https://ijcai.org/proceedings/2016/34) use reciprocal ratios. The existence proof here mirrors the density decomposition directly in finite sets. Choose any nonempty family of maximum ratio, assign that price to it and its neighborhood, and recurse after removing both. The residual ratio cannot increase. See [ServiceLevel](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceLevel.lean) and [ServiceBand](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceBand.lean).
+
+### The complete curve
+
+For every nonnegative rational $t$ the exact deficiency is
+$$
+D(t)=\max_{U\subseteq X}\bigl(|U|-t|N(U)|\bigr)=\sum_z (w_z-t)_+.
+$$
+The second law gives the upper bound. The set $\{x:r_x>t\}$ attains it by laws 1 and 3. Its neighborhood is exactly $\{z:w_z>t\}$. Every maximizing cut must include all such requests and offers, and cannot use an offer priced strictly below $t$. These conditions, proved in [ServiceProfile](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceProfile.lean) and [ServiceOptimalCut](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceOptimalCut.lean), determine each individual price. [ServiceCurve](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceCurve.lean) connects $D(k)$ to integral repairs and discards.
+
+**Transfer theorem.** When a change of representation only adds matches, the entire rational curve is preserved if and only if every new match still satisfies $r_x\le w_z$ at the old prices. Indeed the three laws survive in that case. If an edge violates the inequality, take any $t$ strictly between its endpoint prices. A maximizing cut in the new relation would have to contain the high request and omit the low offer to attain the old value, which is impossible. See [ServiceInvariant](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceInvariant.lean).
+
+**Independent products.** Both price functions multiply pointwise. For the cover inequality, apply the first bound on each slice and then the second weighted by the first offer price. The other laws follow from multiplication and iterated summation. [ServiceProfileProduct](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceProfileProduct.lean) therefore determines the complete repair curve for each product from the individual prices. It does not require the product to have distinct prices for different pairs of levels.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.ServiceExistence
+lake env python3 -B ../../tools/witness-rigidity/replay.py ServiceExistenceAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/service/curve.py
+~~~
+
+The control checks 2,793 supported relations, using both largest and smallest maximizing sets in the recursion, direct enumeration of all assignment costs and all cut values at the breakpoints, and 1,323 product profiles. Of 13,797 single-pair extensions, 5,613 changed the curve. **4,110 changes were invisible at every nonnegative integer.** Testing only integral capacities at the original scale does not characterize preservation of the rational curve.

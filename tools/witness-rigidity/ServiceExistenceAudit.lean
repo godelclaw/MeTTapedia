@@ -1,0 +1,35 @@
+import Mettapedia.Combinatorics.WitnessRigidity.ServiceExistence
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.slot_count
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.discount
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.remove_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.repair_lower
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.repair_upper
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.repair_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.Profile.upper
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.Profile.tail
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.Profile.restrict
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.excess_tail
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.Profile.attains
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.Profile.shortfall
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.Profile.repair
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.Profile.unique_curve
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.Profile.nested
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.fiber_sum
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.column_sum
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.Profile.product_cover
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.Profile.product
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.Profile.cut
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.Profile.high_offers
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.Profile.le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.Profile.unique
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.Profile.transfer
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.Bound.positive
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.Bound.level
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.Level.residual
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.patch_sum
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.patch_cover
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.patch_band
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.Bound.build
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.profile_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Service.canonical
