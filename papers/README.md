@@ -5,6 +5,8 @@
 ### `./` — MeTTapedia project papers (our work)
 | File | Topic |
 |------|-------|
+| [Agency under observation](AgencyUnderObservation.pdf) · [TeX](AgencyUnderObservation.tex) | How much more often must an agent revise its view when others can see part of it? What must memory retain after a disclosure is withdrawn? |
+| [The price of coherence](PriceOfCoherence.pdf) · [TeX](PriceOfCoherence.tex) | How many changes does it take to keep answers consistent as new constraints arrive? The note compares definite answers, randomized choices and degrees of belief. |
 | `wm-pln-book_v3.tex` / `_v3_oruzi.tex` | World Model Calculus book (main deliverable) |
 | `nuPLN_v1.pdf` | nuPLN: next-generation PLN |
 | `xiPLN.pdf` | ξPLN: PLN with imprecise probabilities |
@@ -26,6 +28,8 @@
 | `doctext-gf-readme-v1.pdf` | DocText / GF readme |
 | `source-scoped-evidence-path-relevant-truth-and-weakness.pdf` | Source-scoped evidence, NARS path relevance, PLN/constructible-duality bridges, Bennett and quantale weakness, Ozkural task laws and priors, and Hammer/ONA bounded control |
 | `open-ended-plural-intelligence.pdf` | Typed completion fibres, observer-relative variety, distinction conservation, processual individuation, constrained metasystems, relational worlds of views, stigmergy, weakest sufficient open-ended contexts, protected freedom, and source-scoped native realization |
+
+The two research notes on observation and coherence give theorem names and module locations in their closing sections. Some of the cited Lean proofs and Relay examples are outside this checkout.
 
 ### `meredith/` — Greg Meredith's framework papers
 | File | Topic |
