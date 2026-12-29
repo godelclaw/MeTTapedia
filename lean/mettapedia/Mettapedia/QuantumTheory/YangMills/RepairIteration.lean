@@ -118,8 +118,11 @@ theorem one [∀ i, NeZero (dilate k n i)] (hn : ∀ i, 2*D.m < dilate k n i)
     budget k D.q V univ + D.coefficient * D.charge rank A U ≤
       budget k D.q U univ + noisePrice k * patchNoise k n (D.replaced rank A U) V univ := by
   let W := D.replaced rank A U
-  have he := D.T.full_cost (rank := rank) (W := W) hp D.fill D.collar D.separate hn
-    D.inner D.crowd D.paid D.base_le D.cut rfl k
+  have he := D.T.local_cost (rank := rank) (W := W)
+    (I := univ) (H := univ) hp D.fill D.collar D.separate hn
+    D.inner D.crowd D.paid D.base_le D.cut rfl (fun _ _ => subset_univ _)
+    (Subset.refl univ) (subset_univ _) (Subset.refl (D.T.chosen rank A))
+    (fun _ _ _ ho _ => ho) k
   have hb := budget_step D.q D.q V univ W univ D.odd D.small
     (follows_self _) D.deep (fun _ _ => subset_univ _)
   change budget k D.q V univ + D.T.rate D.q D.l * (faces U univ 3 + #(D.T.chosen rank A)) ≤

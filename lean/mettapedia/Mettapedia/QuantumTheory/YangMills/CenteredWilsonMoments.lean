@@ -54,9 +54,10 @@ def squarePrice : ℝ := 3/4 * Real.log 2
 lemma squarePrice_pos : 0 < squarePrice :=
   mul_pos (by norm_num) (Real.log_pos (by norm_num))
 
-theorem wilson_source (hβ : 0 < β) (ht : 0 ≤ t) (ht' : 16*t ≤ β)
+theorem wilson_source_for (q : Mettapedia.Combinatorics.PolymerGas.CoverBox.Packing.Budget)
+    (hβ : 0 < β) (ht : 0 ≤ t) (ht' : 16*t ≤ β)
     (H : Finset (Box n)) (k : ℕ) (he : ∀ i, Even (n i)) :
-    moment k (scales k) t H (wilson (unit n) β) ≤ Real.exp (H.card * 6 * squarePrice) *
+    moment k q t H (wilson (unit n) β) ≤ Real.exp (H.card * 6 * squarePrice) *
       ∫ U, wilson (unit n) β U := by
   let S : Finset (SU2RectangularTrace.Square n) := H ×ˢ univ
   have hh := SU2RectangularTrace.subset_moment he hβ.le
@@ -86,6 +87,13 @@ theorem wilson_source (hβ : 0 < β) (ht : 0 ≤ t) (ht' : 16*t ≤ β)
   refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (Real.exp_pos _).le
   have ht0 : t ≤ β/16 := by linarith
   exact mul_le_mul ht0 (budget_upper _ U H k) (budget_nn _ U H k) (ht.trans ht0)
+
+
+theorem wilson_source (hβ : 0 < β) (ht : 0 ≤ t) (ht' : 16*t ≤ β)
+    (H : Finset (Box n)) (k : ℕ) (he : ∀ i, Even (n i)) :
+    moment k (scales k) t H (wilson (unit n) β) ≤ Real.exp (H.card * 6 * squarePrice) *
+      ∫ U, wilson (unit n) β U :=
+  wilson_source_for (scales k) hβ ht ht' H k he
 
 
 def ancestry (k m : ℕ) := (1+6*squarePrice) * 12^4 * ((2*(k:ℝ)+1)^4)^m

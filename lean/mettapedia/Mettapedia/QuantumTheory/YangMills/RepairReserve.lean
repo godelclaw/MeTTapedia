@@ -105,16 +105,17 @@ theorem peak_count (S : Finset (Box n)) (U : Field (Box n) SU2) (hθ : 0 ≤ θ)
 theorem covered_card (r : ℕ) (S : Finset (Box n)) : (S.biUnion (box r)).card ≤
     S.card * (2*r+1)^4 := card_biUnion_le_card_mul S (box r) _ (fun _ _ => CoverBox.card _ _)
 
-theorem triggered (T : Test) [∀ i, NeZero (n i)]
-    {rank : Box n ↪ ℕ} {A : Box n → Bool} (hp : T.prob U A ≠ 0) :
-    (T.θ/2)^2 * #(T.chosen rank A) ≤
-      5^4 * faces U ((T.chosen rank A).biUnion (box 2)) 2 := by
-  let C := T.chosen rank A
+theorem triggered_on (T : Test) [∀ i, NeZero (n i)]
+    {rank : Box n ↪ ℕ} {A : Box n → Bool} (hp : T.prob U A ≠ 0)
+    (hc : S ⊆ T.chosen rank A) :
+    (T.θ/2)^2 * #S ≤
+      5^4 * faces U (S.biUnion (box 2)) 2 := by
+  let C := S
   let D := C.biUnion (box 2)
   have he : C ⊆ (peaks U D (T.θ/2)).biUnion (box 2) := by
     intro x hx
     obtain ⟨y,hy,i,j,h⟩ := positive_peak U x
-    have hl := (Test.checked hp (Test.mem_chosen.mp hx).1).1
+    have hl := (Test.checked hp (Test.mem_chosen.mp (hc hx)).1).1
     rw [h] at hl
     have hh : y ∈ peaks U D (T.θ/2) := mem_filter.mpr
       ⟨mem_biUnion.mpr ⟨x,hx,hy⟩,i,j,hl.le⟩
@@ -188,25 +189,30 @@ theorem payment_pos (T : Test) (hq : 0 < q.base) : 0 < T.payment q := by
   unfold payment
   positivity
 
-theorem drop (k : ℕ) (hp : T.prob U A ≠ 0) (hr : T.inner ≤ R)
+/-- Use only the representatives needed on a region, keeping the
+actual replacement at all the other sites. -/
+theorem drop_on (k : ℕ) (hp : T.prob U A ≠ 0) (hr : T.inner ≤ R)
     (hm : R + 18 ≤ m) (hw : 2*m ≤ T.outer) (hn : ∀ i, 2*m < n i)
-    (hq : q.base ≤ 1) (hcut : shellCostSq m * T.ε^2 ≤ T.payment q) :
-    budget k q (replaceAt m R (T.chosen rank A) U) univ +
-      T.payment q * #(T.chosen rank A) ≤ budget k q U univ := by
-  let C := T.chosen rank A
-  let W := replaceAt m R C U
-  have he (x) (_ : x ∈ (univ : Finset (Box n))) (hx : x ∉ C.biUnion (box (R+16)))
+    (hq : q.base ≤ 1) (hcut : shellCostSq m * T.ε^2 ≤ T.payment q)
+    {H P : Finset (Box n)} (hH : H ⊆ P) (hs : S.biUnion (box 2) ⊆ P)
+    (hC : S ⊆ T.chosen rank A)
+    (hnear : ∀ x ∈ H, ∀ o ∈ T.chosen rank A, o ∈ box (R+2) x → o ∈ S) :
+    budget k q (replaceAt m R (T.chosen rank A) U) H +
+      T.payment q * #S ≤ budget k q U P := by
+  let W := replaceAt m R (T.chosen rank A) U
+  have he (x) (hx : x ∈ H) (ho : x ∉ S.biUnion (box (R+16)))
       (i j : Axis) : front W x i j = front U x i j := by
     apply front_off hn
     intro hh
-    obtain ⟨o,ho,hxo⟩ := mem_biUnion.mp hh
-    exact hx (mem_biUnion.mpr ⟨o,ho,CoverBox.mono (by omega) _ hxo⟩)
-  have hh := patch_comparison k R q hq (Subset.refl univ) (subset_univ _) he
-  have hc := (changed_cost k hp hr hm hw hn (Subset.refl C)).trans
+    obtain ⟨o,ht,hxo⟩ := mem_biUnion.mp hh
+    exact ho (mem_biUnion.mpr ⟨o,hnear x hx o ht (CoverBox.symm hxo),
+      CoverBox.mono (by omega) _ hxo⟩)
+  have hh := patch_comparison k R q hq hH hs he
+  have hc := (changed_cost k hp hr hm hw hn hC).trans
     (mul_le_mul_of_nonneg_left hcut (Nat.cast_nonneg _))
-  have hl := mul_le_mul_of_nonneg_left (triggered T (rank := rank) hp)
+  have hl := mul_le_mul_of_nonneg_left (triggered_on T hp hC)
     (show 0 ≤ ratio q from div_nonneg q.nonneg (by norm_num))
-  dsimp only [W,C,payment] at hh hc hl ⊢
+  dsimp only [W,payment] at hh hc hl ⊢
   linarith only [hh,hc,hl]
 
 end Test
