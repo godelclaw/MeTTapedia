@@ -5669,3 +5669,35 @@ and `037f7dde289fd7c1641f59ac8bbce7fc2459b25912e2c5d2fba090b3956cf1a9`.
 For binary sums they are
 `607c8262149f2521a04092aa5e49e55bcab822eff70b0ad085c9f942843f3e68`
 and `0217bf879a9a33e0a3cee9ae24da35ada22d376e0638926b2f8474acdde32bca`.
+
+### Checking shared outer contacts
+
+The `--joint` variant of [the same program](coin_capacity.py) checks
+the [larger incidence bound](../../../../lean/fourcolor-classical/compositional/README.md#eleven-large-vertices-by-sharing-outer-contacts).
+At a seven, the comparison includes the effect of replacing either
+private payment in 665566 by the shared fee. The drop is 29−21.
+For 566566 and its reverse the relevant five has two flanking sixes
+and the drop is 29−6. Thus a bill above the limit, after ruling out
+the other repair patterns, forces the indicated private contacts.
+Both encodings read back the separate predicates and integer totals
+on all 4,096 assignments. The geometric argument for sharing the
+outer corner and the disk repairs remain in Lean.
+
+```sh
+python3 -B coin_capacity.py "$UM" "$B" "$DK" direct-outer --joint --direct
+python3 -B coin_capacity.py "$UM" "$B" "$DK" outer --joint
+```
+
+| Six local tests | Instructions | Bytes | zstd level 3 |
+| --- | ---: | ---: | ---: |
+| Binary sums | 2,306,312 | 29,800,570 | 17,281,655 |
+| Missing payments | 1,915,078 | 26,242,331 | 13,882,875 |
+
+Both checkers accept both proofs and reject all six corresponding
+alterations. Dedukti checks each join. The SHA-256 digests of the
+challenge and proof for missing payments are
+`9872fce2bda4580ac66ef8b40827a9bd86dd483ae93347f25436a4cba4838e01`
+and `45a3a4f8c41b565a3d7dfbc97f55bc63645c817ef7d519dff3f5f2fd9467704b`.
+For binary sums they are
+`3e9ffd8056f1acad99f1e7ec0136edce546bdce73f03249f39a1c0590f8eeff2`
+and `1ad35758af3d5351be6bd1b437a05d5798fc5b9504443ecc6901bb5018e2c5be`.

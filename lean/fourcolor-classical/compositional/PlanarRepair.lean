@@ -105,6 +105,8 @@ import MettapediaFourColor.StraightSpikeResidual
 import MettapediaFourColor.StraightResponseResidual
 import MettapediaFourColor.StraightCoinResidual
 import MettapediaFourColor.ShortBoundaryCapacityPieces
+import MettapediaFourColor.StraightCreditResidual
+import MettapediaFourColor.ShortBoundaryCreditPieces
 import MettapediaFourColor.LocalPortFlankLast
 import MettapediaFourColor.StraightPoleOverlapRemaining
 import MettapediaFourColor.StraightPoleContourRemaining
@@ -12507,6 +12509,143 @@ run_cmd do
         steps ++ [``FourColor.ShortBoundary.four_choices_colourable]),
       (``Straight.Sphere.persist_of_capacity,
         [``Straight.Sphere.capacity_gain, ``Straight.Sphere.persist_of_response])] do
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required ++ shared do
+      unless seen.contains n do
+        throwError m!"Missing capacity argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Outer contacts and the capacity of simultaneous choices"
+    [``Port.Wheel.Parallel.Ternary.pairedFar_repair,
+     ``Port.Wheel.Parallel.Ternary.pairedNear_repair,
+     ``Port.Wheel.Parallel.Ternary.splitPass_open,
+     ``Port.Wheel.Parallel.Junction.RimAdjacentFive.contract,
+     ``Port.Wheel.Parallel.Junction.RimAdjacentSix.contract,
+     ``Port.Wheel.Parallel.Junction.RimApartFiveFive.contract,
+     ``Port.Wheel.Parallel.Junction.RimApartSixFive.contract,
+     ``Port.Wheel.Parallel.Junction.RimApartFiveSix.contract,
+     ``Port.Wheel.Parallel.Junction.RimApartSixSix.contract,
+     ``Straight.Surround.Pay.Account.net_zero,
+     ``Straight.Surround.Pay.Account.coarse,
+     ``Straight.Surround.Pay.private_pair,
+     ``Straight.Surround.Pay.apartBlocked,
+     ``Straight.Surround.Pay.adjacentBlocked,
+     ``Straight.Surround.Pay.Credit.ceiling,
+     ``Straight.Surround.Pay.Credit.low,
+     ``Straight.Surround.Pay.Credit.reads,
+     ``Straight.Surround.Pay.Credit.when_shared,
+     ``Straight.Surround.Pay.Credit.resolve,
+     ``Straight.Surround.Pay.Credit.seven_check,
+     ``Straight.Surround.Pay.Credit.eight_check,
+     ``Straight.Surround.Pay.Credit.marked_check,
+     ``Straight.Surround.Pay.Credit.nine_check,
+     ``Straight.Surround.Pay.Credit.seven_net,
+     ``Straight.Surround.Pay.Credit.eight_net_alone,
+     ``Straight.Surround.Pay.Credit.eight_net_marked,
+     ``Straight.Surround.Pay.Credit.nine_net_alone,
+     ``Straight.Surround.Pay.Credit.upper,
+     ``Straight.Surround.Pay.Credit.vertex,
+     ``Straight.Surround.Pay.Credit.demand,
+     ``Straight.Surround.Pay.Credit.allowance_anti,
+     ``Straight.Surround.Pay.Credit.max_capacity,
+     ``Straight.Surround.Pay.Credit.total,
+     ``Straight.Surround.Pay.Credit.twelve,
+     ``Straight.Surround.Pay.Credit.eleven,
+     ``Straight.Surround.Pay.Credit.linked,
+     ``Straight.Sphere.credit_required,
+     ``Straight.Sphere.low_credit_tait,
+     ``Straight.Sphere.credit_gain,
+     ``Straight.Sphere.eleven_large_tait,
+     ``Straight.Sphere.eleven_large_gain,
+     ``Straight.Surround.Pay.Credit.inherited,
+     ``FourColor.ShortBoundary.shortfall_kept,
+     ``FourColor.ShortBoundary.erasure_edges,
+     ``FourColor.ShortBoundary.shortfall_reduced,
+     ``FourColor.ShortBoundary.shortfall_descent,
+     ``FourColor.ShortBoundary.shortfall_colourable,
+     ``Straight.Sphere.four_choices_tait,
+     ``FourColor.ShortBoundary.shortfall_of_light,
+     ``FourColor.ShortBoundary.shortfall_of_choices,
+     ``FourColor.ShortBoundary.credit_colourable,
+     ``FourColor.ShortBoundary.eleven_large_colourable,
+     ``FourColor.ShortBoundary.twelve_linked_colourable,
+     ``FourColor.ShortBoundary.twelve_colourable]
+    [``Straight.Sphere.ten_large_gain,
+     ``Straight.Sphere.ten_large_tait,
+     ``Straight.Sphere.low_capacity_tait,
+     ``FourColor.ShortBoundary.ten_large_colourable,
+     ``FourColor.ShortBoundary.capacity_colourable,
+     ``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample]
+
+run_cmd do
+  checkRepairRoots "Atom assembly and the shared fee constraint"
+    [``FourColor.ShortBoundary.shortfall_pieces_colourable, ``Straight.Sphere.persist_of_credit]
+    [``Port.Dual.Moment.Native.impossible, ``Port.Region.supply, ``single_of_minimal]
+
+open Lean Elab Command in
+run_cmd do
+  let shared := [``Port.Wheel.Parallel.Ternary.pairedFar_repair,
+     ``Port.Wheel.Parallel.Ternary.pairedNear_repair,
+     ``Port.Wheel.Parallel.Ternary.splitPass_open,
+     ``Port.Wheel.Parallel.Junction.RimAdjacentFive.contract,
+     ``Port.Wheel.Parallel.Junction.RimAdjacentSix.contract,
+     ``Port.Wheel.Parallel.Junction.RimApartFiveFive.contract,
+     ``Port.Wheel.Parallel.Junction.RimApartSixFive.contract,
+     ``Port.Wheel.Parallel.Junction.RimApartFiveSix.contract,
+     ``Port.Wheel.Parallel.Junction.RimApartSixSix.contract,
+     ``Straight.Surround.Pay.Account.net_zero,
+     ``Straight.Surround.Pay.Account.coarse,
+     ``Straight.Surround.Pay.private_pair,
+     ``Straight.Surround.Pay.apartBlocked,
+     ``Straight.Surround.Pay.adjacentBlocked,
+     ``Straight.Surround.Pay.Credit.ceiling,
+     ``Straight.Surround.Pay.Credit.low,
+     ``Straight.Surround.Pay.Credit.reads,
+     ``Straight.Surround.Pay.Credit.when_shared,
+     ``Straight.Surround.Pay.Credit.resolve,
+     ``Straight.Surround.Pay.Credit.seven_check,
+     ``Straight.Surround.Pay.Credit.eight_check,
+     ``Straight.Surround.Pay.Credit.marked_check,
+     ``Straight.Surround.Pay.Credit.nine_check,
+     ``Straight.Surround.Pay.Credit.seven_net,
+     ``Straight.Surround.Pay.Credit.eight_net_alone,
+     ``Straight.Surround.Pay.Credit.eight_net_marked,
+     ``Straight.Surround.Pay.Credit.nine_net_alone,
+     ``Straight.Surround.Pay.Credit.upper,
+     ``Straight.Surround.Pay.Credit.vertex,
+     ``Straight.Surround.Pay.Credit.demand,
+     ``Straight.Sphere.credit_required,
+     ``Straight.Sphere.low_credit_tait,
+     ``Straight.Sphere.quiet_of_erase,
+     ``Straight.Sphere.guards_of_erase]
+  let steps := [``Straight.Surround.Pay.Credit.inherited,
+     ``FourColor.ShortBoundary.shortfall_kept,
+     ``FourColor.ShortBoundary.erasure_edges,
+     ``FourColor.ShortBoundary.shortfall_reduced,
+     ``FourColor.ShortBoundary.shortfall_descent,
+     ``FourColor.ShortBoundary.shortfall_colourable,
+     ``Straight.Sphere.four_choices_tait]
+  for (root,required) in [
+      (``FourColor.ShortBoundary.eleven_large_colourable, steps ++ [``Straight.Surround.Pay.Credit.eleven]),
+      (``FourColor.ShortBoundary.twelve_linked_colourable, steps ++ [``Straight.Surround.Pay.Credit.linked]),
+      (``FourColor.ShortBoundary.shortfall_pieces_colourable,
+        steps ++ [``FourColor.ShortBoundary.shortfall_colourable]),
+      (``Straight.Sphere.persist_of_credit,
+        [``Straight.Sphere.credit_gain, ``Straight.Sphere.persist_of_capacity])] do
     let env ← getEnv
     let mut seen : NameSet := {}
     let mut todo := [root]

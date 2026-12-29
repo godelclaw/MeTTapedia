@@ -16,9 +16,12 @@ from rim_floor import Rim
 class Capacity(Rim):
     """Five flags come first. A large flag is used only at a non-five."""
 
-    def __init__(self, terms, n, exposed, direct):
+    def __init__(self, terms, n, exposed, direct, joint=False):
         super().__init__(terms, ("open" if exposed else "closed") + str(n))
         self.size = n
+        self.unit, self.max_fee, extra = (57, 29, 12) if joint else (36, 18, 8)
+        self.joint = joint
+        maximum = self.max_fee
         count = n - int(exposed)
         p = list(range(2, 2+count))
         big = [self.both(-p[i], 8+i) if n <= 7 else -1 for i in range(count)]
@@ -54,56 +57,66 @@ class Capacity(Rim):
                 m, x = (l+r).count("7"), (l+r).count("6")
                 gate = self.both(flags[l][i-1], flags[r][j])
                 # All four fees use just the two faces flanking an edge.
-                unshared = 17 if m == 0 and x == 1 else 18
-                shared = ((18, 15, 4), (15, 12), (8,))[m][x]
-                from_six = 14 if m == 2 else 7 if m else 18-4*x
-                to_six = 8 if m == 2 else 9+5*x if m else 5*int(x == 1)
+                if joint:
+                    unshared = 29
+                    shared = ((29, 21, 6), (22, 21), (13,))[m][x]
+                    from_six = ((29, 21, 14), (9, 12), (24,))[m][x]
+                    to_six = ((0, 7, 0), (14, 21), (16,))[m][x]
+                else:
+                    unshared = 17 if m == 0 and x == 1 else 18
+                    shared = ((18, 15, 4), (15, 12), (8,))[m][x]
+                    from_six = 14 if m == 2 else 7 if m else 18-4*x
+                    to_six = 8 if m == 2 else 9+5*x if m else 5*int(x == 1)
                 if n == 5:
                     put(unshared, gate, big[i], alone)
                     put(shared, gate, big[i], many)
                     put(to_six, gate, six[i])
                 elif n == 6:
-                    put(18-from_six, gate, big[i])
+                    put(maximum-from_six, gate, big[i])
                     if direct:
-                        put(18, gate, six[i])
-                        put(18+to_six, gate, p[i])
+                        put(maximum, gate, six[i])
+                        put(maximum+to_six, gate, p[i])
                         continue
                     put(to_six, gate, p[i])
                     if x == 2:
-                        put(8, gate, p[i], -far)
+                        put(extra, gate, p[i], -far)
                 else:
-                    joint = 1 if m or not x else far if n == 7 else -1
+                    must_share = 1 if m or not x else far if n == 7 else -1
                     if direct:
-                        put(shared, gate, p[i], joint)
-                        put(unshared, gate, p[i], -joint)
+                        put(shared, gate, p[i], must_share)
+                        put(unshared, gate, p[i], -must_share)
                         put(from_six, gate, six[i])
                         continue
-                    put(18-shared, gate, p[i], joint)
-                    put(18-unshared, gate, p[i], -joint)
-                    put(18-from_six, gate, six[i])
+                    put(maximum-shared, gate, p[i], must_share)
+                    put(maximum-unshared, gate, p[i], -must_share)
+                    put(maximum-from_six, gate, six[i])
             if group:
                 rows.append(group)
             if n == 6 and direct:
-                rows.append({8: [self.all_of([six[i-1], p[i], six[j], -far])]})
+                rows.append({extra: [self.all_of([six[i-1], p[i], six[j], -far])]})
         if n == 6 and not direct:
             # One offset per large neighbour, combined into a single row.
             h = [self.at_least(big, k) for k in range(1, 7)]
-            rows.insert(0, {18*(6-i): [self.both(-h[i], h[i-1] if i else 1)]
+            rows.insert(0, {maximum*(6-i): [self.both(-h[i], h[i-1] if i else 1)]
                             for i in range(6)})
 
         if n == 5:
-            rows.append({40: [-some]})
+            rows.append({5*extra: [-some]})
+        if n == 7:
+            limit = (62, 62, 60, 40, 16, 0, 0, 0) if joint else (43, 43, 42, 26, 12, 0, 0, 0)
         if direct and n == 7:
-            # Add the discount to the bill so the limit stays at 36 + 43.
+            # Add the discount to the bill so the limit is independent of the word.
             h = [self.at_least(big, k) for k in range(2, 6)]
-            rows.extend({k: [bit]} for k, bit in zip((1, 16, 14, 12), h, strict=True))
+            steps = [limit[i-1]-limit[i] for i in range(2, 6)]
+            rows.extend({k: [bit]} for k, bit in zip(steps, h, strict=True))
         elif n == 7:
-            # One missing 18 per large neighbour, less the allowance discount.
+            # One missing maximum fee per large neighbour, less the allowance discount.
             h = [self.at_least(big, k) for k in range(1, 8)] + [-1]
+            loss = [maximum*i-limit[0]+limit[i] for i in range(1, 8)]
             rows.insert(0, {k: [self.both(h[i], -h[i+1])]
-                            for i, k in enumerate((18, 35, 37, 41, 47, 65, 83))})
+                            for i, k in enumerate(loss)})
         elif exposed and not direct:
-            rows.append({18: [1]})
+            rows.append({maximum: [1]})
         packed = [[(k, self.any(bits)) for k, bits in group.items()] for group in rows]
         self.savings = n >= 7 and not direct
         self.sums = [[(k, self.sym(bit)) for k, bit in group] for group in packed]
@@ -118,17 +131,20 @@ class Capacity(Rim):
                       -contains("555")]
             if n == 5:
                 normal = self.all_of(common + [-contains("565")])
-                self.finish([normal, -above(35)])
-                broken = -above(36)
+                self.finish([normal, -above(self.unit-1)])
+                broken = -above(self.unit)
             else:
                 normal = self.all_of(common + [-contains("5565", "5655", "5665")])
-                self.finish([normal, above(108)])
-                broken = above(107)
+                self.finish([normal, above(6*maximum)])
+                broken = above(6*maximum-1)
             self.control = terms.neg(self.sym(self.both(normal, broken)))
             return
 
-        cap = 36*(n-6)+43
-        breach = above(cap) if direct else -above(18*n-1-cap)
+        def exceeds(k):
+            return above(k) if direct else -above(maximum*n-1-k)
+
+        cap = self.unit*(n-6) + (62 if joint else 43)
+        breach = exceeds(cap)
         if n == 7:
             seen = self.any([contains("5555", "5565", "5655"), self.any(
                 match(w) for w in ("655655", "556556", "556655", "556555", "555655",
@@ -144,11 +160,25 @@ class Capacity(Rim):
         else:
             seen = contains("55..55", "55.55.55")
             new = contains("5.5.5.5")
+        if joint and n == 7:
+            # At either middle five of 665566, charging the shared fee
+            # replaces 29 by 21 (flanks 56). At the single middle five
+            # of either other row it replaces 29 by 6 (flanks 66).
+            seen = self.any([seen, new])
+            adjacent = self.both(match("665566"), -exceeds(cap+8))
+            apart = self.both(self.any([match("566566"), match("665665")]), -exceeds(cap+23))
+            new = self.any([adjacent, apart])
+        elif joint and exposed:
+            seen = self.any([seen, new])
+            new = self.any(match(w) for w in ("5565565", "5655565", "5655655", "5656565"))
+        elif joint and n == 9:
+            seen = self.any([seen, new])
+            new = contains("55.55.5", "5.55.55")
         self.finish([breach, -self.any([seen, new])])
         self.control = terms.neg(self.sym(self.both(breach, -seen)))
 
 
-def scan(code):
+def scan(code, joint=False):
     """An independent integer evaluation in the degree alphabet."""
     for n, exposed in CASES:
         w = "".join("5" if code >> i & 1 else "7" if n <= 7 and code >> (6+i) & 1 else "6"
@@ -158,23 +188,29 @@ def scan(code):
         for i, c in enumerate(w):
             pair = "".join(sorted((w[i-1], w[(i+1) % n])))
             far = "5" in w[i-2] + w[(i+2) % n]
-            shared = {"55": 18, "56": 15, "57": 15, "66": 4, "67": 12, "77": 8}[pair]
-            single = 17 if pair == "56" else 18
-            loss = {"55": 18, "56": 14, "57": 7, "66": 10, "67": 7, "77": 14}[pair]
-            gain = {"55": 0, "56": 5, "57": 9, "66": 0, "67": 14, "77": 8}[pair]
+            if joint:
+                single = 29
+                shared = {"55": 29, "56": 21, "57": 22, "66": 6, "67": 21, "77": 13}[pair]
+                loss = {"55": 29, "56": 21, "57": 9, "66": 14, "67": 12, "77": 24}[pair]
+                gain = {"55": 0, "56": 7, "57": 14, "66": 0, "67": 21, "77": 16}[pair]
+            else:
+                shared = {"55": 18, "56": 15, "57": 15, "66": 4, "67": 12, "77": 8}[pair]
+                single = 17 if pair == "56" else 18
+                loss = {"55": 18, "56": 14, "57": 7, "66": 10, "67": 7, "77": 14}[pair]
+                gain = {"55": 0, "56": 5, "57": 9, "66": 0, "67": 14, "77": 8}[pair]
             if n == 5:
                 if c == "7":
                     total += single if h == 1 else shared
                 if c == "6":
                     total += gain
                 if not h:
-                    total += 8
+                    total += 12 if joint else 8
             elif n == 6:
-                total += 18
+                total += 29 if joint else 18
                 if c == "7":
                     total -= loss
                 elif c == "5":
-                    total += gain + 8*int(pair == "66" and not far)
+                    total += gain + (12 if joint else 8)*int(pair == "66" and not far)
             elif c == "5":
                 total += shared if pair not in ("56", "66") or (n == 7 and far) else single
             elif c == "6":
@@ -184,27 +220,42 @@ def scan(code):
             ok = not any(t in w*2 for t in forbidden)
             ok &= "5" not in w or h > 0
             ok &= "575" not in w*2 or h >= 2
-            yield total, ok, total < 36 if n == 5 else total > 108
+            breach = total < (57 if joint else 36) if n == 5 else total > (174 if joint else 108)
+            yield total, ok, breach
             continue
 
         if n == 7:
-            total += 43-(43, 43, 42, 26, 12, 0, 0, 0)[h]
+            if joint:
+                total += 62-(62, 62, 60, 40, 16, 0, 0, 0)[h]
+            else:
+                total += 43-(43, 43, 42, 26, 12, 0, 0, 0)[h]
             hit = any(t in w*2 for t in ("5555", "5565", "5655"))
             for half in (w[:-1], w[-2::-1]):
                 hit |= half in {"655655", "556655", "556555", "556656",
                                 "566556", "555665", "556665"}
+            if joint:
+                # Read the fee at each exceptional position directly.
+                for word, indices in [("665566", (2, 3)), ("566566", (3,)), ("665665", (2,))]:
+                    if w[:-1] == word:
+                        hit |= all(total-29+(21 if "5" in w[i-1]+w[i+1] else 6) <= 119
+                                   for i in indices)
         elif exposed:
             hit = (w[:-1] in {"5555655", "5565555", "5565655"} or
                    any(half in {"5555565", "5556565"} for half in (w[:-1], w[-2::-1])) or
                    any(all(w[(i+j) % n] == "5" for j in (1, 2, 3, 5, 6, 7)) for i in range(n)))
+            if joint:
+                hit |= w[:-1] in {"5565565", "5655565", "5655655", "5656565"}
         else:
             windows = ("55666566", "55665666", "56565656", "55656656",
                        "56565666", "56566566", "55656666", "55666656")
             if n == 9:
                 windows = ("556655666", "556556556", "565656566")
+                if joint:
+                    windows += ("556556566", "665655655")
             hit = any(all(u != "5" or w[(i+j) % n] == "5" for j, u in enumerate(row))
                       for i in range(n) for row in windows)
-        yield total, total > 36*(n-6)+43, not hit
+        cap = 57*(n-6)+62 if joint else 36*(n-6)+43
+        yield total, total > cap, not hit
 
 
 def inspect(raw, cases):
@@ -228,10 +279,10 @@ def inspect(raw, cases):
             table.extend(terms)
         totals.append(table)
     for code in range(1 << 12):
-        for case, table, row, (s, a, b) in zip(cases, totals, expected, scan(code), strict=True):
+        for case, table, row, (s, a, b) in zip(cases, totals, expected, scan(code, cases[0].joint), strict=True):
             value = sum(k for k, t in table if t >> code & 1)
             if case.savings:
-                value = 18*case.size-value
+                value = case.max_fee*case.size-value
             require(value == s, f"{case.n} charge {code}")
             row[0] |= a << code
             row[1] |= b << code
@@ -243,11 +294,11 @@ def inspect(raw, cases):
         require(read(case.control) != full, case.n + " altered bound or missing repair")
 
 
-def main(um, bridge, dk, folder, direct):
+def main(um, bridge, dk, folder, direct, joint=False):
     more = {}
 
     def cases(terms):
-        return [Capacity(terms, n, exposed, direct) for n, exposed in CASES]
+        return [Capacity(terms, n, exposed, direct, joint) for n, exposed in CASES]
 
     def controls(row):
         for case in row[1:]:
@@ -268,5 +319,6 @@ if __name__ == "__main__":
     for name in ("micromath", "curriculum", "dk", "output"):
         parser.add_argument(name, type=lambda s: Path(s).resolve())
     parser.add_argument("--direct", action="store_true", help="use explicit binary addition")
+    parser.add_argument("--joint", action="store_true", help="use the shared outer-contact bound")
     args = parser.parse_args()
-    main(args.micromath, args.curriculum, args.dk, args.output, args.direct)
+    main(args.micromath, args.curriculum, args.dk, args.output, args.direct, args.joint)

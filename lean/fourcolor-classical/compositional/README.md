@@ -14909,6 +14909,101 @@ a surviving obstruction must have at least eleven large vertices
 and absorb at least 432 on the full large set. The allowance
 argument alone leaves open how to escape when it can do so.
 
+### Eleven large vertices by sharing outer contacts
+
+[This induction](../MettapediaFourColor/ShortBoundaryCredit.lean)
+colours every finite connected simple spherical triangulation with
+**at most eleven vertices of degree at least seven**. It also permits
+twelve if three of them each have at least three large neighbours.
+The graph and the exceptional degrees can be arbitrarily large.
+
+Here is the obstruction to treating every five independently.
+Consider six consecutive neighbours of a seven with degrees
+6, 6, 5, 5, 6, 6. Call a five private if it sees only one large
+vertex. If both middle fives are private, look one layer farther out.
+
+```text
+             6    c    6
+              \  / \  /
+        6 -- 6--5---5--6 -- 6
+                \   /
+                  7
+```
+
+The two triangles on the edge between the fives determine one
+common c on the outside. Neither private five sees another large
+vertex. The [low-vertex restrictions](../MettapediaFourColor/StraightCoinPrivate.lean)
+force the other two outer degrees to be six. Both choices for c,
+five or six, give [a repair](../MettapediaFourColor/StraightCoinAdjacent.lean).
+The proof reads the actual rotations, identifies the common corner
+and uses a single colouring of the exterior for the whole patch.
+
+The other row is 5, 6, 6, 5, 6, 6 or its reverse. If the middle five
+is private, each of its two outer neighbours has degree five or six.
+[All four choices](../MettapediaFourColor/StraightCoinApart.lean)
+give a repair. In the absence of repairs these rows therefore have
+to pay at least one of the smaller shared fees.
+
+#### Where the factor 57 comes from
+
+Use the same edge columns as above, with [these rates](../MettapediaFourColor/StraightCreditRates.lean)
+and initial balance 57(6−d).
+
+| Payment | 55 | 56 | 5A | 66 | 6A | AA |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Five to its only large neighbour | 29 | 29 | 29 | 29 | 29 | 29 |
+| Five to a large neighbour when it has several | 29 | 21 | 22 | 6 | 21 | 13 |
+| Six to large | 29 | 21 | 9 | 14 | 12 | 24 |
+| Five to six | 0 | 7 | 14 | 0 | 21 | 16 |
+
+A five with no large neighbour sends an extra twelve along each
+edge. In the absence of repairs a five or six ends with at most zero. A vertex of degree d
+with k large neighbours can receive at most 29(d−k). That bound
+alone gives the following allowances for d ≥ 10, for nines with
+k ≥ 1 and for eights with k ≥ 2.
+
+| k | 0 | 1 | 2 | 3 | 4 | ≥5 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Final balance at most | 62 | 62 | 60 | 40 | 16 | 0 |
+
+For a seven with no large neighbour, the only surviving row has
+seven sixes. For [other sevens](../MettapediaFourColor/StraightCreditSeven.lean)
+the two outer contact arguments above reduce the bill by at least
+eight or twenty-three respectively. The [short rim checks](../MettapediaFourColor/StraightCreditRows.lean)
+also use four [rows at an eight](../MettapediaFourColor/LocalPortTernarySplitPass.lean)
+and a pattern of fives at a nine with [two](../MettapediaFourColor/LocalPortTernaryPairedNear.lean)
+[orientations](../MettapediaFourColor/LocalPortTernaryPairedFar.lean).
+The cyclic tests and patch exchanges are computer-assisted. The
+new disk checks have at most thirteen boundary sites.
+[Micromath](../../../tools/fourcolor/micromath/embedded/README.md#checking-shared-outer-contacts)
+checks the arithmetic and the alternatives in the cyclic tests.
+
+Now [sum all the balances](../MettapediaFourColor/StraightCreditEuler.lean).
+Euler requires 684. Eleven vertices can absorb only 682. With
+twelve and the stated three incidences they can absorb at most
+12 × 62 − 3 × (62 − 40) = 678. Every proper subset of the twelve
+has at most eleven vertices.
+
+#### One surviving set must meet both demands
+
+In general consider any subset of the large vertices and count
+neighbours inside it. The theorem applies if **no single subset**
+has both total allowance at least 684 and five pairwise nonadjacent
+vertices. Each step into a smaller sphere preserves the test.
+The surviving large vertices come from a subset of the original
+large vertices and keep all their mutual edges. Adding edges can
+only lower the allowances and remove independent choices. In the
+reduced sphere, either the balance argument or the earlier theorem
+on at most four independent choices therefore applies.
+
+[Piecewise assembly](../MettapediaFourColor/ShortBoundaryCreditPieces.lean)
+also allows different maximal pieces to pass this test, to have
+all degrees even, or to be capped antiprisms. Degrees are measured
+in the piece. [The remaining gain problem](../MettapediaFourColor/StraightCreditResidual.lean)
+now requires at least twelve large vertices and capacity at least
+684 on the dual, in addition to the earlier joint constraints.
+These are necessary conditions. Universal gain is still open.
+
 ### Selecting one opening before seeing any colours
 
 Fix which vertices are isolated for exterior switches. In a class
