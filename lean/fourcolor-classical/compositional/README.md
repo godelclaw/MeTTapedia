@@ -289,6 +289,7 @@ now supplies the inputs to the matching problem.
   erasure, directed requests and a local balance on edges.
 * [Ten large vertices and an incidence test](#ten-large-vertices-and-an-incidence-test)
   gives a decreasing allowance for each additional large neighbour.
+* [Five disjoint pairs of touching pentagons](#five-disjoint-pairs-of-touching-pentagons)
 * [Opening the exterior with nine remote pentagons](#opening-the-exterior-with-nine-remote-pentagons)
 * [Bends in a connected group of pentagons](#bends-in-a-connected-group-of-pentagons)
 * [One connectivity test or two fixed moves](#one-connectivity-test-or-two-fixed-moves)
@@ -15795,6 +15796,164 @@ the repair operates on that same exterior colouring. A triangle
 within S can put a marked vertex across the middle edge and interrupt
 the count. The theorem leaves that situation and the general problem
 of separated components open.
+
+### Five disjoint pairs of touching pentagons
+
+The [contact theorem](../MettapediaFourColor/StraightIsolatedReference.lean)
+puts a quantitative constraint on a hypothetical minimal counterexample.
+There must be **at least twelve edges** with a pentagon on each side,
+involving **at least fifteen pentagons**. We can select five such edges
+with ten different incident pentagons. Each selected pair offers a
+different place to try an exchange. Even disjoint pairs may depend on
+one common exterior colour component.
+
+We use reference minimality of a hypermap under strict dart descent.
+Put a vertex in each face and join two vertices across a shared edge.
+A pentagon becomes a vertex of degree five, or a *five*. We count both
+orientations of every contact and transport the count back to actual
+darts of the original map.
+
+This gives another conditional proof of Four Colour. The earlier
+[P2 implication](../MettapediaFourColor/P2Replay62Complete.lean) used 62
+of the original configuration certificates. The new implication uses
+none of those certificates and no presentation scripts. It still needs
+the **unproved** exclusion of adjacent fives. Its own geometric and
+finite repair work is described below. The complete classical assembly
+still has 633 coverage entries, 473 original certificates and 32 rules.
+
+#### Counting through the same edge from both ends
+
+Give each vertex of degree d an account of 84(6 − d). By Euler the sum
+is 1,008. A five with one neighbouring five gets three points. A five
+with two or more gets five points. All other vertices get zero.
+For each directed edge xy, write down a signed payment p(x,y).
+The [two inequalities](../MettapediaFourColor/LocalPortTollEuler.lean)
+are
+
+```
+84(6 - degree(x))  <=  sum over the neighbours y of x of p(x,y) + 14 points(x)
+  p(x,y) + p(y,x)  <=  0.
+```
+
+Sum over the sphere. The payments contribute at most zero, so we need
+at least 1,008 / 14 = 72 points. Each participating five gives at most
+five points, so we need at least fifteen. Each directed edge between
+fives accounts for at most three points at its source, so we need at
+least 24 directed edges.
+
+A vertex of degree d at least eight can pay −21 on every edge, since
+−21d is at least 84(6 − d). At degrees five through seven, look around
+the rim starting from y. Record neighbour degrees as 5, 6 or at least
+7. There is one extra bit at each corner. Across the edge from y to
+the next neighbour z, is the third vertex of the other triangle a five?
+
+```
+              x
+             / \
+            y---z
+             \ /
+              t      use the one test degree(t) = 5
+```
+
+The bit lets us shift payment from xy to xz without changing the total
+at x. The [rotation proof](../MettapediaFourColor/LocalPortTollCorner.lean)
+identifies the same t in both readings, so the two adjustments cancel.
+This is why the total can be checked on a single rim even though the
+payment across an edge depends on its surroundings.
+
+The [integer payments](../MettapediaFourColor/LocalPortToll.lean) were
+found by linear optimization. Lean checks the resulting inequalities
+directly. The [one-rim checks](../MettapediaFourColor/LocalPortTollRims.lean)
+use words of lengths 5, 6 and 7 over the three degree tags. The two
+[overlap checks](../MettapediaFourColor/LocalPortTollPairs.lean) at
+degrees 6–6 and 7–6 align the two triangles incident to the common
+edge. These are finite computer checks. A failed local inequality
+requires a run of low neighbours or an overlap that supplies a repair.
+
+#### Why the exceptions can be repaired
+
+Use the earlier matched wheels, isolated sevens, and capped strips,
+together with seven disks around a seven. Here are the new disks.
+Write the seven's rim as r, with indices starting at zero. In the last
+three rows s is the rim of r₀, a six, starting at the seven in the same
+orientation. A dot leaves the degree unspecified. Reversal reads the
+whole disk in the opposite orientation.
+
+| Disk | r | s | Boundary length | Starting constraint |
+|---|---|---|---:|---|
+| InnerFive | 56565.. | | 10 | omit r₂ |
+| InnerSix | 56665.. | | 11 | omit r₂ |
+| FarFive | 565665. | | 11 | unrestricted |
+| FarSix | 566665. | | 12 | unrestricted |
+| Fork | 665...5 | 75..56 | 10 | unrestricted |
+| Bent | 66..565 | 75..56 | 11 | omit r₆ |
+| Wrap | 665...5 | 756666 | 12 | unrestricted |
+
+The [same reconstruction](../MettapediaFourColor/LocalPortTollGrow.lean)
+grows each chart from one or two observed stars. A known triangle fixes
+the start of the next row. Rotation fills out that row, with agreement
+at every previously recorded vertex. The resulting chart also has to
+pass the boundary and separation checks.
+
+For four disks the exchange argument can start from every proper boundary
+word. For the other three, start with a single actual colouring away from
+the specified neighbour. Its restriction must fill the rest of the disk.
+The [common disk law](../MettapediaFourColor/LocalPortTollDisk.lean) checks
+this entrance and the full exit using the same rows. Each of the seven
+disks still has a separate finite exchange check. The conclusion permits
+recolouring actual exterior components. It need not extend the initial
+boundary word unchanged.
+
+There is one different obligation. When a six sees 5,6,5 consecutively,
+the two end fives flank an edge joining two sixes. The [diamond
+repair](../MettapediaFourColor/LocalPortBridgeNative.lean) takes a
+colouring of a strictly smaller planar contraction. We use full planar
+minimality here. In the [sphere result](../MettapediaFourColor/StraightIsolatedGain.lean)
+based only on erased-neighbour colourings we explicitly exclude this
+diamond.
+
+#### Selecting the five pairs by hand
+
+Use the graph of touching fives. Discard its isolated vertices.
+Choose a vertex x with fewest remaining neighbours, and any neighbour
+y. Keep their edge. [Delete x and y](../MettapediaFourColor/LocalPortTollPrune.lean)
+and discard any newly isolated vertices. There is at most one such
+vertex.
+
+* If x has just one neighbour, two newly isolated vertices would,
+  together with x, be three pairwise nonadjacent neighbours of y.
+  Among any three places on a five-cycle two are consecutive.
+* If x has at least two neighbours, both newly isolated vertices
+  would previously have had exactly two, x and y. But then x had
+  at least three, contradicting its choice.
+
+Each selection costs at most three vertices. Thus fifteen participants
+[supply five pairs](../MettapediaFourColor/LocalPortTollSelect.lean).
+The argument works for every number of participants.
+
+#### The remaining exchange
+
+[TouchingRemaining](../MettapediaFourColor/StraightIsolatedResidual.lean)
+restricts the persistent exchange question to maps with this whole
+network and without the diamond above. It asks for strict gain **somewhere**
+on the map. The witness may change arbitrarily many components. A local
+repair of an arbitrary chosen pair would be a stronger demand.
+
+The equivalence with `ResidualGain` goes through minimality. At a
+hypothetical reference minimum we supply the five pairs, the contraction
+exclusion, the signed state, the compatible openings and persistence.
+An improvement there contradicts leastness. Gonthier and Werner's
+combinatorial induction in Chris Emery's Lean port then returns to all
+spherical maps. This does not claim that every spherical map without
+a gain is itself minimal.
+
+The [dependency audit](PlanarRepair.lean) checks the finite laws, their
+geometric consumers and the conditional endpoints, including the
+plane-drawing result. It requires the seven repairs and their recognition
+proofs, the Euler bound and the actual diamond contraction on
+the reference paths. It excludes the completed theorem and catalogue
+checks. The outstanding problem is to rule out joint trapping in the
+remaining geometry.
 
 ### Opening the exterior with nine remote pentagons
 

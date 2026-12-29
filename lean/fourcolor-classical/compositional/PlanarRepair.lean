@@ -120,6 +120,7 @@ import MettapediaFourColor.StraightSeamCharge
 import MettapediaFourColor.StraightRelayResidual
 import MettapediaFourColor.StraightStrideGain
 import MettapediaFourColor.StraightFringeGain
+import MettapediaFourColor.StraightIsolatedResidual
 import MettapediaFourColor.StraightLevyResidual
 import MettapediaFourColor.LocalPortStrideTwo
 import MettapediaFourColor.StraightRayResidual
@@ -13068,6 +13069,185 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing passage argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Five disjoint contacts and the diamond alternative"
+    [``Straight.Surround.Toll.View.fee_le,
+     ``Straight.Surround.Toll.listed,
+     ``Straight.Surround.Toll.included,
+     ``Straight.Surround.Toll.stars5,
+     ``Straight.Surround.Toll.stars6,
+     ``Straight.Surround.Toll.stars7,
+     ``Straight.Surround.Toll.score,
+     ``Straight.Surround.Toll.sixes,
+     ``Straight.Surround.Toll.sevens,
+     ``Straight.Surround.Toll.compared,
+     ``Straight.Surround.Toll.at_add,
+     ``Straight.Surround.Toll.unique,
+     ``Straight.Surround.Toll.observe,
+     ``Straight.Surround.Toll.rows,
+     ``Straight.Surround.Toll.reading,
+     ``Straight.Surround.Toll.previous,
+     ``Straight.Surround.Toll.meet_first,
+     ``Straight.Surround.Toll.corner_tip,
+     ``Straight.Surround.Toll.reading_tags,
+     ``Straight.Surround.Toll.measure,
+     ``Straight.Surround.Toll.neighbours,
+     ``Straight.Surround.Toll.other,
+     ``Straight.Surround.Toll.turn_back,
+     ``Straight.Surround.Toll.total_at,
+     ``Straight.Surround.Toll.limit,
+     ``Straight.Surround.Toll.short_edge,
+     ``Straight.Surround.Toll.compatible,
+     ``Straight.Surround.Toll.outgoing,
+     ``Straight.Surround.Toll.balanced,
+     ``Straight.Surround.Toll.curvature,
+     ``Straight.Surround.Toll.count_at,
+     ``Straight.Surround.Toll.pressure,
+     ``Straight.Surround.Toll.partner_limit,
+     ``Straight.Surround.Toll.vertex_limit,
+     ``Straight.Surround.Toll.contacts,
+     ``Straight.Surround.Toll.inevitable,
+     ``Straight.Surround.Toll.on_five,
+     ``Straight.Surround.Toll.mem_friends,
+     ``Straight.Surround.Toll.trim,
+     ``Straight.Surround.Toll.packing,
+     ``Straight.Surround.Toll.mem_involved,
+     ``Straight.Surround.Toll.awake,
+     ``Straight.Surround.Toll.select,
+     ``Straight.Surround.Toll.network,
+     ``Straight.Surround.Toll.Contacts.touch,
+     ``Straight.Surround.Toll.InnerFive.repair,
+     ``Straight.Surround.Toll.InnerFive.supply,
+     ``Straight.Surround.Toll.InnerSix.repair,
+     ``Straight.Surround.Toll.InnerSix.supply,
+     ``Straight.Surround.Toll.FarFive.repair,
+     ``Straight.Surround.Toll.FarFive.supply,
+     ``Straight.Surround.Toll.FarSix.repair,
+     ``Straight.Surround.Toll.FarSix.supply,
+     ``Straight.Surround.Toll.Fork.repair,
+     ``Straight.Surround.Toll.Fork.supply,
+     ``Straight.Surround.Toll.Bent.repair,
+     ``Straight.Surround.Toll.Bent.supply,
+     ``Straight.Surround.Toll.Wrap.repair,
+     ``Straight.Surround.Toll.Wrap.supply,
+     ``Straight.Surround.Toll.align,
+     ``Straight.Surround.Toll.Direct.front,
+     ``Straight.Surround.Toll.Direct.back,
+     ``Straight.Surround.Toll.rev,
+     ``Straight.Surround.Toll.reversed,
+     ``Straight.Surround.Toll.fork,
+     ``Straight.Surround.Toll.crown,
+     ``Straight.Surround.Toll.strip,
+     ``Straight.Surround.Toll.line,
+     ``Straight.Surround.Toll.seven,
+     ``Straight.Surround.Toll.six,
+     ``Straight.Surround.Toll.position,
+     ``Straight.Surround.Toll.start,
+     ``Straight.Surround.Toll.star,
+     ``Straight.Surround.Toll.quiet,
+     ``Straight.Surround.Toll.contact,
+     ``Port.Wheel.Parallel.Plate.follow,
+     ``Port.Wheel.Parallel.Plate.punctured,
+     ``Port.Wheel.Parallel.Plate.given_start,
+     ``Port.Wheel.Parallel.Plate.Outline.corner,
+     ``Port.Wheel.Parallel.Plate.successor,
+     ``Port.Wheel.Parallel.Plate.pinned,
+     ``Port.Wheel.Parallel.Plate.Outline.extend,
+     ``Port.Wheel.Parallel.Plate.Outline.complete,
+     ``Straight.Sphere.reflected_strips,
+     ``Straight.Sphere.forced_contacts,
+     ``Straight.Sphere.contact_gain,
+     ``Straight.Sphere.isolated_pair_tait,
+     ``Straight.Sphere.isolated_pair_gain]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  -- At the reference endpoint we use smaller-map induction explicitly.
+  -- Check each closure for both kinds of dependency, required and excluded.
+  let required := [``Straight.Surround.Toll.stars5,
+     ``Straight.Surround.Toll.stars6,
+     ``Straight.Surround.Toll.stars7,
+     ``Straight.Surround.Toll.sixes,
+     ``Straight.Surround.Toll.sevens,
+     ``Straight.Surround.Toll.corner_tip,
+     ``Straight.Surround.Toll.total_at,
+     ``Straight.Surround.Toll.compatible,
+     ``Straight.Surround.Toll.pressure,
+     ``Straight.Surround.Toll.contacts,
+     ``Straight.Surround.Toll.on_five,
+     ``Straight.Surround.Toll.trim,
+     ``Straight.Surround.Toll.packing,
+     ``Straight.Surround.Toll.select,
+     ``Straight.Surround.Toll.network,
+     ``Straight.Surround.Toll.line,
+     ``Straight.Surround.Toll.seven,
+     ``Straight.Surround.Toll.six,
+     ``Straight.Surround.Toll.position,
+     ``Straight.Surround.Toll.quiet,
+     ``Straight.Surround.Toll.InnerFive.repair,
+     ``Straight.Surround.Toll.InnerFive.supply,
+     ``Straight.Surround.Toll.InnerSix.repair,
+     ``Straight.Surround.Toll.InnerSix.supply,
+     ``Straight.Surround.Toll.FarFive.repair,
+     ``Straight.Surround.Toll.FarFive.supply,
+     ``Straight.Surround.Toll.FarSix.repair,
+     ``Straight.Surround.Toll.FarSix.supply,
+     ``Straight.Surround.Toll.Fork.repair,
+     ``Straight.Surround.Toll.Fork.supply,
+     ``Straight.Surround.Toll.Bent.repair,
+     ``Straight.Surround.Toll.Bent.supply,
+     ``Straight.Surround.Toll.Wrap.repair,
+     ``Straight.Surround.Toll.Wrap.supply,
+     ``Port.Wheel.Parallel.Plate.Outline.complete,
+     ``Port.Wheel.Parallel.Plate.punctured,
+     ``Straight.Sphere.forced_contacts,
+     ``Port.Region.supply,
+     ``Port.Wheel.no_bridge,
+     ``Straight.Sphere.five_contacts]
+  let roots := [``Straight.Sphere.five_contacts,
+     ``Straight.Sphere.adjacent_fives,
+     ``Straight.Sphere.twenty_four,
+     ``Straight.Sphere.adjacent_arities,
+     ``Straight.Sphere.fourColor_of_isolated_sites,
+     ``Straight.Sphere.no_minimal_touching,
+     ``Straight.Sphere.touching_iff,
+     ``Straight.Sphere.persist_of_touching,
+     ``Straight.Sphere.onePair_of_touching,
+     ``Straight.Sphere.fourColor_of_touching,
+     ``Straight.Sphere.drawing_of_touching]
+  let blocked := [`FourColor.fourColorTheorem, `FourColor.BasicFourColor,
+    `FourColor.CompositionalComplete, `FourColor.Bulk, `FourColor.Discharge,
+    `FourColor.Present, `FourColor.Configurations, `FourColor.Reduce,
+    `FourColor.ClassicalAssembly, `FourColor.TriangleChainComplete,
+    `FourColor.theConfigs, `FourColor.theDrules, `FourColor.reducible_all,
+    `FourColor.theRedpart, `FourColor.redpartSound_theRedpart, `FourColor.P2Replay62,
+    `FourColor.P2Conditional, `FourColor.WheelRepairData, `FourColor.ExceptionalRepairData]
+  for root in roots do
+    for ax in (← liftCoreM <| collectAxioms root) do
+      unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
+        throwError m!"Unexpected axiom in {root}: {ax}"
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if blocked.any (·.isPrefixOf (privateToUserName n)) then
+          throwError m!"Unexpected dependency in {root}: {n}"
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing geometric dependency {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 run_cmd do
