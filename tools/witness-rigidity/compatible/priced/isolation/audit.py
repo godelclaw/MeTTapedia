@@ -74,6 +74,7 @@ ADDITIONS = {
     "FiniteCouplingAssignAudit.lean": 12,
     "GatePiecesCoupledAudit.lean": 34,
     "FiniteCouplingSpernerAudit.lean": 18,
+    "FiniteCouplingPowerAudit.lean": 25,
 }
 
 

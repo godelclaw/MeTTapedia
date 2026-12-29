@@ -1,0 +1,27 @@
+import Mettapedia.Combinatorics.WitnessRigidity.FiniteCouplingPower
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.mass_sum
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.factor_one
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.ExactFactor.compare
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.ExactFactor.integral
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.fractional
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.attained_ratio
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.mass_left
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.mass_right
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.mass_pair
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.Factor.product
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.ExactFactor.product
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.factor_hall
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.tight_hall
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.Extends.subset
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.Factor.relax
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.ExactFactor.preserved
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.mass_recode
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.ExactFactor.recode
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.thresholds_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.Thresholds.recode
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.Thresholds.product
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.mass_empty
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.repeat_cons
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.ExactFactor.power
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.Thresholds.power

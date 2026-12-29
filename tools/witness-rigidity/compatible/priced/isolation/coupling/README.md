@@ -147,3 +147,29 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/coupling/wid
 ~~~
 
 The independent control enumerates 50 naturally labelled meet orders of at most five points and all request alphabets containing bottom. Among 88,802 passing pairs of three-element multisets, 851 fail single use. An augmenting-path matcher verifies 3,373 sharp prices and six Boolean middle layers. The control uses one offer per unordered pair, so even the smaller sample with $1+\binom{|B|}{2}$ positions suffices for the obstruction.
+
+## The exact price of a change of representation
+
+A finite sample can require far less reuse than the worst case over samples. Let $X$ index requests, $Z$ index offers and $d(x)\le s(z)$ mean that $z$ serves $x$. This can encode any bipartite relation, by requesting a singleton and offering a set. Assume there is at least one offer and each request can be served individually.
+
+Write $N(U)$ for all offers serving at least one request in $U$. The exact price is
+$$
+\rho=\max_{U\ne\varnothing}\frac{|U|}{|N(U)|}
+=\max_{Q\text{ increasing},\ s^{-1}(Q)\ne\varnothing}
+\frac{|d^{-1}(Q)|}{|s^{-1}(Q)|},
+$$
+where the first value is taken to be zero for no requests. Use counts even when the sizes of $X$ and $Z$ differ. On equal uniform spaces the ratios are also ratios of probabilities. The price is the reciprocal of the minimum expansion ratio for nonempty requests. This quantity is related to [bottleneck decompositions in resource sharing](https://www.ifaamas.org/Proceedings/aamas2020/pdfs/p1813.pdf), which study allocation problems on graphs.
+
+* **Fractional service.** $q>0$ copies per request fit into $p$ slots per offer precisely when $p/q\ge\rho$. Ordinary whole requests therefore cost $\lceil\rho\rceil$. See [FiniteCouplingFactor](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiniteCouplingFactor.lean), [FiniteCouplingOptimumRatio](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiniteCouplingOptimumRatio.lean) and [FiniteCouplingTight](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiniteCouplingTight.lean). The maximum exists even in an infinite preorder because there are only finitely many attainable count pairs.
+* **Transfer.** Allow extra matches without removing any old one. For a positive price the value stays the same precisely when some maximizing request set gains no new neighbor. Extra matches to its old neighbors do no harm. This equivalence in [FiniteCouplingTransfer](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiniteCouplingTransfer.lean) is for the exact price. Rounding can hide a strict improvement.
+* **Independent composition.** A request pair must be served in both coordinates. The exact price multiplies. To upper bound an arbitrary increasing test, fix one coordinate, use the other comparison, exchange the sums and repeat. The product of two maximizing tests attains the bound. [FiniteCouplingProduct](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiniteCouplingProduct.lean) and [FiniteCouplingPower](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiniteCouplingPower.lean) prove the result for two factors and any finite number of independent copies. The whole-request cost for $n$ copies is $\lceil\rho^n\rceil$. [FiniteCouplingRecode](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiniteCouplingRecode.lean) allows separate relabellings on the two sample spaces and an order isomorphism on observations.
+
+Two relaxations can preserve the price individually and lower it jointly. Start with two requests having different unique offers, plus an unused third offer. Let each relaxation allow one request to use the spare offer. Each alone leaves a singleton of price one. Together the price drops to $2/3$. For the rounding effect, three requests sharing two offers require a capacity of two slots per offer. A product with two requests sharing three offers costs just one slot per offer, since the exact prices multiply to one.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.FiniteCouplingPower
+lake env python3 -B ../../tools/witness-rigidity/replay.py FiniteCouplingPowerAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/coupling/product.py
+~~~
+
+The control checks 1,449 single extensions and finds 30 pairs of individually safe changes that jointly lower the price. It also checks all 1,323 products of supported two-by-three and three-by-two relations. Direct slot matching agrees with the tight subset calculation, with 234 strict savings from multiplying before rounding.
