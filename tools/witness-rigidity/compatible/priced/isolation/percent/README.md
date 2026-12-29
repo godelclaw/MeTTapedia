@@ -136,3 +136,39 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/percent/cros
 ~~~
 
 The independent control checks all 16 bipartite graphs with two vertices on each side. It enumerates 306 graph, legal word and nonempty induced matching combinations. Among 1,059,394 read patterns whose observed zeros cover every edge, it checks 1,116,754 revelations containing all compulsory edges. In 18,944 patterns a shared zero touches an occupied edge that fails the external-neighbor condition. The control also verifies all four rounded coefficients using rational arithmetic.
+
+## Skipped centers
+
+Now assume the graph is bipartite. Fix the two blocks in order and a color $t$. An anchor has $h$ stars, each with a center skipped by all blocks and one arm private to each block. The $2h$ arms are distinct vertices of color $t$, with no active neighbors. The centers are distinct too. The stars may depend on the input.
+
+Write $S$ for the addresses read by both blocks and by no other block. Suppose every input in the passing event of mass $\delta>0$ has such an anchor and the following counts.
+
+* Exactly $r$ active vertices of color $t$ belong to $S$.
+* Exactly $e$ live vertices of color $t$ belong to $S$.
+* At most $f$ vertices in $S$ of the other color have two or more active neighbors.
+
+Then
+
+$$
+h \le 37500 f + 1400000 r + 1500 e - 388800 \log\delta.
+$$
+
+To see where the last count comes from, take a partner whose transcripts cross with those of the anchor in both directions. If both arms are active on the partner, **each** block must see a zero at the center. For instance, combine the partner's first block with the anchor's second block. The latter sees neither the first arm nor the center. If the partner's first block fails to see a zero at the center, one can complete the two transcripts with the edge active. Reversing the blocks forces the second observation. The center therefore belongs to $S$ and has two active neighbors. Such a center cannot pay the charge for an occupied edge in the direct test above, since that charge requires the absence of other active neighbors.
+
+Pin the other blocks, the opposite color, and the vertices with active neighbors on the arm side. Under these pins the unpinned vertices are independent with probability $1/180$ of being active. The joint price of the two transcripts is at most $C=180^r(180/179)^e$. Only the other blocks' reads are removed for splicing. The remaining pins affect probabilities alone.
+
+Each anchor gives a product test with factor $3/4$ per pair of active arms. On partners at most $f$ factors differ from one. The cubic inequality gives
+
+$$
+\delta^3 (3/4)^f \le C^2 (1-1/129600)^h.
+$$
+
+[PercentArms](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentArms.lean) computes the price. [PercentCenters](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentCenters.lean) proves the two-neighbor charge. [PercentStars](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentStars.lean) and [PercentStarPrice](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentStarPrice.lean) give the probability and logarithmic bounds. These sharpen the [earlier star argument](../../circuits/splice/README.md) by distinguishing the zeros that can actually participate in each test.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.PercentStarPrice
+lake env python3 -B ../../tools/witness-rigidity/replay.py PercentStarPriceAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/percent/stars.py
+~~~
+
+On four vertices the control tests every completion directly. It finds 580 two-arm hits among 13,474 sound crossing patterns. Dropping one crossing allows 2,624 violations of the double-read conclusion. With a single active arm there are 1,264 patterns where the center escapes the double read even with both crossings. A separate enumeration checks the exact price on 13,312 cylinders.
