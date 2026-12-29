@@ -88,6 +88,7 @@ ADDITIONS = {
     "SpliceSignalAudit.lean": 20,
     "ServiceRepetitionAudit.lean": 35,
     "ServiceCrossoverAudit.lean": 28,
+    "ServiceGapRowsAudit.lean": 48,
 }
 
 

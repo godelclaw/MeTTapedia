@@ -28,7 +28,7 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Editing product filters](service/README.md#isolation-with-the-same-number-of-filters) localizes the first decrease in simultaneous assignment cost to a single line or two column changes. Sharing a base edit across every occurrence can save at most one edit under the success-preservation hypothesis.
 
-[Adaptive choices of filters](choices/README.md) identify when a fixed option is already optimal for every capacity and give a 27-row system where no single adaptive policy minimizes every deficit.
+[Adaptive choices of filters](choices/README.md) identify when a fixed option is already optimal for every capacity and give a 27-row system where no single adaptive policy minimizes every deficit. The [fractional relaxation](fractional/README.md) has a strict gap on a second menu, with a five-pool certificate.
 
 ## Theorem
 
