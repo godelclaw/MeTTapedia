@@ -41,3 +41,45 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/minimax/bala
 ~~~
 
 The control evaluates 1,055,538 individual deletions on all 6,688 maps with $0\le M\le6$ and $1\le q\le4$. It compares against polynomial multiplication, checks the shuffled law on every column, tests a biased mixture against the dual and separately checks all 1,024 columns for a balanced map in the fractional example.
+
+## The logarithm is necessary for a common law
+
+Suppose $q\ge2$ divides $M>0$. For **any** law on labelings, some single fixed column has expected loss strictly greater than
+
+$$
+\frac18\min(M,q\ln q).
+$$
+
+For Boolean cubes with $q=2^t$, this matches the order of the [two-stage affine construction](../coverage/README.md) together with the trivial upper bound $M$. The theorem concerns a common distribution chosen before the column. It allows arbitrary dependence among the labels of different points.
+
+### A finite certificate
+
+For class sizes $a_i$, inclusion-exclusion gives the exact numerator of the coverage probability
+
+$$
+\binom Mr (1-p_r)=\sum_{U\subseteq L}(-1)^{|U|}\binom{M-\sum_{i\in U}a_i}r .
+$$
+
+Write $Z$ for the number of unrepresented labels and $\mu$ for its mean. A fixed class of size $a$ is avoided with probability $\binom{M-a}r/\binom Mr$. For disjoint classes $A,B$, avoidance is negatively correlated. Given that both have been avoided so far, the probability of avoiding their union on the next draw is at most the product of the individual conditional avoidance factors, each conditioned only on avoiding its own class so far. Multiplying the factors proves the claim, including the case where a numerator vanishes.
+
+Thus $\mathbb E Z^2\le\mu^2+\mu$. Cauchy–Schwarz against the indicator of $Z>0$ and the union bound give
+
+$$
+\frac{\mu}{1+\mu}\le p_r\le\min(1,\mu).
+$$
+
+Two explicit estimates hold even for unequal class sizes. If $a_i(1+c)\le c(M-r)$ for every $i$, with $c\ge0$, then $\mu\ge q\exp(-rc)$. Each avoidance factor is at least $1/(1+c)$. If $a_i\ge cM$ for every $i$, then $\mu\le q\exp(-rc)$. These suffice without limit theorems.
+
+For the balanced partition each $a_i=M/q$. Choose $r=\lfloor\min(M,q\ln q)/4\rfloor$ and $c=4/q$. The lower estimate gives $\mu\ge1$, so $v_{r+1}\ge (r+1)/2$. The saddle point transfers this to one fixed column for any competing law.
+
+### Replay
+
+[LabelAvoid](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelAvoid.lean) counts all one-point extensions. [LabelAvoidPair](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelAvoidPair.lean) gives the hypergeometric probability and negative correlation. [LabelInclusion](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelInclusion.lean) gives the exact integer formula. [LabelUnion](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelUnion.lean) is a reusable second moment argument for pairwise negatively correlated events. [LabelCoupon](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelCoupon.lean), [LabelAvoidExp](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelAvoidExp.lean) and [LabelEnvelope](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelEnvelope.lean) give the finite inequalities above. [LabelScale](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelScale.lean) and [LabelWorst](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelWorst.lean) choose the size and prove the adversarial guarantee for arbitrary finite seeds with real weights.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.LabelWorst
+lake env python3 -B ../../tools/witness-rigidity/replay.py LabelWorstAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/minimax/coupon.py
+~~~
+
+The independent control compares inclusion-exclusion against polynomial multiplication and checks the pair and moment inequalities on 5,696 class vectors and 96,765 sample sizes, including empty classes. A further 1,785 balanced cases check the mean at the indicated scale.
