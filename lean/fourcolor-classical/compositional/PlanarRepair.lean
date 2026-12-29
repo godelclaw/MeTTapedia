@@ -126,6 +126,7 @@ import MettapediaFourColor.LocalPortShiftCourtyard
 import MettapediaFourColor.LocalPortExchangeNative
 import MettapediaFourColor.LocalPortExchangeRendezvous
 import MettapediaFourColor.StraightStarSupply
+import MettapediaFourColor.LocalPortFreezeOptimum
 import MettapediaFourColor.StraightIsolatedResidual
 import MettapediaFourColor.StraightLevyResidual
 import MettapediaFourColor.LocalPortStrideTwo
@@ -13075,6 +13076,179 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing passage argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Sharp move sizes in alternating rings"
+    [``Port.Vertex.Freeze.Array.row,
+     ``Port.Vertex.Freeze.Array.spread,
+     ``Port.Vertex.Freeze.Array.dichotomy,
+     ``Port.Vertex.Freeze.Array.bound,
+     ``Port.Vertex.Freeze.history,
+     ``Port.Vertex.Freeze.along_iff,
+     ``Port.Vertex.Freeze.along_split,
+     ``Port.Vertex.Freeze.close_next,
+     ``Port.Vertex.Freeze.closing,
+     ``Port.Vertex.Freeze.Trio.cycle,
+     ``Port.Vertex.Freeze.walk_star,
+     ``Port.Vertex.Freeze.Atlas.triangular,
+     ``Port.Vertex.Freeze.follows,
+     ``Port.Vertex.Freeze.whole,
+     ``Port.Vertex.Freeze.one_move,
+     ``Port.Vertex.Freeze.single,
+     ``Port.Vertex.Freeze.widen,
+     ``Port.Vertex.Freeze.Circle.size,
+     ``Port.Vertex.Freeze.Circle.through,
+     ``Port.Vertex.Freeze.Circle.one,
+     ``Port.Vertex.Freeze.Circle.rotate,
+     ``Port.Vertex.Freeze.Circle.tidy,
+     ``Port.Vertex.Freeze.Circle.angles,
+     ``Port.Vertex.Freeze.Circle.between,
+     ``Port.Vertex.Freeze.Circle.polar,
+     ``Port.Vertex.Freeze.Circle.section_turns,
+     ``Port.Vertex.Freeze.Circle.unmarked,
+     ``Port.Vertex.Freeze.Circle.marked_turns,
+     ``Port.Vertex.Freeze.Circle.seam,
+     ``Port.Vertex.Freeze.Circle.facing_seam,
+     ``Port.Vertex.Freeze.Circle.atlas,
+     ``Port.Vertex.Freeze.Circle.linked,
+     ``Port.Vertex.Freeze.Circle.connected_graph,
+     ``Port.Vertex.Freeze.Circle.pentagon,
+     ``Port.Vertex.Freeze.Circle.min_five,
+     ``Port.Vertex.Freeze.Circle.seam_count,
+     ``Port.Vertex.Freeze.Circle.sleeve_count,
+     ``Port.Vertex.Freeze.Circle.balance,
+     ``Port.Vertex.Freeze.Circle.triangles,
+     ``Port.Vertex.Freeze.Circle.sphere,
+     ``Port.Vertex.Freeze.Circle.covers,
+     ``Port.Vertex.Freeze.Circle.paint_all,
+     ``Port.Vertex.Freeze.Circle.start_bad,
+     ``Port.Vertex.Freeze.Circle.guarded,
+     ``Port.Vertex.Freeze.Circle.frozen,
+     ``Port.Vertex.Freeze.Circle.three,
+     ``Port.Vertex.Freeze.Circle.must_touch,
+     ``Port.Vertex.Freeze.Circle.impossible,
+     ``Port.Vertex.Freeze.Circle.one_end,
+     ``Port.Vertex.Freeze.Circle.invariant,
+     ``Port.Vertex.Freeze.Circle.fixed_rings,
+     ``Port.Vertex.Freeze.Circle.escape,
+     ``Port.Vertex.Freeze.Circle.every_row,
+     ``Port.Vertex.Freeze.Circle.locked,
+     ``Port.Vertex.Freeze.Circle.hit_cost,
+     ``Port.Vertex.Freeze.Circle.missed,
+     ``Port.Vertex.Freeze.Circle.schedule,
+     ``Port.Vertex.Freeze.Circle.run,
+     ``Port.Vertex.Freeze.Circle.any,
+     ``Port.Vertex.Freeze.Circle.cost,
+     ``Port.Vertex.Freeze.Circle.obstruction,
+     ``Port.Vertex.Freeze.Circle.threshold,
+     ``Port.Vertex.Freeze.Circle.single_left,
+     ``Port.Vertex.Freeze.Circle.single_right,
+     ``Port.Vertex.Freeze.Circle.distance,
+     ``Port.Vertex.Freeze.Circle.one_removed,
+     ``Port.Vertex.Freeze.Circle.challenge,
+     ``Port.Vertex.Freeze.Circle.unbounded,
+     ``Port.Vertex.Freeze.Circle.dist_lower,
+     ``Port.Vertex.Freeze.Circle.far,
+     ``Port.Vertex.Freeze.Circle.middle,
+     ``Port.Vertex.Freeze.Circle.at_most_nine,
+     ``Port.Vertex.Freeze.Circle.small_diameter,
+     ``Port.Vertex.Freeze.Circle.lower_radius,
+     ``Port.Vertex.Freeze.Circle.tight_steps,
+     ``Port.Vertex.Freeze.Circle.tight_repair,
+     ``Port.Vertex.Freeze.Circle.diameter_iff,
+     ``Port.Vertex.Freeze.Circle.radius_iff,
+     ``Port.Vertex.Freeze.Circle.sharp,
+     ``Port.Vertex.Freeze.Circle.round_iff,
+     ``Port.Vertex.Freeze.Circle.spin_once,
+     ``Port.Vertex.Freeze.Circle.done,
+     ``Port.Vertex.Freeze.Circle.paint_one,
+     ``Port.Vertex.Freeze.Circle.dense_repair,
+     ``Port.Vertex.Freeze.Circle.lower_limit,
+     ``Port.Vertex.Freeze.Circle.upper_limit,
+     ``Port.Vertex.Freeze.Circle.optimum,
+     ``Port.Vertex.Freeze.Circle.contrast,
+     ``Port.Vertex.Freeze.Circle.Plan.neighbours,
+     ``Port.Vertex.Freeze.Circle.Plan.on_row,
+     ``Port.Vertex.Freeze.Circle.Plan.incident,
+     ``Port.Vertex.Freeze.Circle.Plan.bad,
+     ``Port.Vertex.Freeze.Circle.Plan.prepared,
+     ``Port.Vertex.Freeze.Circle.Plan.closed,
+     ``Port.Vertex.Freeze.Circle.Plan.column,
+     ``Port.Vertex.Freeze.Circle.Plan.first,
+     ``Port.Vertex.Freeze.Circle.Plan.upper,
+     ``Port.Vertex.Freeze.Circle.Plan.lower,
+     ``Port.Vertex.Freeze.Circle.Plan.finish_one,
+     ``Port.Vertex.Freeze.Circle.Plan.play_steps]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Port.Vertex.Freeze.Circle.sharp,
+    [``Port.Vertex.Freeze.Circle.at_most_nine,
+     ``Port.Vertex.Freeze.Circle.challenge,
+     ``Port.Vertex.Freeze.Circle.sphere,
+     ``Port.Vertex.Freeze.Circle.connected_graph,
+     ``Port.Vertex.Freeze.Circle.balance,
+     ``Port.Vertex.Freeze.Circle.marked_turns,
+     ``Port.Vertex.Freeze.Circle.unmarked,
+     ``Port.Vertex.Freeze.Circle.min_five,
+     ``Port.Vertex.Freeze.Circle.cost,
+     ``Port.Vertex.Freeze.Circle.every_row,
+     ``Port.Vertex.Freeze.Circle.diameter_iff,
+     ``Port.Vertex.Freeze.Circle.radius_iff,
+     ``Port.Vertex.Freeze.Circle.tight_repair,
+     ``Port.Vertex.Freeze.Circle.locked,
+     ``Port.Vertex.Freeze.Circle.invariant,
+     ``Port.Vertex.Freeze.Circle.three,
+     ``Port.Vertex.Freeze.Circle.Plan.lower,
+     ``Port.Vertex.Freeze.Circle.Plan.upper,
+     ``Port.Vertex.Freeze.Circle.Plan.finish_one,
+     ``Port.Vertex.Freeze.Circle.Plan.column,
+     ``Port.Vertex.Freeze.whole]),
+    (``Port.Vertex.Freeze.Circle.optimum,
+    [``Port.Vertex.Freeze.Circle.ring_cost,
+     ``Port.Vertex.Freeze.Circle.round_iff,
+     ``Port.Vertex.Freeze.Circle.dense_repair,
+     ``Port.Vertex.Freeze.Circle.lower_limit,
+     ``Port.Vertex.Freeze.Circle.upper_limit,
+     ``Port.Vertex.Freeze.Circle.spin_once,
+     ``Port.Vertex.Freeze.Circle.done,
+     ``Port.Vertex.Freeze.history,
+     ``Port.Vertex.Freeze.Array.dichotomy]),
+    (``Port.Vertex.Freeze.Circle.any,
+    [``Port.Vertex.Freeze.Circle.schedule,
+     ``Port.Vertex.Freeze.Circle.paint_all,
+     ``Port.Vertex.Freeze.Circle.final_stage,
+     ``Port.Vertex.Freeze.Circle.Plan.closed,
+     ``Port.Vertex.Freeze.Circle.Plan.play_steps,
+     ``Port.Vertex.Freeze.Circle.Plan.first,
+     ``Port.Vertex.Freeze.Circle.Plan.upper,
+     ``Port.Vertex.Freeze.Circle.Plan.lower]),
+    (``Port.Vertex.Freeze.Circle.contrast,
+    [``Port.Vertex.Freeze.Circle.optimum,
+     ``Port.Vertex.Freeze.Circle.threshold,
+     ``Port.Vertex.Freeze.Circle.obstruction,
+     ``Port.Vertex.Freeze.Circle.missed])]
+  for (root,required) in checks do
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing ring argument {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 run_cmd do

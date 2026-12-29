@@ -5910,6 +5910,44 @@ Challenge SHA-256
 Shared proof SHA-256
 `252a3bd9e37a0c61a97b48bb926e8faa0f5de7ec4964221a362978b3061b3085`.
 
+### One triangle test in both directions
+
+Put the four colours into two pairs. Three distinct colours always
+meet both pairs. Conversely if at most two colours occur, some split
+puts them all in a single pair. Thus checking the three splits is
+equivalent to checking the three edges of a triangle.
+
+[The proof](palette_lock.py) uses the low bit, the high bit and
+their parity for these splits. Number the vertices of two adjacent
+eight-cycles alternately from the two rows. Every triple of
+successive vertices modulo 16 is a face. If its two outer vertices
+are in the same pair, its middle vertex is in the other pair.
+The eight even starts give the transfer in one direction, the
+eight odd starts give the reverse. All occurrences of a vertex
+use the same two input bits, including the wrap at the end.
+
+```sh
+python3 -B palette_lock.py "$UM" "$B" "$DK" run-palettes
+```
+
+| Proof of the same sixteen equivalences | Instructions | Bytes | Zstd bytes |
+| --- | ---: | ---: | ---: |
+| Sixteen separate proofs | 449,546 | 4,460,372 | 984,157 |
+| One proof and fifteen substitutions | 30,564 | 291,845 | 222,640 |
+
+The readback recovers each triple from the joint challenge, checks
+the formula wiring and compares all 64 assignments per face with
+the three explicit partitions. Dedukti checks the joins. Both
+Micromath checkers accept the streams and reject a changed conclusion
+and a miswired shared projection. These savings concern the face
+law. The [Lean proof](../../../../lean/fourcolor-classical/compositional#how-far-a-repair-has-to-reach)
+applies it to arbitrary histories on spherical triangulations.
+
+Challenge SHA-256
+`509e17e8a80058526e034117382fc0dc1bf3e2b4e26a9eea3cb7526eb82b84dd`.
+Shared proof SHA-256
+`0191c19d8a3f1fedcb6f78e6b7d1c626103f6839f818eb418f2df4dda3af6e1b`.
+
 ### The five-site repair
 
 [The instance and the proof generator](five_site.py) use 28 vertices

@@ -15797,6 +15797,106 @@ within S can put a marked vertex across the middle edge and interrupt
 the count. The theorem leaves that situation and the general problem
 of separated components open.
 
+### How far a repair has to reach
+
+Start from a proper colouring of a triangulation with one edge
+xy deleted. The endpoints have the same colour. A move can change
+any set of vertices at once, provided the new colouring is proper
+on that same opened graph. There is no bound on the number of moves.
+The last colouring has to work with xy back in place.
+
+For each positive h the [eight-column example](../MettapediaFourColor/LocalPortFreezeReach.lean)
+has 16(h+1)+4 vertices, degrees between five and nine, and x and y
+both of degree five. From the specified start the costs are exact.
+
+| Quantity minimized | Minimum | How to attain it |
+| --- | ---: | --- |
+| Vertices changed from start to finish | h+2 | One Kempe exchange |
+| Most vertices changed in one move | h+1 | A column, then one vertex |
+| Largest diameter of a move | h | Same two exchanges |
+| Largest enclosing radius of a move | ⌈h/2⌉ | Same two exchanges |
+
+Distances are in the closed graph. Even arbitrary simultaneous
+changes at disconnected sites obey the lower bounds. Each upper
+bound uses whole connected two-colour components.
+
+**The construction.** Take two stacks of h+1 rings of length 2w,
+where w is at least three. In each stack join every vertex to
+its counterpart and the next vertex one level farther from the
+seam. Close the last ring with a pole. The first rings run in
+opposite directions. Write H and V for alternating sites.
+In sector i, the hexagon round the seam reads
+
+```text
+             r       u       v         upper H_i, V_i, H_{i+1}
+              \             /
+               t     w'    s           lower H_{i-1}, V_i, H_i
+```
+
+The sloping edges are shared by neighbouring sectors. Leave a
+sector ordinary by inserting the diagonals u–t, v–t and v–w'.
+Alternatively mark it and insert two adjacent vertices x and y.
+Join x to r,u,v,s and y to s,w',t,r. Open each marked edge xy.
+The [rotation](../MettapediaFourColor/LocalPortFreezeSites.lean)
+and [sphere proof](../MettapediaFourColor/LocalPortFreezeSphere.lean)
+give an embedded triangulation before opening. The example in
+the table takes w = 4 and marks exactly one sector.
+
+Read the following pairs in H,V order, beginning at the seam.
+The pole takes the H entry of the next row. Both new centres start
+with colour 3.
+
+| Level | Upper | Lower |
+| --- | --- | --- |
+| Even | 1,0 | 2,0 |
+| Odd | 2,3 | 3,1 |
+
+**Why short moves cannot accumulate.** If one row still uses its
+designated pair of colours, the rows next to it must use the
+opposite pair. Every site sees two consecutive vertices in the
+given row, hence both its colours. This argument runs in either
+direction. A move missing a row of each stack preserves every pair
+in both stacks. The untouched rows can be different at each step.
+
+One ordinary sector now suffices. The triangle r,u,t forces t to be
+2 and the triangle v,s,w' forces v to be 1. Each first ring must
+alternate, so both first rings have their original order. At every
+marked sector both centres see 0,1,2. Neither can leave 3. Thus
+some move must touch every level of one stack. Levels change by
+at most one per edge, giving the distance bounds. Comparing the
+destination directly with the start costs at least one vertex per
+level and a centre as well.
+
+**Why a long move is easy to describe.** At a marked sector exchange
+0 and 3 along its upper V column together with x. Alternatively
+exchange 0 and 1 along its lower V column, then give y colour 0
+by a singleton exchange. Each rule works in the presence of the
+others. The [schedule theorem](../MettapediaFourColor/LocalPortFreezeOrder.lean)
+allows either choice independently at each mark in any order. It
+keeps one complete colouring throughout.
+
+**The last mark changes the answer.** For any nonempty marking,
+the [optimal peak move size](../MettapediaFourColor/LocalPortFreezeOptimum.lean)
+for unrestricted moves and for Kempe exchanges is
+
+* h+1 if an ordinary sector remains,
+* min(h+1, 2w) if every sector is marked.
+
+In the second case the whole first upper ring can exchange 0 and 1.
+Each y can then take 1. Conversely a move missing a row of each
+stack preserves the pairs, and reversing an alternating row with
+its pair fixed changes the whole row. Below both costs no order
+can change. This explains why adding a fourth marked pair to three
+on an eight-column seam can lower the cost by an arbitrarily large
+amount.
+
+The [Micromath calculation](../../../tools/fourcolor/micromath/embedded#one-triangle-test-in-both-directions)
+checks the local palette rule on an entire strip of faces. Lean
+handles all heights, histories and markings. The obstruction is
+specific to the initial colouring and the fixed opened graph. A
+method free to choose a different start or opening is outside this
+lower bound. It gives no obstruction to a short proof.
+
 ### Four detours around two pentagons
 
 In a dual triangulation write the two adjacent degree-five vertices

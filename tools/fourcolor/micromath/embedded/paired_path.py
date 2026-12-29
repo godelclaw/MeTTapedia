@@ -120,7 +120,7 @@ def inspect(raw, cases):
           available.bit_count(), "successful fills")
 
 
-def prove_chain(um, bridge, dk, folder, step, count, arity, readback):
+def prove_chain(um, bridge, dk, folder, step, count, arity, readback, capacity=5):
     """Prove each stage directly and by reusing the generic first stage."""
     direct, shared = folder / "direct", folder / "shared"
     cases = []
@@ -131,12 +131,12 @@ def prove_chain(um, bridge, dk, folder, step, count, arity, readback):
         cases.extend(step(terms, i) for i in range(count))
         base = cases[0]
         inputs = list(terms.inputs.values())
-        require(inputs[:arity] == base.args and len(inputs) == 20, "generic inputs")
+        require(inputs[:arity] == base.args and len(inputs) >= arity, "generic inputs")
         transport = Reindex(terms, ((base.goal, row.goal, row.args + inputs[arity:])
                                     for row in cases[1:]))
         return cases
 
-    prove_laws(um, bridge, dk, direct, 5, make, readback, lambda row: row[0].broken)
+    prove_laws(um, bridge, dk, direct, capacity, make, readback, lambda row: row[0].broken)
     shared.mkdir()
     for name in ("join", "challenge.umd", "all.umd"):
         shutil.copy2(direct / name, shared / name)
