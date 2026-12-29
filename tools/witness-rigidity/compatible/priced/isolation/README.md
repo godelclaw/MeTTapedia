@@ -20,6 +20,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Shared witness tests](shared/README.md) give additive information bounds across a common family of input cuts, including ambiguous isolation without a common witness.
 
+[Recombining independent sets](hybrids/README.md) bounds covers with a different variable partition for each certificate, even when each assembly can violate up to $7v/40$ edges.
+
 ## Theorem
 
 There is an absolute integer $D>0$ with the following property. For every fixed natural number $d$ and all sufficiently large even $v$, put $t=\lceil\log_2(100v)\rceil$. For every witness dimension
