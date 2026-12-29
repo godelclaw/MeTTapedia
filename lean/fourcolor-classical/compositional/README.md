@@ -15797,6 +15797,176 @@ within S can put a marked vertex across the middle edge and interrupt
 the count. The theorem leaves that situation and the general problem
 of separated components open.
 
+### When a repair must change direction
+
+Erase two adjacent vertices of degree five. Their six neighbours
+in order are numbered 0 through 5. The first erased vertex sees
+0123 and the second sees 3450. They need **distinct** missing
+colours. In the difficult case one can reach a colouring of the
+exterior whose six colours are ABCABC. The
+[selection proof](../MettapediaFourColor/StraightCubeGain.lean)
+starts from any proper colouring of that exterior. It returns a
+successful history or such a staggered colouring with the restrictions
+below. No assertion here requires a class containing a failure to
+exist.
+
+The colours are the two-bit numbers 0, 1, 2, 3. Addition means XOR.
+The **name** of an edge is the sum of its endpoint colours. Every
+proper triangle carries each nonzero name once. A phase adds one
+nonzero value a to a set of vertices while keeping the colouring
+proper. The set must consist of whole components of the current
+edges named a. On a finite graph the components can be switched
+[one at a time](../MettapediaFourColor/LocalPortCubePhase.lean).
+
+#### A test on one triangle
+
+Compare two proper colourings p and q. Write the discrepancy
+d = p + q on the vertices. At a triangle the following conditions
+are equivalent.
+
+* All three edge names change, so their permutation is a three-cycle.
+* All three discrepancies are different.
+* For **each** nonzero a, exactly one edge changes its name by a.
+
+In every other case the third count is even. This gives
+[an exact criterion](../MettapediaFourColor/LocalPortCubeLift.lean)
+on a triangulated disk. The three directions can be switched
+independently, with all eight combinations proper and the last
+combination equal to q, exactly when there is no such three-cycle.
+
+To see the construction, mark the edges changing by 3. If there is
+no three-cycle, every triangle has even parity, hence the marks
+are differences of a vertex bit b. Integrate along paths from one
+root in each component. The
+[geometric argument](../MettapediaFourColor/LocalPortCubeDisk.lean)
+establishes this integration property on the actual exterior.
+Use the following three switch bits at a vertex.
+
+| Direction | Switch bit |
+| --- | --- |
+| 1 | low bit of d + b |
+| 2 | high bit of d + b |
+| 3 | b |
+
+Across an edge exactly the bit of the prescribed change differs,
+or none if the name stays fixed. Any intermediate combination
+therefore gives that edge either its old or its final name. Conversely,
+if two bits differ on one edge, some subset of the switches makes
+its name zero. The same construction works on arbitrary graphs
+whenever the single marking has a vertex potential.
+
+#### A test on a whole history
+
+Call a change a **return** at an edge if a phase changes its name
+using that edge's original direction. Its name must have changed
+earlier. At one edge the three possible names form a triangle.
+Traversing the side opposite the original name counts as a return.
+Fix direction 3. Its traversal bit, plus the return bit, is exactly
+the change of the indicator that the current name differs from the
+original by 3. This follows by inspecting the three sides. The
+traversal bit is the difference of the two vertex switch bits in
+a phase of direction 3 and zero in other phases.
+
+Summing over a history and round any cycle cancels the vertex bits.
+The [return parity](../MettapediaFourColor/LocalPortCubeBalance.lean)
+therefore depends only on the two endpoint colourings, even on a
+graph with holes. For a triangle it is odd exactly at a three-cycle.
+Any number of phases avoiding returns can be
+[replaced by three](../MettapediaFourColor/LocalPortCubeSchedule.lean)
+with the same final colouring. A phase can switch several components
+at once. The proof makes no claim that splitting a phase preserves
+the return count at every intermediate step.
+
+#### Six positions by hand
+
+Use the rim 012012. Look for an actual 2–3 path from position 2 to 5
+and an actual 1–3 path from position 1 to 4. If one is absent, switch
+the component at position 2 or 1 respectively. This changes just
+that position on the rim and gives distinct colours for the two holes.
+
+Suppose both links exist and a successful destination has no
+three-cycle. The independent switches then exist. Mark each rim
+edge by the unique switch bit which differs across it, if any.
+Number edges by their starting position. A bit is constant along
+edges of its own original name. In particular the two links
+force equal bits at their respective endpoints. The only possible
+pairs of marks are as follows. In each row either pair or both or
+neither can be present.
+
+| Bit | Paired edge positions |
+| --- | --- |
+| 1 | (5,1) and (2,4) |
+| 2 | (4,0) and (1,3) |
+| 3 | (0,2) and (3,5) **or** (5,0) and (2,3) |
+
+For the last row split the initial palette into {0,3} and {1,2}.
+There are four runs around the rim. The bit for 3 is constant along
+each connected run of either side. If the opposite runs on both
+sides differed in that bit, the pair of bits would traverse four
+distinct values once round the boundary. This is impossible. On
+every triangle the pair takes at most two values, so every unordered
+transition occurs evenly on the rim. This is the
+[four-run lemma](../MettapediaFourColor/LocalPortCubeBoundary.lean).
+
+Join the two marks of each pair. A pair can cross at most one other
+pair, since its shorter interval has at most one edge position in
+its interior. There are at most three pairs, hence at most one
+crossing. Two different directions cross evenly. Indeed, sum the
+first bit at the places where the second changes. This counts
+crossings modulo two. It vanishes on each triangle because at most
+one bit changes across each edge, and the sum cancels on interior
+edges. Pairs of the same direction in the table do not cross.
+
+Up to translating all colours, each remaining short interval swaps
+two neighbouring entries or changes a singleton 0 to 3. Intervals
+are disjoint and separated by a gap. Two swaps, if present, must
+be opposite. With swaps alone both arcs still contain 0, 1, 2.
+Changing both singletons leaves both arcs with 3, 1, 2. Changing
+one singleton, even with an allowed swap at the opposite end,
+puts all four colours on at least one arc. No choice fills both holes.
+
+Lean uses a [finite six-position implication](../MettapediaFourColor/LocalPortCubeCheck.lean)
+with one colour fixed, at most 4⁵ words. The pairing argument above
+explains this finite step independently. Thus when both links exist
+**every** proper destination filling the two holes has a turned
+triangle. [Every history](../MettapediaFourColor/LocalPortCubeReturn.lean)
+to that same destination must make an odd number of returns there.
+
+#### Four frames or five
+
+A relative frame is the permutation taking the three new names back
+to the old ones on a triangle. Relabel the destination by any
+permutation of the three names, fixing colour zero. It still fills
+the holes, so some triangle still turns. Its frame differs from
+that relabelling by a three-cycle. Applying this to each relabelling
+proves that [at least two frames of each parity](../MettapediaFourColor/LocalPortCubeFour.lean)
+occur.
+
+A [two-phase repair](../MettapediaFourColor/LocalPortCubeTwo.lean)
+is possible precisely when **some** complete destination omits
+one ordered pair (old name, new name) on the exterior edges. Rename
+the destination so the missing pair is (a,b) with a different from b.
+Write the colours in the basis a,b. Take the new a coordinate and
+the old b coordinate as an intermediate colouring. Its only possible
+conflict would be the missing pair. Conversely a phase in a preserves
+the edges named a, and the next phase in b preserves the edges
+named b. No original a edge can finish named b. Two phases in the
+same direction preserve their common edge class.
+
+If all nine pairs occur, [one parity has all three frames](../MettapediaFourColor/LocalPortCubeFive.lean).
+Otherwise choose an absent permutation of each parity. They agree
+on one name, so the associated edge comparison is absent. Each
+exterior edge belongs to an actual triangle. With the two links,
+at least five frames are then necessary.
+
+[Two starts on one spherical graph](../../../tools/fourcolor/micromath/embedded#two-rounds-or-three)
+show both bounds are sharp. The starts agree on the entire rim
+and all three opposite links. The proof of the five-frame minimum
+uses a computer check on that graph. The general theorems do not
+depend on the example. They constrain repairs from a given start.
+The missing universal step is to supply a successful repair at
+some contact, allowing dependent exchanges and changes of start.
+
 ### How far a repair has to reach
 
 Start from a proper colouring of a triangulation with one edge

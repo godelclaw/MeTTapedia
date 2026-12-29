@@ -5910,6 +5910,68 @@ Challenge SHA-256
 Shared proof SHA-256
 `252a3bd9e37a0c61a97b48bb926e8faa0f5de7ec4964221a362978b3061b3085`.
 
+### Two rounds or three
+
+[edge_frames.py](edge_frames.py) gives two proper exterior
+colourings of the same spherical triangulation with vertices 0 and
+3 erased. Both give 213213 on the six neighbours in order
+2, 1, 4, 5, 10, 7. Both have the same three opposite-link answers.
+The two links from the middle vertices of the arcs are present.
+The link from vertex 2 to vertex 5 is absent.
+
+A round adds the same nonzero two-bit value to any union of current
+components of that difference. Fill the erased vertices together
+at the end. Each displayed round actually uses one component.
+
+| Start | First round | Second round | Third round | Minimum number of frames |
+| --- | --- | --- | --- | ---: |
+| FOUR | Add 2 at 13 | Add 1 at 10 and 11 | Finished | 4 |
+| FIVE | Add 2 at 2 and 6 | Add 1 at 1 and 2 | Add 2 at 4 | 5 |
+
+A frame compares the three old and new edge differences on one
+triangle. The [general argument](../../../../lean/fourcolor-classical/compositional#when-a-repair-must-change-direction)
+forces at least four distinct frames in each solution and rules out
+one round. To rule out two rounds for FIVE, Micromath checks that
+**every** proper destination on the full graph realizes all nine
+pairs of old and new edge differences on exterior edges.
+
+Read the two bits of each of the 29 final colours. For each of the
+three nonzero linear projections of these bits, and each original
+name a, some exterior a edge must have equal projected bits.
+Its new difference is nonzero and belongs to the kernel of that
+projection. The three kernels give the three possible new names.
+In particular the challenge leaves every colour in the destination
+free, including both new centre colours.
+
+The shared proof runs the first test once. Interchanging the bits
+and replacing the first bit with their parity give two invertible
+substitutions of all 29 colours. The checker sees the same three
+statements on the same 58 inputs as in the direct proof.
+
+```sh
+python3 -B edge_frames.py "$UM" "$B" "$DK" run-frames
+```
+
+| Check of the nine comparisons | Instructions | Bytes | Zstd bytes |
+| --- | ---: | ---: | ---: |
+| Three direct proofs | 584,199 | 5,852,781 | 4,562,961 |
+| One proof and two substitutions | 182,347 | 1,763,385 | 1,418,668 |
+
+The 68.8% instruction reduction is local to this challenge. The
+readback reconstructs all the edge predicates from the serialized
+terms. The stock and independent checkers accept both proofs and
+reject the changed goal. The shared proof also has a broken projection
+control. Python checks the embedding, short cycles, the two starting
+fields, actual connected components, resulting complete colourings
+and attained frame counts. The geometric arguments and the general
+phase lower bounds are proved separately in Lean. The finite check
+is not part of the complete Micromath theorem.
+
+Challenge SHA-256
+`566d3e7365a31add3f489f20afaec6dbc4e1b1d445a20d7f607f56f1660fd8f6`.
+Shared proof SHA-256
+`71da56f47e0924c858bfe6c74f0e98f6a856e3b9b0c6382eab5b1e7b0d01cda0`.
+
 ### One triangle test in both directions
 
 Put the four colours into two pairs. Three distinct colours always

@@ -127,6 +127,7 @@ import MettapediaFourColor.LocalPortExchangeNative
 import MettapediaFourColor.LocalPortExchangeRendezvous
 import MettapediaFourColor.StraightStarSupply
 import MettapediaFourColor.LocalPortFreezeOptimum
+import MettapediaFourColor.StraightCubeGain
 import MettapediaFourColor.StraightIsolatedResidual
 import MettapediaFourColor.StraightLevyResidual
 import MettapediaFourColor.LocalPortStrideTwo
@@ -13076,6 +13077,153 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing passage argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Rotation and edge comparisons at two pentagons"
+    [``Port.Vertex.Cube.diff_eq,
+     ``Port.Vertex.Cube.repeated,
+     ``Port.Vertex.Cube.read,
+     ``Port.Vertex.Cube.marked,
+     ``Port.Vertex.Cube.flags,
+     ``Port.Vertex.Cube.Marks.along,
+     ``Port.Vertex.Cube.parity,
+     ``Port.Vertex.Cube.four_runs,
+     ``Port.Vertex.Cube.leg,
+     ``Port.Vertex.Cube.circuit,
+     ``Port.Vertex.Cube.axis,
+     ``Port.Vertex.Cube.third,
+     ``Port.Vertex.Cube.test,
+     ``Port.Vertex.Cube.screen,
+     ``Port.Vertex.Cube.turns,
+     ``Port.Vertex.Cube.direct,
+     ``Port.Vertex.Cube.step_small,
+     ``Port.Vertex.Cube.criterion,
+     ``Port.Vertex.Cube.edge,
+     ``Port.Vertex.Cube.cube_corner,
+     ``Port.Vertex.Cube.regular,
+     ``Port.Vertex.Cube.potentials,
+     ``Port.Vertex.Cube.free_of_marks,
+     ``Port.Vertex.Cube.classified,
+     ``Port.Vertex.Cube.no_turn_of_marks,
+     ``Port.Vertex.Cube.no_turn,
+     ``Port.Vertex.Cube.independent_iff,
+     ``Port.Vertex.Cube.Phase.names,
+     ``Port.Vertex.Cube.Phase.edges,
+     ``Port.Vertex.Cube.Phase.constant,
+     ``Port.Vertex.Cube.Phase.route,
+     ``Port.Vertex.Cube.Phase.safe,
+     ``Port.Vertex.Cube.Safe.route,
+     ``Port.Vertex.Cube.Phase.parity,
+     ``Port.Vertex.Cube.Trace.finish,
+     ``Port.Vertex.Cube.Trace.route,
+     ``Port.Vertex.Cube.trace_of_route,
+     ``Port.Vertex.Cube.Potential.add,
+     ``Port.Vertex.Cube.Trace.balance,
+     ``Port.Vertex.Cube.Trace.classify,
+     ``Port.Vertex.Cube.Trace.invariant,
+     ``Port.Vertex.Cube.corner,
+     ``Port.Vertex.Cube.three,
+     ``Port.Vertex.Cube.independent_free,
+     ``Port.Vertex.Cube.Independent.route,
+     ``Port.Vertex.Cube.triangle,
+     ``Port.Vertex.Cube.odd,
+     ``Port.Vertex.Cube.collapse,
+     ``Port.Vertex.Cube.linear,
+     ``Port.Vertex.Cube.injective,
+     ``Port.Vertex.Cube.unique,
+     ``Port.Vertex.Cube.sum,
+     ``Port.Vertex.Cube.classify,
+     ``Port.Vertex.Cube.relabel,
+     ``Port.Vertex.Cube.four,
+     ``Port.Vertex.Cube.choice,
+     ``Port.Vertex.Cube.omitted,
+     ``Port.Vertex.Cube.gap,
+     ``Port.Vertex.Cube.split,
+     ``Port.Vertex.Cube.two_iff,
+     ``Port.Vertex.Cube.nine_iff,
+     ``Port.Vertex.Cube.fifth,
+     ``Port.Vertex.Cube.nine,
+     ``Port.Vertex.Cube.reads,
+     ``Port.Vertex.Cube.decide_pair,
+     ``Port.Vertex.Cube.short_iff,
+     ``Port.Vertex.Cube.wide_iff,
+     ``Port.Vertex.Cube.two_or_five,
+     ``Port.Height.Flood.outside_triangles,
+     ``Port.Height.Flood.plate_integrates,
+     ``Straight.Sphere.cube_pair,
+     ``Straight.Sphere.phase_pair,
+     ``Straight.Sphere.cube_gain,
+     ``Straight.Sphere.cube_supply]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Straight.Sphere.cube_supply,
+    [``Port.Vertex.Exchange.Star.Double.read,
+     ``Port.Vertex.Exchange.Star.Double.prescribed,
+     ``Port.Vertex.Exchange.Star.Double.stagger,
+     ``Straight.Sphere.phase_pair,
+     ``Port.Height.Flood.outside_triangles,
+     ``Port.Height.Flood.plate_integrates,
+     ``Port.Vertex.Cube.Phase.route,
+     ``Port.Vertex.Cube.split,
+     ``Port.Vertex.Cube.two_iff,
+     ``Port.Vertex.Cube.classified,
+     ``Port.Vertex.Cube.turns,
+     ``Port.Vertex.Cube.wide_iff,
+     ``Port.Vertex.Cube.short_iff,
+     ``Port.Vertex.Cube.odd,
+     ``Port.Vertex.Cube.fifth,
+     ``Port.Vertex.Cube.four,
+     ``Port.Vertex.Cube.triangle,
+     ``Port.Vertex.Cube.Trace.balance,
+     ``Port.Vertex.Cube.Phase.parity,
+     ``Port.Vertex.Cube.axis,
+     ``Port.Vertex.Cube.third,
+     ``Port.Vertex.Cube.parity,
+     ``Port.Vertex.Cube.direct,
+     ``Port.Vertex.translate]),
+    (``Straight.Sphere.cube_gain,
+    [``Port.Vertex.Cube.direct,
+     ``Port.Vertex.Cube.decide_pair,
+     ``gain_of_tait]),
+    (``Port.Vertex.Cube.collapse,
+    [``Port.Vertex.Cube.independent_free,
+     ``Port.Vertex.Cube.three,
+     ``Port.Vertex.Cube.independent_iff,
+     ``Port.Vertex.Cube.direct,
+     ``Port.Vertex.Cube.turns,
+     ``Port.Vertex.Cube.Trace.classify,
+     ``Port.Vertex.Cube.free_of_marks,
+     ``Port.Vertex.Cube.no_turn]),
+    (``Port.Vertex.Cube.turns,
+    [``Port.Vertex.Cube.axis,
+     ``Port.Vertex.Cube.four_runs,
+     ``Port.Vertex.Cube.third,
+     ``Port.Vertex.Cube.test,
+     ``Port.Vertex.Cube.marked,
+     ``Port.Vertex.Cube.parity,
+     ``Port.Vertex.Cube.repeated])]
+  for (root,required) in checks do
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing frame argument {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 run_cmd do
