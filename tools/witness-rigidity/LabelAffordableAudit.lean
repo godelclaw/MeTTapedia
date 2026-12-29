@@ -1,0 +1,31 @@
+import Mettapedia.Combinatorics.WitnessRigidity.LabelAffordable
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.mem_pool
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.Representatives.merge
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.Representatives.attach
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.shared
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.sufficient
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.Suitable.hall
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.Suitable.representatives
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.left_after
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.half_size
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.Affordable.sub
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.Affordable.harmonic
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.ranks
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.Affordable.split
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.erase_budget
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.Affordable.pair
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.Affordable.reserve
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.Affordable.complete
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.six_charges
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.Affordable.cutoff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.two_split_small
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.four_small
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.SmallTail.cut
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.Affordable.allocate
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.Allocation.miss
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.Allocation.low_misses
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.Allocation.select
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.Representatives.edit
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.Affordable.edited
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.LabelCover.Affordable.four_piece

@@ -71,3 +71,41 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/post/equalit
 ~~~
 
 Direct enumeration of labelings and lists gives 211 failures out of 414,978 lists, exactly the predicted partitions. The check includes the exceptional single-label case and a separate example with $M<Kq$ where point separation is insufficient.
+
+## Beyond unit charge
+
+For a fixed point $d$ and $q>0$ names, consider the incident columns. Write their sizes **before deletion** as $s_j$. The following conditions suffice for placing every name in each of these columns away from $d$.
+
+$$
+s_j>q \quad\text{for all }j,\qquad \sum_j q/s_j<6/5.
+$$
+
+On a Boolean cube the same four-piece encoding and the same edit limits work. The strict constant is sufficient. Its optimality is open here.
+
+### Simultaneous reservations
+
+For $r$ sets of size at least $\lfloor(r+1)q/2\rfloor$ each, there are disjoint color classes hitting every set, with at most $r$ points in each color. If a pair shares $q$ points, take one for each color and remove those points before treating the remaining $r-2$ sets. The size requirement decreases by exactly $q$. Otherwise every two sets have union size at least $rq$, which gives Hall's condition for $q$ copies of each set. In every case the reservation may use fewer points than the sum of the individual demands.
+
+For the reciprocal condition, induct on the number $m$ of columns. With two columns the charge condition implies $s_1+s_2>3q$. If the columns after deletion share fewer than $q$ points their union then has size at least $2q$. The case of more shared points is immediate.
+
+For $m\ge3$, put $p_j=\#\{i:s_i<s_j\}$. Some $j$ satisfies
+$$
+2s_j>(m+p_j+1)q.
+$$
+Otherwise summing and using $2\sum p_j\le m(m-1)$ yields $4\sum s_j\le m(3m+1)q$. Cauchy–Schwarz gives charge at least $4m/(3m+1)\ge6/5$. First handle the $p_j$ smaller columns inductively. After removing $d$ and at most $p_j q$ reserved points, the remaining $m-p_j$ columns meet the half-size condition above. This proof works with tied sizes without choosing a tie-breaking order.
+
+### Keeping the same description size
+
+Use thresholds $8192q$ times $3,4,6,8,12,16$. Weight the six cumulative counts by $4,4,2,2,1,3$. Each column contributes at most $48\cdot8192$ times its reciprocal charge. If every threshold $tq$ contained at least $t/2$ columns up to that size, the weighted sum would be at least $58\cdot8192$, exceeding $(6/5)\cdot48\cdot8192$. Reserve the small columns at a successful threshold. As before there are at most 65,536, and the large residuals retain at least half the original points, hence at least $12288q$ points.
+
+On a residual of size $u$, the probability of missing a palette entry is at most $(256+1024q^2)/u^2\le1280q^2/u^2$. The first term comes from the binary split and the second from two independent cell tests. For original size $s\le2u$, this costs at most $(5/24)(q/s)$. Thus each entry has total loss at most $1/4$. The previous selection and edit budgets apply unchanged.
+
+[LabelJoin](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelJoin.lean), [LabelSuitable](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelSuitable.lean) and [LabelHalf](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelHalf.lean) prove the half-size lemma. [LabelHarmonic](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelHarmonic.lean), [LabelSlope](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelSlope.lean) and [LabelSixFifths](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelSixFifths.lean) prove the inductive split and the unrestricted reservation theorem. [LabelSixTiers](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelSixTiers.lean), [LabelSmallTail](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelSmallTail.lean), [LabelAllocation](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelAllocation.lean), [LabelAllocateNames](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelAllocateNames.lean) and [LabelAffordable](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelAffordable.lean) give the same condition with bounded edits.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.LabelAffordable
+lake env python3 -B ../../tools/witness-rigidity/replay.py LabelAffordableAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/post/affordable.py
+~~~
+
+The independent control checks all colorings on 115,264 small column multisets. All 4,585 failures lie outside the sufficient conditions. It also constructs 1,577 reservations by splitting the columns, using an augmenting-path routine where Hall applies.
