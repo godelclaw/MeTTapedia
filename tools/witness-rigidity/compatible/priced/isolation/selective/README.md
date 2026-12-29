@@ -53,3 +53,43 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/selective/ch
 ~~~
 
 The control checks 38,588 lists, including 1,281 with more than one packed choice, and 30,936 evaluations of flat prefix formulas. It also checks 245 numerical instances with $Kq>M$. Pair validity alone can leave two pairs indistinguishable by parity. Omitting the variable equalities can accept an assignment outside the prescribed set. Both failures are tested directly.
+
+## Selective families with a size cap on every filter
+
+Let $M$ be the number of points, $m$ the cap and $a$ the largest set size requiring isolation. Each of $d+2$ rounds partitions the points into $B$ indexed filters, allowing empty filters. Suppose
+$$
+m,B\ge1,\qquad M\le Bm,\qquad a\le B,\qquad (16M)^2(2a)^d\le B^{d+2}.
+$$
+Then the rounds can be chosen to isolate every nonempty set of at most $a$ points. Every point belongs to exactly $d+2$ filters and every filter contains at most $m$ points. This is a finite existence statement.
+
+For example, $M=q^4$, $m=q$, $B=q^3$ and $d=2$ give **four rounds** isolating all sets of size at most $\lfloor q^2/32\rfloor$. The family size $4q^3$ is within a factor four of the lower bound for covering all points once whenever $q^2\ge32$.
+
+### Counting the failures
+
+Pad to $Bm$ slots and take independent uniform permutations into groups of $m$ slots. A fixed set of size $s$ that has no singleton intersection occupies at most $j=\lfloor s/2\rfloor$ groups. For any specified $j$ groups the probability of containment is at most $(j/B)^s$. Exposing one more image leaves only the still unused slots. This is the sampling-without-replacement inequality in [BoundedSample](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/BoundedSample.lean).
+
+After summing over choices of groups, the square of the one-round failure probability is at most
+$$
+\binom Bj^2(j/B)^{2s}\le (2s/B)^s.
+$$
+This uses $\binom Bj j^j\le (4B)^j$ and $2j\le s$. For $1\le s\le a$, the probability of any surviving failure at size $s$ is at most
+$$
+\binom Ms (2s/B)^{s(d+2)/2}\le 2^{-s}.
+$$
+To see the last step, square it, use $\binom Ms s^s\le(4M)^s$, and apply the hypothesis with $s$ in place of $a$. The finite sum is strictly less than one. [BoundedArithmetic](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/BoundedArithmetic.lean), [BoundedRounds](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/BoundedRounds.lean), [BoundedBuckets](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/BoundedBuckets.lean), [BoundedMiss](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/BoundedMiss.lean), [BoundedAvoid](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/BoundedAvoid.lean) and [BoundedFamily](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/BoundedFamily.lean) check this using integer arithmetic.
+
+### Application to ambiguity
+
+[Several cuts of a formula](../shared/README.md#several-cuts-tolerate-a-linear-number-of-conflicts) turn these small filters into an obstruction to reductions. [BoundedPhysical](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/BoundedPhysical.lean) appends the prefix validity list and proves a bound for the actual encoded tree. When $2^n=q^4$, take $4q^3\le2^\ell$. For every tree giving one to $\lfloor q^2/32\rfloor$ solutions on each independent input, a successful-index decoder with the stated gap requires
+$$
+50s+1\le E(r+\ell+q)
+$$
+whenever $E\ell<v$. Here $s$ is the graph scale, $v$ the vertex count, $r$ the maximum shared boundary and $E=4\cdot10^{15}$. No upper bound on the number of solutions on the negative side is needed.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.BoundedPhysical
+lake env python3 -B ../../tools/witness-rigidity/replay.py BoundedPhysicalAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/selective/rounds.py
+~~~
+
+The control checks all 40,320 permutations of eight slots with one unused slot. It tests 196,605 nonempty subsets across three lists, including a failure caused by identical rounds. The quartic checks evaluate the exact containment bound for 170 choices of set size, up to 16,777,216 possible points.

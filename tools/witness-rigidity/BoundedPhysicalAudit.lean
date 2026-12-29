@@ -1,0 +1,20 @@
+import Mettapedia.Combinatorics.WitnessRigidity.BoundedPhysical
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BoundedSelection.next_free
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BoundedSelection.sample
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BoundedSelection.binomial
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BoundedSelection.small_image
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BoundedSelection.Enough.each
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BoundedSelection.Enough.total
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BoundedSelection.dyadic
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BoundedSelection.block_size
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BoundedSelection.few_images
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BoundedSelection.missed
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BoundedSelection.designated
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BoundedSelection.one
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BoundedSelection.loss_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BoundedSelection.good_rounds
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BoundedSelection.family
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BoundedSelection.Enough.of_capacity
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BoundedSelection.obstruction
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BoundedSelection.quartic
