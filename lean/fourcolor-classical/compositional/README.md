@@ -289,6 +289,7 @@ now supplies the inputs to the matching problem.
   erasure, directed requests and a local balance on edges.
 * [Ten large vertices and an incidence test](#ten-large-vertices-and-an-incidence-test)
   gives a decreasing allowance for each additional large neighbour.
+* [Opening the exterior with nine remote pentagons](#opening-the-exterior-with-nine-remote-pentagons)
 * [Bends in a connected group of pentagons](#bends-in-a-connected-group-of-pentagons)
 * [One connectivity test or two fixed moves](#one-connectivity-test-or-two-fixed-moves)
 * [Branches among the fives](#branches-among-the-fives)
@@ -15794,6 +15795,72 @@ the repair operates on that same exterior colouring. A triangle
 within S can put a marked vertex across the middle edge and interrupt
 the count. The theorem leaves that situation and the general problem
 of separated components open.
+
+### Opening the exterior with nine remote pentagons
+
+The [stronger theorem](../MettapediaFourColor/StraightFringeGain.lean)
+allows **nine** fives outside a connected component of fives. The
+setting is a bridgeless cubic sphere with simple internally
+six-connected dual triangulation. The result gives a complete Tait
+colouring and hence strict gain from any of the two-defect states.
+Here is the extra geometry that supplies a starting colouring.
+
+Delete a nonempty connected set T in the triangulation. Count only
+fives outside T that have no neighbour in T. If there are at most
+nine, the [exterior is four-colourable](../MettapediaFourColor/LocalPortFringeField.lean).
+The exterior statement also applies when T contains vertices of
+other degrees. It uses four common colours. The earlier threshold
+of five remote vertices gave the stronger option of arbitrary lists
+of size four.
+
+Grow the deleted set by one boundary vertex at a time. At each step
+the sum of turns on the remaining side is at least six. A remaining
+vertex away from the boundary contributes at most zero, except for
+a five which contributes one. The remote set can only shrink. On the
+boundary write m for the number of remaining neighbours and r for
+their number of runs. The contribution is 6 − m − 2r.
+
+If every boundary turn were negative, there would be at most three
+boundary vertices. Also each of them would have at least three
+remaining neighbours, since r ≤ m. Look around one of them, x, from
+a deleted neighbour.
+
+```
+               deleted
+          b               a
+             \         /
+                  x
+              . . . . .
+```
+
+The first and last remaining neighbours a and b each touch the
+deleted set. They cannot be adjacent. There is a gap on one side
+and at least one other remaining neighbour on the other side,
+and every triangle is facial. Repeat at a. Its two distinct
+boundary neighbours exclude b and at least one differs from x.
+This [forces a fourth boundary vertex](../MettapediaFourColor/LocalPortFringeEnds.lean).
+
+Thus some boundary vertex has nonnegative turn. It has at most
+three remaining neighbours or exactly four in a single run.
+Delete it and continue. On returning, the first case has a spare
+colour. In the second, if all four colours appear in order A,B,C,D,
+the A–C and B–D components cannot both connect the opposite positions
+in the exterior. Switch one disconnected pair at one end. The
+[restoration](../MettapediaFourColor/LocalPortFringeFour.lean)
+is a route on the current graph with **all** earlier deletions. It
+preserves the already constructed colouring on every surviving edge.
+
+For the application take T to be the region reachable by moving a
+vacancy towards the chosen opening. It contains the connected group
+of fives. Use the actual field just constructed and move vacancies
+to that opening. The turn and payment argument below supplies a
+repair. If the group contains at most three vertices, Euler forces
+exactly twelve fives and no vertex above six, so the existing
+large-vertex theorem applies with a vacuous erasure condition.
+
+The boundary argument is a short counting and separation proof.
+The final colouring still uses the computer-checked disk repairs
+described below. The general case with many remote fives is open.
 
 ### Bends in a connected group of pentagons
 

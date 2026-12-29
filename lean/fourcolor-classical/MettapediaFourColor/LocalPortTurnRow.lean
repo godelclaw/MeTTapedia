@@ -37,14 +37,17 @@ theorem one_interval (h : 0 < weight G sᶜ x) : (starts R s x).card ≤ 1 := by
   rw [measure geo] at h
   omega
 
-theorem first_run {d : ℕ} [NeZero d] (deg : G.degree x = d)
-    (link : (spokesIn G s x).Nonempty) (pos : 0 < weight G sᶜ x) :
+omit [Fintype W] [DecidableEq W] in
+theorem first_strip [Finite W] {d : ℕ} [NeZero d] (deg : G.degree x = d)
+    (link : (spokesIn G s x).Nonempty) (atMost : (starts R s x).card ≤ 1) :
     ∃ r : Fin d → W, RimAt R x r ∧ ∀ i, i.val < (spokesIn G s x).card → r i ∈ s := by
+  classical
+  let := Fintype.ofFinite W
   by_cases out : (spokesIn G sᶜ x).Nonempty
   · obtain ⟨y,m⟩ := Finset.card_pos.mp (positive_runs geo link out)
     obtain ⟨r,o,a⟩ := RimAt.around geo deg (mem_starts.mp m).2.choose_spec.1.1
     have single (v) (mv : v ∈ starts R s x) : v = r 0 :=
-      (Finset.card_le_one.mp (one_interval geo pos) _ mv _ m).trans a.symm
+      (Finset.card_le_one.mp atMost _ mv _ m).trans a.symm
     have back (j : Fin d) (v : r j ∈ s) :
         ∀ i : Fin d, i.val ≤ j.val → r i ∈ s := by
       obtain ⟨j,hj⟩ := j
@@ -90,6 +93,11 @@ theorem first_run {d : ℕ} [NeZero d] (deg : G.degree x = d)
   exact ⟨r,o,fun i _ => by
     by_contra f
     exact out ⟨r i,mem_spokesIn.mpr ⟨Finset.mem_compl.mpr f,o.spoke i⟩⟩⟩
+
+theorem first_run {d : ℕ} [NeZero d] (deg : G.degree x = d)
+    (link : (spokesIn G s x).Nonempty) (pos : 0 < weight G sᶜ x) :
+    ∃ r : Fin d → W, RimAt R x r ∧ ∀ i, i.val < (spokesIn G s x).card → r i ∈ s :=
+  first_strip geo deg link (one_interval geo pos)
 
 omit geo in
 theorem near_ready (R : Data G) (k : Together G s) (sub : s ⊆ Fives G)

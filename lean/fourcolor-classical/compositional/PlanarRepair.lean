@@ -119,6 +119,7 @@ import MettapediaFourColor.LocalPortPairedNetwork
 import MettapediaFourColor.StraightSeamCharge
 import MettapediaFourColor.StraightRelayResidual
 import MettapediaFourColor.StraightStrideGain
+import MettapediaFourColor.StraightFringeGain
 import MettapediaFourColor.StraightLevyResidual
 import MettapediaFourColor.LocalPortStrideTwo
 import MettapediaFourColor.StraightRayResidual
@@ -13067,6 +13068,67 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing passage argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Exterior colouring through nine remote pentagons"
+    [``Port.Dual.Moment.Pentads.Curvature.first_strip,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.ends,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.four,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.step,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.classify,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.four_test,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.restore,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.monotone,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.contains,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.exterior,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.arrive,
+     ``Straight.Sphere.fringe_windows,
+     ``Straight.Sphere.fringe_remove,
+     ``Straight.Sphere.fringe_open,
+     ``Straight.Sphere.fringe_colour,
+     ``Straight.Sphere.fringe_gain]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let required := [``Port.Dual.Moment.Pentads.Curvature.first_strip,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.ends,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.four,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.step,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.classify,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.four_test,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.restore,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.monotone,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.contains,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.exterior,
+     ``Port.Dual.Moment.Pentads.Curvature.Fringe.arrive,
+     ``Straight.Sphere.fringe_windows,
+     ``Straight.Sphere.fringe_remove,
+     ``Straight.Sphere.fringe_open,
+     ``Straight.Sphere.levy_solve,
+     ``Straight.Sphere.eleven_large_tait,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.ten,
+     ``Port.Dual.Moment.Pentads.Curvature.deliver,
+     ``Port.Dual.Moment.Pentads.release]
+  for root in [``Straight.Sphere.fringe_colour, ``Straight.Sphere.fringe_gain] do
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing exterior argument {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 run_cmd do
