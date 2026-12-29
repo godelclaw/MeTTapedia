@@ -82,6 +82,7 @@ ADDITIONS = {
     "ServiceWalkAudit.lean": 26,
     "ServiceGlobalAudit.lean": 41,
     "ServiceRepairTestAudit.lean": 41,
+    "SpliceThresholdAudit.lean": 30,
 }
 
 

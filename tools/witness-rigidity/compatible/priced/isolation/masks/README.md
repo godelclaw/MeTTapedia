@@ -113,3 +113,52 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/masks/masks.
 ~~~
 
 Any separated mask must pass the single-bit test. On three bits this leaves 4,096 candidates. Direct enumeration gives 744 separated masks, including 154 stable ones. All 3,352 remaining candidates have a positive countertest above $3/2$. The control independently checks splicing, sinks on every face, two signed rows on a correlated distribution, and all 19 distinct branching readers needed for the subtraction test. With two binary sites and three sources it checks 81 candidates and finds 45 separated rules.
+
+## Adaptive choice and majorization
+
+Suppose several options at each position allocate the same total mass to the local symbols. Some options can concentrate mass on a few symbols. Others can spread it evenly. Which comparisons between their distributions remain valid when the choice can depend on the whole word?
+
+Write $u\succeq v$ if a doubly stochastic matrix sends $u$ to $v$. Thus $u$ is the more concentrated vector. See [Tropp, Matrix Analysis, Lecture 3](https://www.tropp.caltech.edu/notes/Tro22-Matrix-Analysis-LN.pdf#page=40) for the ordinary real-vector characterization. For source vectors $u_{ic}$ and mask $M$, define
+$$
+U_M(y)=\prod_i u_{i,M(y)_i}(y_i).
+$$
+All index sets are finite. The sets of sources are nonempty. Different sites may have different alphabets.
+
+**Two-mask theorem.** Let $M,N$ be separated, possibly using different sets of sources. If $u_{ic}\succeq v_{ib}$ for every site $i$ and every pair of options $c,b$, then $U_M\succeq V_N$. The masks may depend on their respective words simultaneously, with no prescribed evaluation order. The matrices in the formal version can have entries in a partially ordered commutative ring satisfying the ordered ring laws.
+
+[SpliceTransport](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SpliceTransport.lean) gives a witness. If $D_{ibc}$ sends $u_{ic}$ to $v_{ib}$, use
+$$
+D(x,y)=\prod_i D_{i,N(x)_i,M(y)_i}(x_i,y_i).
+$$
+For each fixed $x$, the row sum is one by splicing with $M$. For fixed $y$ use $N$ for the column sum. For the image of $U_M$, multiply the local kernel entries by $u_{ic}(y_i)$. The local sum over $y_i$ becomes $v_{i,N(x)_i}(x_i)$ independently of $c$. The common-total identity below gives $V_N(x)$.
+
+The fixed-mask case recovers the usual tensor argument. Related work on [conditional majorization](https://arxiv.org/abs/1506.07124) studies mixing with classical side information. Here the control indices come from the input and output words of the transport matrix itself. Separation is the precise condition for a uniform guarantee with arbitrary local options.
+
+### Exact converse
+
+[SpliceBounds](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SpliceBounds.lean) and [SpliceMajorization](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SpliceMajorization.lean) prove that each of the following properties separately characterizes separation, already over rational vectors.
+
+* Whenever a fixed vector at every site majorizes all options there, its ordinary product majorizes the adaptive product.
+* Whenever all options at every site majorize a fixed vector there, the adaptive product majorizes the ordinary product of those fixed vectors.
+
+For either converse take options that are point masses. They are permutations of one another, and a doubly stochastic matrix preserves total mass. A missing splice would give total zero instead of one. By [SpliceCover](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SpliceCover.lean) existence for every pool already implies uniqueness. Every fitting word gives a preimage under the pivot swap map. Surjectivity of that finite self-map gives injectivity, and the original pivot entries recover the word.
+
+### Common totals, including zero
+
+If $\sum_a w_{ic}(a)=t_i$ independently of $c$, then over a commutative ring
+$$
+\sum_x\prod_i w_{i,M(x)_i}(x_i)=\prod_i t_i .
+$$
+[SpliceSignedPool](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SpliceSignedPool.lean) constructs a signed joint distribution at each site. Place total $t_i$ at a fixed constant tuple. For each source and symbol move its prescribed mass from this tuple to the point obtained by changing just that source to the given symbol. Each move preserves the other marginals. This uses no division, positivity or nonzero-total assumption. [SpliceCommon](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SpliceCommon.lean) sums the products of these joint masses over the disjoint sets of pools fitting each word and handles empty alphabets separately.
+
+### Equality at a capacity
+
+For rational vectors and $D u=v$, the [excess load](../service/README.md#the-complete-curve) satisfies $\sum_x(v_x-k)_+\le\sum_y(u_y-k)_+$ for every rational $k$. [SpliceThreshold](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SpliceThreshold.lean) gives an exact equality test. Whenever $D(x,y)>0$, an input strictly above $k$ must go to an output strictly above $k$, and likewise below. A tied input can go to either side. An output exactly at $k$ can receive positive weight only from tied inputs if equality holds.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.SpliceThreshold
+lake env python3 -B ../../tools/witness-rigidity/replay.py SpliceThresholdAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/masks/transport.py
+~~~
+
+The control checks 744 pairs of separated three-bit masks by explicit integer-scaled matrix multiplication. It checks row sums, column sums, the transported vectors and all price breakpoints, finding 6,964 strict capacity comparisons. It also checks signed common totals including zero. Each of the 3,352 other masks in the single-site search fails on a point-mass pool.

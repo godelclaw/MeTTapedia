@@ -1,0 +1,32 @@
+import Mettapedia.Combinatorics.WitnessRigidity.SpliceThreshold
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SpliceMasks.undo_word
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SpliceMasks.route_undo
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SpliceMasks.Covers.surjective
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SpliceMasks.Covers.resolves
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SpliceMasks.covers_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SpliceMasks.signed_sum
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SpliceMasks.signed_mass
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SpliceMasks.signed_coordinate
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SpliceMasks.signed_marginal
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SpliceMasks.pool_sum
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SpliceMasks.Resolves.pool
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SpliceMasks.Resolves.common
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SpliceMasks.Majorizes.refl
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SpliceMasks.transport_splice
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SpliceMasks.majorizes_splice
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SpliceMasks.Majorizes.total
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SpliceMasks.Majorizes.relabel
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SpliceMasks.fixed_resolves
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SpliceMasks.fixed_picked
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SpliceMasks.Resolves.upper
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SpliceMasks.Resolves.lower
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SpliceMasks.point_majorizes
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SpliceMasks.Covers.of_total
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SpliceMasks.separated_iff_upper
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SpliceMasks.separated_iff_lower
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SpliceMasks.Transport.total_charge
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SpliceMasks.Transport.row_gap
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SpliceMasks.Transport.le_charge
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SpliceMasks.Majorizes.excess_le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SpliceMasks.Transport.equal_iff
