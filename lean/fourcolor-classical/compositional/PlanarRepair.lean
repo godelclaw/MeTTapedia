@@ -119,6 +119,7 @@ import MettapediaFourColor.LocalPortPairedNetwork
 import MettapediaFourColor.StraightSeamCharge
 import MettapediaFourColor.StraightRelayResidual
 import MettapediaFourColor.StraightStrideGain
+import MettapediaFourColor.StraightLevyResidual
 import MettapediaFourColor.LocalPortStrideTwo
 import MettapediaFourColor.StraightRayResidual
 import MettapediaFourColor.LocalPortPairedLink
@@ -13066,6 +13067,143 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing passage argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Bends and branching components of pentagons"
+    [``Port.Dual.Moment.Pentads.Curvature.Levy.restore,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.inner_seam,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.bend,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.paid,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.match_deferred,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.underpaid,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.adjacent_bids,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.enough_gaps,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.not_one,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.budget,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.seven_sum,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.eight_sum,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.nine_sum,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.six,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.one,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.two,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.middle,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.single,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.collect,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.collect_three,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.leaf,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.branch_mid,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.open_flanks,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.branch,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.seven_gap,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.eight_gap,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.nine_gap,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.dimer,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.bid_le,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.both_le,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.edge_le,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.off,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.last_off,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.pair_fee,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.internal,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.cap,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.hole_iff,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.fill,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.filled_bound,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.pool,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.marked,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.double_inside,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.no_four,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.gaps_short,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.near,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.eight_pair,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.nine_pair,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.gaps_pair,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.swap,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.elbow_field,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.broken_field,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.separate,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.read,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.end_at,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.mid_at,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.seven_triple,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.seven_pair,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.seven,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.open_end,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.ten,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.requests,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.necessary,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.connected,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.no_detached,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.tip_income,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.tip_weight,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.tip,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.marked_turn,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.only_one,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.triple,
+     ``Port.Wheel.Parallel.Ternary.Window.twoNine_works,
+     ``Port.Wheel.Parallel.Ternary.Window.notchTwelve_works,
+     ``Port.Wheel.Parallel.Ternary.Window.notchThirteen_works,
+     ``Port.Wheel.Parallel.Ternary.elbow_short_works,
+     ``Port.Wheel.Parallel.Ternary.elbow_left,
+     ``Port.Wheel.Parallel.Ternary.elbow_right,
+     ``Port.Wheel.Parallel.Ternary.runFive_exchange,
+     ``Straight.Sphere.seam_split_of_open,
+     ``Straight.Sphere.seam_tile_of_open,
+     ``Straight.Sphere.gaps_clear,
+     ``Straight.Sphere.levy_solve,
+     ``Straight.Sphere.levy_colour,
+     ``Straight.Sphere.levy_gain,
+     ``Straight.Sphere.levy_pressure,
+     ``Straight.Sphere.persist_of_levy]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let required := [``Port.Dual.Moment.Pentads.Curvature.Levy.both_le,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.triple,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.eight_pair,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.nine_pair,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.budget,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.pool,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.double_inside,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.match_deferred,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.adjacent_bids,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.tip_income,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.bend,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.paid,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.requests,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.necessary,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.elbow_field,
+     ``Port.Dual.Moment.Pentads.Curvature.Levy.broken_field,
+     ``Straight.Sphere.gaps_clear,
+     ``Straight.Sphere.seam_split_of_open,
+     ``Straight.Sphere.seam_tile_of_open,
+     ``Port.Wheel.Parallel.Ternary.Window.twoNine_works,
+     ``Port.Wheel.Parallel.Ternary.Window.notchTwelve_works,
+     ``Port.Wheel.Parallel.Ternary.Window.notchThirteen_works,
+     ``Port.Wheel.Parallel.Ternary.elbow_short_works,
+     ``Port.Wheel.Parallel.Ternary.elbow_left,
+     ``Port.Wheel.Parallel.Ternary.elbow_right,
+     ``Port.Wheel.Parallel.Ternary.runFive_exchange]
+  for root in [``Straight.Sphere.levy_colour, ``Straight.Sphere.levy_pressure] do
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing bend argument {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 run_cmd do

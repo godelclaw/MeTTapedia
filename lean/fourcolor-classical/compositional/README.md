@@ -289,6 +289,7 @@ now supplies the inputs to the matching problem.
   erasure, directed requests and a local balance on edges.
 * [Ten large vertices and an incidence test](#ten-large-vertices-and-an-incidence-test)
   gives a decreasing allowance for each additional large neighbour.
+* [Bends in a connected group of pentagons](#bends-in-a-connected-group-of-pentagons)
 * [One connectivity test or two fixed moves](#one-connectivity-test-or-two-fixed-moves)
 * [Branches among the fives](#branches-among-the-fives)
   gives a colouring from the degrees inside one component of fives.
@@ -15793,6 +15794,124 @@ the repair operates on that same exterior colouring. A triangle
 within S can put a marked vertex across the middle edge and interrupt
 the count. The theorem leaves that situation and the general problem
 of separated components open.
+
+### Bends in a connected group of pentagons
+
+In the simple internally six-connected dual triangulation of a
+bridgeless cubic sphere, mark a connected component S of the graph
+of degree-five vertices. Write f for the number of fives outside S.
+[The colouring and gain theorems](../MettapediaFourColor/StraightLevyGain.lean)
+work for **f ≤ 5**, with arbitrary triangles, bends and branches.
+There is no bound on size or on the other degrees. The field missing
+one chosen vertex comes from peeling and moving the vacancy. In the
+general obstruction we already have fields opening every edge.
+[There](../MettapediaFourColor/StraightLevyResidual.lean), every
+component with at least four members must leave **at least ten**
+fives elsewhere.
+
+Here is why a long chain of bends no longer costs one exception per
+bend. At a vertex let m count marked neighbours and r count their
+runs in cyclic order, with r zero for a full or empty circle. Let
+T sum the turn 6 − m − 2r over marked vertices. Let F count outside
+vertices completely surrounded by marks. Each such vertex adds six
+to T when filled in. Write a for the number of marked vertices in
+components consisting of just a triangle. Even for a union of
+components, if the adjacent openings exist and no repair succeeds,
+[the necessary inequality](../MettapediaFourColor/LocalPortLevyTest.lean)
+is
+
+```
+T + 6F + a + 3f ≥ 36.
+```
+
+A connected group stays connected after filling. Its total turn is
+at most twelve, or at most six when it is a proper part of the sphere.
+An outside five cannot be completely surrounded by marks. Thus for
+a connected group of four or more, f = 0 gives at most twelve on the
+left and 1 ≤ f ≤ 9 gives at most 33. When f ≤ 5 there are at least
+seven marks since Euler requires at least twelve fives overall.
+
+#### Paying for a bend
+
+Use half-units. A marked vertex with three consecutive marked
+neighbours gives a repair. In the remaining cyclic patterns, charge
+each mark six minus twice its turn.
+
+| Marked neighbours | Turn | Required payment |
+| --- | ---: | ---: |
+| None | 6 | −6 |
+| One | 3 | 0 |
+| Two separated, a bend | 0 | 6 |
+| Two adjacent, a tip | 2 | 2 |
+| Three, a junction | −1 | 8 |
+
+Waive the two for each tip of a detached triangle. On the link of
+an unmarked hub h each consecutive pair of marks p,q has up to four
+half-units to share. A mark with both flanks marked is internal.
+The [payment rule](../MettapediaFourColor/LocalPortLevyEdge.lean)
+can be read from either end of the edge.
+
+* An internal p receives two. If p is a bend beside an end q, it
+  takes four instead, or three at a seven.
+* An end p beside an internal q receives two if q is a junction,
+  with the extra requirement at a seven that pq belongs to a
+  marked triangle. Otherwise it receives zero.
+* In a run of two, each end normally gets two. A six pays zero.
+  On sevens, eights and nines a discount reduces the payment
+  to zero, zero and one respectively.
+
+For the discount look at the gap y next to p. A missing common five
+of p and y suffices. Otherwise y must have degree at least eight.
+For h of degree eight or nine, also require that each common neighbour
+of h and y shares a five with h. If y has degree eight require that
+the reverse test fails. This last asymmetry prevents both sides from
+claiming the same saving.
+
+A junction is internal at both its unmarked neighbours. A tip outside
+a detached triangle shares an edge with a junction and receives two
+on its exterior side. For the [bend](../MettapediaFourColor/LocalPortLevyBend.lean)
+write the link as h,q,Y,Z,r where only q and r are marked.
+At h the bend receives four, and gets six if either flank is an end
+(on a seven both would be ends). In the remaining case q and r are
+both internal there. Seek the last two on the links of Y and Z.
+
+An underpayment at Y means either a six or a seven with internal q,
+or a deferral to Z of degree at least eight. The symmetric statement
+holds at Z. A deferral rules out a short payment of the first kind
+opposite it. Two deferrals force two nines by the asymmetric test,
+so each gives one. Two short payments give a small
+[repair](../MettapediaFourColor/LocalPortLevyRepair.lean).
+The flanking fives and the extra marked neighbours at sevens matter.
+Both sides use the same exterior colouring.
+
+#### Why the hubs can afford it
+
+A hub of degree d pays at most 6(d − 6), plus twelve for a full
+circle. Every marked edge costs at most four, giving the rough
+bound 4(m − r). The small degrees are where the geometry matters.
+
+* A six cannot have three consecutive marks. A seven cannot have
+  four. On a seven a triple costs at most six. For a central
+  junction only one of its two edges in the triple can be in a
+  marked triangle. For a central bend the split is three and
+  three. A further pair gets both discounts. Two pairs separated
+  by one gap get discounts on the facing ends.
+* For degrees eight through eleven, a run of d − 3 already
+  gives a repair. With g gaps we therefore have g + 2r ≥ 6.
+  Since r ≤ g, the rough bound can exceed the budget only for
+  degrees eight and nine with two gaps and two runs. Runs of
+  lengths 3 and 3, or 3 and 4, give repairs. A pair beside the
+  long run gets both discounts.
+* Twelve and thirteen need the single-gap repair. Above thirteen
+  even one gap suffices for the estimate. A full circle needs the
+  extra twelve only as allowed by the same bound.
+
+Summing gives at most 6P − 72 + 12F for P fives, by Euler.
+Demand is at least 6(P − f) − 2T − 2a. Comparing gives the claimed
+inequality. This counting argument is separate from the
+computer-assisted checks of small disk exchanges, including the
+broken runs, the two notched circles and the short bend. The
+classical configuration certificates are absent from this proof.
 
 ### One connectivity test or two fixed moves
 

@@ -45,9 +45,15 @@ def Split (R : Data G) (s : Finset W) :=
   ∃ (z : W) (r : Fin 7 → W), G.degree z = 7 ∧ RimAt R z r ∧
     G.degree (r 0) = 6 ∧ r 1 ∈ s ∧ r 2 ∈ s ∧ r 5 ∈ s ∧ r 6 ∈ s
 
+/-- The gap argument uses the degree condition on both sides.
+It is valid even when the marked set contains triangles. -/
+structure Band (G : SimpleGraph W) [G.LocallyFinite] (s : Finset W) : Prop where
+  five : ∀ ⦃p⦄, p ∈ s → G.degree p = 5
+  border : ∀ ⦃p z⦄, p ∈ s → G.Adj p z → z ∉ s → 6 ≤ G.degree z
+
 include geo
 omit [Fintype W] [DecidableEq W] in
-theorem wide_seven [Finite W] (k : Strip G s) (split : ¬Split R s) (no : ¬Tile R s)
+theorem wide_seven [Finite W] (k : Band G s) (split : ¬Split R s) (no : ¬Tile R s)
     {r : Fin 7 → W} (deg : G.degree z = 7) (o : RimAt R z r)
     (out : r 0 ∉ s) (m1 : r 1 ∈ s) (m2 : r 2 ∈ s) (m5 : r 5 ∈ s) (m6 : r 6 ∈ s)
     (b : Bump G (r 1) (r 0)) : Heavy G z (r 0) := by
@@ -62,7 +68,7 @@ theorem wide_seven [Finite W] (k : Strip G s) (split : ¬Split R s) (no : ¬Tile
     _,SeamSeven.cover,SeamSeven.reach⟩
 
 omit [Fintype W] [DecidableEq W] in
-theorem wide_eight [Finite W] (k : Strip G s) (no : ¬Tile R s)
+theorem wide_eight [Finite W] (k : Band G s) (no : ¬Tile R s)
     {r : Fin 8 → W} (deg : G.degree z = 8) (o : RimAt R z r)
     (out : r 0 ∉ s) (m1 : r 1 ∈ s) (m2 : r 2 ∈ s)
     (m : ∀ i, 4 ≤ i.val → r i ∈ s) (b : Bump G (r 1) (r 0)) : Heavy G z (r 0) := by
@@ -90,7 +96,7 @@ theorem wide_eight [Finite W] (k : Strip G s) (no : ¬Tile R s)
   exact no ⟨_,_,_,touch,SeamSisters.contract,c,⟨_,t⟩,_,SeamSisters.cover,SeamSisters.reach⟩
 
 omit [Fintype W] [DecidableEq W] in
-theorem wide_nine [Finite W] (k : Strip G s) (no : ¬Tile R s)
+theorem wide_nine [Finite W] (k : Band G s) (no : ¬Tile R s)
     {r : Fin 9 → W} (deg : G.degree z = 9) (o : RimAt R z r)
     (out : r 0 ∉ s) (m1 : r 1 ∈ s) (m2 : r 2 ∈ s)
     (m : ∀ i, 4 ≤ i.val → r i ∈ s) (b : Bump G (r 1) (r 0)) : Heavy G z (r 0) := by
@@ -121,8 +127,12 @@ theorem wide_nine [Finite W] (k : Strip G s) (no : ¬Tile R s)
   exact no ⟨_,_,_,touch,SeamAcross.contract,c,⟨_,t⟩,_,SeamAcross.cover,SeamAcross.reach⟩
 
 omit [Fintype W] [DecidableEq W] in
-theorem gaps [Finite W] (k : Strip G s) (split : ¬Split R s) (no : ¬Tile R s) : Gaps R s :=
+theorem band_gaps [Finite W] (k : Band G s) (split : ¬Split R s) (no : ¬Tile R s) : Gaps R s :=
   ⟨wide_seven geo k split no, wide_eight geo k no, wide_nine geo k no⟩
+
+omit [Fintype W] [DecidableEq W] in
+theorem gaps [Finite W] (k : Strip G s) (split : ¬Split R s) (no : ¬Tile R s) : Gaps R s :=
+  band_gaps geo ⟨k.five,k.border⟩ split no
 
 /-- The four alternatives use only the incidence, degrees and rotation
 of the graph. They are independent of any initial matching or field. -/

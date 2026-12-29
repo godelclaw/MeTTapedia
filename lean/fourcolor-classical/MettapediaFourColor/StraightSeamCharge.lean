@@ -89,22 +89,31 @@ theorem seam_shield (strip : Curvature.Seam.Strip H s) (fail : ¬TaitColorable G
   exact fail (Chamber.colour (D := D) (q := z) sph g
     (fun l => proper (show (H).Adj (left D l) (outer D l) from ⟨l,rfl,rfl⟩)))
 
-theorem seam_split (strip : Curvature.Seam.Strip H s) (hit : Split B s) : TaitColorable G := by
+omit k few in
+theorem seam_split_of_open
+    (opening : ∀ x, (spokesIn H s x).Nonempty →
+      ∃ p, Vertex.Proper (Moment.erase H (· = x)) p)
+    (hit : Split B s) : TaitColorable G := by
+  have five : ∀ {p}, p ∈ s → (H).degree p = 5 := fun h => (Finset.mem_filter.mp (sub h)).2
   let shared := unique_edges D sph g six.1
   let a := geometry D sph shared g six
   obtain ⟨z,r,deg,o,h,m1,m2,m5,m6⟩ := hit
-  obtain ⟨p,ok⟩ := basin_remove D sph g six (near_ready B k sub few m1 (o.spoke 1))
+  obtain ⟨p,ok⟩ := opening z ⟨_,mem_spokesIn.mpr ⟨m1,o.spoke 1⟩⟩
   have win : Ternary.Window.Matches splitFan (fun i => (H).degree (r (i + 4))) := by
     intro i
     fin_cases i
-    exacts [.inl rfl,.inr (strip.five m5),.inr (strip.five m6),.inr h,
-      .inr (strip.five m1),.inr (strip.five m2),.inl rfl]
+    exacts [.inl rfl,.inr (five m5),.inr (five m6),.inr h,
+      .inr (five m1),.inr (five m2),.inl rfl]
   obtain ⟨q,proper⟩ := opening_window a (multi_disks D sph shared g a) deg (o.add 4)
     splitFan_works win ok
   exact Chamber.colour (D := D) (q := q) sph g
     (fun l => proper (show (H).Adj (left D l) (outer D l) from ⟨l,rfl,rfl⟩))
 
-theorem seam_tile (hit : Tile B s ∨ Tile (Plate.reflect B) s) : TaitColorable G := by
+omit k sub few in
+theorem seam_tile_of_open
+    (opening : ∀ x, (spokesIn H s x).Nonempty →
+      ∃ p, Vertex.Proper (Moment.erase H (· = x)) p)
+    (hit : Tile B s ∨ Tile (Plate.reflect B) s) : TaitColorable G := by
   let shared := unique_edges D sph g six.1
   let a := geometry D sph shared g six
   suffices ∃ q, Vertex.Proper H q by
@@ -112,12 +121,18 @@ theorem seam_tile (hit : Tile B s ∨ Tile (Plate.reflect B) s) : TaitColorable 
     exact Chamber.colour (D := D) (q := q) sph g
       (fun l => proper (show (H).Adj (left D l) (outer D l) from ⟨l,rfl,rfl⟩))
   rcases hit with ⟨P,z,x,touch,law,c,⟨j,e⟩,_,cover,solve⟩|⟨P,z,x,touch,law,c,⟨j,e⟩,_,cover,solve⟩
-  · obtain ⟨_,ok⟩ := seam_opening D sph g six k sub few touch
+  · obtain ⟨_,ok⟩ := opening x touch
     have d := plate_divides D sph shared g a c law.room law.joined
     exact opening_chart a law.room c d j e cover solve ok
-  obtain ⟨_,ok⟩ := seam_opening D sph g six k sub few touch
+  obtain ⟨_,ok⟩ := opening x touch
   have d := plate_divides D sph shared g a (c.backwards law.mirrored) law.reverse law.backward
   exact opening_chart (Plate.reflect_geo a) law.room c (Plate.back_disk d) j e cover solve ok
+
+theorem seam_split (_strip : Curvature.Seam.Strip H s) (hit : Split B s) : TaitColorable G :=
+  seam_split_of_open D sph g six sub (fun _ => seam_opening D sph g six k sub few) hit
+
+theorem seam_tile (hit : Tile B s ∨ Tile (Plate.reflect B) s) : TaitColorable G :=
+  seam_tile_of_open D sph g six (s := s) (fun _ => seam_opening D sph g six k sub few) hit
 
 theorem seam_repair (n : s.Nonempty) (strip : Curvature.Seam.Strip H s) : TaitColorable G := by
   let a := geometry D sph (unique_edges D sph g six.1) g six
