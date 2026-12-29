@@ -41,3 +41,49 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/percent/part
 ~~~
 
 The control checks 4,225 pairs of decision trees of depth at most two on one edge and two control bits, using one fixed orientation of the split. It examines 1,040 anchor cylinders, 5,776 partner cylinders and 1,740 comparisons with equal exterior and occupancy. In 256 cases requiring empty marked edges discards some of the enlarged cylinder. Separate examples check why the enlargement and off-support soundness matter.
+
+## The price of each repeated position
+
+Suppose the input consists of isolated edges with the law above, together with fixed bits. The two readers may query any of them adaptively. On every selected input assume the following.
+
+* At most $r$ endpoints of the random edges are read by both readers. Every edge touched by such a repeated probe is empty.
+* At most $e$ occupied edges have one endpoint probed by the first reader and the other by the second, in either order.
+* There are $h$ empty edges with a probe of each endpoint by opposite readers.
+
+Use the actual selected transcript pairs as the relation. Then
+
+$$
+\delta^3(1+t)^h(1-t)^{4r}\le (1+t)^{2e}.
+$$
+
+Indeed the local ratio of the joint cylinder to the product of its marginals is $1-t^2$ for a split empty edge with no shared endpoints and $1+t$ for a split occupied edge. On an empty edge sharing one endpoint the ratio is $1+t$ even when one reader sees both bits. For two shared endpoints the ratio is $(1+t)/(1-t)$. Thus each shared endpoint contributes at most $1/(1-t)$. Multiplying over edges gives $C=(1+t)^e/(1-t)^r$. Substitution gives the inequality. A fixed coordinate outside the random edges has price one. Its answer can still matter to soundness.
+
+[PercentRatio](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentRatio.lean) and [PercentProduct](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentProduct.lean) prove the cylinder bound. [PercentReleased](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentReleased.lean) constructs the hypotheses for the matching at every anchor. [PercentSavings](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentSavings.lean) combines them.
+
+## Revealing a random subset
+
+A general device handles the case when some repeats fall on occupied edges. Take any finite distribution, an event of mass $\delta>0$ and an input-dependent finite set $A(x)$. On this event let $F(x),E(x)$ be disjoint subsets of $A(x)$ with $|F(x)|\le f$. Draw $T\subseteq A(x)$ by including each item independently with probability $99/100$. Report $T$ together with any value $g(T,x)$.
+
+Some message of positive probability has conditional mass at least $(99/100)^f\delta/2$ on the intersection of the original event with
+
+$$
+F(x)\subseteq T,\qquad 50|E(x)\setminus T|\le |E(x)|.
+$$
+
+For each original input the first condition succeeds with probability at least $(99/100)^f$. Given this success the expected number of omitted tests is $|E(x)|/100$, by disjointness. Markov's inequality, with the empty case handled separately, proves the bound before any message is fixed. Averaging proves the assertion. For a fixed report $(T,v)$ the posterior has weights proportional to
+
+$$
+m(x)\,\mathbf 1[\,T\subseteq A(x),\ g(T,x)=v\,]\,99^{|T|}100^{-|A(x)|}.
+$$
+
+In particular the posterior assigns mass to some words which may fail the two conditions. Using this distribution for the cylinder estimates keeps the cost of success explicit.
+
+[PercentReveal](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentReveal.lean) and [PercentTail](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentTail.lean) give the probability and counting laws. [PercentMessage](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentMessage.lean) and [PercentPosterior](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentPosterior.lean) give the conditional distribution and existence theorem.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.PercentSavings Mettapedia.Combinatorics.WitnessRigidity.PercentPosterior
+lake env python3 -B ../../tools/witness-rigidity/replay.py PercentSavingsAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/percent/reveal.py
+~~~
+
+The control checks 136 admissible price comparisons and finds 26 violations if sharing on occupied edges is allowed. It checks all 9,841 classifications of up to eight items and the exact law on 15,625 pairs of inputs and messages for six edges. With initial edge weights $(179,1,1)$, reporting a subset of occupied edges and their orientations leaves the remaining edges with weights $(17900,1,1)$. A control also reveals whether the two conditions hold and shows how this can destroy that law.
