@@ -289,6 +289,7 @@ now supplies the inputs to the matching problem.
   erasure, directed requests and a local balance on edges.
 * [Ten large vertices and an incidence test](#ten-large-vertices-and-an-incidence-test)
   gives a decreasing allowance for each additional large neighbour.
+* [One connectivity test or two fixed moves](#one-connectivity-test-or-two-fixed-moves)
 * [Branches among the fives](#branches-among-the-fives)
   gives a colouring from the degrees inside one component of fives.
 * [Passing charge through a six](#passing-charge-through-a-six)
@@ -15792,6 +15793,106 @@ the repair operates on that same exterior colouring. A triangle
 within S can put a marked vertex across the middle edge and interrupt
 the count. The theorem leaves that situation and the general problem
 of separated components open.
+
+### One connectivity test or two fixed moves
+
+A decision about one component can depend on the far end of an arbitrarily
+long tube. There is a second way to repair the same examples. Two fixed
+instructions work for both inputs at every depth, without that decision.
+
+**The fan.** Take a hub H with neighbours L, 2n consecutive petals of
+degree five, R and M, in this order, with n positive. Remove H and the petals.
+Each pair of petals sees a common side X and two posts A and B.
+
+```text
+outer      A --- X --- B
+            \   / \   /
+petals   c -- u --- v -- ...
+              \   /
+                H
+```
+
+Here c is the preceding petal or L. H sees the entire petal path as well
+as L, R and M. The last petal is adjacent to R. Read the exterior in order
+as L, A₀, X₁, A₁, …, Xₙ, Aₙ, R, M. We use a proper exterior with word
+`01(31)ⁿ02`, up to renaming the four colours. Positions that name the same
+vertex always receive the same colour.
+
+**The exact test.** A move interchanges two colours throughout one
+connected component of their induced graph in the remaining exterior.
+[One move succeeds](../MettapediaFourColor/LocalPortStrideAxes.lean)
+exactly when the component satisfies either of the following tests.
+
+* A 0–3 component contains some but not all of L, R and the sides.
+* A 1–2 component contains some but not all of the posts.
+
+M is deliberately absent from the tests. To see the obstruction, put
+0 and 1 in the lower pair and 2 and 3 in the upper. L and A₀ exhaust
+the lower pair. This forces u into the upper pair. Together with X it
+exhausts that pair, forcing v into the lower pair. Repeat. At the end
+the last v, its post and R would form a triangle with just two colours.
+This rules out even a long sequence of exchanges within those two pairs.
+For the pairing 0–2 and 1–3, the path L–M–R and the path through the
+posts and sides each stay connected. One switch just renames the relevant
+colours. The same objection applies to an unsplit class in the last
+pairing. The argument already works with H omitted.
+
+Conversely, if a 0–3 component splits the indicated set, give H colour 1.
+Either the two ends now differ, or some side now matches the common end
+colour. The [pair transfer](../MettapediaFourColor/LocalPortPairedLaw.lean)
+fills the row in either case. If a 1–2 component separates the posts, give
+H colour 3. At the first change of post colour use the two post colours
+in reverse order on the pair. Before that change put 0 on each second
+petal, after it put 0 on each first petal. In both stretches give the
+other petal the colour outside 0, 3 and its own post. This gives
+[a single compatible filling](../MettapediaFourColor/LocalPortStrideExact.lean)
+that leaves the entire exchanged exterior intact.
+
+**Where to switch.** Test whether L reaches X₁ using 0 and 3. If it
+does not, switch that component at L. If it does, the connecting path
+shields A₀ from the remaining posts and M in the complementary pair.
+Switch 1 and 2 at A₀. A [disk at the first petal](../MettapediaFourColor/LocalPortStrideRead.lean)
+suffices for the separation. The [spherical theorem](../MettapediaFourColor/StraightStrideGain.lean)
+reads the fan from the rotation and derives a strict gain from either
+answer. It assumes the indicated exterior word. It leaves open how to
+supply such a word or cover the other words in every residual map.
+
+**Why the test can see arbitrarily far.** Fix four petals. Use octagons
+W and Y with colours `01313102` and `20202313`. Repeat W,Y a total of
+k+1 times, starting with the rim W of the hole. In each annulus connect
+Yⱼ to Wⱼ and Wⱼ₊₁, with indices modulo eight. Two adjacent poles P and Q
+cap the last Y. P sees the arc from 0 through 4, Q the arc from 4 through
+7 back to 0. Put colour 0 on Q. Give P either 1 or 3. These two exteriors
+of the very same graph differ only at P.
+
+The 0–3 and 1–2 tracks run from Wᵢ to Yᵢ₋₁ and back to the next Wᵢ.
+With P coloured 1 the posts join through P. With P coloured 3 both
+ends and the two sides join through P and Q. In the first case L is
+separate from X₁. In the second A₀ stays separate from the other posts.
+Consequently no single choice of a root and a pairing works on both,
+even allowing a root anywhere. Every edge increases layer number by
+at most one. For any radius below 2k+2 the two fields agree throughout
+that radius of the entire hole and rim. Thus a selector seeing only
+this neighbourhood must fail on at least one of the two inputs.
+
+**Two moves with no test.** At L use 0–1 or 2–3, whichever contains
+the current colour. Then at R use 0–2 or 1–3, again in the current field.
+The second component is computed after the first move.
+
+| P | Start | After L | After R | H | Petal pairs |
+|---|---|---|---|---|---|
+| 1 | 01313102 | 10303012 | 30303032 | 0 | 12, 12 |
+| 3 | 01313102 | 10313102 | 10313120 | 3 | 20, 20 |
+
+The instructions are fixed. Carrying out a component exchange can
+still take a long path. Lean checks the [finite simple graphs](../MettapediaFourColor/LocalPortStrideTower.lean),
+[observation bound](../MettapediaFourColor/LocalPortStrideHorizon.lean) and
+[two exchanges](../MettapediaFourColor/LocalPortStrideTwo.lean) at every depth.
+Drawing the octagons as successive triangulated annuli explains the spherical
+embedding by hand. The family theorem does not certify a rotation system or
+internal six-connectivity for these examples. The finite colour and edge
+checks on 23 vertex types use kernel evaluation. The [Micromath comparison](../../../tools/fourcolor/micromath/embedded#turning-at-the-first-change-of-post)
+covers the local transfer with the same petal shared by adjacent pairs.
 
 ### Branches among the fives
 

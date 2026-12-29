@@ -5910,6 +5910,57 @@ Challenge SHA-256
 Shared proof SHA-256
 `252a3bd9e37a0c61a97b48bb926e8faa0f5de7ec4964221a362978b3061b3085`.
 
+### Turning at the first change of post
+
+For the [striped fan](../../../../lean/fourcolor-classical/compositional#one-connectivity-test-or-two-fixed-moves)
+there is another way to connect the ends. Fix a terminal colour L and a
+different colour X shared by the hub and all sides. Each pair of petals
+sees two successive posts A and B, both different from L and X.
+Write spare(T) for the colour outside L, X and T.
+
+The [transfer](stride_pivot.py) reads the actual previous petal c.
+At the first column c is the left terminal. No flag needs to be
+carried in addition to the chosen colour.
+
+| Condition | First petal u | Second petal v |
+|---|---|---|
+| c = L and A = B | spare(A) | L |
+| c = L and A differs from B | B | A |
+| c differs from L | L | spare(B) |
+
+Each row satisfies the edge constraints, including c–u. The output v
+differs from L exactly when the input already differed from L or the
+posts differ. Consequently the last petal avoids the right terminal L
+as soon as the sequence of posts has a change.
+
+```sh
+python3 -B stride_pivot.py "$UM" "$B" "$DK" run-turn
+```
+
+| Same Boolean challenge | Instructions | Bytes | zstd bytes |
+|---|---:|---:|---:|
+| Six proofs | 534,233 | 5,321,983 | 2,468,815 |
+| One proof and five substitutions | 91,081 | 875,830 | 697,769 |
+
+The first implication has a free incoming colour. The other five read
+the previous output and the shared post exactly. Readback checks both
+wires and the colouring rule on all 1,048,576 assignments to the twenty
+input bits. Of the 1,536 admitted starts with c = L, all 1,512 with
+nonconstant posts reach a different final colour. The two constant
+sequences for each ordered pair L, X account for the remaining 24.
+
+Dedukti checks the typed joins. Both Micromath checkers accept both
+proofs and reject the false target and the broken substitution.
+The earlier five-pair shared proof retains its hash. The 83.0% saving
+concerns these six implications. Lean proves the
+[arbitrary-length rule](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortStrideExact.lean)
+and its geometric use separately.
+
+Challenge SHA-256
+`0c9b33a63031bbdca4e4c0877cf912aae54a793f0d9450fea0095a2ad85ae7ad`.
+Shared proof SHA-256
+`f9a5a912d1281af8230130fa3924d9843cc72a3acb7a352235db6a141322401a`.
+
 ### Selecting the beginning of a repair row
 
 [The selector](ray_selector.py) reads eleven mark bits and five

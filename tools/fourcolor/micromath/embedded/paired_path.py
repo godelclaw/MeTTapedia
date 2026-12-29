@@ -120,22 +120,23 @@ def inspect(raw, cases):
           available.bit_count(), "successful fills")
 
 
-def main(um, bridge, dk, folder):
+def prove_chain(um, bridge, dk, folder, step, count, arity, readback):
+    """Prove each stage directly and by reusing the generic first stage."""
     direct, shared = folder / "direct", folder / "shared"
     cases = []
     transport = None
 
     def make(terms):
         nonlocal transport
-        cases.extend(Transfer(terms, i) for i in range(5))
+        cases.extend(step(terms, i) for i in range(count))
         base = cases[0]
         inputs = list(terms.inputs.values())
-        require(inputs[:12] == base.args and len(inputs) == 20, "generic inputs")
-        transport = Reindex(terms, ((base.goal, row.goal, row.args + inputs[12:])
+        require(inputs[:arity] == base.args and len(inputs) == 20, "generic inputs")
+        transport = Reindex(terms, ((base.goal, row.goal, row.args + inputs[arity:])
                                     for row in cases[1:]))
         return cases
 
-    prove_laws(um, bridge, dk, direct, 5, make, inspect, lambda row: row[0].broken)
+    prove_laws(um, bridge, dk, direct, 5, make, readback, lambda row: row[0].broken)
     shared.mkdir()
     for name in ("join", "challenge.umd", "all.umd"):
         shutil.copy2(direct / name, shared / name)
@@ -151,6 +152,10 @@ def main(um, bridge, dk, folder):
     for output in (direct, shared):
         rejected(um, direct / "broken", output / "all.ump")
         measure(um, output)
+
+
+def main(um, bridge, dk, folder):
+    prove_chain(um, bridge, dk, folder, Transfer, 5, 12, inspect)
 
 
 if __name__ == "__main__":

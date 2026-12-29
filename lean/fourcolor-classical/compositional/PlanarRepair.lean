@@ -118,6 +118,8 @@ import MettapediaFourColor.StraightRunGain
 import MettapediaFourColor.LocalPortPairedNetwork
 import MettapediaFourColor.StraightSeamCharge
 import MettapediaFourColor.StraightRelayResidual
+import MettapediaFourColor.StraightStrideGain
+import MettapediaFourColor.LocalPortStrideTwo
 import MettapediaFourColor.StraightRayResidual
 import MettapediaFourColor.LocalPortPairedLink
 import MettapediaFourColor.LocalPortFlankLast
@@ -13064,6 +13066,160 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing passage argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "A remote bit or two fixed exchanges"
+    [``Port.Dual.Moment.Paired.Stride.Fit.size,
+     ``Port.Dual.Moment.Paired.Stride.at_posts,
+     ``Port.Dual.Moment.Paired.Stride.repeat_tail,
+     ``Port.Dual.Moment.Paired.Stride.shift,
+     ``Port.Dual.Moment.Paired.Stride.Row.check,
+     ``Port.Dual.Moment.Paired.Stride.Layout.lift,
+     ``Port.Dual.Moment.Paired.Stride.corner,
+     ``Port.Dual.Moment.Paired.Stride.unlinked,
+     ``Port.Dual.Moment.Paired.Stride.choose_turn,
+     ``Port.Dual.Moment.Paired.Stride.escape,
+     ``Port.Dual.Moment.Paired.Stride.third,
+     ``Port.Dual.Moment.Paired.Stride.Edges.impossible,
+     ``Port.Dual.Moment.Paired.Stride.Axis.keeps,
+     ``Port.Dual.Moment.Paired.Stride.no_fixed_axis,
+     ``Port.Dual.Moment.Paired.Stride.extend_path,
+     ``Port.Dual.Moment.Paired.Stride.shield,
+     ``Port.Dual.Moment.Paired.Stride.first,
+     ``Port.Dual.Moment.Paired.Stride.mem_sites,
+     ``Port.Dual.Moment.Paired.Stride.simple,
+     ``Port.Dual.Moment.Paired.Stride.Petals.next,
+     ``Port.Dual.Moment.Paired.Stride.Petals.rows,
+     ``Port.Dual.Moment.Paired.Stride.Petals.even,
+     ``Port.Dual.Moment.Paired.Stride.Petals.edges,
+     ``Port.Dual.Moment.Paired.Stride.Outline.out,
+     ``Port.Dual.Moment.Paired.Stride.Outline.away,
+     ``Port.Dual.Moment.Paired.Stride.Petals.away,
+     ``Port.Dual.Moment.Paired.Stride.Petals.far,
+     ``Port.Dual.Moment.Paired.Stride.layout,
+     ``Port.Dual.Moment.Paired.Stride.outline,
+     ``Port.Dual.Moment.Paired.Stride.petals,
+     ``Port.Dual.Moment.Paired.Stride.decide_move,
+     ``Port.Dual.Moment.Paired.Stride.recognise,
+     ``Port.Dual.Moment.Paired.Stride.reach_bit,
+     ``Port.Dual.Moment.Paired.Stride.incompatible,
+     ``Port.Dual.Moment.Paired.Stride.splits,
+     ``Port.Dual.Moment.Paired.Stride.after_pivot,
+     ``Port.Dual.Moment.Paired.Stride.pivot,
+     ``Port.Dual.Moment.Paired.Stride.turn_posts,
+     ``Port.Dual.Moment.Paired.Stride.Stripe.side,
+     ``Port.Dual.Moment.Paired.Stride.Stripe.bits,
+     ``Port.Dual.Moment.Paired.Stride.Stripe.describe,
+     ``Port.Dual.Moment.Paired.Stride.marks,
+     ``Port.Dual.Moment.Paired.Stride.separate,
+     ``Port.Dual.Moment.Paired.Stride.flips_same,
+     ``Port.Dual.Moment.Paired.Stride.flips_other,
+     ``Port.Dual.Moment.Paired.Stride.bit_keep,
+     ``Port.Dual.Moment.Paired.Stride.bit_apart,
+     ``Port.Dual.Moment.Paired.Stride.side_exchange,
+     ``Port.Dual.Moment.Paired.Stride.post_exchange,
+     ``Port.Dual.Moment.Paired.Stride.exact_split,
+     ``Port.Dual.Moment.Paired.Stride.Lace.chain,
+     ``Port.Dual.Moment.Paired.Stride.closed_axis,
+     ``Port.Dual.Moment.Paired.Stride.single,
+     ``Port.Dual.Moment.Paired.Stride.Lace.trim,
+     ``Port.Dual.Moment.Paired.Stride.Petals.lace,
+     ``Port.Dual.Moment.Paired.Stride.frame,
+     ``Port.Dual.Moment.Paired.Stride.rim_frame,
+     ``Port.Dual.Moment.Paired.Stride.varies_off,
+     ``Port.Dual.Moment.Paired.Stride.opposed,
+     ``Port.Dual.Moment.Paired.Stride.Tower.irreflexive,
+     ``Port.Dual.Moment.Paired.Stride.Tower.deleted,
+     ``Port.Dual.Moment.Paired.Stride.Tower.pigment,
+     ``Port.Dual.Moment.Paired.Stride.Tower.proper,
+     ``Port.Dual.Moment.Paired.Stride.Tower.stripe,
+     ``Port.Dual.Moment.Paired.Stride.Tower.low,
+     ``Port.Dual.Moment.Paired.Stride.Tower.near,
+     ``Port.Dual.Moment.Paired.Stride.Tower.outlets,
+     ``Port.Dual.Moment.Paired.Stride.Tower.fringe,
+     ``Port.Dual.Moment.Paired.Stride.Tower.connect,
+     ``Port.Dual.Moment.Paired.Stride.Tower.channel,
+     ``Port.Dual.Moment.Paired.Stride.Tower.anchor,
+     ``Port.Dual.Moment.Paired.Stride.Tower.along,
+     ``Port.Dual.Moment.Paired.Stride.Tower.control,
+     ``Port.Dual.Moment.Paired.Stride.Tower.at_pole,
+     ``Port.Dual.Moment.Paired.Stride.Tower.post_arm,
+     ``Port.Dual.Moment.Paired.Stride.Tower.side_arm,
+     ``Port.Dual.Moment.Paired.Stride.Tower.no_common,
+     ``Port.Dual.Moment.Paired.Stride.Tower.sound,
+     ``Port.Dual.Moment.Paired.Stride.Tower.barrier,
+     ``Port.Dual.Moment.Paired.Stride.Tower.succeeds,
+     ``Port.Dual.Moment.Paired.Stride.Tower.one_bit,
+     ``Port.Dual.Moment.Paired.Stride.Tower.height,
+     ``Port.Dual.Moment.Paired.Stride.Tower.common_view,
+     ``Port.Dual.Moment.Paired.Stride.Tower.horizon,
+     ``Port.Dual.Moment.Paired.Stride.Tower.initial_cut,
+     ``Port.Dual.Moment.Paired.Stride.Tower.initial_paths,
+     ``Port.Dual.Moment.Paired.Stride.Tower.left_move,
+     ``Port.Dual.Moment.Paired.Stride.Tower.later_cut,
+     ``Port.Dual.Moment.Paired.Stride.Tower.reach_later,
+     ``Port.Dual.Moment.Paired.Stride.Tower.later_rim,
+     ``Port.Dual.Moment.Paired.Stride.Tower.boundary,
+     ``Port.Dual.Moment.Paired.Stride.Tower.final_fit,
+     ``Port.Dual.Moment.Paired.Stride.Tower.two,
+     ``Straight.Sphere.stride_choice,
+     ``Straight.Sphere.stride_gain]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  for (root,required) in [
+    (``Straight.Sphere.stride_gain,
+     [``Straight.Sphere.stride_choice,
+     ``Port.Dual.Moment.Paired.Stride.recognise,
+     ``Port.Dual.Moment.Paired.Stride.layout,
+     ``Port.Dual.Moment.Paired.Stride.decide_move,
+     ``Port.Dual.Moment.Paired.Stride.choose_turn,
+     ``Port.Dual.Moment.Paired.Stride.shield,
+     ``Port.Dual.Moment.Paired.Stride.corner,
+     ``Port.Dual.Moment.Paired.Stride.unlinked,
+     ``Port.Dual.Moment.Paired.Stride.shift,
+     ``Port.Dual.Moment.Paired.Stride.at_posts,
+     ``Port.Dual.Moment.Paired.Stride.Layout.lift,
+     ``Port.Dual.Moment.Paired.Stride.no_fixed_axis]),
+    (``Port.Dual.Moment.Paired.Stride.Tower.horizon,
+     [``Port.Dual.Moment.Paired.Stride.Tower.common_view,
+     ``Port.Dual.Moment.Paired.Stride.Tower.height,
+     ``Port.Dual.Moment.Paired.Stride.Tower.no_common,
+     ``Port.Dual.Moment.Paired.Stride.Tower.succeeds,
+     ``Port.Dual.Moment.Paired.Stride.single,
+     ``Port.Dual.Moment.Paired.Stride.exact_split,
+     ``Port.Dual.Moment.Paired.Stride.pivot,
+     ``Port.Dual.Moment.Paired.Stride.side_exchange,
+     ``Port.Dual.Moment.Paired.Stride.post_exchange,
+     ``Port.Dual.Moment.Paired.Stride.closed_axis,
+     ``Port.Dual.Moment.Paired.Stride.no_fixed_axis]),
+    (``Port.Dual.Moment.Paired.Stride.Tower.two,
+     [``Port.Dual.Moment.Paired.Stride.Tower.left_move,
+     ``Port.Dual.Moment.Paired.Stride.Tower.initial_paths,
+     ``Port.Dual.Moment.Paired.Stride.Tower.channel,
+     ``Port.Dual.Moment.Paired.Stride.Tower.boundary,
+     ``Port.Dual.Moment.Paired.Stride.Tower.later_rim,
+     ``Port.Dual.Moment.Paired.Stride.Tower.final_fit,
+     ``Port.Dual.Moment.Paired.Stride.Layout.lift])] do
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing fan argument {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 run_cmd do
