@@ -10,6 +10,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [One reread per ninety-five vertices](percent/README.md) proves the stronger branching-program bound for testing independent sets, including the one-percent case with arbitrary skipping. [Replication number](replication/README.md) strengthens this by allowing unlimited probes on each of the retested variables.
 
+[Randomization and advice](advice/README.md) gives a single hard input distribution for all small sound graph programs and bounds the information needed to choose a successful one.
+
 ## Theorem
 
 There is an absolute integer $D>0$ with the following property. For every fixed natural number $d$ and all sufficiently large even $v$, put $t=\lceil\log_2(100v)\rceil$. For every witness dimension
