@@ -114,3 +114,31 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/service/visi
 ~~~
 
 The control evaluates all 13,797 extensions from the previous test using multiplicities of prices through power twelve. It checks integer points adjacent to each breakpoint and the capacity floor. Of these examples, 747 are detected at power one and 4,800 first at power two. The other 8,250 are excluded by the criterion. For example, changing prices $(1,3/2,3/2)$ to $(4/3,4/3,4/3)$ first becomes visible at power two. These counts describe the small test set alone.
+
+## Detection at a specified capacity
+
+Let $R\subseteq R'$ be two match relations as above. Fix a nonnegative rational capacity $k$. Use **only the original prices** to carry out the following test.
+
+1. Choose any nonnegative rational allocation $P$ on $R$ with row sums one and column sums $w_z$. [ServiceScaling](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceScaling.lean) and [ServiceAllocation](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceAllocation.lean) construct one by clearing denominators and applying Hall to cloned requests and slots. [ServiceActive](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceActive.lean) proves that every positive allocation edge has equal endpoint prices.
+2. On offers draw $z\to t$ when some request $x$ sends positive mass to $z$ under $P$ and can use $t$ under $R'$.
+3. The deficiency strictly decreases at $k$ exactly when some offer of price **above** $k$ can reach an offer of price **below** $k$.
+
+[ServiceSaturation](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceSaturation.lean), [ServiceClosed](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceClosed.lean) and [ServicePath](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServicePath.lean) prove the criterion. Equality of deficiencies forces the neighborhood of a maximizing extended cut to contain every high offer and no low one. Equality in the weighted cover inequality forces inclusion of every positive predecessor, hence closure under the arrows. Conversely, from such a closed set take all its positive predecessors. Their mass equals the total load of the set, and their new neighborhood stays inside it. These requests still attain the old deficiency. This is the closure viewpoint of [minimum cut theory](https://publications.polymtl.ca/5993/1/EP-R-79-15_Picard.pdf) applied to a single balanced allocation across capacities.
+
+For **one new pair** $x\to z$, [ServiceTie](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceTie.lean) gives the simpler exact test $r_x>k>w_z$. With several changes, an equality can transmit an improvement. Take four request neighborhoods $\{0\},\{0\},\{1\},\{2,3\}$. The offer prices are $2,1,1/2,1/2$. Add offer 1 to the first row and offer 2 to the third. At capacity one either change alone leaves deficiency one. Together they eliminate it.
+
+### A finite test for each power
+
+For $n$ copies, choose $n$ pairs $(z_i,t_i)$ of offers, with repetitions allowed. A strict decrease occurs exactly when each $t_i$ is reachable from $z_i$ in the single-copy graph and
+$$
+\prod_i w_{z_i} > k > \prod_i w_{t_i}.
+$$
+[ServiceArrow](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceArrow.lean) makes the allocation a product, so a joint step is precisely a tuple of steps. In [ServiceWalk](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceWalk.lean) every starting offer is positive and admits a self-loop. The walks can therefore wait at the **start** to synchronize, even if a destination has price zero and cannot wait. The criterion includes $k=0$ and zero copies, where strict decrease is impossible. To compare feasible integral repairs, also require $k|Z|^n\ge |X|^n$.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.ServiceWalk
+lake env python3 -B ../../tools/witness-rigidity/replay.py ServiceWalkAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/service/reach.py
+~~~
+
+The control checks 60,504 capacity comparisons, using all supported three-by-three relations and their extensions, plus the four-row example. It compares paths with deficiencies computed from both profiles at powers one and two, including price breakpoints and interval interiors. There are 843 extensions tested with two different flow supports. Among the one-copy tests, 163 improvements require a chain and 6,420 require reaching an unused offer.
