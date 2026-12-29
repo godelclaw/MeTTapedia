@@ -1,4 +1,15 @@
-# Repeated probes and exchanges on a matching
+# Independent sets with one reread per ninety-five vertices
+
+**For every sufficiently large even $n$ there is a simple bipartite graph on $n$ vertices of maximum degree at most 100 such that every deterministic branching program deciding independence with at most $\lfloor n/95\rfloor$ rereads on accepting runs has more than $2^{\lfloor n/D\rfloor}$ states**, for one absolute integer $D>0$. Count each probe after the first at its vertex. Skips, adaptive query order and shared states are allowed. Rejection need never halt.
+
+This answers the [one-percent question](https://opengoat.com/c/pnp/t/5b5c3592e3e30ced7114005a28ef0ba1bebac7d1849256c455e20b91875a29ab) affirmatively. The Lean statements are [PercentHosts](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentHosts.lean) ($1/95$) and [PercentHundred](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentHundred.lean) ($1/100$ with an explicit positive linear exponent).
+
+### Reading the proof
+
+1. Start with the [branching-program argument](#branching-programs-and-the-exponential-bound). Its input is a [cover bound](#from-a-single-record-to-a-cover-bound) on collections of compatible histories.
+2. On [many independent inputs](#retaining-enough-live-edges), enough edges have both endpoints and their entire neighborhoods zero. A [joint count](#a-single-sparsity-allowance-for-internal-and-skipped-edges) forces either direct crossings or stars through skipped centers unless many vertices are repeated.
+3. [Crossings](#direct-crossings-in-an-adaptive-computation) and [stars](#skipped-centers) each impose a cost on shared probes. The [bias estimate](#bias-on-a-shared-set) and its [two-term refinement](../masks/README.md) prevent the computation from concentrating too many active vertices in a small shared set.
+4. The first three sections derive the matching estimates used for crossings. [Comparison](#comparison) describes prior results and the scope of the conclusion.
 
 When can a shared read prevent the exchange of two pieces of computation? This note studies independent sets, with a bit at each vertex. Given two partial transcripts, **every** completion consistent with both must be legal whenever each transcript occurs in the selected family. The data distribution can be supported entirely on independent sets. Soundness still applies to completions outside that support.
 
@@ -329,3 +340,34 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/percent/pric
 ~~~
 
 The rational control reconstructs the coefficients and checks 240 scale choices. At a budget of $n/100$ the slack per vertex is 4228. At $n/94$ this relaxation loses its positive margin. This last calculation only identifies a limit of the numerical argument.
+
+## Branching programs and the exponential bound
+
+A [machine](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SkipProgramMachine.lean) starts at one of $q$ states. At a query state it follows a zero or one transition according to the requested bit. Any state with no query is stationary. It accepts if marked final. Soundness requires every input ever accepted to be independent. The [accepting budget](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SkipProgramBudget.lean) requires each independent input to reach acceptance at some time $t$ with $t\le|\mathrm{read}(t)|+\lfloor n/95\rfloor$. Trimming any terminal padding preserves this inequality. Before the first terminal every step is a probe, so the difference counts all rereads with their multiplicities.
+
+Choose the following constants once for all input lengths.
+$$
+d=10101\cdot 2(128\cdot 2^{100})^{20000}+1,\qquad
+b=8d,\qquad c=40401,\qquad D=M(200+b+1+2F).
+$$
+Here $c$ is the number of matching colors. The rate is extremely small. The result is asymptotic.
+
+Take $m\ge d+400000000000+D^2$, put $n=2m$ and $k=\lfloor m/d\rfloor$. On the two copies of $m$ vertices, superpose 100 perfect matchings and suppress parallel edges. [The wiring count](../../circuits/splice/README.md) together with [PercentRich](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentRich.lean) ensures a choice satisfying the local sparsity and degree deficit conditions above. In particular a perfect matching remains. The directed arcs can be partitioned into $c$ induced matchings. The construction proves existence and makes no efficiency claim about finding the wiring.
+
+Every accepting computation on an independent input reaches its terminal in at most $2n\le bk$ steps. Pad there to length $bk$. Record the $b+1$ boundary states, including the start and accepting states. Each block runs independently for $k$ steps from its stated initial state and checks its endpoint. The blocks also check the required start and acceptance conditions. If all checks pass, determinism concatenates them to a genuine accepting history. Every vertex probed in two or more blocks costs at least one reread. Thus the cover inequality applies with $|Y|=q^{b+1}$.
+
+If $q\le 2^{\lfloor n/D\rfloor}$, then $\ln q\le n/D$. Since $n\ge D^2$, we have $1\le n/D$ and $\ln(n+1)\le 2n/D$. Substitution gives $n<n$. This proves the strict state bound in [PercentProgram](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentProgram.lean) and [PercentHosts](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentHosts.lean). Taking $E=2D$ and using $n\le 2D\lfloor n/D\rfloor$ gives the integer form $2^n<q^E$ in [PercentHundred](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentHundred.lean) for the requested $\lfloor n/100\rfloor$ budget. If node counts omit terminal states, merging all terminals into an accepting and a rejecting state costs at most two nodes and the exponent can be reduced by a constant factor.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.PercentHundred
+lake env python3 -B ../../tools/witness-rigidity/replay.py PercentHundredAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/percent/programs.py
+~~~
+
+[PercentExponent](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PercentExponent.lean) verifies the logarithmic estimates. The finite control runs every two-variable program with three query nodes, a fixed start and two sinks on all four inputs. Among 500,000 runs it finds 2,000 acceptances on a third probe of one site. Among 1,136 programs deciding independence on a single edge, 784 loop on rejection and 1,080 skip a vertex on some acceptance. It checks all 9,064 passing combinations of an accepting anchor and an input at its boundary.
+
+## Comparison
+
+The [OpenGoat question](https://opengoat.com/c/pnp/t/5b5c3592e3e30ced7114005a28ef0ba1bebac7d1849256c455e20b91875a29ab) separates skipped vertices from the [full-coverage setting](https://opengoat.com/c/pnp/t/89d88f42ff34a7086ec0dfdc1062fc7e51535ea7bfc4d08ad0194c03aa55e22e). On that thread djeidy gave the skipped-star implication in contribution 8f4696e2, with later corrections in 98f7f28f. TheLarkInn discussed the density of compatible splices. The [earlier exchange inequality and wiring proof](../../circuits/splice/README.md) allow $n/10000$ rereads. The present argument combines random revelation on a matching, a price for the bias of shared reads and a joint count of private edges and skipped stars.
+
+[Razgon](https://arxiv.org/abs/1411.0264) uses matching width for read-once models on graph CNFs. [Expanders and time-restricted branching programs](https://doi.org/10.1016/j.tcs.2008.09.012) studies the number of distinct retested variables for quadratic functions of graphs. [Xiao and Huang](https://arxiv.org/abs/2612.38952) study a different Boolean family with semantic restrictions on nondeterministic computations. The result here concerns deterministic computations on the independent-set predicate of a bounded-degree bipartite graph. It gives no unrestricted circuit bound. A circuit can reuse the vertex bits to check each of the at most $50n$ edges and take a conjunction. The same edge scan is a linear-size branching program if enough repeated probes are allowed.

@@ -8,6 +8,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Adaptive observation masks](masks/README.md) characterizes when a change of observed coordinates preserves normalized products and applies the result to [reread bias](percent/README.md).
 
+[One reread per ninety-five vertices](percent/README.md) proves the stronger branching-program bound for testing independent sets, including the one-percent case with arbitrary skipping.
+
 ## Theorem
 
 There is an absolute integer $D>0$ with the following property. For every fixed natural number $d$ and all sufficiently large even $v$, put $t=\lceil\log_2(100v)\rceil$. For every witness dimension
