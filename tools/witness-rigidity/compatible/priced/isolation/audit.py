@@ -78,6 +78,7 @@ ADDITIONS = {
     "LadderLawAudit.lean": 22,
     "ServiceLawAudit.lean": 47,
     "ServiceExistenceAudit.lean": 33,
+    "ServiceDetectionAudit.lean": 24,
 }
 
 

@@ -81,3 +81,36 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/service/curv
 ~~~
 
 The control checks 2,793 supported relations, using both largest and smallest maximizing sets in the recursion, direct enumeration of all assignment costs and all cut values at the breakpoints, and 1,323 product profiles. Of 13,797 single-pair extensions, 5,613 changed the curve. **4,110 changes were invisible at every nonnegative integer.** Testing only integral capacities at the original scale does not characterize preservation of the rational curve.
+
+## Detection by repeated integer tests
+
+Fix two finite relations on the same request and offer sets, with the second obtained by adding allowed pairs to the first. Assume every request originally has some offer.
+
+One **test** chooses a repetition count $n$, a positive integer capacity $k$ per offer and an integer budget $b$ for adding individual pairs. The two repeated instances use exactly the same $n,k,b$. A test detects the change if the extended instance can be repaired within budget and the original cannot. Offers and requests are whole words. Both the repairs and the assignments may depend on all coordinates together.
+
+**Theorem.** A detecting test exists precisely under these two conditions on the original profile.
+
+1. Some offer has price greater than one.
+2. Some added match $x\to z$ goes strictly downhill, $r_x>w_z$.
+
+When detection is possible, **every sufficiently large repetition count works**, with $k$ and $b$ allowed to depend on that count. See [ServiceDetection](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceDetection.lean). There is no bound here on the efficiency of computing a repair or assigning a word.
+
+### Proof
+
+[ServiceRecode](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceRecode.lean) and [ServicePower](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServicePower.lean) identify word prices with products of the coordinate prices. If condition 1 fails, all positive integer capacities already suffice. If condition 2 fails, both price functions remain unchanged. These give necessity in [ServiceVisible](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceVisible.lean).
+
+For sufficiency, let $H$ be the maximum offer price. By [ServiceNeighbors](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceNeighbors.lean) every request has a neighbor of equal price, and each positive-price offer has a request of equal price. Moreover $H>|X|/|Z|$, since the mean offer price is $|X|/|Z|$ and at least one price is strictly below $H$.
+
+Take the new pair with prices $a>b$ and append $n$ copies of an original pair at price $H$. For all sufficiently large $n$ an integer $k$ satisfies
+$$
+\max\{bH^n,(|X|/|Z|)^{n+1}\}<k<aH^n.
+$$
+[ServicePadding](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServicePadding.lean) proves this by taking the integer just above $(a+b)H^n/2$. This gives enough total capacity, while the extended pair connects a request strictly above $k$ to an offer strictly below $k$. The old deficiency must strictly decrease by [ServiceSeparation](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ServiceSeparation.lean). The smaller deficiency is integral and gives the separating edit budget.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.ServiceDetection
+lake env python3 -B ../../tools/witness-rigidity/replay.py ServiceDetectionAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/service/visible.py
+~~~
+
+The control evaluates all 13,797 extensions from the previous test using multiplicities of prices through power twelve. It checks integer points adjacent to each breakpoint and the capacity floor. Of these examples, 747 are detected at power one and 4,800 first at power two. The other 8,250 are excluded by the criterion. For example, changing prices $(1,3/2,3/2)$ to $(4/3,4/3,4/3)$ first becomes visible at power two. These counts describe the small test set alone.
