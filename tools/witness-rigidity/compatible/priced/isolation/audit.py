@@ -70,6 +70,7 @@ ADDITIONS = {
     "GatePiecesLargeAudit.lean": 24,
     "GatePiecesContrastAudit.lean": 10,
     "ReadProductTransportAudit.lean": 21,
+    "FiniteCouplingScaleAudit.lean": 27,
 }
 
 

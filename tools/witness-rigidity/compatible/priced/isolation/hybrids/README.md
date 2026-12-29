@@ -168,3 +168,5 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/hybrids/tran
 ~~~
 
 The three-bit control includes zero coordinate weights. It checks all nonempty classes, three partitions and eight translations for each weight vector. Of 18,360 couplings, 5,040 never put both donors inside the class simultaneously. A constant donor shows why preserving the marginal is essential.
+
+[Coupling a neighborhood](../coupling/README.md) computes the exact local optimum when the samples may be correlated.

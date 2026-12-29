@@ -1,0 +1,30 @@
+import Mettapedia.Combinatorics.WitnessRigidity.FiniteCouplingDual
+import Mettapedia.Combinatorics.WitnessRigidity.FiniteCouplingScale
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.prob_card
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.selected_le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.prob_le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.Quantile.sort
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.Quantile.attained
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.first_two
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.quantile_exists
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.dual
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.count_zero
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.count_real
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.count_step
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.complement
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.mean_count
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.zero_count
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.single_count
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.at_most_one
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.enough
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.match_count
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.enough_down
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.bernoulli
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.lost
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.rate_eq
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.off_pos
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.off_le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.capacity100
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.extract
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiniteCoupling.projected_loss
