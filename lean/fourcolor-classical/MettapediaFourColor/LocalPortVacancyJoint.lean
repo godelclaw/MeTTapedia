@@ -23,8 +23,12 @@ variable {W : Type} {G : SimpleGraph W} {R : Data G}
 
 variable [G.LocallyFinite] [Finite W] [DecidableEq W]
 
-theorem Best.deliver (b : Best G s p (t ∪ u) q) (dis : Disjoint t u)
-    (d : Triple.Atlas R) (a : W → Finset W) (plans : ∀ i ∈ t, Pull G s (a i) i) :
+omit [G.LocallyFinite] [Finite W] in
+theorem Best.deliverBy (b : Best G s p (t ∪ u) q) (dis : Disjoint t u)
+    (a : W → Finset W)
+    (plans : ∀ i ∈ t, ∀ {w q}, Best G s p (insert i w) q → i ∉ w →
+      ∃ j ∈ a i, j ∉ w ∧ ∃ r, Vertex.Route (erase G (· ∈ s)) q r ∧
+        Best G s p (insert j w) r) :
     ∃ f : W → W, (∀ i ∈ t, f i ∈ a i) ∧ ∃ r, Vertex.Route (erase G (· ∈ s)) q r ∧
       Best G s p (t.image f ∪ u) r := by
   induction t using Finset.induction_on generalizing q u with
@@ -33,7 +37,7 @@ theorem Best.deliver (b : Best G s p (t ∪ u) q) (dis : Disjoint t u)
     rw [Finset.insert_union] at b
     rw [Finset.disjoint_insert_left] at dis
     have away : x ∉ t ∪ u := by simp [out,dis.1]
-    obtain ⟨y,m,n,v,k,c⟩ := b.pull away d (plans x (Finset.mem_insert_self _ _))
+    obtain ⟨y,m,n,v,k,c⟩ := plans x (Finset.mem_insert_self _ _) b away
     have nt : y ∉ t := fun z => n (Finset.mem_union.mpr (.inl z))
     rw [← Finset.union_insert] at c
     obtain ⟨f,l,z,path,e⟩ := ih c (Finset.disjoint_insert_right.mpr ⟨nt,dis.2⟩)
@@ -50,6 +54,12 @@ theorem Best.deliver (b : Best G s p (t ∪ u) q) (dis : Disjoint t u)
       exact l _ a
     rw [Finset.image_insert,atx,Finset.image_congr rest,Finset.insert_union,← Finset.union_insert]
     exact e
+
+theorem Best.deliver (b : Best G s p (t ∪ u) q) (dis : Disjoint t u)
+    (d : Triple.Atlas R) (a : W → Finset W) (plans : ∀ i ∈ t, Pull G s (a i) i) :
+    ∃ f : W → W, (∀ i ∈ t, f i ∈ a i) ∧ ∃ r, Vertex.Route (erase G (· ∈ s)) q r ∧
+      Best G s p (t.image f ∪ u) r := by
+  exact b.deliverBy dis a fun i m _ _ c out => c.pull out d (plans i m)
 
 theorem Best.joint (b : Best G s p t q) (d : Triple.Atlas R)
     (a : W → Finset W) (plans : ∀ i ∈ t, Pull G s (a i) i) :

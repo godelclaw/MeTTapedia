@@ -35,25 +35,34 @@ open Port.Wheel Surround Port.Dual.Moment.Chamber
 variable (six : CubicDualInternallySixConnected G)
 include g six
 
-theorem low_covered (fields : LowWheels H) (no : ¬TaitColorable G) : Covered H := by
+theorem covered_by_fives
+    (fields : ∀ ⦃x z⦄, (H).Adj x z → (H).degree z = 5 →
+      ∃ p, Vertex.Proper (Wheel.puncture H x) p)
+    (no : ¬TaitColorable G) : Covered H := by
   intro x y five e dy
   by_contra! h
   let shared := unique_edges D sph g six.1
   let ok := geometry D sph shared g six
-  obtain ⟨p,hp⟩ := fields e.symm (le_trans five.le (by decide))
+  obtain ⟨p,hp⟩ := fields e.symm five
   obtain ⟨q,_,proper⟩ := near_route D sph shared g ok e.symm dy five
     (fun z hz => Nat.le_of_lt_succ (h z hz)) hp
   exact no (Chamber.colour (D := D) (q := q) sph g
     (fun l => proper (show (H).Adj (left D l) (outer D l) from ⟨l,rfl,rfl⟩)))
 
-theorem low_protected (arcs : LowArcs H) (fail : ¬TaitColorable G) : Protected H := by
+theorem low_covered (fields : LowWheels H) (no : ¬TaitColorable G) : Covered H :=
+  covered_by_fives D sph g six (fun _ _ e eq => fields e (by omega)) no
+
+theorem protected_by_fives
+    (arcs : ∀ ⦃x y z⦄, (H).Adj x y → (H).Adj x z → z ≠ y → (H).degree z = 5 →
+      ∃ p, Vertex.Proper (Arc.graph H x y) p)
+    (fail : ¬TaitColorable G) : Protected H := by
   intro v p y q high vp vy vq yp yq ne dp dy dq
   let shared := unique_edges D sph g six.1
   let ok := geometry D sph shared g six
   by_contra no
   have low (r) (e : (H).Adj y r) (vr : v ≠ r) : (H).degree r ≤ 6 :=
     le_of_not_gt fun h => no ⟨v,r,vr,vy.symm,high,e,h⟩
-  obtain ⟨field,start⟩ := arcs vy.symm yp vp.ne.symm (by omega)
+  obtain ⟨field,start⟩ := arcs vy.symm yp vp.ne.symm dp
   have bound : 5 ≤ (H).degree y := ok.minimum_degree y
   have solved : ∃ z, Vertex.Route (Arc.graph H y v) field z ∧ Vertex.Proper H z := by
     rcases dy.eq_or_lt with h|h
@@ -64,6 +73,9 @@ theorem low_protected (arcs : LowArcs H) (fail : ¬TaitColorable G) : Protected 
   obtain ⟨z,_,proper⟩ := solved
   exact fail (Chamber.colour (D := D) (q := z) sph g
     (fun l => proper (show (H).Adj (left D l) (outer D l) from ⟨l,rfl,rfl⟩)))
+
+theorem low_protected (arcs : LowArcs H) (fail : ¬TaitColorable G) : Protected H :=
+  protected_by_fives D sph g six (fun _ _ _ a b n eq => arcs a b n (by omega)) fail
 
 omit six in
 include geo in

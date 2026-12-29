@@ -50,7 +50,7 @@ def PentagonBranch (R : Data G) (p : W) :=
   ∃ d : G.Dart, d.fst = p ∧ ∀ i, rowTier R d i = branchTag i
 
 include geo in
-theorem branch_shape (h : Guards R) (five : G.degree p = 5)
+theorem FiveChecks.branch_shape (h : FiveChecks R) (five : G.degree p = 5)
     (many : 3 ≤ (atFives G p).card) :
     (atFives G p).card = 3 ∧ PentagonBranch R p := by
   obtain ⟨x,e⟩ := (degree_pos_iff_exists_adj (G := G) (v := p)).mp (by omega)
@@ -67,13 +67,19 @@ theorem branch_shape (h : Guards R) (five : G.degree p = 5)
   dsimp only at test
   rw [shape] at test
   have eq : countFives f = (atFives G p).card := branch_number geo d num
-  obtain ⟨cost,j,hit⟩ := test (small_rules geo h d num (by omega)) (by omega)
+  obtain ⟨cost,j,hit⟩ := test (FiveChecks.small_rules geo h d num (by omega)) (by omega)
   refine ⟨eq.symm.trans cost, WheelNeighborhood.around R d (-j).val,
     WheelNeighborhood.around_fst R d _, ?_⟩
   intro i
   unfold rowTier places
   rw [petal_turn geo d num (-j) (-i), show -j + -i = -(j + i) by abel]
   exact hit i
+
+include geo in
+theorem branch_shape (h : Guards R) (five : G.degree p = 5)
+    (many : 3 ≤ (atFives G p).card) :
+    (atFives G p).card = 3 ∧ PentagonBranch R p :=
+  FiveChecks.branch_shape geo (h.checks geo) five many
 
 end
 end FourColor.Augment.Local.Straight.Surround

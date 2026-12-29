@@ -27,10 +27,24 @@ variable {c u : W}
 open Port.Wheel Parallel Ternary
 
 open Window
-variable {n : ℕ} (h : Guards R) (d : G.Dart) (deg : G.degree d.fst = n + 5)
+
+/-- The cluster argument only inspects windows that include a five. -/
+structure FiveChecks (R : Data G) : Prop where
+  cov : Covered G
+  guard : Protected G
+  stop : ∀ {n : ℕ} (d : G.Dart), G.degree d.fst = n + 5 →
+    ∀ (f : Index n → ℕ), Works f → f 1 = 5 → ∀ j : Index n,
+      Matches f (fun i => G.degree (petal R d (-(j + i)))) → False
+
+include geo in
+theorem Guards.checks (h : Guards R) : FiveChecks R :=
+  ⟨h.cov,h.guard,fun {_} d deg f w _ j hit => h.shut (rotate_window geo d deg f w j hit)⟩
+
+section
+variable {n : ℕ} (h : FiveChecks R) (d : G.Dart) (deg : G.degree d.fst = n + 5)
 include geo h deg
 
-theorem small_rules (low : G.degree d.fst ≤ 6) : LowRules (n := n) (rowTier R d) := by
+theorem FiveChecks.small_rules (low : G.degree d.fst ≤ 6) : LowRules (n := n) (rowTier R d) := by
   let z : Index n → W := places R d
   have adj (i) : G.Adj d.fst (z i) := petal_adjacent R d _
   have pent (i) := (tier_of (geo.minimum_degree (z i))).1
@@ -44,19 +58,26 @@ theorem small_rules (low : G.degree d.fst ≤ 6) : LowRules (n := n) (rowTier R 
       (places_adj geo d deg i).symm (adj _).symm (places_adj geo d deg (i+1))
       (adj i) (adj _) (places_ne geo d deg i) ((pent i).mp l) low ((pent _).mp r)
   intro j u
-  apply h.shut
   obtain ⟨a,b,c⟩ := u
   have x := (pent _).mp a
   have y := (pent _).mp b
   have w := (pent _).mp c
   clear a b c
   rcases show n = 0 ∨ n = 1 by omega with rfl|rfl
-  · apply rotate_window geo d deg crownFive crownFive_works j
+  · apply h.stop d deg crownFive crownFive_works rfl j
     intro i
     fin_cases i <;> first | exact .inl rfl | exact .inr x | exact .inr y | exact .inr w
-  apply rotate_window geo d deg shortFan shortFan_works j
+  apply h.stop d deg shortFan shortFan_works rfl j
   intro i
   fin_cases i <;> first | exact .inl rfl | exact .inr x | exact .inr y | exact .inr w
+
+end
+
+variable {n : ℕ} (h : Guards R) (d : G.Dart) (deg : G.degree d.fst = n + 5)
+include geo h deg
+
+theorem small_rules (low : G.degree d.fst ≤ 6) : LowRules (n := n) (rowTier R d) :=
+  FiveChecks.small_rules geo (h.checks geo) d deg low
 
 omit deg in
 theorem no_bends (six : G.degree d.fst = 6) : Bends (rowTier R d) := by

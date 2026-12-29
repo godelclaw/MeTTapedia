@@ -36,9 +36,12 @@ local notation "R" => (Port.Height.Flood.turn D sph uniq)
 open Surround Port.Wheel
 
 include g in
-theorem small_move_tait (fields : LowWheels H) (win : SmallMove geo) : TaitColorable G := by
+theorem small_tait_from
+    (fields : ∀ ⦃x z⦄, (H).Adj x z → (H).degree x = 5 → (H).degree z ≤ 6 →
+      ∃ p, Vertex.Proper (Wheel.puncture H x) p)
+    (win : SmallMove geo) : TaitColorable G := by
   obtain ⟨d,hub,small,k,inst,L,ord,profile,i,five,via⟩ := win
-  obtain ⟨p,hp⟩ := fields d.adj small
+  obtain ⟨p,hp⟩ := fields d.adj hub small
   have edge := L.seam_eq geo d hub profile ord i
   obtain ⟨q,hq,u,keep⟩ := L.short_colour geo d hub profile ord i (by rw [edge]; exact five)
     via (divides D sph uniq g geo L d hub profile ord) hp
@@ -47,6 +50,10 @@ theorem small_move_tait (fields : LowWheels H) (win : SmallMove geo) : TaitColor
     fun _ _ e eq => u.valid e (PhysicalKempeBoundary.palette.injective eq)
   exact Chamber.colour (D := D) (q := f) sph g
     (fun l => proper (show (H).Adj (left D l) (outer D l) from ⟨l,rfl,rfl⟩))
+
+include g in
+theorem small_move_tait (fields : LowWheels H) (win : SmallMove geo) : TaitColorable G :=
+  small_tait_from D sph uniq g geo (fun _ _ e _ => fields e) win
 
 variable (six : CubicDualInternallySixConnected G)
 include g six

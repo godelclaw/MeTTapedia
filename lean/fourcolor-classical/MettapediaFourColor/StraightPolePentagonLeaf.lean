@@ -38,9 +38,9 @@ def Pruned (G : SimpleGraph W) [G.LocallyFinite] :=
     (atFives G p).card = 3 ∧ (SeesEight G p ∨ LeafAt G p)
 
 include geo in
-theorem branch_leaf (h : Guards R) (blocked : ¬SmallMove geo) : Pruned G := by
+theorem FiveChecks.branch_leaf (h : FiveChecks R) (blocked : ¬SmallMove geo) : Pruned G := by
   intro p five many
-  obtain ⟨eq,d,rfl,word⟩ := branch_shape geo h five many
+  obtain ⟨eq,d,rfl,word⟩ := FiveChecks.branch_shape geo h five many
   refine ⟨eq,?_⟩
   by_cases seen : SeesEight G d.fst
   · exact .inl seen
@@ -70,6 +70,10 @@ theorem branch_leaf (h : Guards R) (blocked : ¬SmallMove geo) : Pruned G := by
     exact of_not_not fun diff => blocked (twig_supplies geo d five fit yt dt diff)
   rintro rfl
   exact ⟨py.symm,five⟩
+
+include geo in
+theorem branch_leaf (h : Guards R) (blocked : ¬SmallMove geo) : Pruned G :=
+  FiveChecks.branch_leaf geo (h.checks geo) blocked
 
 end
 end FourColor.Augment.Local.Straight.Surround

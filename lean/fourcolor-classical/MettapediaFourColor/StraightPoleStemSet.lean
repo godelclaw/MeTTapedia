@@ -92,15 +92,15 @@ theorem lone_stem (connected : (G.induce (s : Set W)).Preconnected)
   have le := (Finset.card_le_card st).trans (Finset.card_insert_le _ _)
   omega
 
-theorem cluster_bound (h : Guards R) (blocked : ¬SmallMove geo)
-    (out : ¬DoubleMove geo) : ClusterBound G := by
+theorem FiveChecks.cluster_bound (h : FiveChecks R) (blocked : ¬SmallMove geo)
+    (out : ¬DoubleFrom geo (· = 5)) : ClusterBound G := by
   intro s connected five low
   by_cases a : ∃ p ∈ s, 3 ≤ (atFives G p).card
   · obtain ⟨p,ps,m⟩ := a
-    exact star_cluster geo h blocked connected five ps (low _ ps) m
+    exact FiveChecks.star_cluster geo h blocked connected five ps (low _ ps) m
   have few (p) (ps : p ∈ s) : (atFives G p).card ≤ 2 :=
     Nat.le_of_not_gt fun k => a ⟨p,ps,k⟩
-  have close := close_or_move geo h (branch_leaf geo h blocked) out
+  have close := FiveChecks.close_or_move geo h (FiveChecks.branch_leaf geo h blocked) out
   by_cases b : ∃ p ∈ s, Continues G p
   · obtain ⟨p,ps,cp⟩ := b
     by_cases c : ∃ q ∈ s, G.Adj p q ∧ Continues G q
@@ -110,6 +110,10 @@ theorem cluster_bound (h : Guards R) (blocked : ¬SmallMove geo)
   rcases s.eq_empty_or_nonempty with e|⟨p,ps⟩
   · simp [e]
   exact lone_stem connected five ps (few _ ps) fun x m _ f => b ⟨x,m,f⟩
+
+theorem cluster_bound (h : Guards R) (blocked : ¬SmallMove geo)
+    (out : ¬DoubleMove geo) : ClusterBound G :=
+  FiveChecks.cluster_bound geo (h.checks geo) blocked (fun z => out (z.low geo))
 
 end
 end FourColor.Augment.Local.Straight.Surround

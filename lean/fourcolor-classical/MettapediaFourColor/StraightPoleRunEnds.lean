@@ -29,7 +29,7 @@ open GeometricWheelIndependentHats (seam)
 open Fin.NatCast
 
 include geo in
-theorem continuation_tip (h : Guards R) (dp : G.degree p = 5)
+theorem FiveChecks.continuation_tip (h : FiveChecks R) (dp : G.degree p = 5)
     (pa : G.Adj p a) (pb : G.Adj p b) (px : G.Adj p x) (py : G.Adj p y)
     (xa : G.Adj x a) (xb : G.Adj x b) (ya : G.Adj y a)
     (da : 6 ≤ G.degree a) (hi : G.degree a ≤ 7) (db : 6 ≤ G.degree b)
@@ -39,13 +39,13 @@ theorem continuation_tip (h : Guards R) (dp : G.degree p = 5)
   have at' : a ≠ t := by rintro rfl; omega
   have bt : b ≠ t := by rintro rfl; omega
   rcases next_side geo cx.1 px.symm xa xb xt pa pb ab tp.symm at' bt with edge|edge
-  · exact False.elim (linked_four geo h da hi edge xa.symm pa.symm ya.symm
+  · exact False.elim (FiveChecks.linked_four geo h da hi edge xa.symm pa.symm ya.symm
       dt cx.1 dp dy xt.symm px.symm py tp.symm ne)
   exact ⟨t,xt,edge,tp.symm,dt⟩
 
 include geo in
-theorem run_ends (h : Guards R) (prune : Pruned G) (d : G.Dart)
-    (num : G.degree d.fst = 0+5) (low : ¬SeesEight G d.fst)
+theorem FiveChecks.run_ends (h : FiveChecks R) (prune : Pruned G) (d : G.Dart)
+    (num : G.degree d.fst = 0 + 5) (low : ¬SeesEight G d.fst)
     (x : Continues G (places R d (0 : Index 0))) (y : Continues G (places R d (3 : Index 0))) :
     G.degree (seam R geo d num (-(1 : Index 0))) = 5 ∧
     G.degree (seam R geo d num (-(3 : Index 0))) = 5 ∧
@@ -68,14 +68,35 @@ theorem run_ends (h : Guards R) (prune : Pruned G) (d : G.Dart)
   have g : G.Adj (z 3) (z 4) := places_adj geo d num 3
   have b : G.Adj (z 0) (z 1) := places_adj geo d num 0
   have c : G.Adj (z 3) (z 2) := (places_adj geo d num 2).symm
-  obtain ⟨l,xl,bl,pl,dl⟩ := continuation_tip geo h num (edge 4) (edge 1) (edge 0) (edge 3)
-    f b g top.1 top.2 first.1 x y.1 (diff (by decide)) (diff (by decide))
-  obtain ⟨r,yr,cr,pr,dr⟩ := continuation_tip geo h num (edge 4) (edge 2) (edge 3) (edge 0)
-    g c f top.1 top.2 last.1 y x.1 (diff (by decide)) (diff (by decide))
+  obtain ⟨l,xl,bl,pl,dl⟩ :=
+    FiveChecks.continuation_tip geo h num (edge 4) (edge 1) (edge 0) (edge 3)
+      f b g top.1 top.2 first.1 x y.1 (diff (by decide)) (diff (by decide))
+  obtain ⟨r,yr,cr,pr,dr⟩ :=
+    FiveChecks.continuation_tip geo h num (edge 4) (edge 2) (edge 3) (edge 0)
+      g c f top.1 top.2 last.1 y x.1 (diff (by decide)) (diff (by decide))
   refine ⟨outside_five geo d num 1 xl bl pl dl, outside_five geo d num 3 cr yr pr dr,?_⟩
   change (G.degree (z 1) = 6 ∨ G.degree (z 1) = 7) ∧
     (G.degree (z 2) = 6 ∨ G.degree (z 2) = 7)
   omega
+
+include geo in
+theorem continuation_tip (h : Guards R) (dp : G.degree p = 5)
+    (pa : G.Adj p a) (pb : G.Adj p b) (px : G.Adj p x) (py : G.Adj p y)
+    (xa : G.Adj x a) (xb : G.Adj x b) (ya : G.Adj y a)
+    (da : 6 ≤ G.degree a) (hi : G.degree a ≤ 7) (db : 6 ≤ G.degree b)
+    (cx : Continues G x) (dy : G.degree y = 5) (ne : x ≠ y) (ab : a ≠ b) :
+    ∃ t, G.Adj x t ∧ G.Adj b t ∧ p ≠ t ∧ G.degree t = 5 :=
+  FiveChecks.continuation_tip geo (h.checks geo) dp pa pb px py xa xb ya da hi db cx dy ne ab
+
+include geo in
+theorem run_ends (h : Guards R) (prune : Pruned G) (d : G.Dart)
+    (num : G.degree d.fst = 0 + 5) (low : ¬SeesEight G d.fst)
+    (x : Continues G (places R d (0 : Index 0))) (y : Continues G (places R d (3 : Index 0))) :
+    G.degree (seam R geo d num (-(1 : Index 0))) = 5 ∧
+    G.degree (seam R geo d num (-(3 : Index 0))) = 5 ∧
+    (G.degree (places R d (1 : Index 0)) = 6 ∨ G.degree (places R d (1 : Index 0)) = 7) ∧
+    (G.degree (places R d (2 : Index 0)) = 6 ∨ G.degree (places R d (2 : Index 0)) = 7) :=
+  FiveChecks.run_ends geo (h.checks geo) prune d num low x y
 
 end
 end FourColor.Augment.Local.Straight.Surround

@@ -24,6 +24,18 @@ def HasWindow (R : Data G) :=
 
 variable {n : ℕ} (d : G.Dart) (degree : G.degree d.fst = n + 5)
 
+include geo in
+omit [Finite W] in
+theorem window_width {f : Index n → ℕ}
+    (hit : Matches f (fun i => G.degree (petal R d (-i)))) :
+    ∀ i, keeps f i = false → G.degree (petal R d (-i)) = width f i + 4 := by
+  intro i h
+  have eq := (hit i).resolve_left (by simpa [keeps] using h)
+  have low := geo.minimum_degree (petal R d (-i))
+  change G.degree (petal R d (-i)) = width f i + 4
+  rw [width,ite_eq_right (by simp [h]),← eq]
+  exact (Nat.sub_add_cancel (le_trans (by decide : 4 ≤ 5) low)).symm
+
 include degree in
 theorem window_route (disk : MultiDisks geo) (start : LowOpen G)
     {f : Index n → ℕ} (works : Works f)
@@ -31,13 +43,7 @@ theorem window_route (disk : MultiDisks geo) (start : LowOpen G)
     ∃ p q, Vertex.Proper (MultiArc.graph (keeps f) R d) p ∧
       Vertex.Route (MultiArc.graph (keeps f) R d) p q ∧ Vertex.Proper G q := by
   obtain ⟨k,plan,win,seed⟩ := works
-  refine multi_route geo d degree disk start plan win ?_ seed
-  intro i h
-  have eq := (hit i).resolve_left (by simpa [keeps] using h)
-  have low := geo.minimum_degree (petal R d (-i))
-  change G.degree (petal R d (-i)) = width f i + 4
-  rw [width,ite_eq_right (by simp [h]),← eq]
-  exact (Nat.sub_add_cancel (le_trans (by decide : 4 ≤ 5) low)).symm
+  refine multi_route geo d degree disk start plan win (window_width geo d hit) seed
 
 theorem window_field (disk : MultiDisks geo) (start : LowOpen G)
     (hit : HasWindow R) : ∃ q, Vertex.Proper G q := by

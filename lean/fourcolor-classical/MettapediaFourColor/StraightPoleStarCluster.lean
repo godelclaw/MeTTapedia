@@ -49,12 +49,12 @@ theorem contained_of_closed (connected : (G.induce (s : Set W)).Preconnected)
   exact go ⟨y,sy⟩ reached
 
 include geo in
-theorem star_cluster (h : Guards R) (blocked : ¬SmallMove geo)
+theorem FiveChecks.star_cluster (h : FiveChecks R) (blocked : ¬SmallMove geo)
     (connected : (G.induce (s : Set W)).Preconnected) (five : ∀ x ∈ s, G.degree x = 5)
     (ps : p ∈ s) (seen : ¬ SeesEight G p)
     (many : 3 ≤ (atFives G p).card) : s.card ≤ 4 := by
   have dp := five _ ps
-  obtain ⟨eq,d,rfl,word⟩ := branch_shape geo h dp many
+  obtain ⟨eq,d,rfl,word⟩ := FiveChecks.branch_shape geo h dp many
   have fit (i : Index 0) : G.degree (places R d i) = twig.width i + 4 := by
     have bd : ¬8 ≤ G.degree (places R d i) := fun v => seen ⟨_,petal_adjacent R d _,v⟩
     have read := tier_of (geo.minimum_degree (places R d i))
@@ -83,6 +83,13 @@ theorem star_cluster (h : Guards R) (blocked : ¬SmallMove geo)
     exact .inr (mem_atFives.mpr ⟨e,five _ ys⟩)
   have ht := (Finset.card_le_card st).trans (Finset.card_insert_le _ _)
   omega
+
+include geo in
+theorem star_cluster (h : Guards R) (blocked : ¬SmallMove geo)
+    (connected : (G.induce (s : Set W)).Preconnected) (five : ∀ x ∈ s, G.degree x = 5)
+    (ps : p ∈ s) (seen : ¬ SeesEight G p)
+    (many : 3 ≤ (atFives G p).card) : s.card ≤ 4 :=
+  FiveChecks.star_cluster geo (h.checks geo) blocked connected five ps seen many
 
 end
 end FourColor.Augment.Local.Straight.Surround

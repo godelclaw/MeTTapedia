@@ -5833,3 +5833,41 @@ fifteen placements. The challenge SHA-256 is
 `3ceacd34fb712fdadfa7be6138dc75e9c92e7cf42e5d59e6155ab62243602500`.
 The shared proof SHA-256 is
 `709cb212a4d1953b0a0efa943b628bc7f0b7637d36fc06789d7842e14df23cea`.
+
+### One insertion law for two rim sizes
+
+A chosen colour should stay unique while we add vertices to a pentagon.
+For an insertion between x and y, reserve c and take the first colour
+outside `{x,y,c}`. With four colours this is always possible, even
+when x and y coincide. If an ear is inserted on a new edge, use the
+actual output of the first insertion in the second.
+
+[The generator](core_insert.py) compares its six and eleven diagrams
+with the [Lean expressions](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortPackSpots.lean).
+The 82 permitted requests reduce to 48 distinct applications. One
+proof has three arbitrary two-bit colour inputs. The other 47 instances
+supply wires, repeated wires or compound expressions in place of
+those inputs. Every substitution is proved in the stream.
+
+```sh
+python3 -B core_insert.py "$UM" "$B" "$DK" run-insert
+```
+
+| Same Boolean challenge | Instructions | Bytes | zstd bytes |
+|---|---:|---:|---:|
+| Separate applications | 861,625 | 8,610,728 | 2,581,970 |
+| One proof with substitutions | 27,328 | 256,848 | 204,450 |
+
+Readback compares the colour expressions over all 1,024 assignments to
+the core and checks 5,904 full proper extensions with the specified
+singleton. Dedukti checks the typed joins. The stock and independent
+checkers accept both proofs, reject a false target and reject a
+miswired projection in the shared proof.
+
+The 96.8% instruction reduction covers the insertion step. The
+[general expression theorem](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortPackInsert.lean),
+the existence of the pentagon description in a saturated class and the
+geometric application are in Lean. The local challenge SHA-256 is
+`7be04167b7fa507fe30547725a769755414e7833bf69d884395dfdaf91442eb1`.
+The shared proof SHA-256 is
+`26f1e58f124d39da0374cfb0927d0d01b2144a9111c4cb9661d48174303299b3`.

@@ -15474,6 +15474,197 @@ lemma. No general colouring theorem or catalogue certificate enters.
 The complete classical proof retains 633 coverage entries, 473
 original certificates and 32 discharging rules.
 
+### Keeping one colour through a sequence of insertions
+
+Start with a pentagon using all four colours. Choose one position whose
+colour occurs only there. Make a new vertex between two sites, keeping
+their original edge, or copy a site and put a new vertex between its
+two copies. In either construction **avoid the two inputs and the
+chosen colour**. Three forbidden values leave at least one choice. The
+next insertion may use the answer to any previous insertion. Arbitrary
+nesting is allowed.
+
+[The expression law](../MettapediaFourColor/LocalPortPackInsert.lean)
+says exactly where the chosen colour ends up. It occurs at the copies
+of the original site, nowhere else. Thus a fold preserves every exit
+except the one it duplicates. The same expression always has the same
+value. All edges justified by these expressions are proper, including
+the intermediate diagonals. The [Micromath replay](../../../tools/fourcolor/micromath/embedded#one-insertion-law-for-two-rim-sizes)
+uses this same vertex operation.
+
+The geometric issue is why a single exterior colouring class should
+offer any such pentagon to work with. Here is a result for a six and
+a seven. The pentagon is a description of a set of boundary words.
+Its diagonals need not be edges of the given graph.
+
+#### Which words can an exterior supply?
+
+Consider a finite graph with a cyclic rim and the disk separation
+property `Divides`. Two disjoint connected sets cannot link alternating
+sites of the rim. Take a nonempty class of proper fields closed under
+switching whole two-colour components. Suppose the rim always uses all
+four colours. For seven positions assume also that the colour at
+position zero is never unique on the rim.
+
+Count fields by **the complete pattern of equalities** of their rim
+colours. A template contributes one to every proper equality pattern
+that gives its pentagon four colours and respects its extra edge or
+fold. The vector of actual counts is a sum of these vectors with
+nonnegative **integer** multiplicities.
+
+* [Six sites](../MettapediaFourColor/LocalPortPackHexagonLaw.lean)
+  use one ear. There are six possible placements.
+* [Seven sites](../MettapediaFourColor/LocalPortPackHeptagonLaw.lean)
+  use either two ears or one fold. In the following list each five-digit
+  word gives the original sites in cyclic order. The extra comparison
+  specifies the intermediate edge or copied colour.
+
+```text
+A 23456 0=2    B 23456 1=6    C 23456 1≠6    D 23456 0≠2
+E 12345 0=5    F 12345 0≠5    G 12346        H 12356
+I 12456        J 13456        K 12345 1≠6
+```
+
+Here is the arithmetic behind both decompositions. Write `[AC]` for
+a measured count whose word fits exactly A and C, so it must become
+the sum of those two unknown weights. In each size the last problem
+is to divide three piles U,V,W into two rows of totals P,Q. Their
+totals agree. Fill the first row in order, then give the rest to the
+second row. This works over the integers and needs no search.
+
+* At six, U,V,W are `[AC],[BE],[DF]` and P,Q are `[ABD],[CEF]`.
+  See the [placement order](../MettapediaFourColor/LocalPortPackHexagon.lean).
+* At seven, take A,D to be the positive and negative parts of
+  `[ABE]−[BDE]`. Take E,F likewise from `[ABE]−[ABF]`. Put
+  `B = [ABE]−A−E`. The measured count
+  `[BDF] = [BDE]+[ABF]−[ABE]` deals with the case where both
+  subtractions are positive. Now fill the three columns below.
+
+```text
+           [GJ]   [ACH]−A   [EIK]−E
+[ACGI]−A     G       C         I
+[EHJK]−E     J       H         K
+```
+
+For example the words for these three column counts before
+subtraction are `0102023`, `0101023`, `0120303`. The row counts use
+`0101203` and `0102303`. The counts for A,D,E,F,B above use
+`0102301`, `0120301`, `0101231` and `0120131`. The
+[signed identities](../MettapediaFourColor/LocalPortPackHeptagonCut.lean)
+supply the equal totals and the remaining nonnegativity tests.
+[Elimination](../MettapediaFourColor/LocalPortPackHeptagonRead.lean)
+checks that these choices reproduce every measured count.
+
+**Finite checks.** The proof uses 16 signed identities on 20 equality
+patterns and 48 on 55 respectively. Each identity cancels by a
+sign-reversing whole-component switch. The tag comparisons, cut signs,
+linear substitutions, placements and eligibility tests use finite
+kernel calculations. An elementary derivation of the general
+decomposition for larger rims is open.
+
+**From counts to choices.** In a single orbit some template has
+positive weight. Fix it *before* asking for a word. Every word it
+permits has a witness in the original orbit, first up to equality
+pattern and then [with the requested colour names](../MettapediaFourColor/LocalPortPackOffers.lean).
+Different requests can take different routes. This argument never
+combines independently chosen coordinates of two colourings.
+
+#### Crossing a seven
+
+Request three distinct neighbours of a vacant seven. Suppose they do
+not form a single interval of three in its rotation. Either the centre
+can be filled or at least one requested neighbour can take the vacancy.
+Indeed, try the first request. If no filling or transfer is possible
+there, use that position as zero. In an ear template only two sites
+are added. In a fold the two added sites and the copied site are
+consecutive. Thus some requested site is an unduplicated core site.
+Make its colour unique using the insertion law. Give the centre that
+colour and leave the site vacant.
+
+[The argument](../MettapediaFourColor/LocalPortPackTrace.lean)
+also works with other vacancies in arbitrary positions. Temporarily
+complete the rim, then forget the extra edges. Each component switch
+splits into whole switches in the graph with fewer edges.
+[Joint delivery](../MettapediaFourColor/LocalPortPackDirect.lean)
+uses the actual field after every move. At minimum vacancy count a
+collision would give a smaller count. Distinct starting vacancies can
+therefore be delivered simultaneously to distinct sites, even when
+their permitted regions overlap.
+
+### Growing an opening from one vertex
+
+Take the simple spherical dual in the internally six-connected
+setting. Start a region at **one prescribed vertex**. Use these
+[geometric rules](../MettapediaFourColor/LocalPortTurnBasin.lean)
+until none applies.
+
+* Add a five with a neighbour inside.
+* Add a six with two neighbours inside.
+* Add a seven with three neighbours inside that do not form a
+  consecutive triple. Any four neighbours suffice.
+* At a five already inside with all neighbours of degree five or six,
+  add its whole star.
+
+Each addition gives a way to send a vacancy back into the previous
+region. If the outside already has a proper colouring, minimize
+vacancies in its exterior class and direct all of them to the initial
+vertex. At most one remains. This works in **every** starting class.
+
+#### Why the outside has a colouring
+
+Call a five remote if it is outside and has no neighbour inside.
+With at most five remote fives, the complement of any nonempty
+connected region can be [peeled](../MettapediaFourColor/LocalPortTurnPeel.lean)
+down to the empty graph. Each deleted vertex touches the region
+and has at most three remaining neighbours. In reverse it can be
+coloured even from arbitrary lists of size at least four.
+
+Here is a hand argument. In a set S give each vertex of S weight
+`6 − d − 2r`, with d its number of neighbours in S and r the number
+of runs of such neighbours around its link. A completely full or
+empty link has zero runs. The sum is six times the number of vertices
+minus six times the number of edges plus six times the number of
+triangles, all counted inside S. This uses the facial triangle
+hypothesis. Adding a vertex changes the sum by `6(1−r)`. The numbers
+of runs of the two colours of a cyclic word agree, so moving a vertex
+between complementary sets leaves their combined sum unchanged.
+[Euler gives twelve](../MettapediaFourColor/LocalPortTurnEuler.lean).
+
+A proper connected region has weight at most six. Mark a boundary
+vertex. More generally keep boundary marks reaching every vertex by
+paths in the region. Deleting a mark leaves at most r new marks to
+make, one per run. Each new mark now touches the outside. Induction
+and the increment formula give an upper bound of
+[six per mark](../MettapediaFourColor/LocalPortTurnRoots.lean).
+
+So a nonempty outside has weight at least six. A remote five contributes
+one. Other interior sites contribute at most zero. With fewer than six
+remote fives, some boundary site has positive weight. A nonempty proper
+link has at least one run, so that site has at most three neighbours
+outside. Absorb it. Connectedness is preserved and the number of remote
+fives cannot grow. Repeat.
+
+#### A complete colouring from a connected cluster
+
+[On the actual sphere](../MettapediaFourColor/StraightBasinGain.lean)
+assume all fives induce a connected graph. From any one five the
+region contains them all. Thus each five can be left out individually.
+If **some connected set of at least five fives** has no neighbour of
+degree eight or higher, a complete colouring follows. Other fives may
+touch vertices of arbitrary degree. In particular this works if all
+fives are connected and avoid such neighbours, since Euler gives at
+least twelve fives.
+
+The last step uses the existing bound of four on such clusters in
+the absence of a repair. We weakened its starting assumption.
+[Opening an edge at a five](../MettapediaFourColor/StraightPoleOpenFive.lean)
+suffices for each window, branch and double exchange it uses.
+These final local repairs retain finite kernel calculations.
+The result requires neither minimality nor a prior supply of
+one-defect fields. It gives a strict improvement for a narrow signed
+state. It leaves open the case of separated regions or clusters
+whose branches encounter large neighbours.
+
 ### Selecting one opening before seeing any colours
 
 Fix which vertices are isolated for exterior switches. In a class

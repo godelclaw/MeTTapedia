@@ -113,6 +113,7 @@ import MettapediaFourColor.StraightPentagonTravel
 import MettapediaFourColor.StraightVacancyGain
 import MettapediaFourColor.StraightTenGain
 import MettapediaFourColor.StraightSeamGain
+import MettapediaFourColor.StraightBasinGain
 import MettapediaFourColor.LocalPortFlankLast
 import MettapediaFourColor.StraightPoleOverlapRemaining
 import MettapediaFourColor.StraightPoleContourRemaining
@@ -7322,7 +7323,7 @@ run_cmd do
       ``Straight.Sphere.pruned_of_failure,
       ``Straight.Surround.inFive_core,
       ``Straight.Surround.branch_leaf,
-      ``Straight.Surround.branch_shape,
+      ``Straight.Surround.FiveChecks.branch_shape,
       ``Straight.Surround.branch_test,
       ``Straight.Surround.twig_supplies,
       ``Straight.Surround.next_side,
@@ -7661,10 +7662,10 @@ run_cmd do
         todo := d.getUsedConstantsAsSet.toList ++ todo
   for n in [``Straight.Sphere.cluster_of_failure,
       ``Straight.Surround.cluster_bound,
-      ``Straight.Surround.star_cluster,
+      ``Straight.Surround.FiveChecks.star_cluster,
       ``Straight.Surround.twig_closed,
-      ``Straight.Surround.run_ends,
-      ``Straight.Surround.linked_four,
+      ``Straight.Surround.FiveChecks.run_ends,
+      ``Straight.Surround.FiveChecks.linked_four,
       ``Straight.Surround.double_move_field,
       ``Port.Dual.RimStep.Pocket.both,
       ``Port.Wheel.Arc.double_colour,
@@ -7689,7 +7690,7 @@ run_cmd do
   for n in [``Straight.Sphere.sparse_four_iff,
       ``Straight.Sphere.large_cluster_gain,
       ``Straight.Surround.stem_set,
-      ``Straight.Surround.close_or_move] do
+      ``Straight.Surround.FiveChecks.close_or_move] do
     unless seen.contains n do
       throwError m!"Missing pentagon clusters construction {n}"
   logInfo m!"Straight.Sphere.small_cluster_iff verified in {seen.toList.length} declarations."
@@ -13057,6 +13058,133 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing passage argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Pentagonal parts, regional curvature and the opening at a five"
+    [``Port.Dual.Moment.Packs.avoids,
+     ``Port.Dual.Moment.Packs.Site.ne,
+     ``Port.Dual.Moment.Packs.Site.reserved,
+     ``Port.Dual.Moment.Packs.Pattern.extend,
+     ``Port.Dual.Moment.Packs.build,
+     ``Port.Dual.Moment.Packs.split_three,
+     ``Port.Dual.Moment.Packs.Describes.hits,
+     ``Port.Dual.Moment.Packs.Supplies.exit,
+     ``Port.Dual.Moment.Packs.Hexagon.offers,
+     ``Port.Dual.Moment.Packs.Hexagon.all_core,
+     ``Port.Dual.Moment.Packs.Heptagon.offers,
+     ``Port.Dual.Moment.Packs.Heptagon.open_core,
+     ``Port.Dual.Moment.Packs.Heptagon.three,
+     ``Port.Dual.Moment.Packs.Hexagon.relation,
+     ``Port.Dual.Moment.Packs.Hexagon.recover,
+     ``Port.Dual.Moment.Packs.Hexagon.distribute,
+     ``Port.Dual.Moment.Packs.Hexagon.packs,
+     ``Port.Dual.Moment.Packs.Heptagon.relation,
+     ``Port.Dual.Moment.Packs.Heptagon.recover,
+     ``Port.Dual.Moment.Packs.Heptagon.distribute,
+     ``Port.Dual.Moment.Packs.Heptagon.packs,
+     ``Port.Dual.Moment.Pentads.complete_rim,
+     ``Port.Dual.Moment.Pentads.seven_send,
+     ``Port.Dual.Moment.Pentads.Directs.bind,
+     ``Port.Dual.Moment.Pentads.Best.deliverBy,
+     ``Port.Dual.Moment.Pentads.Best.direct,
+     ``Port.Dual.Moment.Pentads.direct_to,
+     ``Port.Dual.Moment.Pentads.Pull.direct,
+     ``Port.Dual.Moment.Pentads.Guide.direct,
+     ``Port.Dual.Moment.Pentads.Directs.seven,
+     ``Port.Dual.Moment.Pentads.Directs.four,
+     ``Port.Dual.Moment.Pentads.Directs.inward,
+     ``Port.Dual.Moment.Pentads.Curvature.increment,
+     ``Port.Dual.Moment.Pentads.Curvature.by_runs,
+     ``Port.Dual.Moment.Pentads.Curvature.add,
+     ``Port.Dual.Moment.Pentads.Curvature.Roots.remove,
+     ``Port.Dual.Moment.Pentads.Curvature.Roots.bound,
+     ``Port.Dual.Moment.Pentads.Curvature.together_of_induce,
+     ``Port.Dual.Moment.Pentads.Curvature.Together.six,
+     ``Port.Dual.Moment.Pentads.Curvature.split,
+     ``Port.Dual.Moment.Pentads.Curvature.outside,
+     ``Port.Dual.Moment.Pentads.Curvature.pressure,
+     ``Port.Dual.Moment.Pentads.Curvature.peel,
+     ``Port.Dual.Moment.Pentads.Curvature.Peel.lists,
+     ``Port.Dual.Moment.Pentads.Curvature.Peel.field,
+     ``Port.Dual.Moment.Pentads.Curvature.Drawn.direct,
+     ``Port.Dual.Moment.Pentads.Curvature.Ready.exterior,
+     ``Port.Dual.Moment.Pentads.Curvature.deliver,
+     ``Port.Dual.Moment.Pentads.Curvature.aim_spoke,
+     ``Port.Dual.Moment.Pentads.Curvature.Ready.remove,
+     ``Port.Dual.Moment.Pentads.Curvature.Ready.source,
+     ``Port.Dual.Moment.Pentads.Curvature.Ready.returns,
+     ``Port.Dual.Moment.Pentads.Curvature.five_ready,
+     ``Port.Dual.Moment.Pentads.Curvature.at_five,
+     ``Port.Dual.Moment.Pentads.Curvature.sheet_ready,
+     ``Straight.Surround.FiveChecks.cluster_bound,
+     ``Straight.Surround.OpensFive.wheel,
+     ``Straight.Surround.OpensFive.arc,
+     ``Straight.Surround.OpensFive.window,
+     ``Straight.Surround.DoubleFrom.field,
+     ``Straight.Sphere.seven_cuts,
+     ``Straight.Sphere.dual_euler,
+     ``Straight.Sphere.basin_restore,
+     ``Straight.Sphere.basin_remove,
+     ``Straight.Sphere.basin_source,
+     ``Straight.Sphere.basin_returns,
+     ``Straight.Sphere.basin_erase,
+     ``Straight.Sphere.five_pair_bound,
+     ``Straight.Sphere.basin_cluster,
+     ``Straight.Sphere.connected_cluster,
+     ``Straight.Sphere.fives_suffice,
+     ``Straight.Sphere.basin_gain]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let tests := [``Port.Dual.Moment.Packs.Heptagon.relation,
+     ``Port.Dual.Moment.Packs.Heptagon.recover,
+     ``Port.Dual.Moment.Packs.Heptagon.distribute,
+     ``Port.Dual.Moment.Packs.Heptagon.packs,
+     ``Port.Dual.Moment.Packs.Heptagon.offers,
+     ``Port.Dual.Moment.Packs.Heptagon.open_core,
+     ``Port.Dual.Moment.Packs.Heptagon.three]
+  let required := tests ++ [``Port.Dual.Moment.Packs.avoids,
+     ``Port.Dual.Moment.Packs.Site.ne,
+     ``Port.Dual.Moment.Packs.Site.reserved,
+     ``Port.Dual.Moment.Packs.Pattern.extend,
+     ``Port.Dual.Moment.Packs.build,
+     ``Port.Dual.Moment.Packs.split_three,
+     ``Port.Dual.Moment.Pentads.seven_send,
+     ``Port.Dual.Moment.Pentads.FiveStar.enter,
+     ``Port.Dual.Moment.Pentads.Best.deliverBy,
+     ``Port.Dual.Moment.Pentads.Best.direct,
+     ``Port.Dual.Moment.Pentads.Curvature.Roots.bound,
+     ``Port.Dual.Moment.Pentads.Curvature.Together.six,
+     ``Port.Dual.Moment.Pentads.Curvature.pressure,
+     ``Port.Dual.Moment.Pentads.Curvature.Peel.lists,
+     ``Port.Dual.Moment.Pentads.Curvature.Drawn.direct,
+     ``Port.Dual.Moment.Pentads.Curvature.deliver,
+     ``Port.Dual.Moment.Pentads.Curvature.Ready.remove,
+     ``Straight.Surround.FiveChecks.cluster_bound,
+     ``Straight.Surround.DoubleFrom.field,
+     ``Straight.Surround.OpensFive.window,
+     ``Straight.Sphere.five_pair_bound,
+     ``Straight.Sphere.dual_euler]
+  for root in [``Straight.Sphere.basin_cluster, ``Straight.Sphere.basin_gain] do
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing basin argument {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 run_cmd do

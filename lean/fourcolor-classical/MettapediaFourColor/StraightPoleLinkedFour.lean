@@ -24,7 +24,7 @@ variable {a b z t : W}
 variable {c u : W}
 
 
-open Port.Wheel Parallel Ternary
+open Port.Wheel Parallel Ternary Window
 
 def StepRun (n : ℕ) : Prop :=
   ∀ i j k : Index n, j ≠ 0 → i ≠ k →
@@ -37,7 +37,7 @@ theorem six_steps : StepRun 1 := by unfold StepRun; decide +kernel
 theorem seven_steps : StepRun 2 := by unfold StepRun; decide +kernel
 
 include geo in
-theorem linked_four (h : Guards R) (size : 6 ≤ G.degree a) (limit : G.degree a ≤ 7)
+theorem FiveChecks.linked_four (h : FiveChecks R) (size : 6 ≤ G.degree a) (limit : G.degree a ≤ 7)
     (ax : G.Adj a x) (ay : G.Adj a y) (az : G.Adj a z) (at' : G.Adj a t)
     (dx : G.degree x = 5) (dy : G.degree y = 5) (dz : G.degree z = 5) (dt : G.degree t = 5)
     (xy : G.Adj x y) (yz : G.Adj y z) (zt : G.Adj z t) (xz : z ≠ x) (yt : y ≠ t) :
@@ -65,13 +65,24 @@ theorem linked_four (h : Guards R) (size : 6 ≤ G.degree a) (limit : G.degree a
     · rwa [e,ei]
     · rwa [e,ej]
     rwa [e,ek]
-  apply h.shut
   rcases (show G.degree d.fst = 6 ∨ G.degree d.fst = 7 from
     show G.degree a = 6 ∨ G.degree a = 7 by omega) with six|seven
   · obtain ⟨b,hb⟩ := move six six_steps
-    exact short_window geo d six b fun i l r => hb i l (by omega)
+    apply h.stop d six shortFan shortFan_works rfl b
+    intro i
+    fin_cases i <;> first | exact .inl rfl | exact .inr (hb _ (by decide) (by decide))
   obtain ⟨b,hb⟩ := move seven seven_steps
-  exact four_window geo d seven b hb
+  apply h.stop d seven fourFan fourFan_works rfl b
+  intro i
+  fin_cases i <;> first | exact .inl rfl | exact .inr (hb _ (by decide) (by decide))
+
+include geo in
+theorem linked_four (h : Guards R) (size : 6 ≤ G.degree a) (limit : G.degree a ≤ 7)
+    (ax : G.Adj a x) (ay : G.Adj a y) (az : G.Adj a z) (at' : G.Adj a t)
+    (dx : G.degree x = 5) (dy : G.degree y = 5) (dz : G.degree z = 5) (dt : G.degree t = 5)
+    (xy : G.Adj x y) (yz : G.Adj y z) (zt : G.Adj z t) (xz : z ≠ x) (yt : y ≠ t) :
+    False :=
+  FiveChecks.linked_four geo (h.checks geo) size limit ax ay az at' dx dy dz dt xy yz zt xz yt
 
 end
 end FourColor.Augment.Local.Straight.Surround

@@ -50,41 +50,13 @@ theorem Best.guide (b : Best G s p (Insert.insert x u) q) (out : x ∉ u)
     obtain ⟨h,z,c,w,l,m⟩ := f t away
     exact ⟨h,z,c,w,e.trans l,m⟩
 
-private theorem collectGuides (b : Best G s p (t ∪ u) q) (dis : Disjoint t u)
-    (d : Triple.Atlas R) (cuts : StarCuts d.geo)
-    (a : W → Finset W) (plans : ∀ i ∈ t, Guide G s (a i) i) :
-    ∃ f : W → W, (∀ i ∈ t, f i ∈ a i) ∧ ∃ r, Vertex.Route (erase G (· ∈ s)) q r ∧
-      Best G s p (t.image f ∪ u) r := by
-  induction t using Finset.induction_on generalizing q u with
-  | empty => exact ⟨id,by simp,q,.refl,by simpa using b⟩
-  | @insert x t out ih =>
-    rw [Finset.insert_union] at b
-    rw [Finset.disjoint_insert_left] at dis
-    have away : x ∉ t ∪ u := by simp [out,dis.1]
-    obtain ⟨y,m,n,v,k,c⟩ := b.guide away d cuts (plans x (Finset.mem_insert_self _ _))
-    have nt : y ∉ t := fun z => n (Finset.mem_union.mpr (.inl z))
-    rw [← Finset.union_insert] at c
-    obtain ⟨f,l,z,path,e⟩ := ih c (Finset.disjoint_insert_right.mpr ⟨nt,dis.2⟩)
-      (fun i mi => plans i (Finset.mem_insert_of_mem mi))
-    let g := Function.update f x y
-    have atx : g x = y := Function.update_self _ _ _
-    have rest (i) (mi : i ∈ t) : g i = f i :=
-      Function.update_of_ne (by rintro rfl; contradiction) _ _
-    refine ⟨g,?_,z,k.trans path,?_⟩
-    · intro i mi
-      rcases Finset.mem_insert.mp mi with rfl|a
-      · rwa [atx]
-      rw [rest i a]
-      exact l _ a
-    rw [Finset.image_insert,atx,Finset.image_congr rest,Finset.insert_union,← Finset.union_insert]
-    exact e
-
 theorem Best.stars (b : Best G s p t q) (d : Triple.Atlas R)
     (cuts : StarCuts d.geo) (a : W → Finset W) (plans : ∀ i ∈ t, Guide G s (a i) i) :
     ∃ f : W → W, Set.InjOn f (↑t : Set W) ∧ (∀ i ∈ t, f i ∈ a i) ∧
     ∃ r, Vertex.Route (erase G (· ∈ s)) q r ∧ Best G s p (t.image f) r := by
   have b' : Best G s p (t ∪ ∅) q := by simpa
-  obtain ⟨f,v,r,w,h⟩ := collectGuides b' (by simp) d cuts a plans
+  obtain ⟨f,v,r,w,h⟩ := b'.deliverBy (by simp) a fun i m _ _ c out =>
+    c.guide out d cuts (plans i m)
   rw [Finset.union_empty] at h
   exact ⟨f,Finset.card_image_iff.mp (b.same_size h).symm,v,r,w,h⟩
 
