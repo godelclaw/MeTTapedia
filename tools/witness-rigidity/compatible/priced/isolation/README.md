@@ -24,6 +24,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [The price of separate observations](coupling/README.md#how-much-reuse-pays-for-separate-observations) proves that the number of times a supplier must be reusable is exactly the maximum size of an antichain of allowed requests below its value, in the worst case over samples.
 
+[Independent products](coupling/README.md#the-exact-price-of-a-change-of-representation) multiply the exact price before rounding. A [degree-three ladder](coupling/README.md#a-symmetric-ladder-with-exponential-reuse) separates every principal test from simultaneous use. [Changing the price](service/README.md) characterizes the minimum number of new matches needed to lower it.
+
 ## Theorem
 
 There is an absolute integer $D>0$ with the following property. For every fixed natural number $d$ and all sufficiently large even $v$, put $t=\lceil\log_2(100v)\rceil$. For every witness dimension

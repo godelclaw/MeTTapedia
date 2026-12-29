@@ -76,6 +76,7 @@ ADDITIONS = {
     "FiniteCouplingSpernerAudit.lean": 18,
     "FiniteCouplingPowerAudit.lean": 25,
     "LadderLawAudit.lean": 22,
+    "ServiceLawAudit.lean": 47,
 }
 
 
