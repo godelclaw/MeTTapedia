@@ -106,6 +106,7 @@ ADDITIONS = {
     "SelectiveBankBridgeAudit.lean": 32,
     "AlphabetMinimumAudit.lean": 45,
     "ResidualMemoryExactAudit.lean": 47,
+    "ResidualMemoryLocalAudit.lean": 19,
 }
 
 

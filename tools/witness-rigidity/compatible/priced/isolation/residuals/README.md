@@ -49,3 +49,30 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/residuals/ex
 ~~~
 
 The independent control checks all 125,000 ordered machines with two input sites, three query states, a fixed query start and two terminals, including cycles. It verifies closure, the trit implication, and the bound on reachable states for all 24,064 globally read-once cases. The optimum sizes agree with an independent closure search for all 16 functions, allowing a terminal start for constants. The eight inputs of the three-site path check the accepting-only distinction.
+
+## A state with exponentially many continuations
+
+For every sufficiently large even $v$, there is a simple bipartite graph on $v$ vertices of maximum degree 100 with the following properties. Put $l=\lfloor v/D\rfloor$ for one absolute positive integer $D$. A program must accept every independent set, and every accepted input must mark at most $3v/8$ undirected edges. A marked edge has both endpoints set to one. The program can skip sites, reread without limit, merge histories and even loop on negative inputs.
+
+- Its bank of distinct residual functions has size greater than $2^{3l+1}$.
+- If there are at most $2^l$ states, **one state** has more than $2^{2l}$ different residuals from prefixes on accepting inputs. Its live set has more than $l$ sites. The same holds for any refinement into at most $2^l$ online labels.
+- A globally read-once program requires more than $2^{3l+1}$ states.
+- Drop the requirement to accept every independent set and retain the bound on conflicts on every accepted input. A bank of at most $2^{3l+1}$ functions accepts probability at most $2^{-l}$ under a single distribution on independent sets. Include sites of one side independently with probability $21/1838$, then include every site of the other side with no included neighbor.
+
+See [ResidualMemoryHost](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ResidualMemoryHost.lean) and [ResidualMemoryLocal](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ResidualMemoryLocal.lean). The last statement holds simultaneously for all the programs on that graph. It survives taking mixtures of such sound programs with input-independent coins. Allowing errors on both sides leads to very different behavior as the [sampling example](../sampling/README.md) shows.
+
+For the proof, [ResidualMemoryGate](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ResidualMemoryGate.lean) constructs a decomposable circuit of at most five gates per function in any closed family. The two restrictions used in a split both omit the splitting site, so they can be conjoined with the matching literals. Disjoin the two terms. Order gates by essential support size with extra levels for literals and conjunctions. Then apply the [three-eighths coupling bound](../coupling/README.md#three-eighths-of-the-vertices-in-conflicting-edges). In detail, [ResidualMemoryMass](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ResidualMemoryMass.lean) charges $(2(k+3)+1)B$ bits at bank size $\le 2^k$ for the host scale $s>v/B$. An additional $l$ bits in the bound gives the distributional conclusion when
+$$
+4\cdot 10^{15}\left((2(k+3)+1)B+l\right)<v.
+$$
+It suffices to take $D=16B\cdot4\cdot 10^{15}+1$ and $k=3l+1$. The live-site conclusion uses the trit bound separately at the state given by counting. These constants serve the asymptotic statement.
+
+This locates a source of savings from rereads. For exact independence, simply scan the edges and test the two endpoint bits, rejecting on the first marked edge. That needs only linearly many states on bounded-degree graphs. At a shared state the future computation can recover different answers by probing sites again. An unrestricted constant-depth circuit can test all edges in parallel. Neither its size nor the number of states with unrestricted live sets is bounded below exponentially here.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.ResidualMemoryLocal
+lake env python3 -B ../../tools/witness-rigidity/replay.py ResidualMemoryLocalAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/residuals/layers.py
+~~~
+
+The gate control tests all 16 ways to treat the gray inputs on the complete bipartite graph with two sites on either side under two split orders. A matching illustrates why a large bank for one program alone cannot lower-bound all programs. Pre-reading the first endpoints and forgetting their values produces 512 residuals at one state for nine edges. Testing matched pairs in turn avoids the large bank.
