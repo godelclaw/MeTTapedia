@@ -165,6 +165,7 @@ import MettapediaFourColor.StraightSlope
 import MettapediaFourColor.StraightHalfResidual
 import MettapediaFourColor.StraightRibbonResidual
 import MettapediaFourColor.StraightCurrentResidual
+import MettapediaFourColor.StraightRoomResidual
 import MettapediaFourColor.StraightBinaryGain
 import MettapediaFourColor.StraightIsolatedResidual
 import MettapediaFourColor.StraightLevyResidual
@@ -13673,6 +13674,161 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing weight dependency {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
+run_cmd do
+  checkRepairRoots "Strip intersections and terminal capacity"
+    [``Port.Dual.Rolling.Current.distinguish,
+     ``Port.Dual.Rolling.Current.least,
+     ``Port.Dual.Rolling.Current.locate,
+     ``Port.Dual.Rolling.Current.compare_left,
+     ``Port.Dual.Rolling.Current.compare_right,
+     ``Port.Dual.Rolling.Current.preceding,
+     ``Port.Dual.Rolling.Current.corner,
+     ``Port.Dual.Rolling.Current.no_reverse,
+     ``Port.Dual.Rolling.Current.oriented,
+     ``Port.Dual.Rolling.Current.Collision.repair,
+     ``Port.Dual.Rolling.Current.unique,
+     ``Port.Dual.Rolling.Current.late_injection,
+     ``Port.Dual.Rolling.Current.behind,
+     ``Port.Dual.Rolling.Current.opposed,
+     ``Port.Dual.Rolling.Current.opposed_repair,
+     ``Port.Dual.Rolling.Current.double_run,
+     ``Port.Dual.Rolling.Current.short_fork,
+     ``Port.Dual.Rolling.Current.pivot,
+     ``Port.Dual.Rolling.Current.fork,
+     ``Port.Dual.Rolling.Flag.flip_injective,
+     ``Port.Dual.Rolling.Flag.chain_enlarge,
+     ``Port.Dual.Rolling.Flag.Tail.enlarge,
+     ``Port.Dual.Rolling.Flag.Walk.previous,
+     ``Port.Dual.Rolling.Flag.opposite,
+     ``Port.Dual.Rolling.Flag.reserve_injective,
+     ``Port.Dual.Rolling.Flag.packed_of_reserve,
+     ``Port.Dual.Rolling.Flag.packed,
+     ``Port.Dual.Rolling.Flag.at_succ,
+     ``Port.Dual.Rolling.Flag.Walk.time,
+     ``Port.Dual.Rolling.Flag.stops,
+     ``Port.Dual.Rolling.Flag.stopped,
+     ``Port.Dual.Rolling.Flag.before,
+     ``Port.Dual.Rolling.Flag.travel,
+     ``Port.Dual.Rolling.Flag.time_injective,
+     ``Port.Dual.Rolling.Flag.seen_in,
+     ``Port.Dual.Rolling.Flag.later,
+     ``Port.Dual.Rolling.Flag.positions,
+     ``Port.Dual.Rolling.Flag.length_sum,
+     ``Port.Dual.Rolling.Flag.last_injective,
+     ``Port.Dual.Rolling.Flag.last_adj,
+     ``Port.Dual.Rolling.Flag.distant_bound,
+     ``Port.Dual.Rolling.Flag.room,
+     ``Port.Dual.Rolling.Flag.overfull,
+     ``Straight.Sphere.room_repair,
+     ``Straight.Sphere.opportunity_gain,
+     ``Straight.Sphere.room_gain,
+     ``Straight.Sphere.space]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Port.Dual.Rolling.Current.oriented,
+    [``Port.Dual.Rolling.Current.distinguish,
+     ``Port.Dual.Rolling.Current.corner,
+     ``Port.Dual.Rolling.Current.no_reverse,
+     ``Port.Dual.Rolling.Current.forward,
+     ``Port.Dual.Rolling.Current.locate,
+     ``Port.Dual.Rolling.Current.least]),
+    (``Port.Dual.Rolling.Current.Collision.repair,
+    [``Port.Dual.Rolling.Current.oriented,
+     ``Port.Dual.Moment.Stable.orbit]),
+    (``Port.Dual.Rolling.Current.opposed_repair,
+    [``Port.Dual.Rolling.Current.behind,
+     ``Port.Dual.Rolling.Current.at_start,
+     ``Port.Dual.Rolling.Current.forward,
+     ``Port.Dual.Rolling.Current.opposed]),
+    (``Port.Dual.Rolling.Current.fork,
+    [``Port.Dual.Rolling.Current.short_fork,
+     ``Port.Dual.Rolling.Current.pivot,
+     ``Port.Dual.Rolling.Current.opposed_repair,
+     ``Port.Dual.Rolling.Current.Circuit.repair]),
+    (``Port.Dual.Rolling.Flag.packed,
+    [``Port.Dual.Rolling.Flag.packed_of_reserve,
+     ``Port.Dual.Rolling.Flag.opposite,
+     ``Port.Dual.Rolling.Flag.received,
+     ``Port.Dual.Rolling.Current.fork]),
+    (``Port.Dual.Rolling.Flag.positions,
+    [``Port.Dual.Rolling.Flag.later,
+     ``Port.Dual.Rolling.Flag.time_injective,
+     ``Port.Dual.Rolling.Flag.seen_in,
+     ``Port.Dual.Rolling.Current.unique]),
+    (``Port.Dual.Rolling.Flag.distant_bound,
+    [``Port.Dual.Rolling.Flag.positions,
+     ``Port.Dual.Rolling.Flag.last_adj,
+     ``Port.Dual.Rolling.Flag.last_injective]),
+    (``Port.Dual.Rolling.Flag.room,
+    [``Port.Dual.Rolling.Flag.packed,
+     ``Port.Dual.Rolling.Flag.length_sum,
+     ``Port.Dual.Rolling.Flag.distant_bound,
+     ``Port.Dual.Rolling.Current.Collision.repair]),
+    (``Port.Dual.Rolling.Flag.overfull,
+    [``Port.Dual.Rolling.Flag.room,
+     ``Port.Dual.Rolling.Flag.Walk.repair]),
+    (``Straight.Sphere.room_gain,
+    [``Straight.Sphere.room_repair,
+     ``Straight.Sphere.opportunity_gain,
+     ``Port.Dual.Rolling.Flag.overfull,
+     ``Straight.Sphere.open_edge,
+     ``Straight.Sphere.from_colour,
+     ``gain_of_tait]),
+    (``Straight.Sphere.space,
+    [``Straight.Sphere.opportunity_gain,
+     ``Port.Dual.Rolling.Flag.room,
+     ``Straight.Sphere.ends_high]),
+    (``Straight.Sphere.current_of_room,
+    [``Straight.Sphere.space]),
+    (``Straight.Sphere.persist_of_room,
+    [``Straight.Sphere.current_of_room,
+     ``Straight.Sphere.persist_of_current]),
+    (``Straight.Sphere.onePair_of_room,
+    [``Straight.Sphere.current_of_room,
+     ``Straight.Sphere.onePair_of_current]),
+    (``Straight.Sphere.fourColor_of_room,
+    [``Straight.Sphere.current_of_room,
+     ``Straight.Sphere.fourColor_of_current]),
+    (``Straight.Sphere.drawing_of_room,
+    [``Straight.Sphere.fourColor_of_room,
+     ``Straight.Sphere.current_ends,
+     ``Straight.Sphere.space])]
+  let blocked := [`FourColor.fourColorTheorem, `FourColor.BasicFourColor,
+    `FourColor.CompositionalComplete, `FourColor.Bulk, `FourColor.Discharge,
+    `FourColor.Present, `FourColor.Configurations, `FourColor.Reduce,
+    `FourColor.ClassicalAssembly, `FourColor.TriangleChainComplete,
+    `FourColor.theConfigs, `FourColor.theDrules, `FourColor.reducible_all,
+    `FourColor.theRedpart, `FourColor.redpartSound_theRedpart, `FourColor.P2Replay62,
+    `FourColor.P2Conditional, `FourColor.WheelRepairData, `FourColor.ExceptionalRepairData]
+  for (root,required) in checks do
+    for ax in (← liftCoreM <| collectAxioms root) do
+      unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
+        throwError m!"Unexpected axiom in {root}: {ax}"
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if blocked.any (·.isPrefixOf (privateToUserName n)) then
+          throwError m!"Unexpected dependency in {root}: {n}"
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing capacity dependency {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in

@@ -21543,3 +21543,83 @@ The finite checks use integer elimination and rational substitution
 in Python. Lean proves the interpretation, induction and conditional
 repair. The implications to the Four Colour Theorem and plane drawings
 still require the finite tests and the universal geometric step.
+
+## Reading the direction of a strip from its counts
+
+Count each launch separately, including the two possible choices
+of which pentagon comes first. Let L be the number of hexagons a
+launch traverses before its first non-hexagon. Long walks might
+appear able to share the same small region many times. The
+recurrence gives a test for this directly on the embedded graph.
+
+### Why different arrivals can give a repair
+
+Let ijabc be five successive hexagons, with abc the current
+triangle. Open ja. If an exterior class containing this single
+fault fails, then X(ja) is positive. Two applications of the
+recurrence give
+
+```text
+4 X(jb) = X(ij) + 2 X(ja)
+4 X(ac) = X(ja) + 2 X(ab)
+2 X(bc) = 2 X(jb) + X(ab).
+```
+
+Consequently `0 < X(ac) < X(bc)`. All four other weights at c
+are at least the average of these two. The [unique minimum](../MettapediaFourColor/LocalPortRollingDistinguish.lean)
+therefore identifies a.
+
+Suppose another walk reaches c with a final triangle of hexagons.
+Its two predecessors must include a by the same average bound.
+There are only two choices for the other predecessor, the vertices
+on the two faces at ac. The side formula makes the weight of the
+unused choice larger by X(ac)/2. Hence both walks pick b.
+
+Even the order is forced. If the other walk came through bac,
+the face on the far side of ab would still have third vertex j.
+Since j has degree six, this arrival also has a preceding hexagon.
+The reverse recurrence would give `2 X(ac) = 2 X(ja) + X(ab)`.
+Comparing with the second equation above forces X(ja) to vanish.
+
+Thus a conflicting arrival gives a [repair of the chosen edge](../MettapediaFourColor/LocalPortRollingCollision.lean)
+in the original exterior class. The argument works when the two
+visits occur on one walk.
+
+### Three bounds on space
+
+All three use the same finite tests as the recurrence.
+
+1. **Total length.** Sum `max(L − 4, 0)` over all launches.
+   The result is at most the number of hexagons. Each counted
+   visit gives a [distinct hexagon](../MettapediaFourColor/LocalPortRollingLength.lean).
+   The recovered ordered triangle has a unique previous flag.
+   Going back to the first pentagons recovers both the launch and
+   the time of the visit.
+2. **Long arrivals at one vertex.** Every walk with L at least
+   six uses two of those distinct hexagons next to its endpoint.
+   Hence twice the number of these walks ending at h is at most
+   the [number of hexagonal neighbours](../MettapediaFourColor/LocalPortRollingDistant.lean)
+   of h.
+3. **All arrivals.** Let R count ordered receiving triangles u,v,h
+   with `deg(u) ≤ deg(v) ≤ 6` and `deg(h) ≥ 7`. Let E count those
+   with u pentagonal. Twice the number of launches is at most R + E.
+
+For the third bound a landing on two hexagons reserves both orders.
+Indeed, two opposite approaches to the same face have penultimate
+triangles abc and acb. If a has degree five, two hexagons between
+pentagons give the short return above. If a has degree six, write
+p for the other vertex across ab from c. The first approach gives
+`2 X(bc) = 2 X(bp) + X(ab)`. The second gives
+`2 X(bp) = 2 X(bc) + X(ab)`. An [opening on ab](../MettapediaFourColor/LocalPortRollingOpposed.lean)
+makes this impossible. Earlier stops use one orientation and the
+[extra copy](../MettapediaFourColor/LocalPortRollingPacked.lean)
+counted by E.
+
+A violation of **any** of these inequalities [supplies a repair](../MettapediaFourColor/LocalPortRollingRoom.lean)
+on the union of at most two walks. The choice of edge precedes the
+choice of colouring. [Strict gain](../MettapediaFourColor/StraightRoom.lean)
+uses the single-fault hypothesis at that edge. Lean checks the proofs
+conditionally on the existing finite strip tests. There are no new
+boundary tables. [RoomRemaining](../MettapediaFourColor/StraightRoomResidual.lean)
+keeps the problem of finding gain when the walks fit and cannot be
+made to collide.
