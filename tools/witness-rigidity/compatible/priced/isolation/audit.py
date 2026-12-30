@@ -120,6 +120,7 @@ ADDITIONS = {
     "PrimeTableLowerAudit.lean": 17,
     "PrimeTableFamilyAudit.lean": 13,
     "PrimeTableSharpAudit.lean": 12,
+    "PrimeTableSupremumAudit.lean": 11,
 }
 
 

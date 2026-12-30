@@ -10,6 +10,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [One reread per ninety-five vertices](percent/README.md) proves the stronger branching-program bound for testing independent sets, including the one-percent case with arbitrary skipping. [Replication number](replication/README.md) strengthens this by allowing unlimited probes on each of the retested variables.
 
+[Exact supremum for the two optima](walks/README.md#exact-supremum-for-the-two-optima) proves that $2^b$ is sharp and unattained for every $b>0$, even with one final lookup. A [six-bit example](walks/README.md#a-six-bit-instance) increases the optimum from nine to ten states.
+
 [Approaching the full size ratio](walks/README.md#an-arbitrarily-close-approach) gives an explicit family reaching $(1-1/s)2^b$ for any positive integer accuracy parameter $s$.
 
 [Nearly uniform sums after erasures](walks/README.md) develops pointwise estimates for address distributions.

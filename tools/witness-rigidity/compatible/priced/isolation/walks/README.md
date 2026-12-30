@@ -145,3 +145,42 @@ See [PrimeTableLoss](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/
 Run `python3 -B sizes.py` for 1,536 parameter choices with exact integer counts. Two smaller primes illustrate the effect of losing the margins.
 
 [Lean declaration audit](../../../../PrimeTableSharpAudit.lean)
+
+## Exact supremum for the two optima
+
+Let $F$ denote **minimum** globally read-once size, counting terminals. A signed wiring $p$ replaces each physical site by a logical bit, its complement or a constant. For every integer $b>0$,
+
+$$
+\sup_{p,g}\frac{F(g\circ p)}{F(g)} = 2^b .
+$$
+
+This holds under either of the following restrictions.
+
+* At most $b$ distinct logical bits occur more than once.
+* Exactly $b$ sites are doubled, all positively, and every other site occurs unchanged. Some physical read-once program for $g$ makes at most one repeated query after applying the wiring to its trace on **every physical word**, even an inconsistent one.
+
+The second restriction asks for the existence of such an implementation. The denominator minimizes over **all** physical read-once programs. The supremum is never attained in either class. When $b=0$ the identity wiring attains one.
+
+For the upper bound [projection of residual families](../residuals/README.md#cost-of-identifying-repeated-input-sites) gives
+$F(g\circ p)\le 1+(F(g)-1)2^b$, strictly below $2^b F(g)$.
+For the lower bound the constructed $Q$ is at least $F(g)$, so the preceding estimate works for the true ratio. Any rational number below $2^b$ is exceeded by taking $s$ sufficiently large. This proof works for every intermediate class of wirings and tests as well.
+
+[PrimeTableMinimum](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrimeTableMinimum.lean) proves strictness. [PrimeTableExtremal](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrimeTableExtremal.lean) defines the two sets of ratios and supplies the quantitative approximation. [PrimeTableSupremum](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrimeTableSupremum.lean) proves `IsLUB` over the rationals and nonattainment. The [earlier projection result of Bollig and Wegener](https://eccc.weizmann.ac.il/report/1995/042/download/) gives the conditioning bound and exponential separations. The [limited additional read hierarchy of Savický and Žák](https://www.sciencedirect.com/science/article/pii/S0304397598002199) addresses a related access restriction. Here the exact extremal quantity is the ratio of the two optimized graph sizes for fixed $b$.
+
+### A six-bit instance
+
+Write $[x;u,v]$ for $u$ on zero and $v$ on one. On $(a,b,c,d,e,a')$ take
+
+$$
+u=[d;e,\neg a'],\qquad v=[c;1,u],\qquad
+g=[a;[b;v,u],[b;e,v]] .
+$$
+
+All six bits are essential. This diagram has seven query nodes counting $e$ and $\neg a'$ as queries. Its optimum is nine states with the two terminals. Identifying $a'=a$ reduces the number of input bits to five and **increases** the optimum to ten. Run `python3 -B minimum.py` for an independent exhaustive check using the [closed family criterion](../residuals/README.md#three-equal-minima). The search branches on an essential splitting site for each pending function, shares both children whenever possible and counts a function only on its first insertion. The size search starts at the number of essential bits plus two, since each such bit needs a query node and both terminals must occur.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.PrimeTableSupremum
+lake env python3 -B ../../tools/witness-rigidity/replay.py PrimeTableSupremumAudit
+~~~
+
+[Lean declaration audit](../../../../PrimeTableSupremumAudit.lean)
