@@ -4,7 +4,8 @@ import Mettapedia.Combinatorics.PolymerGas.BoundaryExcursions
 # Exponential moments of occupied components
 
 An upper bound for the mass of simultaneous vertex occupations controls
-all increasing exponential weights on selected connected components.
+exponential weights on any selection of disjoint occupied sets.
+In particular one can select connected components.
 The occupation law may be correlated. In a layer calculation one can pay
 the area of the bounding boxes using the square of each component size.
 -/
@@ -25,13 +26,18 @@ variable {m : Finset V → ℝ} {v : ℝ}
 def mass (m : Finset V → ℝ) (U : Finset V) : ℝ :=
   ∑ X, if U ⊆ X then m X else 0
 
-theorem components (hm : ∀ X, 0 ≤ m X) (hv : 0 ≤ v)
+variable (select : Finset V → Finset (Finset V))
+    (hdis : ∀ X, (select X : Set (Finset V)).PairwiseDisjoint id)
+    (hocc : ∀ X, (select X).biUnion id ⊆ X)
+
+include hdis hocc in
+theorem selection_mass (hm : ∀ X, 0 ≤ m X) (hv : 0 ≤ v)
     (h : ∀ U, mass m U ≤ v^U.card) (I : Finset (Finset V)) :
-    (∑ X, if I ⊆ componentFamily G X then m X else 0) ≤ ∏ S ∈ I, v^S.card := by
-  by_cases ho : ∃ X, I ⊆ componentFamily G X
+    (∑ X, if I ⊆ select X then m X else 0) ≤ ∏ S ∈ I, v^S.card := by
+  by_cases ho : ∃ X, I ⊆ select X
   · obtain ⟨X,hX⟩ := ho
     have hu : v^(I.biUnion id).card = ∏ S ∈ I, v^S.card := by
-      have hd := (isComponentFamily_componentFamily G X).2.1
+      have hd := hdis X
       simpa only [id_eq, prod_const] using
         (Finset.prod_biUnion (s := I) (t := id) (f := fun _ => v) (fun _ hS _ hT => hd (hX hS) (hX hT)))
     rw [← hu]
@@ -41,28 +47,28 @@ theorem components (hm : ∀ X, 0 ≤ m X) (hv : 0 ≤ v)
     split
     next hi =>
       have hy : I.biUnion id ⊆ Y := by
-        simpa only [biUnion_componentFamily] using biUnion_subset_biUnion_of_subset_left
-          (t := id) hi
+        exact Subset.trans (biUnion_subset_biUnion_of_subset_left (t := id) hi) (hocc Y)
       rw [ite_eq_left hy]
     next => split <;> simp [hm]
   · push Not at ho
     simpa [ho] using (prod_nonneg (s := I) (f := fun S => v^S.card)
       (fun S _ => pow_nonneg hv _))
 
+include hdis hocc in
 /-- No independence or control of components outside J is needed. -/
-theorem moment (hm : ∀ X, 0 ≤ m X) (hv : 0 ≤ v)
+theorem selection_moment (hm : ∀ X, 0 ≤ m X) (hv : 0 ≤ v)
     (h : ∀ U, mass m U ≤ v^U.card) (J : Finset (Finset V)) {f : Finset V → ℝ}
     (hf : ∀ S ∈ J, 0 ≤ f S) :
-    (∑ X, m X * exp (∑ S ∈ J ∩ componentFamily G X, f S)) ≤
+    (∑ X, m X * exp (∑ S ∈ J ∩ select X, f S)) ≤
       exp (∑ S ∈ J, (exp (f S) - 1) * v^S.card) := by
   let w (S : Finset V) := exp (f S) - 1
   have hw (S) (hS : S ∈ J) : 0 ≤ w S :=
     sub_nonneg.mpr (one_le_exp (hf _ hS))
   have hex (X : Finset V) :
-      exp (∑ S ∈ J ∩ componentFamily G X, f S) =
-      ∑ I ∈ J.powerset, if I ⊆ componentFamily G X then ∏ S ∈ I, w S else 0 := by
-    have he : J.powerset.filter (fun I => I ⊆ componentFamily G X) =
-        (J ∩ componentFamily G X).powerset := by
+      exp (∑ S ∈ J ∩ select X, f S) =
+      ∑ I ∈ J.powerset, if I ⊆ select X then ∏ S ∈ I, w S else 0 := by
+    have he : J.powerset.filter (fun I => I ⊆ select X) =
+        (J ∩ select X).powerset := by
       ext I
       simp only [mem_filter, mem_powerset, subset_inter_iff]
     rw [← sum_filter, he, ← prod_one_add, exp_sum]
@@ -77,7 +83,7 @@ theorem moment (hm : ∀ X, 0 ≤ m X) (hv : 0 ≤ v)
       rw [prod_one_add]
       refine sum_le_sum fun I hI => ?_
       rw [prod_mul_distrib]
-      refine le_trans ?_ (mul_le_mul_of_nonneg_left (components G hm hv h I)
+      refine le_trans ?_ (mul_le_mul_of_nonneg_left (selection_mass select hdis hocc hm hv h I)
         (prod_nonneg fun S hS => hw S ((mem_powerset.mp hI) hS)))
       rw [mul_sum]
       apply sum_le_sum
@@ -90,6 +96,23 @@ theorem moment (hm : ∀ X, 0 ≤ m X) (hv : 0 ≤ v)
       · intro S _
         rw [add_comm]
         exact add_one_le_exp _
+
+theorem components (hm : ∀ X, 0 ≤ m X) (hv : 0 ≤ v)
+    (h : ∀ U, mass m U ≤ v^U.card) (I : Finset (Finset V)) :
+    (∑ X, if I ⊆ componentFamily G X then m X else 0) ≤ ∏ S ∈ I, v^S.card :=
+  selection_mass (componentFamily G)
+    (fun X => (isComponentFamily_componentFamily G X).2.1)
+    (fun X => (biUnion_componentFamily G X).subset) hm hv h I
+
+/-- No independence or control of components outside J is needed. -/
+theorem moment (hm : ∀ X, 0 ≤ m X) (hv : 0 ≤ v)
+    (h : ∀ U, mass m U ≤ v^U.card) (J : Finset (Finset V)) {f : Finset V → ℝ}
+    (hf : ∀ S ∈ J, 0 ≤ f S) :
+    (∑ X, m X * exp (∑ S ∈ J ∩ componentFamily G X, f S)) ≤
+      exp (∑ S ∈ J, (exp (f S) - 1) * v^S.card) :=
+  selection_moment (componentFamily G)
+    (fun X => (isComponentFamily_componentFamily G X).2.1)
+    (fun X => (biUnion_componentFamily G X).subset) hm hv h J hf
 
 theorem tail (hm : ∀ X, 0 ≤ m X) (hv : 0 ≤ v)
     (h : ∀ U, mass m U ≤ v^U.card) (J : Finset (Finset V)) {f : Finset V → ℝ}
