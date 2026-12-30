@@ -316,3 +316,47 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/duality/size
 [Declaration audit](../../../../AnchorOrderSmallExampleAudit.lean) · [Independent check](size.py)
 
 The control solves the congruences successively, then tests all products through $k$ for $3\le k\le256$. At $k=256$ its $2tH$ has 9,273 bits. The cases below 128 are additional finite checks.
+
+## A short rectangle gives an upper bound
+
+Take $t,H\ge2$ and integers $D,m$ with $2t,H\le2^D$, $m>0$ and $8m(D+1)\le2^m$. Define
+$$
+Y=2^m,\qquad r=16m,\qquad W=2r^3\,2^{\pi(r)}.
+$$
+Here $\pi$ counts primes up to its argument. Then $d(t,H)\le WY$.
+
+Restricting the odd search to $z=1$ gives a one-dimensional coprime interval problem of the sort measured by [Jacobsthal's function](https://hagedorn.pages.tcnj.edu/files/2022/08/Jacobsthal.pdf#page=1). We use both dimensions. There are many possible columns, and **each large prime eliminates at most one column per row**.
+
+### Proof
+
+If $t\le W$ or $H\le Y$ use $d\le\min(t,H)$. Otherwise take row labels $i=2t-l$ for $1\le l\le W$ and column labels $j=tH-z$ for primes $z\le Y$ avoiding the divisors of $H$. A coprime pair suffices because $j$ is already coprime to $H$ and the two arguments of the defect test sum to $iH$. At most $D$ primes divide $H$, so the set $T$ of columns has at least $\pi(Y)-D$ members.
+
+In any integer interval $(A-W,A]$ retain only rows with no divisor among primes up to $r$. Set
+$$
+b=\prod_{p\le r}(1-1/p),\qquad E=2^{\pi(r)}.
+$$
+The survivor count $U$ differs from $bW$ by at most $E-1$. Indeed, to exclude the next prime $p$, subtract the preceding count on the interval with both endpoints divided by $p$ and rounded down. The main terms incur error at most one, giving the induction. We have $b\ge1/r$ by comparison with the telescoping product over all integers from two through $r$. Hence $U>0$, $bW\le2U$ and $Er^2\le U$.
+
+For $r<p\le Y$, the **same divided interval** bounds the number of retained multiples of $p$ by $bW/p+E$. At most $2Y/p$ columns are multiples. Summing the resulting rectangles of forbidden pairs gives at most
+$$
+2Y\left(\frac{bW}{r}+E(m+1)\right)\le6YU/r.
+$$
+Here $\sum_{i>r}i^{-2}\le1/r$ by telescoping, and grouping the reciprocal sum through $Y$ by powers of two gives at most $m+1$.
+
+For $p>Y$ each row has at most $D$ such prime factors, each excluding at most one column. Thus any subset of the column interval with more than $D+6Y/r$ elements suffices. For the stated $T$ this follows from $Y\le m+1+m\pi(Y)$ and $8m(D+1)\le Y$. A surviving pair has $lz\le WY$.
+
+### Proof map and controls
+
+* [AnchorOrderDivision](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderDivision.lean), [AnchorOrderFrequency](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderFrequency.lean) and [AnchorOrderDiscrepancy](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderDiscrepancy.lean) establish the interval estimates. [AnchorOrderDecay](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderDecay.lean) bounds the two reciprocal sums.
+* [AnchorOrderColumns](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderColumns.lean), [AnchorOrderLargePrimes](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderLargePrimes.lean) and [AnchorOrderIntervals](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderIntervals.lean) cover the forbidden pairs. [AnchorOrderWidth](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderWidth.lean) and [AnchorOrderAvoidance](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderAvoidance.lean) give `Sieve.avoid` for arbitrary column subsets.
+* [AnchorOrderWindow](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderWindow.lean) and [AnchorOrderDyadic](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderDyadic.lean) give `Arithmetic.Spectrum.Bound.Sieve.dyadic_bound`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.AnchorOrderDyadic
+lake env python3 -B ../../tools/witness-rigidity/replay.py AnchorOrderDyadicAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/duality/sieve.py
+~~~
+
+[Declaration audit](../../../../AnchorOrderDyadicAudit.lean) · [Independent check](sieve.py)
+
+The control tests discrepancy on 102,400 intervals, then compares direct gcd tests with the two sets of forbidden pairs on 1,500 small rectangles. Of 27,352 excluded pairs, some belong to both sets. In 629 rectangles each type of exclusion covers a pair missed by the other. The small rectangles test the counting lemmas independently of the large sufficient width.

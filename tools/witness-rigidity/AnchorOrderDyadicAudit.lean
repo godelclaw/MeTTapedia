@@ -1,0 +1,35 @@
+import Mettapedia.Combinatorics.WitnessRigidity.AnchorOrderDyadic
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Sieve.Clean.product
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Sieve.divided
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Sieve.count
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Sieve.bounds
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Sieve.primes
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Sieve.lower_density
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Sieve.div_error
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Sieve.difference
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Sieve.discrepancy
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Sieve.divided_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Sieve.telescoping
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Sieve.harmonic
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Sieve.medium_tail
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Sieve.column_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Sieve.short
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Sieve.sparse
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Sieve.middle
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Sieve.factors
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Sieve.excluded_le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Sieve.block_le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Sieve.cover
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Sieve.rectangle_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Sieve.width_pos
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Sieve.counts
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Sieve.medium_count
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Sieve.avoid
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Sieve.mem_available
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Sieve.columns_inside
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Sieve.columns_large
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Sieve.candidate
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Sieve.rectangle
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Sieve.dyadic_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Sieve.size
