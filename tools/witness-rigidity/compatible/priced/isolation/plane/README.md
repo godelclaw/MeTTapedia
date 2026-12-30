@@ -43,3 +43,30 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/plane/torsio
 [Declaration audit](../../../../ArrayPlaneLimitAudit.lean) · [Independent check](torsion.py)
 
 The control tests 115 grids, including nonunit slope differences that destroy the intersection rule. It exhausts the matching and coverage problems on four small grids. For $s=5,d=3,\ell=4$ it finds 75 matchings and 9,600 covering sets of size seven, and checks that every point has the same frequency.
+
+## Balancing every coordinate at once
+
+Suppose there are $P$ subsets of size $K$ meeting all the lines. For any number of coordinates $r$ and any $n\le P^r$ there are $n$ distinct tuples of such covers with
+$$
+s^2\cdot\#\{\text{tuples containing } x\text{ at coordinate }j\}\le (n+s^2)K
+$$
+for every point $x$ and every coordinate $j$. For any two different tuples, there is a point in one and absent from the other at some coordinate, in each direction.
+
+Act on tuples by the **same translation** at each coordinate. Covers are preserved because translation sends each line to a line in the same direction. Among translation invariant families of at least $n$ tuples, take one of minimum size. Removing any one orbit would leave fewer than $n$ tuples, so the family has at most $n+s^2$ members. This argument also works for orbits smaller than $s^2$. Point transitivity implies all point loads in a given coordinate are equal in the enlarged family. Double counting and restricting to any $n$ tuples gives the claim. Equal weights give the directed differences.
+
+For the line columns there is a separate elementary balance rule. When $n\le dsw$, give each of the $ds$ lines at most $w$ copies. Every point appears in at most $dw$ columns and each direction accounts for at most $sw$ columns. The latter bound controls the number of columns needing separate treatment because parallel lines can miss each other.
+
+### Verification of balance
+
+* [ArrayPlaneOrbit](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayPlaneOrbit.lean) and [ArrayPlaneFrequency](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayPlaneFrequency.lean) give `portion`, `Stable.total` and `Stable.load` for finite group actions presented by their laws.
+* [ArrayPlaneTranslate](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayPlaneTranslate.lean), [ArrayPlaneTuples](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayPlaneTuples.lean) and [ArrayPlaneAssignment](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayPlaneAssignment.lean) give `shift_add`, `tuples`, `directed` and `assign`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.ArrayPlaneAssignment
+lake env python3 -B ../../tools/witness-rigidity/replay.py ArrayPlaneAssignmentAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/plane/orbits.py
+~~~
+
+[Declaration audit](../../../../ArrayPlaneAssignmentAudit.lean) · [Independent check](orbits.py)
+
+The control checks point and direction loads for 5,976 prefix lengths. On the order-four grid it encounters orbits of sizes four, eight and sixteen, so assuming every orbit has full size would fail.
