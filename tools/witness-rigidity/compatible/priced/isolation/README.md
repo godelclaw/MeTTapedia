@@ -52,6 +52,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Residual functions and the cost of sharing a state](residuals/README.md) characterizes free branching program size by the number of distinct questions remaining in an unrestricted program.
 
+[The exact observation order](nibble/README.md#the-test-order-is-sharp) is $2k-2$ for arbitrary starting laws and $k\ge2$. One fewer vertex leaves a constant error on a singleton after one round.
+
 [Small survival tests in the Rödl nibble](nibble/README.md) control every round using at most two links, with an explicit finite error for arbitrary intermediate laws.
 
 [The quadratic lower bound](spread/README.md#a-quadratic-lower-bound-in-the-transition-region) forces a golden-ratio coefficient at unit intensity, for both binary tests and bounded-width rewrites.

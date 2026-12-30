@@ -51,3 +51,38 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/nibble/survi
 [Declaration audit](../../../../NibbleInvariantAudit.lean) · [Independent check](survival.py)
 
 The control exhausts 35,968 histories on four examples including the Fano plane and a triangle with parallel edges. It compares 242 small-set probabilities with direct deletion and checks the degree moment. A separate three-edge star shows how agreement on all triples can fail to predict the next singleton. With marking probability one half, the two center survival probabilities are $343/1024$ and $91/256$.
+
+## The test order is sharp
+
+Fix $k\ge2$ and $c<1/8$. For every sufficiently large integer $D$ there is a $k$-uniform $D$-regular hypergraph of pair degree at most one with two distributions of live sets such that
+
+* both distributions give $\Pr[S\subseteq L]=2^{-|S|}$ whenever $|S|<2k-2$,
+* after the **same one round** at $\varepsilon=2^{k-1}\log 4$, the two survival probabilities of a specified vertex differ by more than $c$.
+
+In particular, identical reports through order $2k-3$ cannot determine even the next singleton probabilities up to vanishing error. Together with [the propagation theorem](#a-closed-system-of-small-survival-tests), this gives the exact threshold for predicting a round from approximate product survival tests on arbitrary input laws. There is no claim that both initial distributions arise during a process starting from the fully live set.
+
+### The separating distributions
+
+Fix a center $v$. The $D$ links obtained by deleting $v$ from its incident edges are disjoint blocks of size $k-1$. Under the first law every vertex is independently live with probability $1/2$. For the second law, use one bit per vertex with zero meaning live. Sample uniformly subject to the condition that all block parities are equal to one shared bit.
+
+Any partial assignment on fewer than $2(k-1)$ vertices fixes at most one entire block. Choose the shared bit accordingly, then fill a free position in every remaining block to satisfy the parity equation. The restrictions to the given positions are uniform since any two completions translate their respective fibers bijectively. The union of two links reveals the constraint.
+
+With probability $1/4$ the center is live and the shared bit is one. In that case every incident edge already has an absent vertex, so the center survives **every** marking. Under the independent law the propagation bound puts the center's next survival probability at most $1/8+o(1)$ as $D$ grows, using $\delta=1/D$. The two estimates prove the separation.
+
+To realize all degrees, take vertices to be the coordinate lines of the $k$-dimensional grid of side $D$. Each grid point indexes the edge consisting of its $k$ coordinate lines. Two different lines meet in at most one point. No restriction on the arithmetic of $D$ is needed.
+
+### Verification of sharpness
+
+* [NibbleBlocks](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/NibbleBlocks.lean), [NibbleParity](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/NibbleParity.lean) and [NibbleUniform](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/NibbleUniform.lean) give `Apart.short`, `Apart.flip` and `Apart.marginal`.
+* [NibbleProtected](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/NibbleProtected.lean), [NibbleContrast](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/NibbleContrast.lean) and [NibbleSeparation](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/NibbleSeparation.lean) give `Apart.quarter`, `protected_center`, `Regular.contrast` and `Regular.gap`.
+* [NibbleGrid](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/NibbleGrid.lean), [NibbleLinear](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/NibbleLinear.lean) and [NibbleSharp](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/NibbleSharp.lean) give `Grid.axes_star`, `Grid.linear`, `Grid.regular` and `sharp`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.NibbleSharp
+lake env python3 -B ../../tools/witness-rigidity/replay.py NibbleSharpAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/nibble/parity.py
+~~~
+
+[Declaration audit](../../../../NibbleSharpAudit.lean) · [Independent check](parity.py)
+
+The control checks 20 grids and exhausts 12,395 short test probabilities in the center neighborhoods. It also checks the first distinguishing test and the exact survival formulas for four rational marking probabilities $p$ per example. Writing $z=p/2^{k-1}$, the two expressions are $(1-z)^D/2$ and $(1+(1-2z)^D)/4$. These expressions follow by conditioning on the common bit and counting independent blocks. The Lean proof uses the propagation bound and the protected event.
