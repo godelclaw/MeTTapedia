@@ -65,9 +65,9 @@ theorem Wires.swap_stripe {S : V → Prop} (seg : SectionOf G l r x S) :
 /-- A new comparison for the right side at a zero tip lets us
 switch a whole path. Every other site in that path either leaves
 the right side or inherits its comparison from a neighbour. -/
-theorem Wires.improve (dx : Mark l r x) (is0 : r x = 0) (t : Tip G l r x)
+theorem Wires.improve_along (dx : Mark l r x) (is0 : r x = 0) (t : Tip G l r x)
     (q1 : Shading G r 1 q) (hit : CoverAt G l r 1 q x) :
-    ∃ w, HalfField G w 1 ∧ Closer l r w := by
+    ∃ w, HalfField G w 1 ∧ Closer l r w ∧ AlternatingOn G l r w := by
   have seg := h.path geo dx is0 t
   let w := swapAlong l r (Downstream R l r x)
   have old (y) (eq : l y = r y) : w y = r y := by simp [w,swapAlong,eq]
@@ -82,8 +82,14 @@ theorem Wires.improve (dx : Mark l r x) (is0 : r x = 0) (t : Tip G l r x)
       exact h.right_middle geo q1 dy ry endpt
     exact q1.cover (by simpa only [w,swapAlong,ite_eq_right inPath] using a)
   obtain ⟨p,hp,_⟩ := fill_shades q1.outside old (h.swap_stripe geo seg) ok
-  exact ⟨w,⟨seg.weak h.s h.t,p,hp⟩,fun _ m => (mark_after m).1,x,dx,
-    by simp [w,swapAlong,seg.start]⟩
+  exact ⟨w,⟨seg.weak h.s h.t,p,hp⟩,⟨fun _ m => (mark_after m).1,x,dx,
+    by simp [w,swapAlong,seg.start]⟩,h.swap_stripe geo seg⟩
+
+theorem Wires.improve (dx : Mark l r x) (is0 : r x = 0) (t : Tip G l r x)
+    (q1 : Shading G r 1 q) (hit : CoverAt G l r 1 q x) :
+    ∃ w, HalfField G w 1 ∧ Closer l r w := by
+  obtain ⟨w,a,b,_⟩ := h.improve_along geo dx is0 t q1 hit
+  exact ⟨w,a,b⟩
 
 theorem Wires.forbid (best : Nearest G l r) (dx : Mark l r x) (is0 : r x = 0)
     (t : Tip G l r x) (q1 : Shading G r 1 q) : ¬ CoverAt G l r 1 q x := by

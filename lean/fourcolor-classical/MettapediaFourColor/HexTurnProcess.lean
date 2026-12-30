@@ -57,10 +57,12 @@ theorem Wires.free_left (dx : Mark l r x) (z : r x = 0)
   obtain ⟨g,b,c⟩ := f q
   exact h.forbid geo best dx z t (hq.rephase z b) c
 
-/-- At a closest right proposal, handle the new left requirements in
-any order. Each rephasing keeps all the already processed comparisons.
-The induction is on vertices, with no bound on path length or count. -/
-theorem Wires.process (hp : Shading G l 0 p) (A : Finset V) :
+omit disks best in
+/-- Each new zero comparison can be made in any order if a suitable
+component cut exists at every zero tip. -/
+theorem Wires.process_with
+    (free : ∀ ⦃x⦄, Mark l r x → r x = 0 → Tip G l r x → Freedom G l r 0 x)
+    (hp : Shading G l 0 p) (A : Finset V) :
     ∃ q, OutsideShade G l r 0 q ∧
       ∀ x ∈ A, Mark l r x → r x = 0 → CoverAt G l r 0 q x := by
   classical
@@ -74,7 +76,7 @@ theorem Wires.process (hp : Shading G l 0 p) (A : Finset V) :
       obtain ⟨q,b,u⟩ := ih
       by_cases ok : Mark l r x ∧ r x = 0 ∧ Tip G l r x
       · obtain ⟨dx,rx,t⟩ := ok
-        obtain ⟨f,w,c⟩ := h.free_left geo disks best dx rx t q
+        obtain ⟨f,w,c⟩ := free dx rx t q
         refine ⟨q+f,b.rephase dx w,?_⟩
         intro y dy ry m
         by_cases e : y = x
@@ -92,6 +94,11 @@ theorem Wires.process (hp : Shading G l 0 p) (A : Finset V) :
       exact .inr tip
   obtain ⟨q,b,u⟩ := aux A
   exact ⟨q,b,fun x a d e => u x d e (.inl a)⟩
+
+theorem Wires.process (hp : Shading G l 0 p) (A : Finset V) :
+    ∃ q, OutsideShade G l r 0 q ∧
+      ∀ x ∈ A, Mark l r x → r x = 0 → CoverAt G l r 0 q x :=
+  h.process_with geo (fun _ => h.free_left geo disks best) hp A
 
 end
 end FourColor.HexTurn

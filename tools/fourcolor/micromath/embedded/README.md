@@ -7298,3 +7298,97 @@ shared/all.ump  aa539de448f332de1e3afe75dbd22b97fe530cd5f6e756a0cf441ee0c53c253f
 The arbitrary-length assembly, existence of the separating cut
 and transfer to signed matchings remain in Lean. These finite
 proofs are separate from the complete classical proof.
+
+## The distant chain
+
+[This example](pentagon_relay.py) uses the sphere of
+[the two-proposal obstruction](weave_tube.py). The instruction
+below checks the base and two extensions. The length argument is
+given here. The geometric family is independent of the Boolean
+Micromath check.
+
+```sh
+python3 -B pentagon_relay.py
+python3 -B pentagon_relay_laws.py "$UM" "$B" "$DK" run-relay
+```
+
+The two initial fields FIRST and OTHER take colour 3 at x = 59
+and y = 60. The edge xy is the sole fault. Put 3 and a companion
+in box 1. Ask for a proper colouring which keeps the initial box
+on every site of degree at least six. In a triangle two equal
+bits force the third, and an odd cycle in one box is impossible.
+
+* With FIRST and companion 1, the forced 1-cycle is
+  `x 1 6 15 14 4 y` closed by yx. With companion 2 it is
+  `x 2 10 11 12 13 14 5 y`. Even the excluded companion 0
+  fails at `3 x y`. The script lists the forcing triangles.
+* With OTHER and companion 1 only sites 49 and 51 through 57
+  are left after the initial triangle deductions. If 49 is one,
+  then 51 is zero by `40 41 51 58 49`. Also 52 is zero by
+  `1 x y 5 14 23 32 41 40 49 58 52 43 34 25 16 7`. This
+  contradicts the triangle on 42, 51 and 52. Hence 49 is zero.
+  The forced alternation back from 57 to 51 changes **all eight**
+  bits along a single path.
+* Drop the departing tip 49 and the fault from the old box 1.
+  The new posts 41 and 58 belong to the components of y and x
+  respectively and have different shades. The
+  [three tests](../../../../lean/fourcolor-classical/compositional#three-connectivity-checks-for-exchanging-a-string-of-pentagons)
+  pass. The complete colouring below verifies possibility directly.
+  Its low bit is the final box.
+
+```text
+2102 030323101 212101023 030323231 (212101010 130323232)^(k+1) 021210101 331
+```
+
+Insert k extra copies of the pair of rows between 31 and 48 by
+folding the band back and forth. Labels 40 and above in the last
+occurrence shift by 18k. This gives a sphere with 61 + 18k vertices.
+Each inserted band is a reflected or translated copy of the same
+triangulated annulus. Each new site has two neighbours on its row
+and two on each adjacent row. The displayed colouring works because
+every new pair of neighbouring rows is a copy in one of the two
+orders with the same edges. The longer odd cycle follows columns
+1 and 3 of the nine-site rows down and back, gaining 4k edges.
+The other witnesses stay at their respective ends. Every route
+from the fault to the changed row crosses all 6+2k bands and the
+first column attains that distance.
+
+The two exterior fields are connected by genuine two-colour
+switches and a renaming. Under the fold the inverse image of a
+component is a union of components, as any continuing edge would
+map to a continuing edge downstairs. Switch the pieces of the
+inverse image successively. Switching preserves the two-colour
+vertex set, so this procedure lifts the nine base switches.
+
+The distance claim requires the restriction on the high bits.
+There is also a short solution without it. Open xy in FIRST and
+switch the inverse image of the 0,3 component through site 0.
+The 0,2 component of y is now just `y 5 6 7`. Its neighbourhood
+is unchanged by every insertion. Switching it restores xy.
+
+### Checking the component law
+
+[Micromath](pentagon_relay_laws.py) takes four arbitrary two-bit
+component names and the two old post shades. Four names suffice
+because only four sites are queried. For each of six assignments
+of the fault pair, the three tests are equivalent to existence of
+compatible component bits. Complementing all bits normalizes those
+at the fault to 0 and 1. There are then just two choices at the
+first post, each determining the second. The readback independently
+tries all 16 component assignments for each of the 1,024 inputs.
+
+| Proof of the same six statements | Instructions | Bytes | Zstandard bytes |
+|---|---:|---:|---:|
+| Direct | 171,353 | 1,644,943 | 788,159 |
+| One proof and five substitutions | 30,916 | 293,060 | 217,692 |
+
+The latter count includes 1,070 linking instructions. Both
+checkers accept the streams and reject the missing anchoring
+condition and an incorrect projection. This is a local saving.
+The reduction to four queried components is proved in Lean.
+
+```text
+challenge.umd   99bdc19f35f0491488b5286779ce90fe07d978e0c6926ed6b07a524a661caec7
+direct/all.ump  1c56f03e9eab47c2664fe2a0c5cf703ab4bc2cbfb51246f38dbfdefff1cc472f
+shared/all.ump  7507fa5a9e8a56f8cacc9b741d25e065b9654c3d4b28e30d07dbba05e3c8bf6d
+```

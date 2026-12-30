@@ -158,6 +158,7 @@ import MettapediaFourColor.LocalPortWeaveChain
 import MettapediaFourColor.StraightHexTurn
 import MettapediaFourColor.StraightHexFactor
 import MettapediaFourColor.StraightHexSupply
+import MettapediaFourColor.StraightHexCuts
 import MettapediaFourColor.StraightBinaryGain
 import MettapediaFourColor.StraightIsolatedResidual
 import MettapediaFourColor.StraightLevyResidual
@@ -13255,6 +13256,192 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing frame argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
+run_cmd do
+  checkRepairRoots "Endpoint tests on the original palette graph"
+    [``FourColor.HexTurn.Wires.improve_along,
+     ``FourColor.HexTurn.Wires.process_with,
+     ``FourColor.HexTurn.posts_iff,
+     ``FourColor.HexTurn.Wires.shaft_of_shading,
+     ``FourColor.HexTurn.Wires.ends_iff,
+     ``FourColor.HexTurn.Wires.end_test,
+     ``FourColor.HexTurn.ShiftFor.forward,
+     ``FourColor.HexTurn.Wires.follows,
+     ``FourColor.HexTurn.Wires.aligned_shift,
+     ``FourColor.HexTurn.Wires.weak_shift,
+     ``FourColor.HexTurn.Wires.choice_iff,
+     ``FourColor.HexTurn.Tip.reverse,
+     ``FourColor.HexTurn.Along.reverse,
+     ``FourColor.HexTurn.Wires.reverse,
+     ``FourColor.HexTurn.Wires.at_most_one_zero,
+     ``FourColor.HexTurn.Wires.at_most_one_tip,
+     ``FourColor.HexTurn.Wires.tip_test,
+     ``FourColor.HexTurn.Aligned.subset,
+     ``FourColor.HexTurn.Aligned.propagate,
+     ``FourColor.HexTurn.Aligned.compose,
+     ``FourColor.HexTurn.best_aligned,
+     ``FourColor.HexTurn.Wires.nested,
+     ``FourColor.HexTurn.Wires.finish_aligned,
+     ``FourColor.HexTurn.Wires.arrange,
+     ``FourColor.HexTurn.sum_zero,
+     ``FourColor.HexTurn.solves_ends,
+     ``FourColor.HexTurn.Compare.only_exterior,
+     ``FourColor.HexTurn.Wires.compare_iff,
+     ``FourColor.HexTurn.Wires.parity_iff,
+     ``FourColor.HexTurn.Wires.plans_iff,
+     ``FourColor.HexTurn.Wires.two_ends,
+     ``FourColor.HexTurn.split_inj,
+     ``FourColor.HexTurn.conflict_cut,
+     ``FourColor.HexTurn.companion_exists,
+     ``FourColor.HexTurn.Agrees.cover,
+     ``FourColor.HexTurn.Wires.middle_flanks,
+     ``FourColor.HexTurn.Wires.peel,
+     ``FourColor.HexTurn.Wires.keep_middle,
+     ``FourColor.HexTurn.fixed_of_edges,
+     ``FourColor.HexTurn.flip_deleted,
+     ``FourColor.HexTurn.Fault.stems_of_cut,
+     ``FourColor.HexTurn.Fault.split_stems,
+     ``FourColor.HexTurn.Fault.exchange,
+     ``FourColor.HexTurn.Fault.replacement,
+     ``FourColor.HexTurn.Agrees.returns,
+     ``FourColor.HexTurn.Fault.cut_iff,
+     ``FourColor.HexTurn.FixedOn.needs,
+     ``FourColor.HexTurn.separation,
+     ``FourColor.HexTurn.FixedOn.change,
+     ``FourColor.HexTurn.Needs.solve,
+     ``FourColor.HexTurn.OneString.test,
+     ``FourColor.HexTurn.OneString.only,
+     ``FourColor.HexTurn.OneString.directions,
+     ``FourColor.HexTurn.Fault.replace_iff,
+     ``FourColor.HexTurn.Fault.one_string,
+     ``FourColor.HexTurn.marks_turn,
+     ``FourColor.HexTurn.turn_marks,
+     ``FourColor.HexTurn.Turning.thin,
+     ``FourColor.HexTurn.Turning.works,
+     ``FourColor.HexTurn.Wires.turning,
+     ``FourColor.HexTurn.turning_iff,
+     ``FourColor.HexTurn.Fault.restore,
+     ``FourColor.HexTurn.Fault.reroute_iff,
+     ``FourColor.HexTurn.Fault.half_iff,
+     ``Straight.Sphere.fault_at,
+     ``Straight.Sphere.reroute_exact,
+     ``Straight.Sphere.reroute_gain,
+     ``Straight.Sphere.one_string_gain,
+     ``Straight.Sphere.locked_cut]
+    [``single_of_minimal,
+     ``Port.Dual.Moment.Triangle.Frame.class_identity,
+     ``Port.Dual.Moment.Triangle.tests,
+     ``Port.Dual.Moment.Triangle.reflected,
+     ``Port.Dual.Moment.Triangle.flanks,
+     ``Port.Dual.Moment.Triangle.pointwise,
+     ``Port.Dual.Moment.Triangle.doubles,
+     ``Port.Dual.Moment.Triangle.escape,
+     ``Port.Dual.Moment.Triangle.opposite,
+     ``Port.Dual.Moment.Triangle.Disks,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``FourColor.HexTurn.Wires.two_ends,
+    [``FourColor.HexTurn.Wires.arrange,
+     ``FourColor.HexTurn.Wires.plans_iff,
+     ``FourColor.HexTurn.Wires.parity_iff,
+     ``FourColor.HexTurn.Wires.choice_iff,
+     ``FourColor.HexTurn.Wires.compare_iff,
+     ``FourColor.HexTurn.solves_ends,
+     ``FourColor.HexTurn.Wires.ends_iff,
+     ``FourColor.HexTurn.Wires.across,
+     ``FourColor.HexTurn.Wires.shaft_of_shading,
+     ``FourColor.HexTurn.Wires.finish_aligned,
+     ``FourColor.HexTurn.best_aligned,
+     ``FourColor.HexTurn.Wires.improve_along,
+     ``FourColor.HexTurn.Wires.process_with,
+     ``FourColor.HexTurn.tip_cut]),
+    (``FourColor.HexTurn.Fault.cut_iff,
+    [``FourColor.HexTurn.Wires.arrange,
+     ``FourColor.HexTurn.Wires.choice_iff,
+     ``FourColor.HexTurn.Wires.compare_iff,
+     ``FourColor.HexTurn.Wires.keep_middle,
+     ``FourColor.HexTurn.Wires.peel,
+     ``FourColor.HexTurn.Wires.middle_flanks,
+     ``FourColor.HexTurn.Fault.exchange,
+     ``FourColor.HexTurn.flip_deleted,
+     ``FourColor.HexTurn.Fault.stems_of_cut,
+     ``FourColor.HexTurn.Fault.split_stems]),
+    (``FourColor.HexTurn.Fault.one_string,
+    [``FourColor.HexTurn.OneString.directions,
+     ``FourColor.HexTurn.OneString.only,
+     ``FourColor.HexTurn.Wires.at_most_one_tip,
+     ``FourColor.HexTurn.Wires.arrange,
+     ``FourColor.HexTurn.Fault.replace_iff,
+     ``FourColor.HexTurn.Fault.replacement,
+     ``FourColor.HexTurn.Wires.end_test,
+     ``FourColor.HexTurn.Needs.solve,
+     ``FourColor.HexTurn.FixedOn.change,
+     ``FourColor.HexTurn.FixedOn.needs,
+     ``FourColor.HexTurn.separation]),
+    (``FourColor.HexTurn.Fault.reroute_iff,
+    [``FourColor.HexTurn.Wires.turning,
+     ``FourColor.HexTurn.Turning.works,
+     ``FourColor.HexTurn.paths_or_twins,
+     ``FourColor.HexTurn.Fault.cut_iff,
+     ``FourColor.HexTurn.Fault.restore]),
+    (``FourColor.HexTurn.Fault.half_iff,
+    [``FourColor.HexTurn.Wires.arrange,
+     ``FourColor.HexTurn.Turning.works,
+     ``FourColor.HexTurn.Fault.cut_iff]),
+    (``Straight.Sphere.fault_at,
+    [``FourColor.HexTurn.companion_exists,
+     ``FourColor.HexTurn.conflict_cut,
+     ``FourColor.HexTurn.split_inj,
+     ``Straight.Sphere.open_edge]),
+    (``Straight.Sphere.reroute_exact,
+    [``Straight.Sphere.pentagon_cuts,
+     ``FourColor.HexTurn.Fault.reroute_iff]),
+    (``Straight.Sphere.reroute_gain,
+    [``FourColor.HexTurn.Fault.restore,
+     ``FourColor.HexTurn.Fault.cut_iff,
+     ``Straight.Sphere.from_colour,
+     ``gain_of_tait]),
+    (``Straight.Sphere.one_string_gain,
+    [``FourColor.HexTurn.Fault.one_string,
+     ``Straight.Sphere.from_colour,
+     ``gain_of_tait]),
+    (``Straight.Sphere.locked_cut,
+    [``Straight.Sphere.reroute_gain,
+     ``FourColor.HexTurn.Wires.turning])]
+  let blocked := [`FourColor.fourColorTheorem, `FourColor.BasicFourColor,
+    `FourColor.CompositionalComplete, `FourColor.Bulk, `FourColor.Discharge,
+    `FourColor.Present, `FourColor.Configurations, `FourColor.Reduce,
+    `FourColor.ClassicalAssembly, `FourColor.TriangleChainComplete,
+    `FourColor.theConfigs, `FourColor.theDrules, `FourColor.reducible_all,
+    `FourColor.theRedpart, `FourColor.redpartSound_theRedpart, `FourColor.P2Replay62,
+    `FourColor.P2Conditional, `FourColor.WheelRepairData, `FourColor.ExceptionalRepairData]
+  for (root,required) in checks do
+    for ax in (← liftCoreM <| collectAxioms root) do
+      unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
+        throwError m!"Unexpected axiom in {root}: {ax}"
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if blocked.any (·.isPrefixOf (privateToUserName n)) then
+          throwError m!"Unexpected dependency in {root}: {n}"
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing endpoint dependency {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in

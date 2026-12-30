@@ -16,6 +16,9 @@ lake exe cache get
 lake build
 ```
 
+[Three connectivity checks](#three-connectivity-checks-for-exchanging-a-string-of-pentagons)
+decide a palette exchange along a path of any length.
+
 [Two triangle transversals](#two-triangle-transversals-through-all-the-pentagons)
 can overlap or leave gaps at arbitrarily many connected degree-five vertices.
 
@@ -20617,3 +20620,95 @@ every pair of transversals has an error at some vertex of degree
 at least six. A proof of supply would give the signed matching
 gain, the Four Colour Theorem and the plane drawing result through
 the existing minimal-counterexample reduction.
+
+## Three connectivity checks for exchanging a string of pentagons
+
+Imagine two colours in each of two boxes, labelled 0 and 1. A bit
+chooses a box. A shade chooses a colour inside it. Equal bits on
+the ends of an edge require different shades. Every triangle must
+see both boxes.
+
+Start with a [single fault](../MettapediaFourColor/HexTurnFault.lean)
+on the edge xy. Put the repeated colour and a colour absent from
+both flanks in box 1. All triangles see both bits, box 0 is properly
+shaded, and the old shade p works in box 1 except at xy.
+
+### Finding the strings
+
+Choose some degree-five vertices. On edges between chosen sites
+require opposite bits. In each triangle with just one chosen site
+require opposite bits on the other two. These [two local tests](../MettapediaFourColor/HexTurnTurning.lean)
+permit toggling all chosen bits while keeping both bits in every
+triangle. They are necessary too, apart from the separately
+reducible four-pentagon alternative. The chosen sites form paths
+and cycles, with the old bits alternating on each. A tip has one
+chosen neighbour. A middle has two.
+
+Every middle presents the **same shade constraints in both
+directions**. Look around a middle with neighbours
+`* a * b c`, where the stars are chosen. Vertices b and c have
+different bits. Two of a, b and c share a bit. The two sharing
+that bit flank a chosen edge. Its ends have opposite bits, so
+one of them forces the two shades to agree in either direction.
+Both ends of this edge are middles since the flanks of a tip
+edge have different bits. This explains why one can
+[leave the middles in the old graph](../MettapediaFourColor/HexTurnPostCut.lean).
+
+At a tip the four unchanged neighbours alternate bits. A tip
+in box 1 needs its two neighbours in that box to have equal
+shades. A path has at most one departing and one entering tip
+for box 1. A cycle has no tips.
+
+### A single path
+
+In the old graph of box 1 delete xy and the departing tip.
+Treat a deleted endpoint as an isolated vertex. Let u and v
+be the two unchanged neighbours in box 1 of the entering tip.
+The [exact test](../MettapediaFourColor/HexTurnOneString.lean)
+for shading box 1 after the change is
+
+1. x and y belong to different components.
+2. If u and v belong to the same component, their old shades agree.
+3. If one belongs to the component of x and the other to that of y,
+   their old shades differ.
+
+Indeed, switch the shade throughout the component of y. If the
+comparison at u and v is still wrong, the last two tests ensure
+that a free component at exactly one of u and v can be switched.
+Conversely, any new shading differs from the old one by a constant
+on each surviving component. An isolated deleted endpoint is free
+to take the bit opposite its partner. These facts force all three
+tests, even for a path through the fault itself.
+
+### All paths at once
+
+Delete all departing tips and xy. Choose **one switch bit per
+component**, opposite at x and y. On every path at least one of
+the two end comparisons must work with those bits. The choices
+at different paths share all their exterior vertices and components.
+The [joint test](../MettapediaFourColor/HexTurnRepairCut.lean) is
+necessary and sufficient for a colouring keeping the unchanged bits
+and choosing one orientation on each whole path or cycle.
+
+For sufficiency, box 0 has the original solution and box 1 has the
+solution just constructed. Among feasible orientations for box 1
+choose one closest to the solution for box 0. The separating cut
+argument above moves one whole disagreement path at a time or
+rephases its required comparison. [The strengthened proof](../MettapediaFourColor/HexTurnAlign.lean)
+keeps the direction uniform on each original path.
+
+Allow every qualifying set of pentagons. In the absence of the
+four-pentagon alternative, [the resulting test](../MettapediaFourColor/HexTurnAllTurns.lean)
+is exact for **all** colourings retaining the first bits at vertices
+of degree at least six. For necessity take as the chosen set exactly
+the sites whose bits differ from such a colouring. [On the native
+sphere](../MettapediaFourColor/StraightHexCuts.lean) every edge supplies
+a start and any passing joint test gives strict signed matching gain.
+The audit checks 69 roots and 25,474 declarations.
+
+The remaining selection problem is real. A specific start can fail
+for every choice of pentagons, while a different start on the same
+map requires changes arbitrarily far away. The [tube example and
+Micromath calculation](../../../tools/fourcolor/micromath/embedded#the-distant-chain)
+show both effects and an alternative using changes to higher-degree
+sites. No universal existence of a successful start is assumed here.
