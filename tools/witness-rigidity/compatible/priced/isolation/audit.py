@@ -217,6 +217,7 @@ ADDITIONS = {
     "ArrayScaleCrossoverAudit.lean": 20,
     "ArrayScaleThresholdAudit.lean": 28,
     "ArrayUpgradeUniformAudit.lean": 23,
+    "ArrayUpgradeObstructionAudit.lean": 27,
 }
 
 

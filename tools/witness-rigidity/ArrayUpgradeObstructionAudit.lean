@@ -1,0 +1,29 @@
+import Mettapedia.Combinatorics.WitnessRigidity.ArrayUpgradeObstruction
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayUpgrade.slope_mem
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayUpgrade.vertical_mem
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayUpgrade.slope_in
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayUpgrade.vertical_in
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayUpgrade.chain_size
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayUpgrade.chain_cap
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayUpgrade.ordered
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayUpgrade.chain_deficit
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayUpgrade.chain_meet
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayUpgrade.chain_recognizes
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayUpgrade.difference
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayUpgrade.tails_card
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayUpgrade.tail_charge
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayUpgrade.chain_lower
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayUpgrade.chain_rows
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayUpgrade.shift_mem
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayUpgrade.index_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayUpgrade.index_inj
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayUpgrade.shift_inj
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayUpgrade.shift_cap
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayUpgrade.repaired
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayUpgrade.chain_omits
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayUpgrade.chain_schedule
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayUpgrade.chain_upper
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayUpgrade.chain_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayUpgrade.scalar
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayUpgrade.obstruction

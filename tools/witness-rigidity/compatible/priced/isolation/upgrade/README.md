@@ -44,3 +44,32 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/upgrade/reco
 [Declaration audit](../../../../ArrayUpgradeUniformAudit.lean) · [Exhaustive control](recover.py)
 
 The control tests every row family on two through four objects at each cap from two to the number of objects. For $n=4,u=3$ there are 17,344 distinct intersecting families, 3,776 of which miss at least one directed separation. The optima are $W=3$ and $M=5$.
+
+## A family with exact square-root extension cost
+
+Let $p\ge3$ be the size of a finite field and $1\le h<p$. Use $p^2$ groups, one per affine point $(x,y)$, each with $h+1$ objects numbered from $0$ to $h$. Set $u=p(h+1)$.
+
+* Every nonvertical line gives a test containing all objects in all its groups.
+* For every vertical line and every threshold $0\le j\le h$, take all objects numbered at least $j$ in its groups.
+
+The number $m$ of tests lies between $p^2$ and $p^2+p(h+1)$. Two points lie on a common line, and the horizontal and vertical lines through a point identify it. Hence two columns satisfy $C_i\subseteq C_j$ exactly when they have the same point and the first number is at most the second. Every pair misses a common vertical line.
+
+**Exact threshold.** An extension by at most $r$ rows exists if and only if $r(h+1)\ge ph$. Every object except the last in each group requires a new positive incidence. This costs $p^2h$ incidences. In the other direction enumerate exactly those objects consecutively group by group, assigning them to rows cyclically modulo $r$. Since $r\ge h$, each group uses distinct rows. The capacity inequality ensures every row fits, including the last partial round.
+
+For every $0\le c<1$ there are arbitrarily large examples needing more than $c\sqrt m$ new tests. Choose $h$ with $c(h+2)<h$ and then arbitrarily large primes $p\ge(h+1)^2$. Now $\sqrt m\le p+h+1$, so $c\sqrt m<ph/(h+1)$. This proves the square-root order for worst-case extensions. The coefficient one here is a lower bound on any universal coefficient.
+
+### Verification of the obstruction
+
+* [ArrayUpgradeChains](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayUpgradeChains.lean), [ArrayUpgradeContainment](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayUpgradeContainment.lean) and [ArrayUpgradeNecessary](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayUpgradeNecessary.lean) prove the incidence bound, the exact conflict relation and the mandatory cost.
+* [ArrayUpgradeRotation](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayUpgradeRotation.lean) and [ArrayUpgradeSufficient](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayUpgradeSufficient.lean) prove the matching schedule and its coverage.
+* [ArrayUpgradeExact](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayUpgradeExact.lean) and [ArrayUpgradeObstruction](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayUpgradeObstruction.lean) prove `chain_iff` and `obstruction`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.ArrayUpgradeObstruction
+lake env python3 -B ../../tools/witness-rigidity/replay.py ArrayUpgradeObstructionAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/upgrade/rotate.py
+~~~
+
+[Declaration audit](../../../../ArrayUpgradeObstructionAudit.lean) · [Rotation control](rotate.py)
+
+The control checks 3,876,332 pairs before and after extending the systems of orders 3, 5, 7 and 11 for every eligible chain length. It finds 29,900 directed conflicts and uses 144 extra tests in total.
