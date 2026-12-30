@@ -16408,13 +16408,10 @@ compiler.
 python3 tools/fourcolor/classical/check_p2_two_sheets.py
 ```
 
-**Status.** The general exchange, sector and charge laws and the bound of
-216 are Lean theorems. Excluding m = 2 uses the finite program above.
-Together these arguments give a program-assisted lower bound of **324
-edge assignments** on such a disk. No claim is made that this excludes
-a larger trapped class, or that there is a uniform upper bound on the
-size of a class. A small support for the rim words can coexist with
-many interiors.
+**Status.** The program excludes m = 2 for the disk model above.
+For the spherical application the [rectangle proof](#four-fields-force-a-contradiction)
+now gives a stronger bound in Lean, independently of this program.
+A small support for the rim words can coexist with many interiors.
 
 ### Counting the ways a vacancy can stay locked
 
@@ -16506,6 +16503,133 @@ applies this test at five disjoint contacts or gives strict gain.
 The one-hole argument uses no enumeration of possible connections.
 The two-hole scale still uses the six-site frequency calculation.
 Divisibility alone leaves open a class satisfying all the tests.
+
+### Four fields force a contradiction
+
+For two adjacent degree-five vertices x,y in a sphere with the
+geometry of [the contact theorem](../MettapediaFourColor/LocalPortDuplexBound.lean),
+**every trapped class has at least 432 edge assignments**, and its
+size in edge assignments is divisible by 216. Here is why the
+first possible multiple, 216, cannot occur. This part replaces
+the search over 138,240 diagrams. The input frequencies still
+use the earlier finite six-site calculation.
+
+Label the exterior in order 0,1,2,3,4,5. The neighbours of x are
+0,1,2,3,y. Those of y are 3,4,5,0,x. A field names all vertices,
+including x and y even while isolated. Write the four colours as
+A,B,C,D. Two fields are on the same AB **line** if at each vertex
+they agree or exchange A with B or C with D. Equivalently they
+agree on the bit separating AB from CD. The other two directions
+are AC and AD. Sharing any two bits determines the entire field.
+
+Assume 216. This gives 13,824 fields. Restoring either centre gives
+1,920 fields, by the two-hole count. Each five-site word, with the
+isolated label fixed, therefore has four completions, **two of each
+sign**. With both centres isolated but their labels fixed, we need
+only these consequences of the six-site frequencies.
+
+| Six-site word, in order | Number of completions used |
+|---|---:|
+| A B A C B C | at least 2 |
+| A B C D B C | at most 4 |
+| A B C D A D | 0 |
+
+All names may be permuted. The [conversion](../MettapediaFourColor/LocalPortDuplexSupply.lean)
+counts the 24 permutations and 16 choices at the two isolated sites.
+
+**1. Read the sign.** A hidden component can be switched, preserving
+its rim and sign. There is only one possible companion of the same
+sign. Two distinct components would give different companions, since
+a changed vertex and its two colours identify the component.
+Thus an even field has no hidden components and an odd field has one.
+For an odd row A B A C D this component has to be AB or CD.
+Indeed turning on AC gives an even field and leaves both the AC and
+BD graphs unchanged as vertex sets with their induced edges. Turning
+the other way handles AD and BC. Call AB the gap direction.
+
+**2. Compare the holes.** Set x = y = D. The word A B A C B C
+allows either centre to be restored. With only x vacant the row
+is A B A C D. If odd, the hidden switch must be in direction AB.
+It fixes positions 0 through 3 and y. It also fixes 5, since C
+cannot become the adjacent D. At 4 the change B to A would allow
+a full colouring with x = D and y = B. So the switch fixes the
+entire six-site word. Now read it with only y vacant. The row
+C B C A D has gap CB. A nontrivial AB change fixing this row
+requires a hidden AB or CD component, which step 1 prohibits.
+Hence [the seed is even](../MettapediaFourColor/LocalPortDuplexEven.lean).
+
+**3. Keep the two fields together.** Turning A with D at site 2
+gives A B D C B C. Turning C with A at site 0, starting with
+C B C A B A, gives A B C A B C, since site 5 goes with site 0.
+Each move is reversible. Each pair of outputs exhausts its odd
+slice. The partners differ in the gap direction, respectively
+AB and AD.
+
+Use planar separation at the turn between sites 3 and 4.
+One may switch the indicated block at 3 or the indicated block
+at 4, while preserving all other rim labels. To see the choices,
+trace a separator from that turn to another change of bit.
+On one side of it switch only the components with the bit at
+the chosen block. The bit sequences, up to complement, are
+001101 and 011011. In the first row the other turn is at 1,4 or 5,
+in the second at 0,2 or 5. This gives the following short check.
+
+| Source | Direction | Block ending at 3 | Block starting at 4 |
+|---|---|---|---|
+| A B D C B C | AB | 2,3 | 4 |
+| A B C A B C | AD | 3 | 4,5 |
+
+The first alternative in each row gives A B C D B C.
+The other alternative in the first row gives the forbidden word
+after renaming. In the second row it gives A B C A C B. This
+retains the first four sites, y = D and the gap bit. Thus it
+preserves the two gap component graphs and the sign. It would
+give a third odd completion, which is impossible.
+
+Each successful switch carries **both** fields to the target.
+It uses one common selection of actual components, because both
+fields have the same bit on the entire exterior. The two outputs
+are still distinct. See [the transport](../MettapediaFourColor/LocalPortDuplexTranslate.lean)
+and [its two applications](../MettapediaFourColor/LocalPortDuplexArrive.lean).
+
+**4. Force a rectangle.** The first row supplies an AB pair at
+A B C D B C. Reflect the disk by sending i to 3−i modulo six and
+rename the colours. This supplies another AB pair, now coming
+from B A C D B C. Reset the isolated names to D. These pairs
+occupy different lines. Otherwise their source fields share the
+AB bit. Taking the AB sites from the reflected field and the CD
+sites from the original one gives B A D C B C, again forbidden.
+This mixing is legal because it interchanges whole components
+with just one value of the shared bit.
+
+The target has room for only four fields. Every field therefore
+has a distinct AB partner. Reading from the other end by adding
+three to the indices gives an AC partner to every field too.
+The second row of the table supplies an AD pair p,q. Its other
+two companions r,s must complete the rectangle, since distinct
+fields cannot share two directions.
+
+    p ─── AB ─── r
+    │ ╲          │
+    AC  AD       AC
+    │     ╲      │
+    s ─── AB ─── q
+
+At each vertex either p and q agree, forcing all four to agree,
+or they differ, forcing four distinct colours. No edge can join
+the two kinds of vertices. The common colour at one end would
+match one of the four colours at the other. The rim agrees.
+Connectedness forces agreement everywhere, contradicting p ≠ q.
+[This last argument](../MettapediaFourColor/LocalPortDuplexRectangle.lean)
+does not need planarity.
+
+[The spherical theorem](../MettapediaFourColor/StraightDuplexGain.lean)
+turns any smaller class into strict gain. In the absence of gain
+it gives the 432 bound for every start at each of five disjoint
+contacts under the stated hypotheses. It also raises the minimum
+moving-vacancy scale k to 192. The proof leaves the larger classes
+open. With more fields per sign, an additional interior change can
+be compatible with the same boundary.
 
 ### Changing the opening in a locked Kempe class
 
