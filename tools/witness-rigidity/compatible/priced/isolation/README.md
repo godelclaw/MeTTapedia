@@ -12,6 +12,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Addresses after erasures](addresses/README.md) gives simultaneous counting and completion guarantees for arbitrary sets of inspected positions.
 
+[Two copies and one actual reread](addresses/README.md#two-copies-attain-the-exponential-factor) attain a constant fraction of the full $2^b$ size ratio for identifying $b$ pairs, on linearly many sites.
+
 [Residual functions and the cost of sharing a state](residuals/README.md) characterizes free branching program size by the number of distinct questions remaining in an unrestricted program.
 
 [Randomization and advice](advice/README.md) gives a single hard input distribution for all small sound graph programs and bounds the information needed to choose a successful one. It also gives [a law on uniquely satisfiable formulas](advice/README.md#isolation-on-a-visible-distribution-of-formulas) simultaneous over arbitrary lotteries on reliable components with different filter lists.

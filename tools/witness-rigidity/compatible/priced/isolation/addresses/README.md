@@ -84,3 +84,27 @@ For $n=b+\ell+|Y|$ and $q=2^\ell$, this takes $8nq^2+b+2$ states, including the 
 Run `python3 -B scan.py` for a direct check on 655,872 physical inputs with $b=1,2,3$, using a basis for the second-word sum together with parity. This includes inconsistent copies. Among consistent inputs 8,208 use the final query. Every doubled site can be the one selected.
 
 [Lean declaration audit](../../../../AddressMixRereadAudit.lean)
+
+## Two copies attain the exponential factor
+
+**For every $b\ge 1$** there is a Boolean function with a read-once program of $Q$ states on at most $2503b$ physical inputs, $Q\le 80200b^3$. Identify $b$ disjoint pairs of bits, without negating them. Each other bit stays separate. The resulting function has the following properties.
+
+* It has a program on the **same state set** that halts on all inputs and repeats at most one probe on each run.
+* Every globally read-once program for it has at least $2^b Q/321$ states, including terminals. The order can depend on previous answers and the program can skip bits.
+* Every deterministic program for it has at least $2^b Q/321$ distinct residuals, regardless of the number of repeated probes.
+
+See `sharp` and `Separation.factor` in [AddressMixSharp](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AddressMixSharp.lean). The general [upper bound for identifying variables](../residuals/README.md) is $1+(Q-1)2^b$. Together these give the worst-case ratio $\Theta(2^b)$ of minimum read-once sizes, even with only multiplicity two. One extra read helps because **the identity** of the repeated bit can vary. A single fixed bit permitted to repeat would only give a factor of two by the same upper bound.
+
+For the comparison take $\ell=1+\lfloor\log_2 b\rfloor$, $q=2^\ell$, $d=\ell+2q$ and $|Y|=500d$. The first word has $b+\ell$ bits, so our lower bound is $(25d+1)2^b q^2/2$. The size on the physical side is $8(b+\ell+500d)q^2+b+2$. [AddressMixScale](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AddressMixScale.lean) and [AddressMixBounds](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AddressMixBounds.lean) check the ratio and the existence of the balanced column list. The result uses nonuniform choices and unrestricted transitions between finite states. The function itself admits small circuits by unrolling the short program.
+
+[Bollig and Wegener](https://eccc.weizmann.ac.il/report/1995/042/download/) already establish exponential projection separations with multiplicity two. [Savický and Žák](https://www.sciencedirect.com/science/article/pii/S0304397598002199) use pointer functions for their hierarchy with a limited number of additional reads. The comparison here tracks the ratio to **total physical size** as a function of the number of doubled variables, including the cost of addressing, with a single additional read. The [distance-based example](../residuals/README.md#a-matching-size-ratio) has a smaller constant and uses many copies.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.AddressMixSharp
+lake env python3 -B ../../tools/witness-rigidity/replay.py AddressMixSharpAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/addresses/sizes.py
+~~~
+
+The last command checks 13,033 sizes, including neighbors of powers of two. At 13,018 sizes these particular numerical estimates fall short of replacing 321 by 320. This tests the arithmetic of the estimates. There is no claim of optimality for the constant.
+
+[Lean declaration audit](../../../../AddressMixSharpAudit.lean)
