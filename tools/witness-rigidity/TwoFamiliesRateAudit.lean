@@ -1,0 +1,32 @@
+import Mettapedia.Combinatorics.WitnessRigidity.TwoFamiliesRate
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.Listable.bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.Listable.prepend
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.list_rows
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.two_fresh
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.light
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.split_exists
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.Split.cost
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.topTests_size
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.Split.accept
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.Split.valid
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.trimmed
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.Split.agrees
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.Split.width
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.residual_count
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.overhead
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.residual_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.cheaper
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.allowance
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.multiplier_pos
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.savings
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.guaranteed
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.Universal.weaken
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.deletion_universal
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.universal_nonempty
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.attained
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.optimum_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.optimum_anti
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.deletion_ceiling
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.sharp_order
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.constant_fraction

@@ -301,3 +301,48 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/families/mer
 [Declaration audit](../../../../TwoFamiliesPerfectAudit.lean) · [Independent check](merge.py)
 
 Across 501,760 mergers in systems on five and six sites, all 10,510 zero-charge mergers preserved every answer. Of the full set of mergers, 111,740 lost positive tests when the entire group of neighboring rows was replaced. No merger introduced a false positive.
+
+## How extra width changes the guarantee
+
+Fix $b\ge2$ and let $a+b\ge 4(b+1)$. Write $R(a,b,c)$ for the least universal number of terms in a monotone DNF of width at most $a+c$ agreeing with the width-$a$ input on all zero sets of size at most $b$. Inputs may use arbitrarily many sites. With $N=\binom{a+b}{b}$ and $M_b=2bF_b(1+bF_b)$ the finite result is
+$$
+\frac{\min(a,c+1)}{M_b(a+1)}
+\ \le\ \frac{N-R(a,b,c)}{N}
+\ \le\ \min\left(1,\frac{b^2(c+2)}{a+b}\right).
+$$
+Thus the guaranteed fraction saved relative to the optimal deletion bound has order $\Theta_b(\min(1,(c+1)/a))$, uniformly in $c\ge0$. Every sublinear allowance gives a vanishing fraction. Any fixed positive fraction of extra width guarantees a positive fraction saved. These estimates leave the best constants open. The upper bound on the saving follows from the [width-constrained covering arrays](#an-exact-translation-into-binary-covering-arrays).
+
+### Keeping shared positive tests
+
+For the lower bound on the saving, first take a finite universe $U$ of at least $a+b$ sites containing the input support. Every smaller positive zero set inside $U$ extends to a positive $b$-set by avoiding one satisfied term. Start with **all** positive $b$-sets.
+
+* While a term $E$ covers two or more remaining tests, retain it, mark two such tests $X,Y$, and remove **every** test it covers. For counting, record the ordered pairs $(E\cup\{y\},X),(E,Y)$ where $y\in Y\setminus X$.
+* For every remaining test choose one original term covering it. This term covers no other remaining test. Append these term-test pairs in any order.
+
+Every earlier first component meets every later second component. The skew inequality at widths $a+1,b$ therefore gives
+$$
+2h+e\le \binom{a+b+1}{b}=N',
+$$
+where $h$ terms were retained and $e$ tests remain. This is the step that pays for keeping whole terms while permitting the loss of shared successes in the residual replacements.
+
+Apply the preceding iteration to the remaining symmetric system with $v=\min(a,\lfloor c/b\rfloor+1)$. Join its output to the retained terms and intersect every term with $U$. Every positive $b$-set in $U$ is covered, so all smaller positive tests are covered too. Soundness on all promised tests follows from soundness of each replacement. Any new padding sites can finally be set to one. The total $m$ satisfies
+$$
+2Pm+vN\le P(N'+N)=2PN+bF_bN.
+$$
+Also the unchanged-width construction gives $2Pm_0+N\le2PN$. Use the smaller of $m,m_0$. Adding $bF_b$ times this last estimate absorbs the entire overhead, and $bv\ge\min(a,c+1)$ proves the claim.
+
+### Verification across all widths
+
+* [TwoFamiliesSequence](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesSequence.lean), [TwoFamiliesFreeze](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesFreeze.lean) and [TwoFamiliesSplit](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesSplit.lean) give `Listable.bound`, `two_fresh`, `split_exists` and `Split.cost`.
+* [TwoFamiliesCombine](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesCombine.lean) and [TwoFamiliesBalance](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesBalance.lean) give `Split.agrees`, `residual_count` and `cheaper`.
+* [TwoFamiliesGuarantee](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesGuarantee.lean) and [TwoFamiliesRate](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesRate.lean) give `guaranteed`, `optimum_iff`, `sharp_order` and `constant_fraction`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.TwoFamiliesRate
+lake env python3 -B ../../tools/witness-rigidity/replay.py TwoFamiliesRateAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/families/split.py
+~~~
+
+[Declaration audit](../../../../TwoFamiliesRateAudit.lean) · [Independent check](split.py)
+
+The control exhausts 99,328 input families from four pools of terms. It tests every promised input at each distinct value of $v$, checks the skew order, and exercises 52,304 families with both retained terms and residual tests. All 46,298 replacements with positive charge occurred inside rewrites preserving the whole promised truth table. These small examples test the construction even below the numerical hypotheses for the rate bound.

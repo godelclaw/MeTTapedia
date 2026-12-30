@@ -52,6 +52,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Residual functions and the cost of sharing a state](residuals/README.md) characterizes free branching program size by the number of distinct questions remaining in an unrestricted program.
 
+[The tradeoff between width and term count](families/README.md#how-extra-width-changes-the-guarantee) gives matching bounds up to constants on the fraction saved for every width allowance.
+
 [A guaranteed saving at unchanged width](families/README.md#a-guaranteed-saving-at-unchanged-width) uses the ground-set deficit to control the cost of merging neighboring terms.
 
 [Binary covering arrays](families/README.md#an-exact-translation-into-binary-covering-arrays) describe the minimum rewriting size of an explicit family at every width.
