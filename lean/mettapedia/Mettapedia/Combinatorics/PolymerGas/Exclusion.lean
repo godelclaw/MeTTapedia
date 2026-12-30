@@ -355,7 +355,8 @@ private theorem log_bound {u v R : ℝ} (hu : 0 < u) (hv : 0 < v)
 /-- Decay of a logarithmic contrast from a cost per removed label and
 a net saving on connected histories starting at a changed component.
 The two full partition sums must be positive. Individual weights can
-have arbitrary signs. -/
+have arbitrary signs. The free sum is needed only after the root
+has been removed and the remaining history has been reached. -/
 theorem log_influence (S : Finset A) (x : X) (w : C → ℝ)
     {cost : C → ℝ} {ε a d : ℝ}
     (ho : 0 < G.total S ∅) (hn : 0 < (G.reweight w).total S ∅)
@@ -363,7 +364,9 @@ theorem log_influence (S : Finset A) (x : X) (w : C → ℝ)
     (hit : G.HitBound cost ε)
     (root : (∑ c ∈ G.changes S x w, |w c - G.weight c| * Real.exp (-cost c) *
       Real.exp (ε * (G.foot c).card)) ≤ 1)
-    (free : ∀ T ⊆ S, |G.total T ∅| ≤ min ((G.reweight w).total S ∅) (G.total S ∅) *
+    (free : ∀ c ∈ G.changes S x w, ∀ T Y t,
+      G.Reached cost (S \ G.tags c) (G.foot c) T Y t →
+      |G.total T ∅| ≤ min ((G.reweight w).total S ∅) (G.total S ∅) *
       Real.exp (a * (S.card - (T.card : ℝ))))
     (gain : ∀ c ∈ G.changes S x w, ∀ T Y t,
       G.Reached cost (S \ G.tags c) (G.foot c) T Y t →
@@ -374,7 +377,7 @@ theorem log_influence (S : Finset A) (x : X) (w : C → ℝ)
   refine G.change_bound S x w (mul_nonneg (le_min hn.le ho.le) (Real.exp_pos _).le) hag hit ?_ ?_
   · simpa only [Real.norm_eq_abs] using root
   · intro c hc T Y t hr
-    refine le_trans (mul_le_mul_of_nonneg_left (free T (hr.subset.trans sdiff_subset))
+    refine le_trans (mul_le_mul_of_nonneg_left (free c hc T Y t hr)
       (Real.exp_pos _).le) ?_
     rw [mul_left_comm, ← Real.exp_add]
     exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (gain c hc T Y t hr))
