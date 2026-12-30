@@ -46,3 +46,68 @@ lake build Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalitionEquality
 lake env python3 -B ../../tools/witness-rigidity/replay.py ArrayCoalitionEqualityAudit
 python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/coalitions/envelope.py
 ~~~
+
+## When a pair cover already gives every observation
+
+Let $m$ distinct tests of size at most $k\ge2$ cover every pair among $n\ge2$ objects. Each test is one binary row. Columns need not start distinct. Write
+
+$$
+d=\left\lceil\frac{n-1}{k-1}\right\rceil,\qquad
+B=\left\lceil\frac{nd}{k}\right\rceil,\qquad
+s=km-nd .
+$$
+
+Column $i$ has weight $w_i\ge d$, so $m\ge B$ and $\sum_i(w_i-d)\le s$. Underfilled tests are allowed. Against any set $F$ of $t$ other columns, let $l_i(F)$ count the rows containing $i$ and avoiding $F$. This is the private row count used in [disjunct matrices](https://webdocs.cs.ualberta.ca/~ghlin/src/Paper/CDL09.pdf#page=2).
+
+$$
+l_i(F)\ \ge\ n-1-t-(k-2)w_i\ \ge\ n-1-t-(k-2)(d+s).
+$$
+
+Indeed the $n-1-t$ outsiders must all meet $i$. Each row containing $i$ reaches at most $k-2$ outsiders plus one if it avoids $F$. For one competitor $j$, let $l=l_i(\{j\})$. Both endpoints consume the same total slack, so $2w_i-l\le w_i+w_j\le2d+s$. Consequently,
+
+$$
+kl\ge 2n-4-(k-2)(2d+s),\qquad
+\#00(i,j)\ge m-2d-s .
+$$
+
+Strict positivity of both right sides forces all four patterns on every ordered pair. There is also a simple sufficient condition in terms of the number of tests. For any integer $a\ge0$,
+
+$$
+m\le B+a,\qquad n>k^2\big(k(a+1)+2\big)
+\quad\Longrightarrow\quad\text{the given tests already form a strength-two covering array.}
+$$
+
+The conclusion applies to **every** cover satisfying the hypotheses. No change of rows is required.
+
+### Consequence for the three minima
+
+Let $C(n,k,2)$ denote the ordinary pair-cover minimum. For $n\ge k$, allowing blocks of size at most $k$ gives the same minimum as requiring size exactly $k$. Enlarge smaller blocks and remove duplicates. Chee, Colbourn, Ling and Wilson prove a bounded additive estimate over the pair-cover lower bound for each fixed $k$ in [Covering and packing for pairs, Theorem 3.2](https://www1.spms.ntu.edu.sg/~ccrg/documents/covpack.pdf#page=5).
+
+It follows that for each fixed $k\ge2$ and all sufficiently large $n$, the following minima are **equal**.
+
+1. Cover every pair.
+2. Cover every pair and distinguish the columns.
+3. Realize all four binary patterns on every pair.
+
+There is an exact consequence for [extension at cap $k+1$](../cap/README.md#an-inverse-problem-with-one-less-unit-of-capacity). For all sufficiently large $m$, simultaneously for every $r\ge1$,
+
+$$
+\text{every eligible family of }m\text{ tests fits within }r\text{ additions}
+\quad\Longleftrightarrow\quad
+m<C\big(r(k+1)+1,k,2\big).
+$$
+
+The two eventual statements use the published estimate. Lean proves the implications with the estimate as an explicit hypothesis. The finite inequalities here and the earlier inverse in terms of distinct pair covers are self-contained.
+
+### Verification
+
+* [ArrayCoalitionRows](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionRows.lean) and [ArrayCoalitionDegree](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionDegree.lean) give the outsider count and total slack.
+* [ArrayCoalitionMargins](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionMargins.lean) bounds coalitions, directed differences and common zeros. [ArrayCoalitionAutomatic](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionAutomatic.lean) and [ArrayCoalitionLarge](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionLarge.lean) give the finite criteria.
+* [ArrayCoalitionMinimum](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionMinimum.lean) proves `complete`, `equal_minima` and `eventual_minima`. [ArrayCoalitionInverse](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionInverse.lean) proves `ordinary_inverse`.
+* [Independent checks](automatic.py) examine 50,360 pair covers through four objects, including 22,789 missing a pattern. A 127-column example with two underfilled rows meets the sufficient conditions and realizes all patterns.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalitionInverse
+lake env python3 -B ../../tools/witness-rigidity/replay.py ArrayCoalitionInverseAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/coalitions/automatic.py
+~~~
