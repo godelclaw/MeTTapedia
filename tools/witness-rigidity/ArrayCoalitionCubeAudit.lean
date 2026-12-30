@@ -1,0 +1,33 @@
+import Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalitionCube
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.Tight.degree
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.Tight.forced
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.Shows.sub
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.Shows.lower
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.Shows.exactly
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.Tight.certify
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.six
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.quads
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.keep
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.offsets
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.in_move
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.move_inj
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.moves
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.in_combine
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.combine_le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.realize
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.switched_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.member
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.covers
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.full_rows
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.uniform_le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.at_most
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.optimal
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.start_minus
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.start_plus
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.exact_local
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.west_shows
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.east_shows
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.independent
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.units
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.cube

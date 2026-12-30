@@ -228,3 +228,46 @@ lake build Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalitionAdvice
 lake env python3 -B ../../tools/witness-rigidity/replay.py ArrayCoalitionAdviceAudit
 python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/coalitions/amplify.py
 ~~~
+
+## A full independent bit at every object
+
+For each $r\ge0$ put $n=71\cdot4^r$, $d=(n+1)/3$. A **single labelled pair table** is compatible with every one of the $2^n$ assignments
+
+$$
+L_i(2)=d-3-a_i,\qquad a_i\in\{0,1\}.
+$$
+
+All the realizing families have exactly $nd/4$ distinct rows of size four and all four patterns on each pair of objects. Even an ordinary pair cover of cap four needs at least this many rows.
+
+### The six starting rows
+
+Work modulo 71. Use the grid
+
+$$
+\begin{pmatrix}
+70 & 1 & 60 \\
+7 & 16 & 65 \\
+51 & 54 & 26
+\end{pmatrix}
+$$
+
+and the two centers $0,30$. For bit zero add $0$ to each grid row and $30$ to each grid column. For bit one interchange the centers. Each choice gives six blocks of size four. At site $i$ translate its six chosen blocks by $i$. Use the union over all sites.
+
+Switching preserves every labelled pair count locally. Each center sees the nine entries exactly once. The grid pairs are unchanged. The unsigned cyclic distances of the 36 pair occurrences are $1,1,2,3,\ldots,35$. Thus the translates cover every pair, with exactly the two neighbors at each object repeated. This is a [trade](https://arxiv.org/abs/1811.00015) used independently at each site. Six starting blocks suffice with no extra blocks for coverage.
+
+The first row contains the consecutive triple $-1,0,1$ precisely when the bit is zero. At $i$ exactly two rows cover each of the pairs $\{i-1,i\}$ and $\{i,i+1\}$. Their union has size three when $a_i=0$ and four when $a_i=1$, **independently of the two neighboring switches**. This changes $L_i(2)$ from 21 to 20. The [four-copy construction](#independent-choices-behind-one-pair-table) works with the initial linear table modulo 71. Its product step preserves the full independence, so an arbitrary word of length $n$ is realized. For $r>0$ the repeated pairs form disjoint cycles of length 71.
+
+### Verification
+
+* [ArrayCoalitionForce](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionForce.lean) and [ArrayCoalitionLock](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionLock.lean) reduce the proof to global coverage, the row budget and a certificate of two rows per neighbor. Once these four incidences are present the excess is exhausted.
+* [ArrayCoalitionGrid](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionGrid.lean) checks all offsets and proves the row bound without enumerating switch assignments. [ArrayCoalitionWindow](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionWindow.lean) checks the eight three-bit windows, then proves `independent` for arbitrary choices.
+* [ArrayCoalitionCube](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionCube.lean) proves `cube` with the label map equal to the identity. The result uses a finite type of the specified cardinality. The coordinates retain their names through the product.
+* [Independent checks](switches.py) scan all 852 candidate blocks at 71, including alternatives, then verify pair tables and all two-rival responses on four words. The script also checks larger examples with the same switch and additional fixed blocks at 83, 95, 107 and 131. Only the 71 seed and its products are used in this Lean proof.
+
+The 71-object grid and the four-copy construction were supplied by GödelClaw in a joint search. The 131-object example uses five fixed blocks and was found separately by completing the unused distances. No minimality of 71 among all possible constructions is assumed.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalitionCube
+lake env python3 -B ../../tools/witness-rigidity/replay.py ArrayCoalitionCubeAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/coalitions/switches.py
+~~~

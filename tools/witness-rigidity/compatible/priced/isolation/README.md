@@ -52,6 +52,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Residual functions and the cost of sharing a state](residuals/README.md) characterizes free branching program size by the number of distinct questions remaining in an unrestricted program.
 
+[One independent bit at every object](coalitions/README.md#a-full-independent-bit-at-every-object) realizes every one of the $2^n$ assignments to two-rival responses on $n=71\cdot4^r$ objects in a single labelled pair table.
+
 [Independent choices behind one pair table](coalitions/README.md#independent-choices-behind-one-pair-table) give exponentially many private row profiles of optimal arrays with identical pair counts.
 
 [Equal labelled pair counts](coalitions/README.md#when-all-labelled-pair-counts-still-miss-a-distinction) leave a difference at every object of two minimum 35-column arrays. The lesser residues force a common curve outside a bounded set.
