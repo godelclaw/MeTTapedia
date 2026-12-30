@@ -110,6 +110,7 @@ ADDITIONS = {
     "ResidualMemoryPullAudit.lean": 18,
     "AliasGrowthSharpAudit.lean": 49,
     "AddressMixBitsAudit.lean": 25,
+    "AddressMixMassAudit.lean": 29,
 }
 
 

@@ -18,3 +18,32 @@ This uses the standard [small-bias condition of Naor and Naor](https://www.wisdo
 Run `python3 sample.py` here. On the full three-dimensional cube the same fractional thresholds give 1,752 projection checks and 93 joint recovery checks. A three-column subset can lose one dimension. Two columns can lose two, and a four-column affine plane can make parity redundant.
 
 [Lean declaration audit](../../../../AddressMixBitsAudit.lean)
+
+## What must two histories remember?
+
+Fix a nontrivial binary vector space $X$ of size $q$. A first word $x$ on $I$ produces a Boolean data table on $X$ and a key $s\in X$, the sum of fixed weights at the ones of $x$. Assume that the table and key determine $x$, and that any weight occurs at most twice. A second word $a$ on $Y$ supplies the column sum in
+
+$$
+V=(X\to\mathbb F_2^2)\times X .
+$$
+
+Read the two high bits at $s$ and the low address $t\in X$ shared by all keys. Require even total parity and the following output to be one.
+
+| High bits | Output |
+|---|---|
+| 00 | Data at $t$ |
+| 01 | Indicator of $t=0$ |
+| 10 | Zero |
+| 11 | One |
+
+Suppose we know the values on $P\subseteq I$ and $U\subseteq Y$, with $175d\le |U|\le 200d$ and the column list balanced as above. Treat the other bits as fresh inputs, in their original positions. **Any one residual function occurs on at most $2\cdot 2^{|Y|}/q$ full words**, among histories with these fixed sets. No rectangularity of the histories is assumed.
+
+1. Complete the unknown first bits arbitrarily but identically in two histories. The remaining columns can still supply all high bits, a common low address, and either parity. Equal residuals force equal parity requirements. Distinct keys could independently select opposite constant outputs.
+2. At a common key the two tables give identical outputs up to translation by the difference of the partial address sums. A nonzero high translation either exchanges the constants or sends the singleton block to a constant. The singleton pins the low translation. The data blocks must now agree. Together with the key this recovers all first bits inspected so far.
+3. Vary the completion. For every reachable key the two partial high contributions agree, as does the shared low contribution. Each uninspected site can be the only fresh one bit, so the set $R$ of reachable keys has $2|R|\ge |I\setminus P|$. Projection onto these high bits and the shared low address costs at most a factor two in the fiber bound. The $4^{|R|}$ high-bit factor covers all $2^{|I\setminus P|}$ completions of the first word.
+
+[AddressMixMarker](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AddressMixMarker.lean) and [AddressMixView](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AddressMixView.lean) prove the translation and key claims. [AddressMixSplice](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AddressMixSplice.lean), [AddressMixCode](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AddressMixCode.lean) and [AddressMixProject](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AddressMixProject.lean) handle the two parts of the input. [AddressMixRead](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AddressMixRead.lean) defines the test. [AddressMixForced](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AddressMixForced.lean) and [AddressMixMass](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AddressMixMass.lean) prove the residual bound.
+
+Run `python3 views.py` for direct truth tables. The marker distinguishes all data and offset pairs at $q=2,4,8$. Replacing it by a zero block produces collisions. For the full five-dimensional column list at $q=2$, observing twelve columns inside each linear hyperplane and varying the first-word mask gives 248 patterns. The largest class has 8 of 256 equal-mass inputs after grouping the second words by their partial sum and parity. The general upper bound here is 32.
+
+[Lean declaration audit](../../../../AddressMixMassAudit.lean)

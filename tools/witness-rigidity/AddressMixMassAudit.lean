@@ -1,0 +1,31 @@
+import Mettapedia.Combinatorics.WitnessRigidity.AddressMixMass
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.hit
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.miss
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.cases₂
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.shift
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.rigid
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.View.success
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.View.identify
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.on_set
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.off_set
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.join
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.point
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.payload
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.check
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.Code.mem
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.Code.some
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.Code.capacity
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.onto_project
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.agree
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.lookup_sum
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.slice_card
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.batch_card
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.split
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.even
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.complete
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.response
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.forced
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.projected_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.leave
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.mass
