@@ -152,6 +152,7 @@ ADDITIONS = {
     "AnchorOrderSpectrumAudit.lean": 12,
     "AnchorOrderSmallExampleAudit.lean": 13,
     "AnchorOrderDyadicAudit.lean": 33,
+    "AnchorOrderAsymptoticAudit.lean": 29,
 }
 
 

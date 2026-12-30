@@ -1,0 +1,31 @@
+import Mettapedia.Combinatorics.WitnessRigidity.AnchorOrderAsymptotic
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Growth.member
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Growth.le_peak
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Growth.mono
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Growth.lower
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Growth.upper
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Growth.pad_exp
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Growth.reach_exp
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Growth.low_exp
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Growth.bounds
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Growth.log_ratio
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Growth.clog_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Growth.pad_limit
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Growth.sparse
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Growth.width_limit
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Growth.low_large
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Growth.reach_ratio
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Growth.low_ratio
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Growth.overhead
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Growth.left_log
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Growth.right_log
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Growth.peak_tower
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Growth.log_tower
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Growth.level_large
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Growth.bracket
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Growth.shifted
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Growth.interpolate
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Growth.peak_ratio
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Growth.log_ratio_level
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Arithmetic.Spectrum.Bound.Growth.sharp

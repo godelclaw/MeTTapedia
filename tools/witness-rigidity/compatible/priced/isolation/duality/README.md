@@ -360,3 +360,45 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/duality/siev
 [Declaration audit](../../../../AnchorOrderDyadicAudit.lean) · [Independent check](sieve.py)
 
 The control tests discrepancy on 102,400 intervals, then compares direct gcd tests with the two sets of forbidden pairs on 1,500 small rectangles. Of 27,352 excluded pairs, some belong to both sets. In 629 rectangles each type of exclusion covers a pair missed by the other. The small rectangles test the counting lemmas independently of the large sufficient width.
+
+## The worst correction has logarithmic exponent one
+
+For integers $t,H\ge2$ write
+$$
+D(M)=\max\{d(t,H):2tH\le M\},
+$$
+using zero on the empty set. Then
+$$
+\lim_{M\to\infty}\frac{\log D(M)}{\log\log M}=1.
+$$
+This concerns the **maximum** over the indicated region. For individual parameters the correction can stay at one. The result allows unbounded factors of order $(\log M)^{o(1)}$ on either side of $\log M$.
+
+At $M=2^{2^m}$ take $a=\lceil\log_2 m\rceil+6$, $u=m+a$ and $l=m-a$. For $l\ge7$ the two finite estimates give
+$$
+2^l\le D(M)\le 2^u W(16u),\qquad W(r)=2r^3\,2^{\pi(r)}.
+$$
+Indeed $2^a\ge64m$ gives both $8l\,2^l\le2^m$ for the constructed example and $8u(2^m+1)\le2^u$ for the rectangle bound. Chebyshev's upper estimate gives $\pi(r)=o(r)$, so $\log W(16u)=o(m)$. Both $\log D(M)$ and $\log\log M$ divided by $m$ therefore tend to $\log 2$. For arbitrary large $M$, bracket it between consecutive samples with the lower index $\lfloor\log_2\lfloor\log_2 M\rfloor\rfloor$. Monotonicity transfers both limits, since adding one to that index changes its ratio by a factor tending to one.
+
+### Proof map and controls
+
+* [AnchorOrderPeak](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderPeak.lean) defines `Growth.peak`. [AnchorOrderLogCost](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderLogCost.lean) supplies the finite bracket.
+* [AnchorOrderLogWidth](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderLogWidth.lean) uses `Chebyshev.eventually_primeCounting_le` from mathlib. [AnchorOrderLogScale](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderLogScale.lean) and [AnchorOrderLogPeak](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderLogPeak.lean) give the sampled limits.
+* [AnchorOrderScales](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderScales.lean) proves interpolation for any eventually nondecreasing function. [AnchorOrderAsymptotic](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderAsymptotic.lean) proves `Arithmetic.Spectrum.Bound.Growth.sharp`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.AnchorOrderAsymptotic
+lake env python3 -B ../../tools/witness-rigidity/replay.py AnchorOrderAsymptoticAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/duality/limit.py
+~~~
+
+[Declaration audit](../../../../AnchorOrderAsymptoticAudit.lean) · [Independent check](limit.py)
+
+The control tests 2,786,919 pairs with $2tH\le2^{19}$ and checks 4,083 sample brackets by integer arithmetic on their exponents. The sufficient bounds converge slowly. Even at $m=65{,}536$ they give lower and rounded upper exponents 65,514 and 147,673.
+
+| First $M$ attaining this record | $t$ | $H$ | $D(M)$ |
+| ---: | ---: | ---: | ---: |
+| 8 | 2 | 2 | 2 |
+| 128 | 4 | 16 | 3 |
+| 1,872 | 78 | 12 | 4 |
+| 17,712 | 12 | 738 | 5 |
+| 197,192 | 314 | 314 | 6 |
