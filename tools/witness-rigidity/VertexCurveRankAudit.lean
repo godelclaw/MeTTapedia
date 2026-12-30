@@ -1,0 +1,35 @@
+import Mettapedia.Combinatorics.WitnessRigidity.VertexCurveRank
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.mem_shift
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.shift_twice
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.shift_zero
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.shift_size
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.shift_sub
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.shift_diff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.isometry
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.shift_distance
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.shifted_equality
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.shifted_hit
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.Down.keep_hit
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.Down.minimum
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.Down.all_centers
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.least_attained
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.least_le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.least_compared
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.Down.least_costs
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.rebase_zero
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.face_upper
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.Down.must
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.Down.mandatory_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.Down.pair_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.zeros_in
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.Down.zeros_hit
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.ones_hit
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.ones_stopped
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.Down.at_reference
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.Down.criterion
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.peel_tail
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.free_tail
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.centered_tail
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.centered_count
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.centered_rank

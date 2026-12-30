@@ -52,6 +52,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Residual functions and the cost of sharing a state](residuals/README.md) characterizes free branching program size by the number of distinct questions remaining in an unrestricted program.
 
+[Changing the reference](peeling/README.md#changing-the-reference) gives a two-condition test for full rank and computes the exact rank and count for thresholds at any reference.
+
 [Sharp leading constant](peeling/README.md#sharp-leading-constant) gives matching lower and upper estimates for distance to equality in the full-rank count, the zero-hit score and arbitrary hereditary tests.
 
 [When the two losses coincide](peeling/README.md#when-the-two-losses-coincide) characterizes equality by induced cubes and computes both losses and every nearest anchored cube for a complemented downset with the empty word added.

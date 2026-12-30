@@ -217,3 +217,50 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/peeling/thre
 [Declaration audit](../../../../VertexCurveHereditaryAudit.lean) · [Independent check](thresholds.py)
 
 The test runs all thresholds through dimension nine with direct closure, singleton and distance counts. As a numerical check using exact binomial coefficients, distance divided by excess and by $\sqrt n$ is 0.62666424 in dimension 65,535 and 0.62470633 in dimension 65,536. The limit is approximately 0.62665707.
+
+## Changing the reference
+
+For an arbitrary family $F$ let $F_z=\{d\triangle z:d\in F\}$. This describes responses that differ from a chosen reference $z$. A face of the cube with free sites $R$ has the form $\{d\triangle z:d\subseteq R\}$, so shifting the reference is an isometry of families for symmetric-difference distance. Define
+$$
+s_*=\min_{z\subseteq S}s(F_z),\qquad D_*=\min_{z\subseteq S}D_0(F_z).
+$$
+The minimum $s_*$ vanishes exactly for faces. We have $s_*\le D_*$, and choosing a minimizing reference gives a face within $a\sqrt n\,s_*$ edits for each $a>\sqrt{\pi/8}$ and all sufficiently large $n$.
+
+### Every reference for an upper family with zero
+
+Suppose $U$ is a nonempty proper upward-closed family, $F=U\cup\{\varnothing\}$ and $M=\bigcap_{d\in U}d$. Let $\mathcal G_z$ denote the full-rank sets at reference $z$. The exact rule is
+$$
+Y\in\mathcal G_z\quad\Longleftrightarrow\quad
+Y\setminus z\in\mathcal G_0\quad\text{and}\quad
+|Y\cap z\cap M|\le 1
+\qquad (Y\subseteq S).
+$$
+
+For necessity, restriction to the zero sites preserves all disagreements there. Two mandatory one sites form a stopped pair. For sufficiency, take any nonempty test within $Y$. If it contains reference zeros, pick a singleton hit on its zero sites and retain every reference one by upward closure. On one sites alone the empty word handles a singleton. For two or more sites pick a nonmandatory $i$. Some word of $U$ omits it, so $S\setminus\{i\}$ is also in $U$ and differs just at $i$ on the test.
+
+Every member of $\mathcal G_0$ contains at most one mandatory site in total, so $\mathcal G_0\subseteq\mathcal G_z$ at every reference. Hence $s_*=D_*=s(F)$ by the preceding boundary formula. The minimizing reference belongs to $F$.
+
+### Thresholds
+
+For $F_k$ at the zero reference, $\mathcal G_0$ consists of all sets of size at most $n-k$. Indeed, a set is peelable exactly when its complement is outside the interior of the ball of radius $k$. When $k+1<n$ the mandatory set is empty. With $m=|S\setminus z|$, one gets
+$$
+|\mathcal G_z|=2^{n-m}\sum_{j=0}^{n-k}\binom mj,\qquad
+\operatorname{rank}_z(S)=n-m+\min(m,n-k).
+$$
+The hypothesis matters. For $k=n-1$, $F_k$ consists of the all-zero and all-one words. At the all-one reference any two sites give an obstruction despite the absence of zero sites.
+
+### Verification
+
+* [VertexCurveCenter](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveCenter.lean), [VertexCurveBest](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveBest.lean) and [VertexCurveOptimize](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveOptimize.lean) give `isometry`, `Down.minimum`, `Down.least_costs`, `rebase_zero` and `face_upper`.
+* [VertexCurveMandatory](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveMandatory.lean), [VertexCurveZeros](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveZeros.lean) and [VertexCurveOnes](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveOnes.lean) prove `Down.mandatory_iff`, `Down.pair_bound`, `zeros_in` and `Down.at_reference`.
+* [VertexCurveReference](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveReference.lean) and [VertexCurveRank](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveRank.lean) give `Down.criterion`, `centered_tail`, `centered_count` and `centered_rank`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.VertexCurveRank
+lake env python3 -B ../../tools/witness-rigidity/replay.py VertexCurveRankAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/peeling/references.py
+~~~
+
+[Declaration audit](../../../../VertexCurveRankAudit.lean) · [Independent check](references.py)
+
+The test constructs legal question orders directly for every upper family and reference through dimension four. Of the 2,656 family-reference pairs in dimension four, the search counts 413 triples of family, reference and question set where the zero-site test alone accepts incorrectly. It separately checks the exact rank and count formulas for all thresholds with $k+1<n$ and all references through dimension seven. The reference analysis builds on GödelClaw's observation about preserving singleton hits under a change of center.

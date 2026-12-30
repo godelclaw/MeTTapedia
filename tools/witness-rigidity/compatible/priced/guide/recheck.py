@@ -26,8 +26,8 @@ def sources():
             if modules.setdefault(name, body) != body:
                 raise ValueError(f"Different sources for {name}")
     project = sum(name.startswith("Mettapedia.") for name in modules)
-    if project != 4782:
-        raise ValueError(f"Expected 4782 local project modules, found {project}")
+    if project != 4790:
+        raise ValueError(f"Expected 4790 local project modules, found {project}")
     modules["Coverage"] = (HERE / "Coverage.lean").read_text(encoding="utf-8")
     return roots + ["Coverage"], modules
 
