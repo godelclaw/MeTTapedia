@@ -166,6 +166,7 @@ import MettapediaFourColor.StraightHalfResidual
 import MettapediaFourColor.StraightRibbonResidual
 import MettapediaFourColor.StraightCurrentResidual
 import MettapediaFourColor.StraightRoomResidual
+import MettapediaFourColor.StraightBits
 import MettapediaFourColor.StraightBinaryGain
 import MettapediaFourColor.StraightIsolatedResidual
 import MettapediaFourColor.StraightLevyResidual
@@ -13829,6 +13830,89 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing capacity dependency {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
+run_cmd do
+  checkRepairRoots "Binary paths for arbitrary opening counts"
+    [``Port.Dual.Rolling.Balance.cell,
+     ``Port.Dual.Rolling.Balance.merge,
+     ``Port.Dual.Rolling.Balance.close,
+     ``Port.Dual.Rolling.Balance.stack,
+     ``Port.Dual.Rolling.Balance.bit_value,
+     ``Port.Dual.Rolling.Balance.digits,
+     ``Port.Dual.Rolling.Balance.column_iff,
+     ``Port.Dual.Rolling.Balance.clear,
+     ``Port.Dual.Rolling.Balance.regroup,
+     ``Port.Dual.Rolling.Balance.Grid.split,
+     ``Port.Dual.Rolling.Balance.Grid.zero,
+     ``Port.Dual.Rolling.Balance.Grid.cycle,
+     ``Port.Dual.Rolling.Balance.row,
+     ``Port.Dual.Rolling.Current.capacity,
+     ``Port.Dual.Rolling.Current.Reach.grid,
+     ``Port.Dual.Rolling.Current.Circuit.binary_repair,
+     ``Straight.Sphere.count_circuit_repair,
+     ``Straight.Sphere.count_circuit_gain]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Port.Dual.Rolling.Balance.Grid.cycle,
+    [``Port.Dual.Rolling.Balance.stack,
+     ``Port.Dual.Rolling.Balance.merge,
+     ``Port.Dual.Rolling.Balance.close,
+     ``Port.Dual.Rolling.Balance.cell,
+     ``Port.Dual.Rolling.Balance.Grid.zero,
+     ``Port.Dual.Rolling.Balance.Grid.split]),
+    (``Port.Dual.Rolling.Current.Reach.grid,
+    [``Port.Dual.Rolling.Balance.column_iff,
+     ``Port.Dual.Rolling.Balance.row,
+     ``Port.Dual.Rolling.Current.capacity,
+     ``Port.Dual.Rolling.Current.Link.toll]),
+    (``Port.Dual.Rolling.Current.Circuit.binary_repair,
+    [``Port.Dual.Rolling.Balance.Grid.cycle,
+     ``Port.Dual.Rolling.Current.Reach.grid,
+     ``Port.Dual.Moment.Stable.orbit,
+     ``Port.Dual.Moment.counted]),
+    (``Straight.Sphere.count_circuit_gain,
+    [``Straight.Sphere.count_circuit_repair,
+     ``Port.Dual.Rolling.Current.Circuit.binary_repair,
+     ``Straight.Sphere.open_edge,
+     ``Straight.Sphere.from_colour,
+     ``gain_of_tait])]
+  let blocked := [``Port.Dual.Rolling.Current.Reach.compare,
+    ``Port.Dual.Rolling.Current.Circuit.repair,
+    `FourColor.fourColorTheorem, `FourColor.BasicFourColor,
+    `FourColor.CompositionalComplete, `FourColor.Bulk, `FourColor.Discharge,
+    `FourColor.Present, `FourColor.Configurations, `FourColor.Reduce,
+    `FourColor.ClassicalAssembly, `FourColor.TriangleChainComplete,
+    `FourColor.theConfigs, `FourColor.theDrules, `FourColor.reducible_all,
+    `FourColor.theRedpart, `FourColor.redpartSound_theRedpart, `FourColor.P2Replay62,
+    `FourColor.P2Conditional, `FourColor.WheelRepairData, `FourColor.ExceptionalRepairData]
+  for (root,required) in checks do
+    for ax in (← liftCoreM <| collectAxioms root) do
+      unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
+        throwError m!"Unexpected axiom in {root}: {ax}"
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if blocked.any (·.isPrefixOf (privateToUserName n)) then
+          throwError m!"Unexpected dependency in {root}: {n}"
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing digit dependency {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in

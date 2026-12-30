@@ -7514,3 +7514,57 @@ python3 flank_laws.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"
 The Python checks concern explicit graphs and colourings. The
 general reconciliation, forcing and parity proofs are in Lean.
 The Micromath measurement concerns the Boolean circuit laws.
+
+## Closed walks of binary counts
+
+A pentagon has a load, four times the number of fields with a
+specified single edge fault in one exterior class. On a directed
+return every load would have to be at least as large as the
+previous one, with a strict increase somewhere. The contradiction
+has a short proof by binary addition.
+
+[Four Boolean laws](count_cycles.py) prove a cell, concatenate two
+paths, close a row and stack two rows. A state bit is true for one.
+An increment or carry wire is true for zero, so a conjunction says
+the entire interval is clear. A row is closed by feeding its first
+state bit to its final output. Each row uses the actual output
+carries from the preceding row. With no overflow, every increment
+and every initial carry must be zero.
+
+The comparison uses pairs (number of links, number of digits)
+`(2,1) (2,8) (3,5) (4,4) (5,5) (6,4) (7,3) (9,2)`.
+Each path proves exactly the same combined challenge. Direct proofs
+handle the eight circuits separately. The shared stream proves the
+four laws once with 266 specializations and 129 applications. The
+[common proof driver](apply_laws.py) also runs the earlier flank
+comparison, whose shared proof has the same digest as before.
+
+| Proof | Instructions | Raw bytes | Zstd bytes |
+|---|---:|---:|---:|
+| Eight separate derivations | 637,325 | 8,503,362 | 4,452,973 |
+| Four laws with all uses | 66,418 | 805,295 | 494,830 |
+
+The shared total includes 33,113 instructions for linking. The
+89.6% instruction saving concerns the arithmetic circuits alone.
+The [Lean proof](../../../../lean/fourcolor-classical/compositional#a-closed-walk-cannot-hide-a-positive-increment)
+covers arbitrary widths, graph counts, the no-overflow bound and
+the application to a supplied return. The two systems prove these
+claims separately.
+
+The reader checks the actual challenge trees, each addition truth
+table, all wires between cells and the top and bottom conditions.
+Both checkers accept the derived proof and reject it against a
+challenge missing the top condition. With no top condition, all
+state bits can be zero while every increment bit and carry is one.
+Controls with a wrong projection and a wrong second premise also fail.
+
+```sh
+python3 count_cycles.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"
+```
+
+SHA-256 digests
+
+```text
+challenge.umd   4484ca8dc73e0be08e12979ea9f37d4ebb63d9b941151f2a526d55b009d79fe6
+shared/all.ump  c15b2d70bd5ed7338e4dd0bc5a002977d861ab47cdd4604ee80ba1195ebfb2cb
+```

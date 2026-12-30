@@ -5,20 +5,14 @@ closure. Each derived ring theorem is an ordinary Micromath proof,
 including all substitutions and applications between the three laws.
 """
 
-import shutil
 from argparse import ArgumentParser
 from pathlib import Path
 
-from compose import link
-from deduce import Deduce
+from apply_laws import assemble, compare
 from layer_laws import Law
-from midpoint import prove_laws
-from pentagon_laws import wrong_projection
 from phase_splice_law import decode
 from phase_width import columns
-from port_laws import measure
 from readback import require
-from replay import rejected, verify
 
 
 SIZES = (5, 6, 7, 8, 9, 10)
@@ -118,22 +112,8 @@ class Ring(Arc):
 
 def problems(terms):
     rules = [Schema(terms, i) for i in range(3)]
-    copies, joins = {}, {}
-    inputs = list(terms.inputs.values())
-
-    def record(k, target, wires, take=None):
-        instance = (rules[k].goal, target, wires + inputs[len(wires):])
-        require(copies.setdefault(target, instance) == instance, "two substitutions")
-        if take:
-            require(joins.setdefault(take[0], take) == take, "two derivations")
-
-    cases = [Ring(terms, n, record) for n in SIZES]
-    engine = Deduce(terms, copies.values(), joins.values())
-    # Allocate both conclusion trees before proving either. The input
-    # snapshots of the reference and library now coincide.
-    for group in (cases, rules):
-        terms.conjoin([c.goal for c in group])
-    return cases, rules, engine
+    return assemble(terms, rules,
+                    lambda record: [Ring(terms, n, record) for n in SIZES])
 
 
 def inspect(raw, cases):
@@ -167,55 +147,8 @@ def inspect(raw, cases):
         print(n, "positions,", ok.bit_count() >> (20 - 2*n), "admissible words")
 
 
-def wrong_antecedent(um, shared, steps):
-    """Replace the second hypothesis of the last application by the first."""
-    from repack_micromath import read_proof, write_proof
-
-    header, code = read_proof((shared / "all.ump").read_bytes())
-    # One final conjunction per join of the finished ring theorems.
-    i = len(code) - (len(SIZES)-1) - 10
-    op, fields = code[i]
-    require(i >= len(code)-steps and op == 7 and fields[1] != fields[2], "application")
-    code[i] = op, (fields[0], fields[1], fields[1], *fields[3:])
-    path = shared / "misapplied.ump"
-    path.write_bytes(write_proof(header, code))
-    require(read_proof(path.read_bytes()) == (header, code), "control encoding")
-    rejected(um, shared, path)
-
-
 def main(um, bridge, dk, folder):
-    direct, shared = folder / "direct", folder / "shared"
-    cases = []
-    engine = None
-    rules = []
-
-    def reference(terms):
-        return problems(terms)[0]
-
-    def generic(terms):
-        nonlocal cases, engine, rules
-        cases, rules, engine = problems(terms)
-        return rules
-
-    for out, producer in [(direct, reference), (folder / "library", generic)]:
-        prove_laws(um, bridge, dk, out, 5, producer, inspect, lambda row: row[0].broken)
-    shared.mkdir()
-    for name in ("join", "challenge.umd", "all.umd"):
-        shutil.copy2(direct / name, shared / name)
-    terms = cases[0].terms
-    for rule in rules:
-        (shared / rule.n).mkdir()
-        shutil.copy2(folder / "library" / rule.n / "proof.ump", shared / rule.n / "proof.ump")
-    root = terms.conjoin([case.goal for case in cases])
-    print(len(engine.instances), "specializations,", len(engine.applications), "applications")
-    require(terms.dump(root) == (shared / "challenge.umd").read_bytes(), "same target")
-    steps = link(bridge, dk, shared, rules, root, derived=engine)
-    print(steps, "linking instructions", verify(um, shared, shared / "all.ump"))
-    rejected(um, direct / "broken", shared / "all.ump")
-    wrong_projection(um, shared, steps)
-    wrong_antecedent(um, shared, steps)
-    for output in (direct, shared):
-        measure(um, output)
+    compare(um, bridge, dk, folder, 5, problems, inspect)
 
 
 if __name__ == "__main__":

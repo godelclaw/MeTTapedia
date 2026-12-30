@@ -21623,3 +21623,42 @@ conditionally on the existing finite strip tests. There are no new
 boundary tables. [RoomRemaining](../MettapediaFourColor/StraightRoomResidual.lean)
 keeps the problem of finding gain when the walks fit and cannot be
 made to collide.
+
+## A closed walk cannot hide a positive increment
+
+There is a second way to prove repair along a directed circuit.
+It uses four small rules which also work in Boolean proof streams.
+
+Write `load(e) = 4 X(e)`. A link from one pentagon to another
+increases this integer by at least the count on a specified edge.
+Give this first edge a single fault. In the exterior class of the
+starting field the count is positive. If no repair exists, the load
+therefore increases strictly. Every subsequent link is nondecreasing,
+including contacts of equal load. The same count is used on both
+sides of each junction.
+
+Write out these additions in binary, one column per link. The
+lowest row is the least significant digit. A cell satisfies
+`a + increment + carry in = b + 2 × carry out`.
+
+1. Without a carry out, a cell cannot decrease. Equality forces
+   zero increment and zero incoming carry.
+2. Concatenate paths of cells along the row using the same middle bit.
+3. Identify the last bit with the first. Without outgoing carries
+   the whole row has zero increments and zero incoming carries.
+4. Stack the closed rows. Start at the most significant row and
+   use its zero incoming carries in the row below.
+
+This contradicts the strict increase on the chosen link. For n vertices
+there are at most `4^n` labelled fields. Even after multiplying by four,
+`2n + 3` bits suffice, so the top row really is clear. Without the top
+condition, every cell could read `0 + 1 + 1 = 0 + 2`.
+
+[Lean proves the binary encoding in both directions](../MettapediaFourColor/LocalPortRollingDigits.lean),
+[composes all path lengths and widths](../MettapediaFourColor/LocalPortRollingGrid.lean),
+and [supplies the widths from the graph](../MettapediaFourColor/LocalPortRollingBinary.lean).
+The [native gain proof](../MettapediaFourColor/StraightBits.lean)
+is audited independently of the earlier whole-number cycle proof.
+It still needs the finite transition tests and the geometric circuit.
+[Micromath measurements](../../../tools/fourcolor/micromath/embedded#closed-walks-of-binary-counts)
+cover the four Boolean laws and eight finite applications.
