@@ -1,0 +1,32 @@
+import Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalitionEquality
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.mem_exposed
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.Hits.le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.Hits.best
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.minimizer
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.remaining_le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.Hits.augment
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.Hits.lower
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.Hits.pivot
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.Hits.erase
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.after_one
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.Hits.trim
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.Hits.upper
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.Hits.linear
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.Hits.zero
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.group_card
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.group_hits
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.group_optimum
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.exposure
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.envelope
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.Hits.balanced
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.group_exact
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.extremal
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.Full.mono
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.Full.size
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.Full.grow
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.saving
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.accounting
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.Sparse.eq
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.sparse_of_two
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.two_tests

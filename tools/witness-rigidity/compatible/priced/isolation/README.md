@@ -52,6 +52,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Residual functions and the cost of sharing a state](residuals/README.md) characterizes free branching program size by the number of distinct questions remaining in an unrestricted program.
 
+[Observations surviving a coalition](coalitions/README.md) give the sharp partial coverage curve from the number of observations and the full cover number. Two budgets detect equality everywhere.
+
 [Fixed and uniform limits](cap/README.md#fixed-and-uniform-limits-over-all-row-counts) show that the coefficient one is sharp at every sufficiently large row count, with an exact eventual inverse formula for each fixed cap of at least three.
 
 [Exact extension costs](cap/README.md) identify when counting positive incidences alone determines the minimum number of additional tests.
