@@ -1,0 +1,29 @@
+import Mettapedia.Combinatorics.WitnessRigidity.VertexCurveGraphRate
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.trace_full
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.Transversal.inj
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.Transversal.overlap
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.overlap_cost
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.Transversal.price
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.Transversal.tight
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.graph
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.nearest_graph
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.mem_face
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.face_graph
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.mem_cap
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.cap_size
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.top_extension
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.tail_traces
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.trace_size
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.projection_layer
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.two_balls
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.sparse_large
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.sparse_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.enough_coordinates
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.sparse_tie
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.graph_lower
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.graph_equality
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.graph_min
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.majority_graph
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.graph_rate
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.graph_upper

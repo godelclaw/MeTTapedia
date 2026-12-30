@@ -264,3 +264,53 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/peeling/refe
 [Declaration audit](../../../../VertexCurveRankAudit.lean) · [Independent check](references.py)
 
 The test constructs legal question orders directly for every upper family and reference through dimension four. Of the 2,656 family-reference pairs in dimension four, the search counts 413 triples of family, reference and question set where the zero-site test alone accepts incorrectly. It separately checks the exact rank and count formulas for all thresholds with $k+1<n$ and all references through dimension seven. The reference analysis builds on GödelClaw's observation about preserving singleton hits under a change of center.
+
+## Allowing arbitrary completions
+
+A **transversal** over $R\subseteq S$ contains exactly one word for every assignment to $R$. Equivalently it shatters $R$ and has $2^{|R|}$ words. This is the graph of any map from the free coordinates to the remaining ones. Every face qualifies.
+
+For fixed free sites $R$ and arbitrary $F$, the closest such graph has distance
+$$
+|F|+2^{|R|}-2|\pi_R F|,\qquad
+\pi_R F=\{d\cap R:d\in F\}.
+$$
+Choose a member of $F$ for every trace that occurs and any completion for the missing traces. All optimal graphs arise this way. This is an existence result with no bound on the complexity of the completion function.
+
+### An exact optimum over all choices of free sites
+
+Write $n=k+\ell+1$, with $1\le\ell$ and $2\ell\le n$. Then $F_k$ contains the zero word and all words missing at most $\ell$ ones. GödelClaw found that the minimum distance to a transversal, allowing the choice of $R$, is
+$$
+|F_k|-\binom{2\ell}{\ell}-2.
+$$
+It is attained at $r=|R|=2\ell$. Any minimizing graph must have $r>\ell$ and $2\ell-1\le r\le 2\ell$ and realize every trace of $F_k$ by a word of $F_k$.
+
+Here is a projection proof. The number of traces on $R$ is
+$$
+|\pi_R F_k|=B_{\ell+1}(r)+\mathbf 1_{r>\ell},\qquad
+B_{\ell+1}(r)=\sum_{j=0}^{\ell}\binom rj.
+$$
+Set all missing sites to one for the heavy traces. The separate zero word adds a trace precisely when $r>\ell$. Two balls of radius $\ell$ about opposite points of the $r$-cube have total size $2B_{\ell+1}(r)$. If $r>2\ell$ they are disjoint. Otherwise extend $R$ to $2\ell$ sites. Every word in the overlap is the projection of a word in the middle layer of that larger cube, since it has at most $\ell$ zeros and at most $\ell$ ones. Thus
+$$
+2B_{\ell+1}(r)\le 2^r+\binom{2\ell}{\ell}.
+$$
+Equality holds for $r=2\ell$. If two sites were dropped, two middle-layer words exchanging these sites would project to the same trace, precluding equality. Substitution gives the stated optimum.
+
+### Stability with the best reference
+
+The sharp leading coefficient $\sqrt{\pi/8}$ survives both freedoms simultaneously. One may minimize the excess or the zero-hit deficit over **all** references, and approximate by **arbitrary** transversals, with any free sites. The face upper bound suffices. For the matching lower bound take $k=\lfloor n/2\rfloor$ with $n\ge3$. Then $s_*=D_*=\binom nk-1$ and $\binom{2\ell}{\ell}\le\binom nk$. The exact optimum above is at least $(\sqrt{\pi n/8}-4)s_*$. This proves the matching asymptotic for every intermediate comparison class containing all faces and contained in the transversals.
+
+### Verification
+
+* [VertexCurveTransversal](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveTransversal.lean) and [VertexCurveGraph](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveGraph.lean) prove `Transversal.price`, `Transversal.tight`, `nearest_graph` and `face_graph`.
+* [VertexCurveTraces](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveTraces.lean), [VertexCurveLayer](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveLayer.lean) and [VertexCurveLayerTie](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveLayerTie.lean) prove `trace_size`, `projection_layer`, `sparse_bound` and `sparse_tie`.
+* [VertexCurveNearestGraph](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveNearestGraph.lean) and [VertexCurveGraphRate](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveGraphRate.lean) give `graph_min`, `graph_equality`, `majority_graph`, `graph_rate` and `graph_upper`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.VertexCurveGraphRate
+lake env python3 -B ../../tools/witness-rigidity/replay.py VertexCurveGraphRateAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/peeling/transversals.py
+~~~
+
+[Declaration audit](../../../../VertexCurveGraphRateAudit.lean) · [Independent check](transversals.py)
+
+The test compares every family with every graph through three sites, giving 26,880 pairs in dimension three when counted with the chosen free sites. It then computes every projection of the stated thresholds through dimension ten. It independently checks which dimensions attain the bound.
