@@ -206,6 +206,7 @@ ADDITIONS = {
     "ArraySpreadLowerAudit.lean": 30,
     "NibbleInvariantAudit.lean": 48,
     "NibbleSharpAudit.lean": 41,
+    "NibbleAbundanceAudit.lean": 37,
 }
 
 

@@ -86,3 +86,43 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/nibble/parit
 [Declaration audit](../../../../NibbleSharpAudit.lean) · [Independent check](parity.py)
 
 The control checks 20 grids and exhausts 12,395 short test probabilities in the center neighborhoods. It also checks the first distinguishing test and the exact survival formulas for four rational marking probabilities $p$ per example. Writing $z=p/2^{k-1}$, the two expressions are $(1-z)^D/2$ and $(1+(1-2z)^D)/4$. These expressions follow by conditioning on the common bit and counting independent blocks. The Lean proof uses the propagation bound and the protected event.
+
+## Counting almost perfect matchings
+
+For every integer $k\ge1$ and real $0<\eta<1$, there exists $b>0$ with the following property. Take a nonempty vertex set of size $N$ and a $k$-uniform $D$-regular multihypergraph with $D>0$ and all pair degrees strictly below $bD$. For any integer $\ell\ge0$ with $k\ell\le(1-\eta)N$, there are at least
+
+$$
+\frac12\left[D(\eta/8)^k\right]^\ell
+$$
+
+matchings of size $\ell$. The count distinguishes parallel copies by index. The dependence of the sufficient codegree threshold on $\eta$ is very poor. The point here is a proof from the small survival tests, with no external matching theorem needed.
+
+### Counting the output of the process
+
+Start with all vertices live. In each round add every **isolated** marked live edge to the matching. Delete all vertices of marked live edges as before. After $t$ rounds the expected fraction of vertices left unmatched is at most
+$$
+h_t+\rho_t + kt\varepsilon^2,
+$$
+where $h_0=1$, $\rho_0=0$ and the updates are those of the propagation theorem.
+
+The first two terms bound the expected live fraction by singleton tests. For the third, charge each marked live edge that meets another such edge to an ordered pair of distinct marks through a common vertex. At any vertex the expected number of these pairs is at most $D^2(\varepsilon/D)^2$ even counting marks on edges no longer live. Each discarded edge wastes at most $k$ vertices.
+
+Every fixed set of $\ell$ indices has probability at most $(t\varepsilon/D)^\ell$ of lying in the resulting matching. The induction splits a set of indices between those already accepted and those that must receive marks in the next round. Sum over all splits and use the binomial theorem. No independence of acceptance events is required.
+
+Take $t\varepsilon=(8/\eta)^k$. Then $h_t<\eta/8$. Indeed, $h_j-h_{j+1}\ge\varepsilon h_j^{k-1}h_{j+1}$, so staying above $\eta/8$ throughout would decrease the density by at least one. Take $t$ large enough to have $kt\varepsilon^2\le\eta/8$. At this fixed $t$ choose the codegree threshold using continuity of $\rho_t$ at zero. This makes $\rho_t\le\eta/4$. The unmatched expectation is at most $\eta N/2$, so the probability of at least $\ell$ accepted edges is at least one half. Summing the containment probabilities over all size-$\ell$ matchings proves the count.
+
+### Verification of the matching theorem
+
+* [NibbleMatching](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/NibbleMatching.lean), [NibbleCollisions](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/NibbleCollisions.lean), [NibbleWaste](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/NibbleWaste.lean) and [NibbleContainment](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/NibbleContainment.lean) give `Valid.update`, `discarded`, `Regular.waste` and `Sparse.update`.
+* [NibbleProcess](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/NibbleProcess.lean), [NibbleHistory](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/NibbleHistory.lean), [NibbleCounting](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/NibbleCounting.lean) and [NibbleSuccess](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/NibbleSuccess.lean) give `Process.next`, `Regular.run`, `Process.uncovered`, `Process.union_bound` and `Regular.count`.
+* [NibbleDecay](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/NibbleDecay.lean), [NibbleDuration](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/NibbleDuration.lean) and [NibbleAbundance](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/NibbleAbundance.lean) prove `target_small`, `schedule`, `parameters`, `many` and `Abundant.exists_matching`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.NibbleAbundance
+lake env python3 -B ../../tools/witness-rigidity/replay.py NibbleAbundanceAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/nibble/matchings.py
+~~~
+
+[Declaration audit](../../../../NibbleAbundanceAudit.lean) · [Independent check](matchings.py)
+
+The control aggregates 5,243,904 weighted histories by live set and accepted edges over three rounds. It checks the collision loss and 1,584 containment probabilities, including on parallel edges. A second check counts matchings in complete $k$-partite $k$-graphs with $n$ vertices per part. The exact count $\binom{n}{\ell}^k(\ell!)^{k-1}$ follows by selecting vertices in each part and matching the first part to each other part by a bijection. The control checks this formula by enumeration on small graphs and verifies the displayed lower bound directly for 16 larger examples. These examples do not require a numerical estimate of the sufficient threshold $b$.
