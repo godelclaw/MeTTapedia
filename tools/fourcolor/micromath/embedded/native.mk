@@ -17,3 +17,6 @@ $(OUT)/ring_pair: $(SRC)/ring_pair.c $(BOOLEAN) build/proof-stream.o build/prove
 
 $(OUT)/mixed_fan: $(SRC)/mixed_fan.c $(BOOLEAN) build/proof-stream.o build/prover/core/export.o build/prover/core/record.o
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(RECORD_FLAGS) $^ -o $@
+
+$(OUT)/loom: $(SRC)/loom.c $(BOOLEAN) build/proof-stream.o build/prover/core/export.o build/prover/core/record.o
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(RECORD_FLAGS) $^ -o $@

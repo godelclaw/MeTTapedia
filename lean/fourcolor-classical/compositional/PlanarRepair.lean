@@ -136,6 +136,7 @@ import MettapediaFourColor.StraightMixedFan
 import MettapediaFourColor.LocalPortBinaryGaps
 import MettapediaFourColor.StraightSectorGain
 import MettapediaFourColor.StraightRestoreGain
+import MettapediaFourColor.LocalPortLoomChoice
 import MettapediaFourColor.StraightBinaryGain
 import MettapediaFourColor.StraightIsolatedResidual
 import MettapediaFourColor.StraightLevyResidual
@@ -13233,6 +13234,186 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing frame argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Changing the opening in a locked Kempe class"
+    [``Port.Vertex.Loom.Shift.tips,
+     ``Port.Vertex.Loom.Shift.pole,
+     ``Port.Vertex.Loom.relay,
+     ``Port.Vertex.Loom.Base.segment,
+     ``Port.Vertex.Loom.Base.six,
+     ``Port.Vertex.Loom.Thread.copy,
+     ``Port.Vertex.Loom.Base.thread,
+     ``Port.Vertex.Loom.Base.shorten,
+     ``Port.Vertex.Loom.Base.step,
+     ``Port.Vertex.Loom.Base.rotate,
+     ``Port.Vertex.Loom.Base.forced,
+     ``Port.Vertex.Loom.Base.expand,
+     ``Port.Vertex.Loom.append,
+     ``Port.Vertex.Loom.links_iff,
+     ``Port.Vertex.Loom.band_iff,
+     ``Port.Vertex.Loom.Rail.Flat.strung,
+     ``Port.Vertex.Loom.Rail.Flat.unique,
+     ``Port.Vertex.Loom.Rail.Flat.shorten,
+     ``Port.Vertex.Loom.sat_iff,
+     ``Port.Vertex.Loom.proper,
+     ``Port.Vertex.Loom.constraints,
+     ``Port.Vertex.Loom.Frame.tight,
+     ``Port.Vertex.Loom.Frame.wide,
+     ``Port.Vertex.Loom.Frame.Tight.proper,
+     ``Port.Vertex.Loom.Frame.Wide.proper,
+     ``Port.Vertex.Loom.Frame.Wide.readback,
+     ``Port.Vertex.Loom.Frame.stripe,
+     ``Port.Vertex.Loom.Frame.factor,
+     ``Port.Vertex.Loom.Closed.extend,
+     ``Port.Vertex.Loom.Closed.down,
+     ``Port.Vertex.Loom.Closed.up,
+     ``Port.Vertex.Loom.Closed.rounds,
+     ``Port.Vertex.Loom.Closed.route,
+     ``Port.Vertex.Loom.flip_phase,
+     ``Port.Vertex.Loom.tied_iff,
+     ``Port.Vertex.Loom.Closed.chains,
+     ``Port.Vertex.Loom.Closed.flip,
+     ``Port.Vertex.Loom.Closed.step,
+     ``Port.Vertex.Loom.pair_kept,
+     ``Port.Vertex.Loom.direction,
+     ``Port.Vertex.Loom.adjust_inj,
+     ``Port.Vertex.Loom.classify,
+     ``Port.Vertex.Loom.Aligned.tied,
+     ``Port.Vertex.Loom.Aligned.successor,
+     ``Port.Vertex.Loom.represents_stable,
+     ``Port.Vertex.Loom.Hexagon.forest,
+     ``Port.Vertex.Loom.Hexagon.certificate,
+     ``Port.Vertex.Loom.Hexagon.distinct,
+     ``Port.Vertex.Loom.Hexagon.proper_rows,
+     ``Port.Vertex.Loom.Hexagon.proper,
+     ``Port.Vertex.Loom.Hexagon.fixed,
+     ``Port.Vertex.Loom.Hexagon.profiles,
+     ``Port.Vertex.Loom.Hexagon.closed,
+     ``Port.Vertex.Loom.Hexagon.seed,
+     ``Port.Vertex.Loom.Hexagon.legal,
+     ``Port.Vertex.Loom.Hexagon.locked,
+     ``Port.Vertex.Loom.one_open,
+     ``Port.Vertex.Loom.Hexagon.sub,
+     ``Port.Vertex.Loom.Hexagon.interior,
+     ``Port.Vertex.Loom.Hexagon.disputed,
+     ``Port.Vertex.Loom.Hexagon.absent,
+     ``Port.Vertex.Loom.Hexagon.locked_forever,
+     ``Port.Vertex.Loom.Hexagon.one_impossible,
+     ``Port.Vertex.Loom.Hexagon.bare,
+     ``Port.Vertex.Loom.Hexagon.pin,
+     ``Port.Vertex.Loom.anchors,
+     ``Port.Vertex.Loom.Repeats.strung,
+     ``Port.Vertex.Loom.Hexagon.both,
+     ``Port.Vertex.Loom.Hexagon.fits,
+     ``Port.Vertex.Loom.Hexagon.finished,
+     ``Port.Vertex.Loom.Hexagon.ready,
+     ``Port.Vertex.Loom.Hexagon.peg,
+     ``Port.Vertex.Loom.one_component,
+     ``Port.Vertex.Loom.Hexagon.start_ok,
+     ``Port.Vertex.Loom.Hexagon.at_old,
+     ``Port.Vertex.Loom.Hexagon.at_cell,
+     ``Port.Vertex.Loom.Hexagon.init_old,
+     ``Port.Vertex.Loom.Hexagon.first_phase,
+     ``Port.Vertex.Loom.Hexagon.second_phase,
+     ``Port.Vertex.Loom.Hexagon.first_flip,
+     ``Port.Vertex.Loom.Hexagon.second_flip,
+     ``Port.Vertex.Loom.Hexagon.two_flips,
+     ``Port.Vertex.Loom.Hexagon.coordinatize,
+     ``Port.Vertex.Loom.Hexagon.name_inj,
+     ``Port.Vertex.Loom.Hexagon.renames,
+     ``Port.Vertex.Loom.Hexagon.name_route,
+     ``Port.Vertex.Loom.Hexagon.name_step,
+     ``Port.Vertex.Loom.Hexagon.rows_distinct,
+     ``Port.Vertex.Loom.Hexagon.identified,
+     ``Port.Vertex.Loom.Hexagon.walk,
+     ``Port.Vertex.Loom.Hexagon.reach,
+     ``Port.Vertex.Loom.Hexagon.change,
+     ``Port.Vertex.Loom.Hexagon.orbit,
+     ``Port.Vertex.Loom.map_connect,
+     ``Port.Vertex.Loom.transport,
+     ``Port.Vertex.Loom.links_map,
+     ``Port.Vertex.Loom.band_map,
+     ``Port.Vertex.Loom.band_reindex,
+     ``Port.Vertex.Loom.Hexagon.reflect_twice,
+     ``Port.Vertex.Loom.Hexagon.reflected,
+     ``Port.Vertex.Loom.Hexagon.Reverse.flip,
+     ``Port.Vertex.Loom.Hexagon.back,
+     ``Port.Vertex.Loom.Hexagon.forth,
+     ``Port.Vertex.Loom.Hexagon.strip,
+     ``Port.Vertex.Loom.Hexagon.map_old,
+     ``Port.Vertex.Loom.Hexagon.reflect_edge,
+     ``Port.Vertex.Loom.Hexagon.reflect_graph,
+     ``Port.Vertex.Loom.Hexagon.reflect_open,
+     ``Port.Vertex.Loom.Hexagon.reflect_fold,
+     ``Port.Vertex.Loom.Hexagon.mirror_cover,
+     ``Port.Vertex.Loom.Hexagon.Finish.names,
+     ``Port.Vertex.Loom.Hexagon.west,
+     ``Port.Vertex.Loom.Hexagon.east,
+     ``Port.Vertex.Loom.Hexagon.prepare,
+     ``Port.Vertex.Loom.Hexagon.choose,
+     ``Port.Vertex.Loom.Hexagon.need_two]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Port.Vertex.Loom.Hexagon.choose,
+    [``Port.Vertex.Loom.Hexagon.orbit,
+     ``Port.Vertex.Loom.Hexagon.change,
+     ``Port.Vertex.Loom.Hexagon.east,
+     ``Port.Vertex.Loom.Hexagon.west,
+     ``Port.Vertex.Loom.Hexagon.mirror_cover,
+     ``Port.Vertex.Loom.Hexagon.reflect_graph,
+     ``Port.Vertex.Loom.Hexagon.name_step,
+     ``Port.Vertex.Loom.Hexagon.first_flip,
+     ``Port.Vertex.Loom.Hexagon.second_flip,
+     ``Port.Vertex.Loom.Hexagon.fits,
+     ``Port.Vertex.Loom.Hexagon.peg,
+     ``Port.Vertex.Loom.Hexagon.finished,
+     ``Port.Vertex.Loom.Hexagon.closed,
+     ``Port.Vertex.Loom.Hexagon.forest,
+     ``Port.Vertex.Loom.Closed.route,
+     ``Port.Vertex.Loom.Closed.chains,
+     ``Port.Vertex.Loom.Closed.down,
+     ``Port.Vertex.Loom.Closed.step,
+     ``Port.Vertex.Loom.Base.shorten,
+     ``Port.Vertex.Loom.Base.expand,
+     ``Port.Vertex.Loom.Base.six,
+     ``Port.Vertex.Loom.Shift.tips,
+     ``Port.Vertex.Loom.represents_stable,
+     ``Port.Vertex.Loom.classify,
+     ``Port.Vertex.Loom.one_component,
+     ``Port.Vertex.Loom.transport]),
+    (``Port.Vertex.Loom.Hexagon.need_two,
+    [``Port.Vertex.Loom.Hexagon.locked_forever,
+     ``Port.Vertex.Loom.Hexagon.locked,
+     ``Port.Vertex.Loom.Closed.rounds,
+     ``Port.Vertex.Loom.one_open]),
+    (``Port.Vertex.Loom.Hexagon.orbit,
+    [``Port.Vertex.Loom.Hexagon.reach,
+     ``Port.Vertex.Loom.Hexagon.walk,
+     ``Port.Vertex.Loom.Hexagon.name_route,
+     ``Port.Vertex.Loom.Aligned.tied])]
+  for (root,required) in checks do
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing strip exchange argument {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 run_cmd do

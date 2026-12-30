@@ -16416,6 +16416,150 @@ a larger trapped class, or that there is a uniform upper bound on the
 size of a class. A small support for the rim words can coexist with
 many interiors.
 
+### Changing the opening in a locked Kempe class
+
+Take the edge joining vertices 4 and 12 in the
+[21-vertex example](../MettapediaFourColor/LocalPortLoomHexagon.lean).
+Both ends have degree five. Remove that edge and start with the row
+
+```text
+vertex    012345678901234567890
+colour    012131303032321202130
+```
+
+A switch interchanges two colours throughout one connected component
+of the graph on those two colours. Any number of switches still leaves
+4 and 12 equal. Yet if we temporarily free all five edges incident
+with 4, two switches suffice to obtain a proper colouring of the whole
+graph. We can even keep the old colour at 4.
+
+This [separation](../MettapediaFourColor/LocalPortLoomChoice.lean)
+holds for two independent strip lengths, giving 21 + 6m + 6n vertices.
+There are two parts to the proof.
+
+#### Why the lengths disappear
+
+Start with two consecutive pairs of sites X and Y. Join sites one or
+two places apart in the list. Attach even positions to one pole and
+odd positions to the other, starting at position zero. Insert six
+sites between X and Y as often as desired, using the same edge rule.
+The old short diagonals across the gap are removed. The two instances
+use the following data.
+
+| X | Y | Even pole | Odd pole |
+|---|---|---:|---:|
+| 0,2 | 1,9 | 6 | 10 |
+| 13,14 | 7,15 | 6 | 19 |
+
+Suppose the poles have colour D. Every triple of consecutive sites
+uses all three remaining colours. The pattern therefore repeats every
+three places. A shift in a fixed nonzero binary direction pairs D
+with one colour A and pairs B with C. It can switch any collection
+of components from these two pairs. All B and C sites are linked
+along the strip by steps of length one or two. Any two A sites six
+places apart have the same pole as a neighbour. Consequently, even
+if the shift changes a pole, **sites six places apart still agree**.
+We can read off a valid shift on the short graph. Whenever the short
+class keeps the poles equal, the long colouring is then forced again.
+
+This works for any number of strips with shared old sites. The
+[projection and unique lift](../MettapediaFourColor/LocalPortLoomDynamics.lean)
+work in both directions. The [component theorem](../MettapediaFourColor/LocalPortLoomChains.lean)
+also preserves one individual switch exactly. Two sites in the
+enlarged graph belong to the same component of a direction precisely
+when their images do in the short graph. To see the reverse implication,
+try switching only the component of one site. Every shift treats
+the images alike, so it must also have switched the second site.
+
+#### How to choose the end
+
+Name the colours at vertices 0, 1, 2, 4 in that order. On removing
+the disputed edge there are exactly six patterns reachable from
+the start, up to renaming. Here is the full transition diagram,
+omitting stays.
+
+```text
+0 -------- 1 -------- 2
+|                     |
+5 -------- 4 -------- 3
+```
+
+A short check explains the diagram. For each of the six rows and
+each pairing of the colours, the pair containing 3 has one component.
+The other pair has one or two components. If both pairs are connected,
+all choices amount to renaming colours. If the second pair splits,
+switching either of its two parts gives the same next row up to
+renaming. [Spanning forests](../MettapediaFourColor/LocalPortLoomTree.lean)
+certify the upper bound. [Actual switches](../MettapediaFourColor/LocalPortLoomOrbit.lean)
+give the reverse inclusion. All six rows have equal colours at 4 and
+12 and equal colours on the poles of each strip.
+
+From 1 or 5 take one step to 0. From 2 or 4 take one step to 3.
+From 0 free the edges at 4 and do the following.
+
+1. Switch 1 with 3 in the component of 6. This includes 1, 5, 6, 8
+   and 12 and one site in every inserted block on both strips.
+2. Switch 2 with 3 on the edge joining 5 and 13.
+
+[Every changed site](../MettapediaFourColor/LocalPortLoomTwo.lean)
+in the first switch connects to 6. The change is unbounded in
+size. The second switch finishes the colouring. From 3 use the
+[reflection](../MettapediaFourColor/LocalPortLoomMirror.lean)
+exchanging the two strips and freeing 12. Thus any member of
+the original class can finish with at most one preparatory switch
+and two switches after opening.
+
+**Why two are necessary after opening.** A stronger
+[one-round test](../MettapediaFourColor/LocalPortLoomAperture.lean)
+allows any number of components in a single direction and any new
+colour at the freed end x. Suppose this sufficed. If the new and old
+colours at x lie in the same pair, the whole change is a proper shift
+on the edge exterior itself. Otherwise apply just the changes in the
+pair of the new colour. No neighbour of x now has the new colour.
+Recolour x alone. Both rounds are legal on the edge exterior, violating
+the lock. This argument works on arbitrary graphs.
+
+#### Geometry and scope
+
+The exchange and colouring statements are Lean theorems about the
+specified graphs. Here is a separate way to check their surface
+geometry. Between consecutive pairs the six boundary sites, including
+the poles, enclose four triangles. Subdivision replaces this disk
+by a sequence of disks of the same kind, glued along the two spokes
+and the intermediate pair edge. Each inserted vertex has degree five.
+The degrees of the old nonpoles are unchanged.
+
+The [replay](../../../../tools/fourcolor/micromath/embedded#one-bit-per-connected-part)
+checks the spherical triangulation and short cycles for lengths 0
+through 3 in each strip, using reflection. These suffice. In either
+strip the poles have distance at least three, so a cycle of length
+at most five contains at most one of them. Any two of its fresh
+sites are joined on the cycle by at most three steps avoiding those
+poles. Their positions differ by at most six. Indeed each internal
+step changes the index by at most two. A short excursion out of the
+strip must return at the same end, since there is no edge joining
+the two end pairs when fresh sites are present.
+
+With at least 20 fresh sites, at least six consecutive fresh sites
+miss this cycle. Delete the middle two and restore the short diagonals.
+This preserves the cycle, its chords, and every edge incident to
+its vertices except for the loss of two possible spokes at the poles.
+The deleted sites had no nonpole neighbour on the cycle. All the
+restored diagonals miss the cycle. Any degree-five centre for a
+shortened pentagonal cut is still a centre before shortening, since
+the two poles still have degree above five and other degrees are
+unchanged. Three such deletions reduce a strip of at least four
+blocks by one block. The same argument applies independently on
+either side. This short-cycle argument uses finite program checks
+for its base and has not been formalized in Lean.
+
+Only four sites can exceed degree six. This family is already inside
+the independent bound on high degrees. Its contribution is a precise
+obstruction to keeping the edge fixed, a repair with a sharp cost
+after opening, and a reusable composition law for any qualifying
+strips. The argument does not force the six patterns or their exits
+at an arbitrary contact.
+
 ### Transporting every vacancy in both directions
 
 Take a triangle of degree-five vertices x, y, t in a simple spherical

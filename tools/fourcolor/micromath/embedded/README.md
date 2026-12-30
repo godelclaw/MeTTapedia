@@ -5972,6 +5972,58 @@ Challenge SHA-256
 Shared proof SHA-256
 `71da56f47e0924c858bfe6c74f0e98f6a856e3b9b0c6382eab5b1e7b0d01cda0`.
 
+### One bit per connected part
+
+[Changing the opening](../../../../lean/fourcolor-classical/compositional#changing-the-opening-in-a-locked-kempe-class)
+gives an example where two strips meet at a common pole. The graph
+starts from a triangulation generated with Brinkmann and McKay's
+plantri. The [script](loom.py) includes the neighbour orders.
+
+Represent the four colours by two bits. Fix a nonzero direction s.
+At site i choose a bit telling whether to add s to its colour. An
+edge constrains the bits just when its old colour difference is s.
+Its endpoints must then agree. This handles both colour pairs of
+the direction together. For each connected part of the constrained
+edges, the claim is the Boolean identity
+
+```text
+    all the edge equalities hold
+        iff
+    all site bits are 1 or all site bits are 0.
+```
+
+[The prover](loom.c) joins two trees at the edge between their roots.
+It carries a root bit and two expressions for the rest of each tree,
+all ones and all zeros. The join has just six Boolean inputs. Chords
+can use another leaf bearing the original site variable. In particular
+the two strips use exactly the same variable at vertex 6.
+
+Every challenge includes all six starting rows, three directions per
+row and 48 connected parts in all. Readback checks both sides of each
+identity, including the multiplicity of the original edges. Each
+checker's negative control substitutes a variable from a different
+part in the first conclusion. Setting exactly the first part to 1
+makes the altered claim false.
+
+```sh
+python3 tools/fourcolor/micromath/embedded/loom.py "$MICROMATH" "$OUTPUT"
+```
+
+| Vertices | Proof of the same identities | Instructions | Bytes | zstd bytes |
+|---:|---|---:|---:|---:|
+| 21 | Each part directly | 140,268 | 1,419,376 | 1,099,964 |
+| 21 | Shared join | 17,300 | 167,775 | 107,135 |
+| 33 | Each part directly | 374,343 | 3,890,588 | 2,938,344 |
+| 33 | Shared join | 23,278 | 226,296 | 144,829 |
+| 177 | Shared join | 93,994 | 938,675 | 571,686 |
+
+The local reductions are 87.7% and 93.8% by instruction count.
+Only the shared proof was run at 177 vertices. The stock and independent
+checkers accept the five proofs and reject them on the altered goals.
+The geometry, row transitions and repairs are checked separately by
+the script. Lean handles the arbitrary-length exchange theorem and
+its reconstruction. These proofs do not enter the full classical stream.
+
 ### The first different side
 
 In the [mixed fan](../../../../lean/fourcolor-classical/compositional#three-exchanges-on-a-mixed-fan),
