@@ -179,6 +179,7 @@ ADDITIONS = {
     "VertexCurveHereditaryAudit.lean": 24,
     "VertexCurveRankAudit.lean": 33,
     "VertexCurveGraphRateAudit.lean": 27,
+    "VertexCurveFaceAudit.lean": 32,
 }
 
 

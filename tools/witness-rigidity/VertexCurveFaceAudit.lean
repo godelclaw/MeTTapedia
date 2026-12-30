@@ -1,0 +1,34 @@
+import Mettapedia.Combinatorics.WitnessRigidity.VertexCurveFace
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.minimal_sep
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.intersect_add
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.Coset.shifts
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.Coset.pivots
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.face_coset
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.Optimal.dim
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.Optimal.completes
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.Optimal.zero
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.Optimal.force
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.Coset.plus
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.Optimal.pairs
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.Optimal.even
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.Optimal.heavy
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.Optimal.parity
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.Optimal.not_face
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.mem_even
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.weight_add
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.sum_even
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.even_coset
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.even_graph
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.Optimal.unique
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.Optimal.affine_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.even_attains
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.affine_exact
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.power_even
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.middle_even
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.integer_gap
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.face_lower
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.affine_other
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.heavy_face
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.face_attains
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.affine_min

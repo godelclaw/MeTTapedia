@@ -314,3 +314,46 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/peeling/tran
 [Declaration audit](../../../../VertexCurveGraphRateAudit.lean) · [Independent check](transversals.py)
 
 The test compares every family with every graph through three sites, giving 26,880 pairs in dimension three when counted with the chosen free sites. It then computes every projection of the stated thresholds through dimension ten. It independently checks which dimensions attain the bound.
+
+## The exact affine exception
+
+A binary affine family here means a nonempty family closed under the symmetric difference of any three members. This is equivalent to being a translate of a binary linear subspace, by translating one member to zero. Every such family is a transversal. Take an inclusion-minimal set $R$ of sites separating its members. For each $i\in R$, two members agree on $R\setminus\{i\}$ and disagree at $i$. Adding their difference to a member flips exactly that trace bit. Hence all traces occur, and separation ensures uniqueness.
+
+Keep $n=k+\ell+1$ and now assume $1\le\ell$ and $2\ell<n$. Put $C=\binom{2\ell}{\ell}$. The three exact minimum distances from $F_k$ are
+
+| Comparison families | Minimum number of edits |
+| --- | --- |
+| All faces, including all choices of reference | $\lvert F_k\rvert-C$ |
+| All nonempty binary affine subspaces | $\lvert F_k\rvert-C-2\mathbf 1_{n=2\ell+1,\ \ell\ {\rm odd}}$ |
+| All transversals, including arbitrary completions | $\lvert F_k\rvert-C-2$ |
+
+When the affine exception holds, the **unique** minimizing affine family is the set of all even-weight words. In particular for strict majority with the zero word added, the improvement over the best face occurs precisely at $n\equiv3\pmod4$ for $n\ge3$.
+
+### Why parity is forced
+
+Suppose an affine family attains the transversal optimum with $r$ free sites. We know $\ell<r\le2\ell$ and every possible trace of $F_k$ is realized in the intersection. Put $q=r-\ell$. The empty trace forces the zero word, so the family is linear. Every $q$-set on the free sites must extend by **all** the outside sites to meet the threshold. In particular an optimal face is impossible since a face containing zero sets every fixed bit to zero.
+
+Take two such $q$-sets differing by one exchange and add their words. The outside coordinates cancel. This gives every pair on the free sites, hence every even subset there, without outside ones. By uniqueness of completion, every even trace of size at least $q$ must already be heavy. Thus $q$ is odd, and $q+1$ must exceed $k$. This forces $n=r+1=2\ell+1$ and $q=\ell$. Adding one forced word to the even subsets gives all the remaining even words in the ambient cube.
+
+Conversely, in this case parity completion appends a one to every trace of size $\ell$. All larger traces are heavy already, and the empty trace gets the zero word. This attains the optimum.
+
+The next possible distance for positive-dimensional families is two larger by parity of the symmetric difference. A point cannot improve the face bound either. A face with $2\ell$ free sites and every remaining site set to one attains the bound by the middle-layer identity.
+
+GödelClaw supplied the parity argument. For context, [O'Donnell, *Analysis of Boolean Functions*, Theorem 5.19](https://arxiv.org/pdf/2105.10386#page=122) gives the full Fourier spectrum of ordinary odd majority, including the alternating sign of its correlation with parity. Here the zero word is added, dimensions may vary, and the comparison includes graphs of arbitrary completion functions. The proof uses projections and pair exchanges throughout.
+
+### Verification
+
+* [VertexCurveCoset](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveCoset.lean) and [VertexCurvePivots](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurvePivots.lean) prove `minimal_sep`, `Coset.pivots` and `face_coset`.
+* [VertexCurveForced](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveForced.lean), [VertexCurvePairs](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurvePairs.lean) and [VertexCurveParity](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveParity.lean) prove `Optimal.force`, `Optimal.even`, `Optimal.parity` and `Optimal.not_face`.
+* [VertexCurveEven](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveEven.lean), [VertexCurveUnique](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveUnique.lean) and [VertexCurveAttainment](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveAttainment.lean) give `even_graph`, `Optimal.unique`, `even_attains` and `affine_exact`.
+* [VertexCurveGap](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveGap.lean) and [VertexCurveFace](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveFace.lean) finish the two minima via `integer_gap`, `face_lower`, `face_attains` and `affine_min`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.VertexCurveFace
+lake env python3 -B ../../tools/witness-rigidity/replay.py VertexCurveFaceAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/peeling/affine.py
+~~~
+
+[Declaration audit](../../../../VertexCurveFaceAudit.lean) · [Independent check](affine.py)
+
+The test uses reduced row echelon bases and all translates. It counts every nonempty affine family through seven sites and checks the total against the Gaussian binomial recurrence. In dimension seven there are 387,987 such families including 2,187 faces. At $\ell=3$ the best face and affine distances are 45 and 43 respectively. At $\ell=1,2$ they agree.

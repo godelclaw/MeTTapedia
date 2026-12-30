@@ -52,6 +52,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Residual functions and the cost of sharing a state](residuals/README.md) characterizes free branching program size by the number of distinct questions remaining in an unrestricted program.
 
+[The exact affine exception](peeling/README.md#the-exact-affine-exception) determines when the unique optimal affine completion is even parity and computes the exact two-word improvement over every face.
+
 [Allowing arbitrary completions](peeling/README.md#allowing-arbitrary-completions) proves the same leading coefficient when both the reference and the map from free to dependent sites can be chosen optimally.
 
 [Changing the reference](peeling/README.md#changing-the-reference) gives a two-condition test for full rank and computes the exact rank and count for thresholds at any reference.
