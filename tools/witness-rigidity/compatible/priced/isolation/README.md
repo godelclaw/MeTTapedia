@@ -52,6 +52,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Residual functions and the cost of sharing a state](residuals/README.md) characterizes free branching program size by the number of distinct questions remaining in an unrestricted program.
 
+[Exact extension costs](cap/README.md) identify when counting positive incidences alone determines the minimum number of additional tests.
+
 [Sharp extension coefficient](anchor/README.md#the-sharp-uniform-extension-coefficient) gives $(1+o(1))\sqrt m$ additional tests, uniformly in the number of columns and the cap. A shortest column supplies both required incidence bounds.
 
 [Two incidence moments](anchor/README.md#a-theorem-from-two-incidence-moments) give a sufficient condition for capped repairs when supports and ranks grow along missing directions.
