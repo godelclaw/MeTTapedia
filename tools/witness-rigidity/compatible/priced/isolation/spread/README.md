@@ -49,3 +49,67 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/spread/masks
 [Declaration audit](../../../../ArraySpreadDisjointAudit.lean) · [Independent check](masks.py)
 
 The control exhausts the fragment evolution of all 255 nonempty families on three sites for all 64 pairs of masks. It checks the color pairing up to five rounds and counts successful histories for the family of 2,560,000 choices of one point from each of two blocks of 1,600 sites. The seven Fano lines give a warning about relaxing the definition. Every point has frequency $3/7$, yet there is no disjoint pair. Even the $r=2$ inequalities on singletons miss the violation on triples.
+
+## A joint obstruction to intersection and distinctness
+
+Let $n$ distinct nonempty subsets of an $m$-element universe meet pairwise. Assume that no point belongs to more than $w$ sets. The sets need not be uniform. This includes the column supports of [binary covering arrays with a row cap](../families/README.md#row-budgets-between-the-two-extremes).
+
+Take any integers $d,p\ge1$, $\ell\ge0$, and $t$ with $m<2^t$. Put
+$$
+R=p(2(2t+1)^2)^2,\quad
+s=\max(0,n-\lfloor mw/d\rfloor-\lfloor n/p\rfloor),\quad
+z=pR^d\sum_{j<\ell}\binom mj.
+$$
+Then the **finite joint inequality** is
+$$
+(1-1/p)m s^2+\ell^2\max(0,s-z)^2 \le (mw)^2.
+$$
+The first term charges intersections forced through common cores. The second charges the incidences required to distinguish members within the blocks. Both must fit in the same budget.
+
+### Proof
+
+Discard sets of size greater than $d$. There are at most $\lfloor mw/d\rfloor$ of these by counting incidences. While more than $n/p$ sets remain unassigned, choose $T$ maximizing $R^{|T|}$ times the number of unassigned sets containing $T$. Group all such sets in a block with core $T$ and remove them. Three facts follow.
+
+1. The empty core is a competitor. Thus each block contains at least $n/(pR^d)$ sets. There are at most $pR^d$ blocks and at least $s$ sets assigned.
+2. Within each block the residuals $X\setminus T$ form an $R$-spread family. For a test disjoint from $T$, compare $T$ with its union with the test. A nonempty test touching $T$ is impossible for a residual.
+3. Deleting the same contained core preserves distinctness. At most $z$ assigned sets have residual size less than $\ell$. Write $D$ for the sum of residual sizes, so $D\ge \ell\max(0,s-z)$.
+
+For any ordered pair of blocks, even a repeated block, consider pairs of sets $X,Y$ such that $X$ avoids the second core and $Y$ avoids the first. Such pairs occupy at most a $1/p$ fraction. Otherwise each avoidance event has probability greater than $1/p$ in its own block. The two restricted residual families are still $(R/p)$-spread, since conditioning multiplies nonempty test probabilities by at most $p$. The finite spread lemma gives disjoint residuals. Avoidance makes the original sets disjoint too, a contradiction.
+
+All remaining pairs have a common point outside the intersection of their two residuals. Let $a_x,b_x$ be the number of assigned sets and residuals through point $x$, respectively. Count intersections over **ordered pairs with repetition**. With $s'$ sets assigned,
+$$
+mw^2\ge\sum_x a_x^2\ge (1-1/p)(s')^2+\sum_x b_x^2,\qquad
+m\sum_x b_x^2\ge D^2.
+$$
+This proves the claim. It remains valid if a positive universe size is enlarged to the proposed budget $m$, with the parameters evaluated at that budget.
+
+For an array of strength two, pairs of columns have a shared 1, and directed differences ensure distinctness. In the [encoding with $c+2$ pads per column](../families/README.md#an-exact-translation-into-binary-covering-arrays), any rewrite with at most $m$ terms of width at most $n+w(c+1)+c$ therefore satisfies this inequality for $n,w\ge2$.
+
+### A finite separation
+
+Let $e=2^{22}$, $q=2^e$, $n=q^q$, $w=n/q$, and suppose $m=3q^2/2$ rows suffice. Take $p=128$, $d=128q$, $t=2e+1$ and $\ell=15q/16$. Then $s/n\ge251/256$. By the binomial theorem,
+$$
+\sum_{j<\ell}\binom mj\le q^\ell(1+1/q)^m\le q^\ell 2^{3q}.
+$$
+With these parameters $z/n\le1/128$. Dividing the inequality by $q^2n^2$ would give
+$$
+\frac{127}{128}\frac32\left(\frac{251}{256}\right)^2+
+\left(\frac{15}{16}\frac{249}{256}\right)^2\le\frac94.
+$$
+The left side exceeds the right by $102435/8388608$. The parameter sizes illustrate the cost of the deliberately loose spread estimate. This numerical specialization uses the displayed argument and exact rational arithmetic in the control.
+
+### Verification of the joint inequality
+
+* [ArraySpreadCore](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArraySpreadCore.lean), [ArraySpreadBlock](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArraySpreadBlock.lean), [ArraySpreadPacking](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArraySpreadPacking.lean) and [ArraySpreadVolume](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArraySpreadVolume.lean) give `spread_max`, `extract`, `packing` and `Packed.weight`.
+* [ArraySpreadContact](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArraySpreadContact.lean), [ArraySpreadOverlap](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArraySpreadOverlap.lean), [ArraySpreadGram](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArraySpreadGram.lean) and [ArraySpreadBudget](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArraySpreadBudget.lean) give `contact`, `paid`, `remaining_sq` and `Packed.quadratic`.
+* [ArraySpreadTrim](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArraySpreadTrim.lean), [ArraySpreadQuadratic](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArraySpreadQuadratic.lean), [ArraySpreadArray](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArraySpreadArray.lean) and [ArraySpreadMonotone](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArraySpreadMonotone.lean) give `retained_le`, `joint`, `array_bound`, `Joint.mono`, `row_bound` and `term_bound`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.ArraySpreadMonotone
+lake env python3 -B ../../tools/witness-rigidity/replay.py ArraySpreadMonotoneAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/spread/joint.py
+~~~
+
+[Declaration audit](../../../../ArraySpreadMonotoneAudit.lean) · [Independent check](joint.py)
+
+The control exhausts all 1,375 nonempty intersecting families of nonempty sets on four sites. It checks the block charges, residual frequencies and exact intersection sums at three deliberately small values of $R$. These values are outside the theorem's hypotheses. In 1,375 runs the fraction of pairs avoiding both cores exceeded one half. The final control verifies the large-parameter separation without constructing the enormous families.

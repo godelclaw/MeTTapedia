@@ -52,6 +52,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Residual functions and the cost of sharing a state](residuals/README.md) characterizes free branching program size by the number of distinct questions remaining in an unrestricted program.
 
+[A joint bound on intersection and distinctness](spread/README.md#a-joint-obstruction-to-intersection-and-distinctness) charges both effects against the same incidence budget and transfers to arrays and rewrites.
+
 [A finite spread lemma](spread/README.md) counts histories containing a witness and pairs histories to obtain disjoint witnesses from two different families.
 
 [Row budgets](families/README.md#row-budgets-between-the-two-extremes) connect the width of a rewrite to the costs of separating and covering pairs.
