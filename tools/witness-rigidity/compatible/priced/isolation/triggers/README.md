@@ -51,3 +51,66 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/triggers/cen
 [Declaration audit](../../../../TriggerObstructionAudit.lean) · [Independent check](census.py)
 
 The control exhausts all columns and all settings for $(|E|,r)=(1,4),(2,2),(3,1),(4,1)$. It compares every subset bound, evaluates the weighted sum for weights $1,\ldots,|E|$, and records the largest counts with at least $g$ misses. For four singleton groups these maxima are $80,72,48,16$ out of 81, respectively for $g=1,2,3,4$.
+
+## Exact directed intersections
+
+There is a stronger way to compare filters. It applies to an arbitrary family $X$ of disjoint pairs $x=(A_x,D_x)$ on a ground set $I$ of size $n$. Define the profile
+$$
+P_X(x)=\{ A_x\cap D_y : y\in X,\ D_x\cap A_y=\varnothing\}.
+$$
+Each member is an exact intersection with a second word. The opposite intersection must be empty.
+
+**Compression theorem.** There is an injection $f$ from $X$ to the ternary cube such that for every $x\in X$,
+$$
+A_{f(x)}\subseteq A_x,\qquad D_x\subseteq D_{f(x)},\qquad
+2^{A_{f(x)}}\subseteq P_X(x).
+$$
+Here $2^S$ denotes the power set. Every subset of the new active sites can be prescribed as the entire forward intersection on the original word, even on sites that disappeared during compression. The second word may depend on the prescribed subset.
+
+For comparison, [Girão and Snyder](https://arxiv.org/abs/1706.06994) bound disjoint pairs from two families when no cross intersection has size $t$. Taking $X$ to be those disjoint pairs gives the same numerical bound below. Here the allowed rows can be arbitrary, exclusion is tested in one direction only when the reverse is empty, and the conclusion supplies witnesses for individual rows. The [unique-disjointness count](#disjoint-pairs) is the singleton case.
+
+### A witness recovered in reverse order
+
+Choose any coordinate order. Represent the three possibilities at a site by $A,D,0$. At each step group words by the output prefix already written and the strict suffix of the **original** word. If the group contains a word with current letter $D$, keep the current letters. Otherwise write $0$ for $A$ and $D$ for $0$.
+
+1. Within each group different current letters have different outputs. The output prefix together with the unread input suffix still identifies the original word. At the end this gives injectivity.
+2. Within any one output prefix two original words cannot have $A$ opposite $D$ anywhere in that prefix, even when their unread suffixes differ. Output $A$ comes only from $A$, output $0$ from $0$ or $A$, and output $D$ from $D$ or $0$.
+3. To realize $T\subseteq A_{f(x)}$, start with $y=x$ and work backwards. Just before site $i$ the outputs of $x,y$ still agree through $i$ and all later intersections are correct. If $i\notin T$, keep $y$ and use step 2. If $i\in T$, their common output $A$ guarantees a companion for the **current** $y$ with letter $D$, identical earlier output and identical later input. Switch to it. This adds exactly the requested hit and keeps the reverse empty.
+
+### Exact extrema
+
+Call a test $H$ on families of sets hereditary when passing it implies that every subfamily passes. The largest possible number of $x\in X$ with $H(P_X(x))$ is
+$$
+\sum_{S\subseteq I:\ H(2^S)}2^{n-|S|}.
+$$
+This is also the maximum size of a family all of whose rows pass. Indeed a qualifying row maps into a word whose entire power set passes. There are $2^{n-|S|}$ words with active set $S$. Take all such qualifying words for equality. Every profile lies in the power set of its own active set.
+
+* For any collection of forbidden patterns, sum over $S$ containing no forbidden subset. A forbidden cross with a nonempty reverse is allowed.
+* If each row may have at most $q$ **distinct** intersections of size $t$ in its profile, sum $\binom{n}{j}2^{n-j}$ over $j\le n$ with $\binom{j}{t}\le q$. For $q=0$ this gives the sum over $j<t$.
+* For any real score increasing under inclusion of profiles, the minimum total for $m$ rows is the sum of the $m$ smallest scores of full power sets, counted with the above multiplicities. Compression bounds every total below by this sum. Choosing the $m$ cheapest rows gives the opposite inequality.
+
+### All increasing events for a single column
+
+Fix a column $F$. Apply the injection to the family of settings $x$ with $D_x\in F$ and extend it arbitrarily to a permutation of all settings. For each active output site the singleton profile witness gives a word of $F$ meeting $A_x$ at that site alone. Consequently
+$$
+B_F(x)\subseteq B_{\mathrm{full}}(f(x))
+$$
+for **every** $x$, including those outside the family. For a uniform setting every increasing real payoff of the missed labels has expectation at most its expectation on independent omissions of probability $(2/3)^r$ per label. In particular this holds for every upward-closed event. The full column itself attains all bounds.
+
+Two qualifications matter. One cannot condition on $D_x\in F$. On one site with $F=\{\varnothing\}$ the conditional miss probability is one. Also the permutation can depend on the column. With the two singleton columns on one site, at least one of the two misses occurs for every setting, whereas the full column misses on only two of the three settings.
+
+### Proof map and verification
+
+* [TriggerLetter](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerLetter.lean), [TriggerLift](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerLift.lean) and [TriggerEmbeds](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerEmbeds.lean) prove the forward and backward invariants, including both directions of the cross. [TriggerProfile](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerProfile.lean) proves `compression` and the full-cube identity.
+* [TriggerVolume](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerVolume.lean), [TriggerExtremal](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerExtremal.lean) and [TriggerSizes](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerSizes.lean) prove `threshold`, `greatest`, `minimum`, `forbidden`, `distinct_patterns` and `avoid_size`.
+* [TriggerDominance](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerDominance.lean) proves `dominate`, `rising` and `payoff`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.TriggerDominance
+lake env python3 -B ../../tools/witness-rigidity/replay.py TriggerDominanceAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/triggers/profiles.py
+~~~
+
+[Declaration audit](../../../../TriggerDominanceAudit.lean) · [Independent check](profiles.py)
+
+On two sites the control tries every family of disjoint pairs in both orders. On three sites it tries every column in all six orders. It checks injectivity and both support inclusions, and finds all 40,278 required patterns by direct enumeration of the original pairs. Two additional families separate an exact power set from one large intersection, and a directed hit from a hit with empty reverse.
