@@ -128,6 +128,7 @@ ADDITIONS = {
     "PricedLayersConvexAudit.lean": 29,
     "PortLineHostsAudit.lean": 26,
     "PortLineLargeAudit.lean": 36,
+    "AnchorGraphBlockAudit.lean": 43,
 }
 
 
