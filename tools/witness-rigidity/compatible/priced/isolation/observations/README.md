@@ -76,3 +76,58 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/observations
 ~~~
 
 For all 255 nonempty classes of three-bit words, the control maximizes the sum over all trees by comparing stopping with querying each unused bit. It checks all 220,320 class and support-price combinations, of which 10,081 pass, and 12,288 changes to one word and set at a time. It independently computes dimensions by scanning all orders of the set. Repeated queries can be dropped in this control because they are forced and leave the support unchanged.
+
+## Adaptive witness queries and a one-bit saving
+
+Now a controller can learn about $x$ only through replies $w\mapsto R(x,w)$. The controller can compute arbitrarily between queries, adapt the next query, revisit queries and stop at different depths. An observation of a whole witness is a different operation from a physical input probe. These results concern the former. They also allow arbitrary state sharing since any fixed finite history bound permits unfolding.
+
+Use the same $P,U,c,A,E,j$ as above. Make a family $H$ of disagreement masks $R(x,\cdot)\oplus R(z,\cdot)$ with $x\in P$ and either $z\in P$ or $z\notin U$. We can omit forbidden versus forbidden comparisons. For a finite set $S$ of possible witness queries define
+
+* $r(S)$ as the centered eluder dimension at zero of these masks restricted to $S$. Equivalently, in some ordering of queries from $S$, count the steps that detect at least one previously undetected mask and maximize that count.
+* $t(S)$ as the minimum number of queries from $S$ preserving all its **legal versus forbidden** distinctions. Some pairs may agree on all of $S$. Those pairs impose no obligation.
+
+When all pairs of a class are used, the first measure is the exact Boolean independence version of [Russo and Van Roy's eluder dimension](https://arxiv.org/pdf/1301.2609#page=18). Here the family of pairs can be restricted. Private pairs give $t(S)\le r(S)\le |S|$. In particular clones and complemented queries add no rank after an equivalent query. Nonlinear dependencies can also reduce the count.
+
+### The bound
+
+Suppose no output on a set $B$ of legal inputs ever occurs on a forbidden input. Write $S_x$ for the actual query set on $x$. If throughout $B$
+$$
+c\,t(S_x) + \max(0,r(S_x)-1)\le L,
+$$
+then $\mu(B)\le 2^{A+L-j}$. If $B$ is all legal inputs, the direct cover bound gives $v\le E(A+L)$. The rank and the certificate size need no separate common upper bounds.
+
+For example, suppose successful indices distinguish the promise sides, and a selector is correct on all forbidden inputs. The mass of legal inputs on which it succeeds with $r(S_x)\le m$ is at most
+$$
+2^{A+cm+\max(0,m-1)-j}.
+$$
+This holds for any fixed list length and arbitrarily ambiguous solution sets. It even applies when success on the legal side is intermittent.
+
+### Pooling paths
+
+Say $S$ lies below $T$ if every disagreement mask detected by $S$ is detected by $T$. Choose a minimal covering subfamily of the realized paths in $B$ under this order. The selected paths are pairwise incomparable. A forbidden input agreeing on a selected path's $t(T)$ tests with an input it covers would agree on all queries of the covered path. Deterministic replay would give the same output, which is impossible. The $t(T)$ tests can therefore be used as one common pool for that path and every path it covers.
+
+Give the selected paths fair branching mass as in the coding argument. A path with $f>0$ real splits shares all $f$ splitting queries with the path that leaves at its last split. Incomparability supplies a further disagreement seen on the first path and missed by the second. Append a query detecting it to the sequence of splitting queries. This proves $r(T)\ge f+1$. Thus
+$$
+\sum_{\text{selected paths}} 2^{-\max(0,r(T)-1)}\le 1,
+\qquad
+\sum_{\text{selected paths}} 2^{c\,t(T)}\le 2^L.
+$$
+Now use the bound for overlapping certificates. At rank two the first inequality can be tight with two paths. Read one bit and use its value to choose which of two fresh bits to read. On the full cube the two supports are incomparable. The saving fails if one keeps arbitrary comparable supports, for example those of size one and two in a tree stopping immediately on one answer to its first query.
+
+### Randomness and advice
+
+Each choice $i$ may specify its own representation, witness space, controller and event $B_i$ with total budget $b_i=A_i+L_i$. Its outputs on the stated successes must be disjoint from all outputs on forbidden inputs for that same choice. The distribution $\mu$ is common to the choices. Independent randomization with $b_i\le b$ gives success probability at most $2^{b-j}$. For a correlated choice $Z$, let $p=\Pr[X\in B_Z]$ with $X$ of law $\mu$. In natural units the [advice inequality](../advice/README.md) gives
+$$
+(\ln 2)\sum_i \Pr[Z=i,\ X\in B_i](j-b_i)
+ \le I(Z;X)+h(p).
+$$
+
+[EluderRank](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/EluderRank.lean), [EluderMaximal](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/EluderMaximal.lean) and [EluderBudget](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/EluderBudget.lean) give the antichain argument. [EluderObserve](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/EluderObserve.lean) translates it to sufficient tests. [WitnessCutAdaptive](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/WitnessCutAdaptive.lean), [WitnessCutLaw](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/WitnessCutLaw.lean) and [WitnessCutOracle](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/WitnessCutOracle.lean) give the graph, randomization and selection results.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.WitnessCutOracle
+lake env python3 -B ../../tools/witness-rigidity/replay.py WitnessCutOracleAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/observations/pools.py
+~~~
+
+The control constructs all 146 distinct terminal-support maps on three bits. It tests all disjoint nonempty positive and negative classes, with the remaining words unrestricted. Of 64,928 nonempty families of eligible path supports, pooling reduces 31,638 and the discounted sum is tight in 12,806. The test checks the combined budget at cut counts zero, one and four.

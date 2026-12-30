@@ -14,6 +14,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [The exact price of an adaptive transcript](observations/README.md#the-exact-price-of-an-adaptive-transcript) connects the centered eluder dimension to priced representatives and variable-length codes.
 
+[Adaptive witness queries](observations/README.md#adaptive-witness-queries-and-a-one-bit-saving) can share certificates across paths, saving one bit when priced by the rank of the distinctions they reveal. The results include an advice bound.
+
 [Which observations matter](observations/README.md) bounds the number of tests that distinguish legal successes from forbidden inputs. It discounts duplicate and complementary responses and handles overlapping certificates.
 
 [Priced groups](blocks/README.md) gives an exact criterion for forcing isolation to disclose every budget test. The criterion allows arbitrary restrictions on the witnesses that can share a point.
