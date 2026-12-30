@@ -20833,3 +20833,163 @@ asks for one pair avoiding both possibilities in the remaining
 geometry. Its implications for persistence, the Four Colour
 Theorem and plane drawings are checked. The supply assertion
 itself remains open.
+
+## Colour counts across a pair of hexagons
+
+Here a pentagon means a vertex of degree five in the triangulation.
+A hexagon means one of degree six. We use counts to prove the
+existence of a repair, without having to prescribe the order of the
+exchanges in advance.
+
+Choose a set of sites to erase and **one** class of colourings of
+the remaining graph under exchanges on actual two-colour components.
+Write X(ab) for the number of fields in that class, including the
+colours on the erased sites, that get exactly the edge ab wrong.
+Suppose no field in the class colours the whole graph. All counts in
+what follows use this same class. Paths in the exterior may travel
+arbitrarily far.
+
+### A short contradiction on seven sites
+
+Take two neighbouring hexagons h and j. At h start the cyclic
+list of neighbours with x,w,j,k,l,m where x and w are pentagons.
+At j take the order u,v,*,h,w,* up to reversal and interchange of
+u,v. The edge uv has a pentagon t on the other side from j, and
+u,v are pentagons too. Erase h,j,w,x,u,v,t. The stars can overlap.
+
+1. At h the [pair formula](../MettapediaFourColor/LocalPortBlinkSlack.lean)
+   gives 2 X(hj) = 2 X(hw) + X(hl).
+2. At j the triangle uvt forces equal weights on the two opposite
+   spokes jh and jw. The new law establishing this is below.
+3. All spokes at w have the same weight. Thus X(jh) = X(jw) = X(hw).
+   Substitution in the first equation gives X(hl) = 0.
+
+Start instead with a field getting just hl wrong. Its own class has
+X(hl) positive. The contradiction gives a complete colouring reachable
+by exterior exchanges and a joint filling of the seven sites.
+[Hook.repair](../MettapediaFourColor/LocalPortTrinityReturn.lean)
+selects the edge before seeing the field. Its hypotheses on the two
+stars are degrees, adjacencies and the absence of the four edges from
+h,w to u,v. The cyclic order follows from spherical geometry.
+
+There is another entry if the face opposite h on xw is also made of
+pentagons. Erase its third vertex too. Now 2 X(hj) = 3 X(hw), so
+even a fault on hw suffices. More generally the
+[comparison rule](../MettapediaFourColor/LocalPortTrinityPaths.lean)
+multiplies ratios along paths through overlapping patches. A positive
+count cannot increase strictly on a closed walk. A weak comparison
+back to the pair already suffices when we start with a fault opposite
+one of its two sites, as in step 1.
+
+### Why the weights agree
+
+For a single hexagon h write the neighbours as x,y,j,k,l,m, with
+x,y pentagons. Let z be the third vertex of the opposite face on xy.
+If z is also a pentagon, the weights on the six spokes obey
+
+```
+spoke         x  y  j  k  l  m
+2 X / T       2  2  3  2  2  3       T = X(hx)
+```
+
+[The law](../MettapediaFourColor/LocalPortTrinityLaw.lean) uses
+cross products and holds also for T = 0. No symmetry of the
+exterior is assumed. The earlier pair formula reduces this assertion
+to equality of two populations. Keep fields proper away from h. On x,y,j,k,l,m
+count the two patterns 012032 and 012312 up to renaming the colours.
+These are entries 17 and 10 of the six-site profile, numbered from
+zero. With populations a,c respectively, the six weights multiplied
+by four are
+
+```
+3(a+c), 3(a+c), 3(2a+c), 6c, 6a, 3(a+2c).
+```
+
+To see why a = c, isolate h,x,y,z together. The boundary in order
+is l,k,j,U,V,W,m. The neighbours outside this patch are
+
+```
+h   l k j m          x   W m          y   j U          z   U V W
+```
+
+In either pattern the first three boundary paints are distinct.
+Call them 012. In the first pattern x,y,m then read 132 and z is
+0 or 2. If z is 0, the only possible UVW is 123. If z is 2,
+then U lies in {0,1}, W in {0,3} and V avoids 2. For U unequal
+to W the two sites x,y can take 0,1 in some order avoiding W,U,
+and h takes 3. That would give a complete filling. The remaining
+possibilities are 010 and 030. Reversing U,V,W and interchanging
+0 and 1 gives the second list. Each contribution has exactly one
+choice of x,y,z. The unused labels at isolated sites enter with
+the same multiplicity on the two sides. The
+[counting proof](../MettapediaFourColor/LocalPortTrinityFrequency.lean)
+includes this multiplicity and [the change of palette](../MettapediaFourColor/LocalPortTrinityBalance.lean).
+
+Here are all the identities needed for the non-filling boundary words.
+Each arrow preserves the count of actual exterior assignments.
+
+```
+0120102   impossible                   0121012   impossible
+0120302  <-------------------------->  0121312
+0121232  <----->  0123232  <-------->  0123202
+```
+
+### Checking the switches by hand
+
+Use colours 0,1,2,3 as two-bit words. Choose a nonzero difference d.
+Mark gap i after position i, starting at zero, if the adjacent
+colours belong to different pairs under XOR d. The planar return
+paths pair the marked gaps without crossing. Switching a pair ij
+with i < j adds d by XOR at positions i+1 through j. Several such
+intervals can be added together. The switch is reversible with
+the same return paths. Thus a forced choice of intervals gives an
+injection on assignments. The opposite direction gives equality.
+
+For completeness, this is a small table of witnesses for the
+[exchange check](../MettapediaFourColor/LocalPortTrinitySwitch.lean).
+For six marked gaps a,b,c,d,e,f in sorted order the five columns
+are the pairings below. For four marked gaps use ab cd and ad bc.
+An entry ij/abcd switches ij and fills h,x,y,z with a,b,c,d.
+A star reaches one of the two auxiliary impossible words
+0130302, 0121313. A plus combines intervals. The arrows give the
+count-preserving switches in the display above.
+
+```
+                                 ab cd ef    ab cf de    ad bc ef    af bc de    af be cd
+word     XOR  gaps
+0120102   3   023456             02/3123     02/3123     23/3102     06/3021     06/3021
+0121012   2   012345             01/1032     01/1032     12/3023     05/1021     05/1021
+0130302   3   0156               01/1321     06/3012
+0121313   2   0126               01/1032     06/2012
+0120302   1   123456             12/*        12/*        23/3102     23/3102     25+34/->
+0121312   1   123456             56/*        12+36/2103  23/3012     23/3012     25+34/<-
+0121232   2   012345             23/->       25/3012     03/1021     12/3120     14/3012
+0123232   2   012345             23/<-       01+25/1032  12/3021     05/1023     05/1023
+0123232   3   023456             02/3021     02/3021     04+23/3102  45/->       06+25/3021
+0123202   3   023456             34/3102     36/3012     04/3123     45/<-       25/3012
+```
+
+The previous six-site population lemma still uses finite checks.
+This table explains the extra equality needed here. Lean also
+[constructs the seven-site boundary](../MettapediaFourColor/LocalPortTrinityDisk.lean)
+and supplies the [planar separation theorem](../MettapediaFourColor/StraightTrinity.lean).
+
+### Scope and examples
+
+The [native consumer](../MettapediaFourColor/StraightTrinityHook.lean)
+uses the single-fault opening available at every edge in this residual
+problem. It proves strict gain whenever the patch occurs. This includes
+the internal degree pattern of configuration 6 of Robertson, Sanders,
+Seymour and Thomas. The proof uses no certificate for that configuration.
+The classical assembly is unchanged. The result gives no guarantee that
+the patch occurs on every sphere.
+
+Run [hexagon_counts.py](../../../tools/fourcolor/micromath/embedded/hexagon_counts.py)
+with arguments `0 1 4` for direct checks on spheres of 94, 132 and
+246 vertices. Two extra annuli per repetition lengthen the exterior.
+On both the seven- and eight-site examples, all 12 individual component
+exchanges meeting the boundary fail. Two successive exchanges followed
+by one joint fill work. For instance the eight-site case on 246 vertices
+uses components of 105 and 16 sites. These are replay checks for the
+specified openings. The Lean proof puts no bound of two on the number
+of exchanges in general.

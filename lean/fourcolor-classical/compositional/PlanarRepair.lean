@@ -160,6 +160,7 @@ import MettapediaFourColor.StraightHexFactor
 import MettapediaFourColor.StraightHexSupply
 import MettapediaFourColor.StraightHexCuts
 import MettapediaFourColor.StraightHexJoint
+import MettapediaFourColor.StraightTrinityHook
 import MettapediaFourColor.StraightBinaryGain
 import MettapediaFourColor.StraightIsolatedResidual
 import MettapediaFourColor.StraightLevyResidual
@@ -13257,6 +13258,164 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing frame argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
+run_cmd do
+  checkRepairRoots "Colour counts across a pair of hexagons"
+    [``Port.Dual.Moment.Trinity.equal,
+     ``Port.Dual.Moment.Trinity.tally_eq,
+     ``Port.Dual.Moment.Trinity.score_eq,
+     ``Port.Dual.Moment.Trinity.zero_eq,
+     ``Port.Dual.Moment.Trinity.tally_perm,
+     ``Port.Dual.Moment.Trinity.named,
+     ``Port.Dual.Moment.Trinity.balance,
+     ``Port.Dual.Moment.Trinity.grow,
+     ``Port.Dual.Moment.Trinity.Rows.tx,
+     ``Port.Dual.Moment.Trinity.Rows.ty,
+     ``Port.Dual.Moment.Trinity.Rows.tz,
+     ``Port.Dual.Moment.Trinity.Rows.clear,
+     ``Port.Dual.Moment.Trinity.Rows.outside,
+     ``Port.Dual.Moment.Trinity.Rows.distinct,
+     ``Port.Dual.Moment.Trinity.Rows.sectors,
+     ``Port.Dual.Moment.Trinity.Rows.account,
+     ``Port.Dual.Moment.Trinity.Rows.star,
+     ``Port.Dual.Moment.Trinity.turn,
+     ``Port.Dual.Moment.Trinity.flat_eq,
+     ``Port.Dual.Moment.Trinity.Rows.read,
+     ``Port.Dual.Moment.Trinity.Rows.write_out,
+     ``Port.Dual.Moment.Trinity.Rows.avoid,
+     ``Port.Dual.Moment.Trinity.Rows.marginal,
+     ``Port.Dual.Moment.Trinity.Rows.symmetric,
+     ``Port.Dual.Moment.Trinity.split,
+     ``Port.Dual.Moment.Trinity.locked,
+     ``Port.Dual.Moment.Trinity.by_row,
+     ``Port.Dual.Moment.Trinity.Compare.bound,
+     ``Port.Dual.Moment.Trinity.Compare.repair,
+     ``Port.Dual.Moment.Trinity.contact,
+     ``Port.Dual.Moment.Trinity.escape,
+     ``Port.Dual.Moment.Trinity.Cap.flip,
+     ``Port.Dual.Moment.Trinity.Cap.chart,
+     ``Port.Dual.Moment.Trinity.Cap.layout,
+     ``Port.Dual.Moment.Trinity.flank,
+     ``Port.Dual.Moment.Trinity.back,
+     ``Port.Dual.Moment.Trinity.Contact.loop,
+     ``Port.Dual.Moment.Trinity.cancelled,
+     ``Port.Dual.Moment.Trinity.return_repair,
+     ``Port.Dual.Moment.Trinity.Hook.along,
+     ``Port.Dual.Moment.Trinity.Hook.repair,
+     ``Straight.Sphere.trinity_cuts,
+     ``Straight.Sphere.trinity_loads,
+     ``Straight.Sphere.trinity_gain,
+     ``Straight.Sphere.trinity_contact,
+     ``Straight.Sphere.trinity_hook_repair,
+     ``Straight.Sphere.trinity_hook_gain]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Port.Dual.Moment.Trinity.balance,
+    [``Port.Dual.Moment.Trinity.equal,
+     ``Port.Dual.Moment.Trinity.tally_perm,
+     ``Port.Dual.Moment.Trinity.named,
+     ``Port.Dual.Moment.Trinity.score_eq,
+     ``Port.Dual.Moment.Trinity.zero_eq,
+     ``Port.Dual.PlanarCuts.Measure.push,
+     ``Port.Dual.PlanarCuts.Measure.Push.mass_le,
+     ``Port.Wheel.naming]),
+    (``Port.Dual.Moment.Trinity.Rows.symmetric,
+    [``Port.Dual.Moment.Trinity.Rows.avoid,
+     ``Port.Dual.Moment.Trinity.Rows.marginal,
+     ``Port.Dual.Moment.Trinity.Rows.read,
+     ``Port.Dual.Moment.Trinity.Rows.write_out,
+     ``Port.Dual.Moment.Trinity.balance,
+     ``Port.Dual.Moment.Triangle.Frame.writes,
+     ``Port.Dual.PlanarCuts.reverse]),
+    (``Port.Dual.Moment.Trinity.split,
+    [``Port.Dual.Moment.Trinity.grow,
+     ``Port.Dual.Moment.Trinity.Rows.symmetric,
+     ``Port.Vertex.Tally.Blink.populations,
+     ``Port.Dual.Moment.Six.distribution]),
+    (``Port.Dual.Moment.Trinity.Compare.repair,
+    [``Port.Dual.Moment.Trinity.Compare.bound,
+     ``Port.Dual.Moment.Trinity.by_row,
+     ``Port.Dual.Moment.Trinity.split,
+     ``Port.Dual.Moment.Triple.Lead.compare,
+     ``Port.Dual.Moment.Opposite.Send.grow,
+     ``Port.Dual.Moment.Opposite.Step.grow]),
+    (``Port.Dual.Moment.Trinity.Contact.loop,
+    [``Port.Dual.Moment.Trinity.Cap.layout,
+     ``Port.Dual.Moment.Trinity.Cap.chart,
+     ``Port.Dual.Moment.Trinity.flank,
+     ``Port.Dual.Moment.Trinity.back,
+     ``Port.Dual.Moment.Trinity.contact,
+     ``Port.Dual.Moment.Triangle.glue]),
+    (``Straight.Sphere.trinity_cuts,
+    [``Straight.Sphere.planar_disk,
+     ``Port.Dual.Moment.Trinity.Rows.sectors,
+     ``Port.Dual.Moment.Trinity.Rows.account,
+     ``Port.Dual.Moment.Trinity.Rows.outside,
+     ``Port.Dual.Moment.Trinity.Rows.star,
+     ``Port.Dual.Moment.Trinity.Rows.distinct]),
+    (``Straight.Sphere.trinity_loads,
+    [``Straight.Sphere.trinity_cuts,
+     ``Straight.Sphere.basic_atlas,
+     ``Port.Dual.Moment.Trinity.locked,
+     ``Port.Dual.Moment.Trinity.split,
+     ``Straight.Sphere.from_colour]),
+    (``Straight.Sphere.trinity_contact,
+    [``Straight.Sphere.trinity_gain,
+     ``Port.Dual.Moment.Trinity.Contact.loop,
+     ``Straight.Sphere.trinity_cuts,
+     ``Port.Dual.Moment.Trinity.Compare.repair,
+     ``Straight.Sphere.open_edge,
+     ``Straight.Sphere.from_colour,
+     ``gain_of_tait]),
+    (``Port.Dual.Moment.Trinity.Hook.repair,
+    [``Port.Dual.Moment.Trinity.Hook.along,
+     ``Port.Dual.Moment.Trinity.Cap.layout,
+     ``Port.Dual.Moment.Trinity.return_repair,
+     ``Port.Dual.Moment.Trinity.cancelled,
+     ``Port.Dual.Moment.Triple.Blocked.both,
+     ``Port.Dual.Moment.Trinity.Compare.bound]),
+    (``Straight.Sphere.trinity_hook_gain,
+    [``Straight.Sphere.trinity_hook_repair,
+     ``Port.Dual.Moment.Trinity.Hook.repair,
+     ``Straight.Sphere.open_edge,
+     ``Straight.Sphere.trinity_cuts,
+     ``Straight.Sphere.from_colour,
+     ``gain_of_tait])]
+  let blocked := [`FourColor.fourColorTheorem, `FourColor.BasicFourColor,
+    `FourColor.CompositionalComplete, `FourColor.Bulk, `FourColor.Discharge,
+    `FourColor.Present, `FourColor.Configurations, `FourColor.Reduce,
+    `FourColor.ClassicalAssembly, `FourColor.TriangleChainComplete,
+    `FourColor.theConfigs, `FourColor.theDrules, `FourColor.reducible_all,
+    `FourColor.theRedpart, `FourColor.redpartSound_theRedpart, `FourColor.P2Replay62,
+    `FourColor.P2Conditional, `FourColor.WheelRepairData, `FourColor.ExceptionalRepairData]
+  for (root,required) in checks do
+    for ax in (← liftCoreM <| collectAxioms root) do
+      unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
+        throwError m!"Unexpected axiom in {root}: {ax}"
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if blocked.any (·.isPrefixOf (privateToUserName n)) then
+          throwError m!"Unexpected dependency in {root}: {n}"
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing hexagon dependency {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
