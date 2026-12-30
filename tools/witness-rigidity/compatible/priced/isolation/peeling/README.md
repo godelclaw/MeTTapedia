@@ -180,3 +180,40 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/peeling/down
 [Declaration audit](../../../../VertexCurveTiesAudit.lean) · [Independent check](downsets.py)
 
 The direct test checks the equality criterion on all families through four sites. It finds 60,918 of 65,536 equalities in dimension four. Among the 166 nonempty proper downsets there, the search gives 32 pairs of a downset and an optimal nonempty proper support.
+
+## Sharp leading constant
+
+For **each** of the following comparisons the best uniform bound on distance per unit loss is $(\sqrt{\pi/8}+o(1))\sqrt n$.
+
+* Count all sets of full centered eluder rank. The loss is the excess over the number of oracles. Distance is to the nearest cube based at that reference, and $n$ counts all sites.
+* Count settings with no singleton hit. The loss is the deficit from $2^n$. Use the same distance and dimension.
+* Count settings whose hits pass a hereditary test accepting the empty set. Measure distance to the nearest optimal filter. Here $n$ counts the individually prohibited sites and the worst case includes the zero-hit test.
+
+The statement means that any larger coefficient works eventually, and every smaller one fails in **every** sufficiently large dimension. Zero loss gives zero distance. The upper estimate is [above](#distance-from-equality). GödelClaw suggested the following family for sharpness and the use of the shortest obstruction to recover the leading coefficient.
+
+### Threshold examples
+
+For $0\le k<n$ put $F_k=\{\varnothing\}\cup\{d\subseteq S:|d|>k\}$. This is the construction above for the complete ball of radius $k$. The boundary identity and nearest-cube formula yield
+$$
+s=D_0(F_k)=\binom nk-1,\qquad
+\min_R |F_k\triangle 2^R|=\min(2^n-B_{k+1},B_{k+1}-1).
+$$
+Here $B_{k+1}=\sum_{i\le k}\binom ni$. At $k=\lfloor n/2\rfloor$ write $C=\binom nk$. The distance is $2^{n-1}-1$ for odd $n$ and $(2^n-C)/2$ for positive even $n$. Thus the fraction of all words requiring an edit tends to one half while the fractional deficit tends to zero.
+
+For $n\ge2$ the Wallis estimates give $2^{n-1}/C\ge\sqrt{\pi n/8}$. In odd dimensions this is the earlier radius estimate. In dimension $2j$ the square of this ratio equals $W_j(2j+1)/4$. The distance is at least $(\sqrt{\pi n/8}-2)(C-1)$ for either parity. This proves sharpness for both losses. For hereditary tests take the predicate that accepts only the empty set.
+
+### Verification
+
+* [VertexCurveThreshold](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveThreshold.lean) gives `tail_defect`, `tail_excess`, `tail_nearest` and `tail_lower` at every threshold.
+* [VertexCurveCentral](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveCentral.lean) and [VertexCurveLower](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveLower.lean) prove `central_lower`, `majority_distance`, `scaled_lower` and `uniform_lower`.
+* [VertexCurveHereditary](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveHereditary.lean) gives `silent_loss` and `hereditary_lower`. The corresponding upper theorems are in [VertexCurveUpper](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveUpper.lean).
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.VertexCurveHereditary
+lake env python3 -B ../../tools/witness-rigidity/replay.py VertexCurveHereditaryAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/peeling/thresholds.py
+~~~
+
+[Declaration audit](../../../../VertexCurveHereditaryAudit.lean) · [Independent check](thresholds.py)
+
+The test runs all thresholds through dimension nine with direct closure, singleton and distance counts. As a numerical check using exact binomial coefficients, distance divided by excess and by $\sqrt n$ is 0.62666424 in dimension 65,535 and 0.62470633 in dimension 65,536. The limit is approximately 0.62665707.

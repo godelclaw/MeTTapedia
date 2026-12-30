@@ -176,6 +176,7 @@ ADDITIONS = {
     "VertexCurveIsoperimetryAudit.lean": 63,
     "VertexCurveUpperAudit.lean": 34,
     "VertexCurveTiesAudit.lean": 24,
+    "VertexCurveHereditaryAudit.lean": 24,
 }
 
 

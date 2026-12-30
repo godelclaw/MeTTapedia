@@ -1,0 +1,26 @@
+import Mettapedia.Combinatorics.WitnessRigidity.VertexCurveHereditary
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.mem_tail
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.down_ball
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.tail_in
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.tail_size
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.tail_defect
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.tail_excess
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.tail_nearest
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.tail_lower
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.central_odd
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.central_even
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.central_volume
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.central_le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.central_even_scale
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.central_lower
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.majority_in
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.majority_shape
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.majority_size
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.majority_distance
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.scaled_lower
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.uniform_lower
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.silent_down
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.silent_prohibits
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.silent_loss
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.hereditary_lower
