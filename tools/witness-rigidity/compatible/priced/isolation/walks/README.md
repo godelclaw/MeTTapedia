@@ -41,3 +41,30 @@ To include the other positions, average over all ways of toggling the reserved b
 Run `python3 -B powers.py` for 98 small bases, 2,373 shortened mask profiles and 40 exact distributions with varying numbers of extra columns. Over the composite modulus four, the two distinct columns indexed by zero and two realize just eight of sixteen vectors.
 
 [Lean declaration audit](../../../../WalkMixPowersAudit.lean)
+
+## Encoding the address with two residues
+
+We use a different address table from the [binary construction](../addresses/README.md). Keep a first word on $I$, a key in a finite group $X$ and a data table indexed by $X$. Embed $X$ into $\mathbb Z/p$ and pad the data by zeros. The second word on $Y$ supplies a table with **one residue per key** and one shared low residue. The selected high residue and common low residue index the following Boolean output. There is no parity check.
+
+| High | Output at low $t$ |
+|---|---|
+| 0 | Padded data at $t$ |
+| 1 | Indicator of $t=0$ |
+| 2 | One |
+| Other | Zero |
+
+For $p>3$ a translation taking one such table to another must be zero. Row 2 must map to row 2 or the data row. In the latter case row 1 would map to the all-zero row $-1$, which is impossible. The marker then forces the low translation to vanish. This proof even allows an all-one data row. Also, two different keys can be distinguished using only rows 2 and 3. See [PrimeTableMarker](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrimeTableMarker.lean) and [PrimeTableView](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrimeTableView.lean).
+
+Require each first-word weight to be nonzero, with each weight occurring at most twice. As before the data and key together determine the first word. If $r$ first sites are still unread, the $R$ reachable keys now include the baseline obtained by setting all fresh bits to zero, **plus** the keys obtained by setting exactly one fresh bit. Thus $r+2\le 2|R|$, so $2^r p^2\le p^{|R|+1}$. A zero weight would invalidate this step. See [PrimeTableReach](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrimeTableReach.lean).
+
+Let $U$ be the set of inspected second-word sites. Suppose sums on the other sites can realize every table, and sums on $U$ obey the preceding event bound. For fixed inspected sets, any one residual function occurs on a family $A$ of full words satisfying
+
+$$
+(p-1)p^2 |A|\le p\,2^{|Y|}.
+$$
+
+Indeed common continuations determine the first bits already inspected and the partial table at the reachable keys, including the shared low coordinate. Apply the event bound to that projection. Its $p^{|R|+1}$ possible values absorb the $2^r$ missing first bits and still leave a factor $p^2$. See [PrimeTableRead](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrimeTableRead.lean) and [PrimeTableMass](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrimeTableMass.lean).
+
+Run `python3 -B marker.py` to test every table translation for moduli 4 through 7, with and without the singleton marker, and the reachable-key inequality on 14,260 masks. The table argument alone works for composite moduli.
+
+[Lean declaration audit](../../../../PrimeTableMassAudit.lean)
