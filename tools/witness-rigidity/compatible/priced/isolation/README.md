@@ -6,6 +6,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Exact decompositions at fixed prices](layers/README.md) split integer and fractional demands into private families, preserving all weights and the price order.
 
+[Pairing coordinates](pairing/README.md) bounds the filter rate on all words from a two-letter cost test, allowing a different matching for each word.
+
 [Two pentagons](orders/README.md#two-pentagons-separate-the-rates) have identical signs for all directed price entries and all simple cycle sums, yet different filter rates and different packing capacities.
 
 [The exact cycle test](orders/README.md#the-exact-cycle-test) decides when contextual prices allow polynomially many filters. One nonpositive cycle forces exponential cost and loses at least one full unit of packing capacity.
