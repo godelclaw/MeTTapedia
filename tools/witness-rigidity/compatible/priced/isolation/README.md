@@ -4,6 +4,8 @@ Given a satisfiable Boolean formula on $N$ assignment bits, return any index in 
 
 See also [CNF filters and shared indices](cnf/README.md) for a limitation when all auxiliary coordinates are visible.
 
+[Multiple observations and noninjective projections](binary/README.md#multiple-observations-and-noninjective-projections) trade the number of columns against ambiguity and the number of erased witness bits.
+
 [One witness bit per directed edge](binary/README.md) bounds the total fraction of words that filters can isolate across all large conflict sets.
 
 [Allowing a gap between the two decisions](gap/README.md) proves an exponential deterministic state bound even with a small linear allowance for conflicting edges.

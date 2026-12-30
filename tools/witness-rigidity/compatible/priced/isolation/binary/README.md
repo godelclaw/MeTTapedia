@@ -46,3 +46,31 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/binary/parti
 The independent control enumerates all 512 bipartite graphs with three vertices per side. It computes the direct and conditioned sums, uses the actual maximum degree for the moment comparison, and checks equality on the complete case. With moment order 100 and only 90 neighbors the unnormalized moment exceeds 512. The 100-neighbor moment is in fact below four, leaving slack in the analytic bound.
 
 [Lean declaration audit](../../../../BinaryLockBudgetAudit.lean)
+
+## Multiple observations and noninjective projections
+
+Filter $j$ can have its own observation map $\pi_j$ and set $F_j$ of accepted observations. It succeeds if it selects between one and $r_j$ **distinct observations** of witnesses. For each value in $F_j$ suppose at most $b_j$ underlying words map to that value. No bound is needed away from $F_j$. The maps and filters are fixed before the choice of $d$. It suffices that
+
+$$
+\sum_j b_j r_j\le 2^{\lfloor v/8\rfloor}.
+$$
+
+There is then a common $d$ with the following properties.
+
+* On an independent set the only witness is $d$. Every successful index must have $\pi_j(d)\in F_j$.
+* On a marking with more than $3v/8$ marked edges every successful index has $\pi_j(d)\notin F_j$.
+* At intermediate markings either sign is permitted.
+
+One can choose which filter to try adaptively. To use the conclusion for a hidden choice of list, the final index must still determine the sign. Returning both the list identifier and the column suffices. The sum then includes all available pairs.
+
+The counting principle works for **arbitrary partitions** of the witness set $Y$. Let $p_x:Y\to Z_x$ specify the cell containing the designated word. Suppose a successful filter $j$ meets that cell in between one and $a_j$ underlying words. At most $a_j|Z_x|$ designated words can both belong to the filter and permit this success. For a set $D$ of forbidden markings, a sufficient condition for a common safe choice is
+$$
+\sum_{x\in D}\sum_j a_j|Z_x| < |Y|.
+$$
+Take $a_j=b_j r_j$ and let $p_x$ record the locked bits. The preceding partition function estimate supplies the strict inequality. If $\pi_j$ simply erases $t_j$ bits, we may take $b_j=2^{t_j}$. For a single unrestricted partition the strict inequality is necessary in the worst case. One can partition the words into disjoint blocks of the indicated sizes and cover every designated word at equality. This sharpness example does not settle the optimal exponent for graphs.
+
+See [BinaryLockAmbiguity](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/BinaryLockAmbiguity.lean), [BinaryLockQuota](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/BinaryLockQuota.lean), [BinaryLockObserve](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/BinaryLockObserve.lean) and [BinaryLockDecode](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/BinaryLockDecode.lean). Exact isolation with a common view is `isolate`. The theorem `decode` permits both sources of ambiguity and different views in the same list.
+
+Run `python3 -B quota.py` for 38,880 partition checks. Omitting the multiplicity factor gives 1,488 violations. The script also checks 64 examples at equality.
+
+[Lean declaration audit](../../../../BinaryLockDecodeAudit.lean)
