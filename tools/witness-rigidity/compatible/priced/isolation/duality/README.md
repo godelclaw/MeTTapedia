@@ -154,3 +154,43 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/duality/dela
 [Declaration audit](../../../../AnchorOrderBoundedRealAudit.lean) · [Independent check](delay.py)
 
 The control tests 88,080 tuples of path lengths, heights and cycle totals by enumerating the possible common cost. For all 33,852 primitive feasible cases it spreads prices evenly along the paths and tests every pair of multiplicities up to the predicted length. It also checks the unit construction for every alphabet size from 3 to 50.
+
+## Completing the relation
+
+Can the delay above survive when every transition is allowed? **Yes, at the same height and alphabet size.** In particular the sharp unit bound applies to complete tables. The key is to reserve one unit of total price gain at the first failing length.
+
+### A rounding lemma
+
+Suppose on the original relation $R$ we have integral $c,p$ with $|c|\le H$, $H\ge1$. Suppose $t\ge0$, $\delta>0$, $tH+\delta\le H$ and
+$$
+0\le p(i,j)-t c(i,j)-f(j)+f(i)\le\delta.
+$$
+Write $f=h+r$ with $h=\lfloor f\rfloor$ pointwise. On existing edges keep $c$ and use $p'(i,j)=p(i,j)-h(j)+h(i)$. All balanced sums on $R$ are unchanged. Since $|r(j)-r(i)|<1$, the displayed inequalities put $p'$ strictly between $-H-1$ and $H+1$. Integrality gives $|p'|\le H$ even if the original target charges had no such bound.
+
+Complete all missing edges with $(c',p')=(0,-1)$, or any two integers $e,d$ within the height with $d\le te-1$. The upper inequality still holds with $r$ in place of $f$. Every failing balanced transition of length $k$ therefore satisfies
+$$
+1\le \sum p'\le t\sum c'+k\delta\le k\delta.
+$$
+This uses the integrality of the new target prices. Thus any original failure remains, and none is possible before $1/\delta$.
+
+### Obtaining the supporting line
+
+Use the graph and totals of [the two return paths](#forcing-the-first-failure). Put
+$$
+L=aw+bu,\quad \delta=1/L,\quad t=(aZ+bV)/L.
+$$
+Then $-V=-tu+a\delta$, $Z=tw+b\delta$, and $\delta\le t\le1-\delta$. For a vertex $i$ let $\pi_i,\rho_i,d_i$ be the original source sum, target sum and length from $i$ back to the root, all zero at the root. Take $f(i)=t\pi_i+\delta d_i-\rho_i$. Every non-loop has exact increment $\delta$ above the line, including the two departures by the displayed equalities. Loops have increment zero. The rounding lemma applies with the original height $H$. This yields the same delay $L$ on the complete alphabet.
+
+* [AnchorOrderRounding](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderRounding.lean), [AnchorOrderFill](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderFill.lean) and [AnchorOrderBarrier](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderBarrier.lean) prove the general construction, `Instance.extend`, with a choice of prices for missing entries.
+* [AnchorOrderUnitGain](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderUnitGain.lean) and [AnchorOrderOffset](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderOffset.lean) give the supporting line. [AnchorOrderReversal](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderReversal.lean) and [AnchorOrderOrient](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderOrient.lean) also treat the alternative pair $(-c,p-c)$ used to control signs.
+* [AnchorOrderModel](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderModel.lean) proves `Completion.full` for arbitrary admissible coprime totals. [AnchorOrderComplete](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderComplete.lean) proves `full_unit` and extracts an actual failure at the prescribed length from a matching upper bound by `Full.first`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.AnchorOrderComplete
+lake env python3 -B ../../tools/witness-rigidity/replay.py AnchorOrderCompleteAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/duality/complete.py
+~~~
+
+[Declaration audit](../../../../AnchorOrderCompleteAudit.lean) · [Independent check](complete.py)
+
+The control constructs complete price tables using exact fractions. It enumerates all simple cycles and computes the largest attainable target sum for each length and source sum by combining them. Every balanced multiset of non-loop edges splits into simple cycles, so this also tests combinations that use newly added edges. It checks the unit extremizers for $3\le n\le7$ and another 356 complete tables.

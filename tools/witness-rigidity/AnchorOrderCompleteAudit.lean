@@ -1,0 +1,33 @@
+import Mettapedia.Combinatorics.WitnessRigidity.AnchorOrderComplete
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Completion.spread
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Completion.change
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Completion.charge
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Completion.lattice
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Completion.rounded
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Completion.normalized
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Completion.bounded
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Completion.agrees
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Completion.allowance
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Completion.preserved
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Completion.price_one
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Completion.barrier
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Completion.Full.necessary
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Completion.Instance.extend
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Completion.line
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Completion.height
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Completion.time_one
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Completion.Exact.band
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Completion.offset
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Completion.toll_nonpos
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Completion.rev_normal
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Completion.rem_normal
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Completion.reversed
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Completion.Line.off_middle
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Completion.rev_integral
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Completion.Exact.reverse
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Completion.Valid.data
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Completion.Valid.full
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Completion.full
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Completion.full_unit
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Fork.Completion.Full.first
