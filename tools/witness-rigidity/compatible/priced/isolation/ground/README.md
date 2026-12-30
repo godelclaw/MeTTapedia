@@ -146,3 +146,41 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/ground/clust
 [Declaration audit](../../../../PairGroundOutsideAudit.lean) · [Independent check](clusters.py)
 
 Of 5,328 boundary pairs in 4,446 systems through five sites, 852 would fail if the imperfect row had to lie inside the target alone. Seven larger examples test the outside estimate with 84 eligible outside rows.
+
+## Exact upper bound and stability
+
+Set $p=\lfloor t(D+1)/(t+1)\rfloor$ and $H=H_t(D)=\binom pt(D-p)$. For every $t\ge2$ the explicit constant $K_t=$ `cutoff t` has the following properties.
+
+* For $D\ge K_t$ the ground set has at most **$H+p$** sites.
+* If $D\ge(e+1)K_t$ and the ground set has at least $H+p-e$ sites, then $G$ is **all** $t$-subsets of $U=\bigcup G$. Every $C_A$ contains $U\setminus A$. The core size is $p$, or possibly $p-1$ if $(t+1)p=t(D+1)$. In the second case the ground set has at most $H+p-1$ sites.
+
+In the notation of [Iarovikova et al., Theorem 2](https://arxiv.org/pdf/2611.36499#page=2), this gives the upper bound in Tuza's construction for $a=D-t$ sufficiently large in terms of $b=t$. Their result gives a relative error tending to zero uniformly in the full range $a\ge b$. Here the constants depend strongly on $t$. The construction predates these bounds. Its $p$ core sites and $D-p$ new sites per row attain the stated value. The proof of the upper bound and stability window was developed jointly with GödelClaw.
+
+### From the linear remainder to the exact bound
+
+Restrict the second entries to $U$ again. We have $L+p\le |U|+e$ and $e\le p$, so the dominant region exists. Write $m=|R|$ and $h(m)=\binom mt(D-m)$. The binomial identity
+$$
+t\big(h(m+1)-h(m)\big)=\binom m{t-1}\big(t(D+1)-(t+1)(m+1)\big)
+$$
+holds for $m<D$. For $t\le m$ and $t\ge2$, the binomial factor is at least $m$. In particular $p$ is the largest maximizer in this range.
+
+At least half the $t$-subsets of $R$ are perfect with this region, since only $O_t(D)$ are absent. Each of these rows consumes $(H-h(m))/\binom mt$ of the loss by the weighted set-pair inequality. Thus $H-h(m)\le 2L$. If $m>p$ then $t(H-h(m))\ge p(m-p)$ by summing the identity. But $L\le m-p+O_t(1)+e$ by the outside bound. The choice of $K_t$ makes this impossible. Hence $m\le p$.
+
+Now $L\le O_t(1)+e$. The exceptional-row estimate gives strictly fewer than one exceptional row, so $U\subseteq R$ and $L\le e$. Repeat the region averaging with this sharper estimate. The number of targets absent from the perfect class of the selected region is now at most $2\cdot 4^{t+1}t!\binom{2t}t^2$ times the number of imperfect rows, hence less than $b=\lfloor D/(8\cdot4^{t+1}t!)\rfloor$. For a globally missing $t$-set $T\subseteq U$, fix $x\in T$. Every replacement of $x$ by a site in $R\setminus T$ is absent from that perfect class, as the reverse replacement would produce $T$. This would give at least $2b$ absences. Thus $G$ is complete. Cross-intersection with each one-site replacement forces every site of $U\setminus A$ into $C_A$.
+
+Consequently $L=H-h(|U|)$. We have $b\le |U|\le p$ and $te<b$. The identity shows that a strict increment to the right of $|U|$ would already cost too much. This gives the two asserted possibilities for $|U|$, and equality of the total ground-set size with $H+p$ forces the larger one.
+
+### Verification of stability
+
+* [PairGroundSlope](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PairGroundSlope.lean), [PairGroundToll](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PairGroundToll.lean) and [PairGroundMargin](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PairGroundMargin.lean) give `Large.slope`, `Dense.below`, `cutoff` and `stable_exists`.
+* [PairGroundWindow](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PairGroundWindow.lean), [PairGroundComplete](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PairGroundComplete.lean), [PairGroundTies](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PairGroundTies.lean) and [PairGroundStability](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PairGroundStability.lean) give `Window.ceiling`, `Window.clean`, `missing_star`, `Window.complete`, `close_to_peak`, `Rows.stability` and `Rows.sharp`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.PairGroundStability
+lake env python3 -B ../../tools/witness-rigidity/replay.py PairGroundStabilityAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/ground/stability.py
+~~~
+
+[Declaration audit](../../../../PairGroundStabilityAudit.lean) · [Independent check](stability.py)
+
+The control tests 1,632 numerical envelopes with 246 ties. It minimizes each row's internal blocker independently and fills the remaining slots with private sites for 61,915 labelled families on up to six core sites, omitting rank three on six sites. Of 473,476 family and budget combinations tested, noncomplete families reach the candidate bound only at $t=2,D=5$. One example is the five-cycle. For each of its edges, take the two neighbors just outside it on the cycle and one fresh site. The resulting ground set has ten sites, matching $H+p$ with $p=4$. Thus the classification would fail without a size restriction.

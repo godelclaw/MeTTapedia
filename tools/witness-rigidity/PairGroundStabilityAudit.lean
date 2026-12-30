@@ -1,0 +1,32 @@
+import Mettapedia.Combinatorics.WitnessRigidity.PairGroundStability
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.binom_linear
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Large.pivot_low
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.slope_step
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Large.slope
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Rows.toll
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Dense.majority
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Dense.below
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.stable_exists
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Stable.limit
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Stable.spare
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Stable.room
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Window.ceiling
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Window.first_loss
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Window.clean
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Window.inside
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Window.small_loss
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Window.refine
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.reverse_replace
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.missing_star
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Window.complete
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.increment
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Optimum.peak_eq
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.close_to_peak
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Window.core_bounds
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Rows.forced
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Rows.inside_eq
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Rows.full_total
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Rows.window
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Rows.stability
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Rows.sharp

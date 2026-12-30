@@ -52,6 +52,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Residual functions and the cost of sharing a state](residuals/README.md) characterizes free branching program size by the number of distinct questions remaining in an unrestricted program.
 
+[Exact upper bound and stability](ground/README.md#exact-upper-bound-and-stability) gives the optimal ground-set bound for fixed smaller side and sufficiently large larger side, including a linear stability window.
+
 [Dominant region](ground/README.md#a-dominant-region) localizes almost all first entries to one set and bounds the number of missing subsets in that set.
 
 [A linear remainder](ground/README.md#a-linear-remainder-for-the-ground-set) bounds the ground set when the smaller side of each intersecting pair has fixed size.
