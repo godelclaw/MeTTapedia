@@ -1,5 +1,7 @@
 # Distinctions, witnesses and computational cost
 
+[Subsequent results on witness selection](../isolation/results/README.md) include a solution of the one-percent rereading problem. The verification counts and OpenGoat evidence below describe the earlier 142-commit series. See the [combined verification report](../isolation/results/verification/README.md) for the later totals.
+
 [Theorem map and literature](map) · [Research commits and build commands](commits.tsv) · [OpenGoat evidence](open) · [Formal sources](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity)
 
 A computation finishes a prefix. It can discard some histories, but a later request will specify both an acceptable result and a budget. **What information must survive, and what will it cost to use it?**
@@ -117,7 +119,7 @@ For a **changed** support function charged by cardinality and empty on the blank
 
 ## What reaches unrestricted computation?
 
-**The strongest unconditional growth bound here concerns restricted access.** For every sufficiently large even $n$ there is a simple bipartite graph of maximum degree 100 whose independent-set predicate needs at least $2^{\lfloor n/D\rfloor}$ [deterministic branching-program states](../circuits/splice), for a fixed explicit but very large $D$. Accepting runs may skip vertices, change order adaptively, merge histories and reread at most $\lfloor n/10000\rfloor$ times in total. The proof does not require termination on negative inputs. It leaves the larger $n/100$ allowance open. The graph predicate has a linear-size circuit using an edge test per edge. A transition from this result to unrestricted circuit size would therefore be false.
+**The strongest unconditional growth bound here concerns restricted access.** For every sufficiently large even $n$ there is a simple bipartite graph of maximum degree 100 whose independent-set predicate needs at least $2^{\lfloor n/D\rfloor}$ [deterministic branching-program states](../circuits/splice), for a fixed explicit but very large $D$. Accepting runs may skip vertices, change order adaptively, merge histories and reread at most $\lfloor n/10000\rfloor$ times in total. The proof does not require termination on negative inputs. The [later proof](../isolation/percent/README.md) reaches $n/95$, including the $n/100$ target. The graph predicate has a linear-size circuit using an edge test per edge. A transition from this result to unrestricted circuit size would therefore be false.
 
 **The closest transfer to general Boolean circuits concerns ambiguity.** The [common-input theorem](../circuits/multiplicity) permits arbitrary binary truth tables and shared gates. Given a sufficiently strong modular counting lower bound, a whole family of small complete verifiers for the complement must each admit many witnesses on the same input. The [map](map) gives the finite cost inequality. The quantitative list application uses an external tensor-network lower bound and counting translation. Their assumptions appear explicitly. The conclusion forces multiplicities and allows efficient verification.
 
@@ -150,7 +152,7 @@ The [register](commits.tsv) indexes 142 research commits, including 1,739 new pr
 | [Isolated replay](recheck.py) | 3,953 source and audit files rebuilt with project artifacts removed from the search path, followed by `leanchecker --fresh` on the combined imports |
 | [Finite controls](controls.py) | 60 Python programs, including adversarial observation, coupling, representation and access tests |
 
-The two module counts overlap and include existing work. The replay verifies 15,512 axiom reports, counting repeated checks in different audits. The declaration checks permit only `propext`, `Classical.choice` and `Quot.sound`. The two bridges import GSLT dynamics and v13. [Coverage.lean](Coverage.lean) uses the audit names assembled by the replay script. It runs inside that isolated project.
+The two module counts overlap and include existing work. The replay at that revision verified 15,512 axiom reports, counting repeated checks in different audits. The declaration checks permit only `propext`, `Classical.choice` and `Quot.sound`. The two bridges import GSLT dynamics and v13. [Coverage.lean](Coverage.lean) uses the audit names assembled by the replay script. It runs inside that isolated project.
 
 **Verification boundaries.** The [Petersen multiplicities](..), the [full cut censuses and Smith data beyond the spoke certificate](../../cut-spectra), [small unrestricted profile maxima](../profiles/gap), several [permutation counts](../permutations), finite pieces of [parity](../networks/shared/budgets/protocols/search/parity) and [fractional search](../networks/shared/budgets/protocols/search/fractional), and the [colouring tables](../agreement/colouring) rely on separate computations. Their articles give the exact division between formal reductions and independent checks, including the additional tools used for the larger enumerations. Formalizing those remaining computations would extend kernel coverage. No external circuit or polynomial lower bound is imported as an axiom.
 

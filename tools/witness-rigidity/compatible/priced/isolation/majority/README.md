@@ -30,7 +30,7 @@ $$
 $$
 [PromiseDepthTail](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PromiseDepthTail.lean) proves this form by direct induction on $d+\ell$. A failed long term spends one unit of the exceptional allowance. Failure of any other term contributes a factor at most $1-p^w$. This version can count clauses still usable after a partial assignment without paying for the full input representation.
 
-[Cook's analysis of promise majority](https://eccc.weizmann.ac.il/report/2020/122/download/#page=6) uses a restriction lemma attributed to Viola for a bounded-width sub-DNF. The hypothesis here is coverage of a Hamming ball around the upper completion. This permits testing only the remaining positive literals, including when a negative literal enables a term later. The same statement applies to the disjunction of all competing witnesses in a [filter containing a common witness](../banks/README.md).
+[Cook's analysis of promise majority](https://drops.dagstuhl.de/storage/00lipics/lipics-vol182-fsttcs2020/LIPIcs.FSTTCS.2020.19/LIPIcs.FSTTCS.2020.19.pdf#page=6) uses a restriction lemma attributed to Viola for a bounded-width sub-DNF. The hypothesis here is coverage of a Hamming ball around the upper completion. This permits testing only the remaining positive literals, including when a negative literal enables a term later. The same statement applies to the disjunction of all competing witnesses in a [filter containing a common witness](../banks/README.md).
 
 ## Verification
 
@@ -102,7 +102,7 @@ w=\max\left(0,\left\lfloor\frac{\log(\delta n/(2U))}{\log(y/x)}\right\rfloor\rig
 $$
 and accounts for rounding. This choice satisfies the error inequality even when $w=0$.
 
-For comparison, [Cook, Theorems 3 and 4](https://eccc.weizmann.ac.il/report/2020/122/download/#page=3) gives superquadratic lower bounds for monotone and general depth-three promise majority. In the symmetric case the reported exponents above two are $\log(1-\varepsilon)/\log\varepsilon$ and $\log(1-\varepsilon^2)/(2\log\varepsilon)$ respectively. The argument here prices the remaining positive width after restriction, tests terms at the upper completion, and recomputes the viable set before charging shared terms.
+For comparison, [Cook, Theorems 3 and 4](https://drops.dagstuhl.de/storage/00lipics/lipics-vol182-fsttcs2020/LIPIcs.FSTTCS.2020.19/LIPIcs.FSTTCS.2020.19.pdf#page=3) gives superquadratic lower bounds for monotone and general depth-three promise majority. In the symmetric case the reported exponents above two are $\log(1-\varepsilon)/\log\varepsilon$ and $\log(1-\varepsilon^2)/(2\log\varepsilon)$ respectively. The argument here prices the remaining positive width after restriction, tests terms at the upper completion, and recomputes the viable set before charging shared terms.
 
 ~~~sh
 lake build Mettapedia.Combinatorics.WitnessRigidity.PromiseDepthRate
@@ -144,7 +144,7 @@ Since $2^n(1+k)<2^k$, a single table works on all promised inputs. [PromiseDepth
 $$
 \log(1+k+mk^2)\le(2+g(x,y))\log n+\log 96+g(x,y)\log 32+\log(1/y).
 $$
-On symmetric promises the upper exponent agrees with the Ajtai bound given in [Cook, §1.1](https://eccc.weizmann.ac.il/report/2020/122/download/#page=2). The key issue is attaining the same exponent from below with signed terms and sharing. Exact majority has different thresholds depending on $n$. For comparison, [Lecomte and Ramakrishnan, Theorem 1](https://arxiv.org/abs/2609.34029) give depth-three size $\exp(O(\sqrt n))$ even for any symmetric function. The fixed-parameter limit here cannot be specialized by simply substituting a varying gap.
+On symmetric promises the upper exponent agrees with the Ajtai bound given in [Cook, §1.1](https://drops.dagstuhl.de/storage/00lipics/lipics-vol182-fsttcs2020/LIPIcs.FSTTCS.2020.19/LIPIcs.FSTTCS.2020.19.pdf#page=2). The key issue is attaining the same exponent from below with signed terms and sharing. Exact majority has different thresholds depending on $n$. For comparison, [Lecomte and Ramakrishnan, Theorem 1](https://arxiv.org/abs/2609.34029) give depth-three size $\exp(O(\sqrt n))$ even for any symmetric function. The fixed-parameter limit here cannot be specialized by simply substituting a varying gap.
 
 The formal gate model counts one gate for a one-literal bottom term and one middle gate for a singleton DNF, and allows empty layers. Direct literal inputs to middle gates can be handled by sharing at most $2n$ singleton terms. Direct input literals at the AND output can pass through one extra conjunction and a singleton DNF. A direct conjunction at the output can use a singleton DNF. These changes have at most linear overhead in $n$ and the original gate count. Counting wires instead of gates also gives the same fixed exponent for these alternating circuits without unused gates, since each gate except the output feeds a wire and the upper construction uses at most $w=O(\log n)$ input wires per term. The Lean size theorems count gates.
 

@@ -1,5 +1,7 @@
 # Witness sets near minimum support
 
+[What does it cost to select a witness?](compatible/priced/isolation/results/README.md) connects priced observations, restricted rereading, shared circuits and test design. The [22-page guide](compatible/priced/isolation/results/Selection.pdf) includes the one-percent graph proof and a selector bound for every sufficiently large physical length.
+
 [Counting inside polar kernels](compatible/kernels) gives a general finite-group image theorem and the unconditional lower bound $3^{(2-\sqrt{2})m}$ for the ternary quadratic question.
 
 [Which distinctions can we afford to forget?](compatible) gives an exact description of safe linear merges, a forest formulation of quadratic separation and an adaptive index coding theorem.

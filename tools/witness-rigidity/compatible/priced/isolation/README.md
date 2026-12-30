@@ -1,5 +1,7 @@
 # Selection of an isolating filter with restricted rereading
 
+[Unified guide](results/README.md) · [Illustrated PDF](results/Selection.pdf) · [Proof and experiment index](results/milestones.tsv) · [Verification](results/verification/README.md) · [OpenGoat status](results/open/README.md)
+
 Given a satisfiable Boolean formula on $N$ assignment bits, return any index in a fixed list of filters such that exactly one satisfying assignment belongs to the chosen filter. A filter may be an arbitrary subset of the Boolean cube, with no bound on description size. The list, the deterministic branching program and its terminal labels may be designed jointly. The same list must work for all satisfiable inputs at the specified dimensions.
 
 [Every sufficiently large record length](triggers/README.md#every-sufficiently-large-record-length) admits a choice of logical dimensions forcing more than $2^{\lfloor B/(D(\lceil\log_2 B\rceil+2))\rfloor}$ states. The proof allows distinct signed layouts for different branches, copies, partiality and free parity observations.
@@ -349,7 +351,7 @@ A machine probes physical addresses. Some contain constants. Others contain a so
 Let $h$ be a list of physical probes, $T(h)$ the corresponding list of source probes after erasing constants and $F(h)$ the subsequence of probes to fixed addresses, retaining their physical names. Write $r$ for length minus the number of distinct addresses. For a finite set $U$ write $d(U)$ for the number of distinct varying addresses in $U$ minus the number of source addresses they name. Then
 
 $$
-r(T(h))+r(F(h))=r(h)+d(\\operatorname{supp}h).
+r(T(h))+r(F(h))=r(h)+d(\operatorname{supp}h).
 $$
 
 Indeed the two lists on the left split the length of $h$. Their supports together lose exactly the copies counted by $d$. For histories contained in $U$, the best uniform bound on the increase is $d(U)$. One pass through $U$ attains it. Thus **different varying addresses must refer to different source bits** precisely when the representation preserves the reread bound for all histories. This is a characterization of the projection of histories. A machine might have another implementation with shorter histories.
