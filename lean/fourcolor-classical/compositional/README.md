@@ -16,6 +16,9 @@ lake exe cache get
 lake build
 ```
 
+[Alternating circuits](#alternating-five-turns-at-two-pentagons) force
+a repair when two adjacent outer tips both avoid the conflict colour.
+
 [Mixed fans](#three-exchanges-on-a-mixed-fan) admit arbitrarily many changes
 of side colour under a common post condition. [The wheel test](#the-exact-conflict-on-a-wheel)
 characterizes the obstruction with a fixed exterior.
@@ -16630,6 +16633,144 @@ contacts under the stated hypotheses. It also raises the minimum
 moving-vacancy scale k to 192. The proof leaves the larger classes
 open. With more fields per sign, an additional interior change can
 be compatible with the same boundary.
+
+### Alternating five turns at two pentagons
+
+Here is an escape that does not require guessing how a colouring
+will change far from the opening.
+
+In a simple spherical triangulation with facial triangles, suppose
+x and y are adjacent vertices of degree five. Start with a colouring
+proper except at xy. Write K for their common colour. Suppose some
+vertex h has the following **cyclic** neighbourhood.
+
+```
+                   x --- y
+                  / \   / \
+                 m--- h ---j
+                  \ /   \ /
+                   l --- k
+```
+
+**If neither k nor l has colour K, we can finish.** There is a
+sequence of ordinary two-colour component switches with x and y
+isolated, followed by a proper colouring of the whole graph. The
+[Lean proof](../MettapediaFourColor/LocalPortBlinkOuter.lean)
+also works if the six neighbours are given directly in a rotation
+with the stated disk separation property. The starting field is
+essential. A drawing of this neighbourhood supplies the geometry
+alone.
+
+#### What five turns do
+
+Isolate x. If all four colours occur around it, read the rim
+as A B A C D, with the repeated colour at positions zero and two.
+If the two A sites belong to one AC component, a BD path between
+B and D would cross it. Switch the BD component at B and put B
+at x. Otherwise switch the AC component at the first A. It misses
+the second A and therefore also C, its neighbour. Read the new
+rim starting three places later. It is C D C B A. This is
+[one actual component move](../MettapediaFourColor/LocalPortBlinkSwitch.lean).
+
+A tip is a third vertex of a triangle on a rim edge, other than
+x. Name its two possible colours in order.
+
+```
+rim edge       AB    BA    AC    CD    DA
+first choice    C     D     B     A     B
+second choice   D     C     D     B     C
+```
+
+Each turn **reverses the choice at every tip**. Here is the full
+check. In the new names (C,D,B,A), the old edge i is now at i+2,
+modulo five. The two rows, read back at the old positions, are
+
+```
+first choice    D     C     D     B     A
+second choice   A     D     B     A     B
+```
+
+The membership of a site in colour B and in colour D is unchanged.
+In each column one of these two colours has moved to the other
+row. That forces the row of either choice to reverse, including
+at the edges whose tips change colour.
+
+After five turns the starting position has returned. Restore
+the four names and reset the isolated centre. The whole rim
+agrees with its input and every tip has [the opposite available
+colour](../MettapediaFourColor/LocalPortBlinkBeats.lean).
+The five turns are counted separately from the relabelling and
+the isolated reset. Both of these also decompose into ordinary
+switches. The output determines the input. Its rim gives the
+starting position, the four names and hence the renaming to undo.
+Every component switch is reversible because the component is
+unchanged as a set. This proves [injectivity on complete
+fields](../MettapediaFourColor/LocalPortBlinkLap.lean).
+
+#### Why changing ends must finish
+
+At x the site l is a tip on hm. At y the site k is a tip on hj.
+The two ends of either rim edge avoid K. Thus five turns at x
+restore the faulty edge and toggle whether l has colour K. The
+same holds at y for k.
+
+1. Begin with neither marked. Complete five turns at x or finish
+   there. The completed circuit puts K at l, so k cannot have it.
+2. Complete five turns at y or finish there. Now k has K and l
+   does not. Repeat from x.
+
+Every complete double circuit ends with k marked. The initial
+field has no predecessor, and no field has two predecessors.
+A repeated field would force a repetition all the way back to
+the initial field. There are finitely many fields, hence a finish.
+This argument gives no size-independent bound on their number.
+
+The [schedule theorem](../MettapediaFourColor/LocalPortBlinkEscape.lean)
+allows any finish with at most five switches at the active end
+before completing another circuit. The number of double circuits
+is strictly less than the number of fields in the same exterior
+class with just the fault xy and l unmarked. Removing the edges
+at the other centre can split a component. Switching all its
+parts realizes exactly the same change on the common exterior.
+
+#### What a lock would force
+
+More generally use all tips at x on rim edges avoiding y, and
+all tips at y on rim edges avoiding x. In any closed class that
+cannot finish, each tip has colour K on exactly half of the
+fields faulty only at xy. The five-turn map at its own centre
+pairs the two counts. Adjacent tips cannot both have K. Therefore
+[exactly one has K](../MettapediaFourColor/LocalPortBlinkFair.lean)
+in **every** such field.
+
+Suppose two adjacent tips have colours K and L. For each of the
+two remaining colours C, the KC component through the first tip
+must contain **both x and y**. If it contains only one, switching
+it repairs the fault. If it contains neither, switching it leaves
+two unmarked adjacent tips. This proves the
+[path test](../MettapediaFourColor/LocalPortBlinkOuter.lean)
+using actual components, with all demands on the same field.
+The zero-difference edge xy cannot be traversed by these paths.
+
+The [spherical application](../MettapediaFourColor/StraightBlinkGain.lean)
+transports the repair to strict gain. Absent gain, the path test
+must pass on every defective colouring at each of the five
+disjoint supplied contacts. The contacts need not have common
+hexagonal neighbours. Even when they do, one still needs to
+produce a field violating the test, or a further escape law.
+
+[The executable example](../../../tools/fourcolor/micromath/embedded/blink.py)
+uses the 92-vertex sphere below with a different starting field.
+It takes five turns at 0, restores the names, takes two turns at
+1 and makes a final switch. These are counts at the active end.
+The program also verifies how each of these switches splits with
+both centres isolated. This illustrates the local moves without
+testing for a shorter finish. On the original rotating fields at
+lengths 0, 1 and 4, twelve phases can put the sole fault on 0–1 by
+choosing the name at 0. Six pass the path test and six fail it.
+In phase 2 the component missed at site 9 is a singleton. These
+are program checks. Run `python3 -B tools/fourcolor/micromath/embedded/blink.py`
+from the repository root.
 
 ### Twenty turns around one vacancy
 

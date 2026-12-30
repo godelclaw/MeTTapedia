@@ -140,6 +140,7 @@ import MettapediaFourColor.LocalPortLoomChoice
 import MettapediaFourColor.StraightTallyGain
 import MettapediaFourColor.StraightDuplexGain
 import MettapediaFourColor.LocalPortSpinTwo
+import MettapediaFourColor.StraightBlinkGain
 import MettapediaFourColor.StraightBinaryGain
 import MettapediaFourColor.StraightIsolatedResidual
 import MettapediaFourColor.StraightLevyResidual
@@ -13237,6 +13238,194 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing frame argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Alternating five-turn circuits at two touching pentagons"
+    [``Port.Vertex.Tally.Blink.Tip.moved,
+     ``Port.Vertex.Tally.Blink.separated,
+     ``Port.Vertex.Tally.Blink.choice,
+     ``Port.Vertex.Tally.Blink.Tip.read,
+     ``Port.Vertex.Tally.Blink.opposed,
+     ``Port.Vertex.Tally.Blink.shift_five,
+     ``Port.Vertex.Tally.Blink.fly_inj,
+     ``Port.Vertex.Tally.Blink.light_perm,
+     ``Port.Vertex.Tally.Blink.dark_perm,
+     ``Port.Vertex.Tally.Blink.opposite,
+     ``Port.Vertex.Tally.Blink.Return.back,
+     ``Port.Vertex.Tally.Blink.Return.at_neighbour,
+     ``Port.Vertex.Tally.Blink.Corner.symm,
+     ``Port.Vertex.Tally.Blink.ordered,
+     ``Port.Vertex.Tally.Blink.corner_flip,
+     ``Port.Vertex.Tally.Blink.member_defect,
+     ``Port.Vertex.Tally.Blink.reverse_defect,
+     ``Port.Vertex.Tally.Blink.same_name,
+     ``Port.Vertex.Tally.Blink.stays,
+     ``Port.Vertex.Tally.Blink.part_iff,
+     ``Port.Vertex.Tally.Blink.actual,
+     ``Port.Vertex.Tally.Blink.changes_one,
+     ``Port.Vertex.Tally.Blink.test_valid,
+     ``Port.Vertex.Tally.Blink.marked,
+     ``Port.Vertex.Tally.Blink.alternative,
+     ``Port.Vertex.Tally.Blink.spare,
+     ``Port.Vertex.Tally.Blink.shifted,
+     ``Port.Vertex.Tally.Blink.forward,
+     ``Port.Vertex.Tally.Blink.cuts_turn,
+     ``Port.Vertex.Tally.Blink.cuts_start,
+     ``Port.Vertex.Tally.Blink.Waiting.advance,
+     ``Port.Vertex.Tally.Blink.beats_five,
+     ``Port.Vertex.Tally.Blink.Waiting.alone,
+     ``Port.Vertex.Tally.Blink.Waiting.solid,
+     ``Port.Vertex.Tally.Blink.doubles,
+     ``Port.Vertex.Tally.Blink.four_names,
+     ``Port.Vertex.Tally.Blink.entry,
+     ``Port.Vertex.Tally.Blink.BeatsAt.route,
+     ``Port.Vertex.Tally.Blink.at_center,
+     ``Port.Vertex.Tally.Blink.same_center,
+     ``Port.Vertex.Tally.Blink.Waiting.five,
+     ``Port.Vertex.Tally.Blink.Waiting.returned,
+     ``Port.Vertex.Tally.Blink.proceed,
+     ``Port.Vertex.Tally.Blink.Lap.returns,
+     ``Port.Vertex.Tally.Blink.Lap.steps,
+     ``Port.Vertex.Tally.Blink.read_unique,
+     ``Port.Vertex.Tally.Blink.Lap.backwards,
+     ``Port.Vertex.Tally.Blink.Finish.place,
+     ``Port.Vertex.Tally.Blink.Lap.input,
+     ``Port.Vertex.Tally.Blink.Lap.output,
+     ``Port.Vertex.Tally.Blink.Lap.changes,
+     ``Port.Vertex.Tally.Blink.Lap.route,
+     ``Port.Vertex.Tally.Blink.common,
+     ``Port.Vertex.Tally.Blink.pair_left,
+     ``Port.Vertex.Tally.Blink.pair_right,
+     ``Port.Vertex.Tally.Blink.Trail.reach,
+     ``Port.Vertex.Tally.Blink.end_of_path,
+     ``Port.Vertex.Tally.Blink.Fault.swap,
+     ``Port.Vertex.Tally.Blink.Fault.next,
+     ``Port.Vertex.Tally.Blink.Across.swap,
+     ``Port.Vertex.Tally.Blink.Across.half,
+     ``Port.Vertex.Tally.Blink.DoubleLap.backwards,
+     ``Port.Vertex.Tally.Blink.Across.after,
+     ``Port.Vertex.Tally.Blink.DoubleLap.route,
+     ``Port.Vertex.Tally.Blink.whole,
+     ``Port.Vertex.Tally.Blink.last_lap,
+     ``Port.Vertex.Tally.Blink.Schedule.fill,
+     ``Port.Vertex.Tally.Blink.schedule,
+     ``Port.Vertex.Tally.Blink.escape,
+     ``Port.Vertex.Tally.Blink.lit_iff,
+     ``Port.Vertex.Tally.Blink.Toggles.half,
+     ``Port.Vertex.Tally.Blink.DualTurn.fair,
+     ``Port.Vertex.Tally.Blink.DualTurn.alternate,
+     ``Port.Vertex.Tally.Blink.blocked,
+     ``Port.Vertex.Tally.Blink.toggle,
+     ``Port.Vertex.Tally.Blink.dual,
+     ``Port.Vertex.Tally.Blink.DualTurn.bits,
+     ``Port.Vertex.Tally.Blink.faulty,
+     ``Port.Vertex.Tally.Blink.disk,
+     ``Port.Vertex.Tally.Blink.six,
+     ``Port.Vertex.Tally.Blink.supplied,
+     ``Port.Vertex.Tally.Blink.six_escape,
+     ``Port.Vertex.Tally.Blink.switch_marker,
+     ``Port.Vertex.Tally.Blink.DualTurn.paths,
+     ``Port.Vertex.Tally.Blink.DualTurn.pins,
+     ``Port.Vertex.Tally.Blink.locked,
+     ``Straight.Sphere.blink_rows,
+     ``Straight.Sphere.blink_repair,
+     ``Straight.Sphere.blink_gain,
+     ``Straight.Sphere.pin_or_escape,
+     ``Straight.Sphere.pin_gain,
+     ``Straight.Sphere.blink_supply]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Straight.Sphere.blink_gain,
+    [``Port.Vertex.Tally.Blink.entry,
+     ``Port.Vertex.Tally.Blink.doubles,
+     ``Port.Vertex.Tally.Blink.four_names,
+     ``Port.Vertex.Tally.Blink.actual,
+     ``Port.Vertex.Tally.Blink.changes_one,
+     ``Port.Vertex.Tally.Blink.alternative,
+     ``Port.Vertex.Tally.Blink.spare,
+     ``Port.Vertex.Tally.Blink.shifted,
+     ``Port.Vertex.Tally.Blink.forward,
+     ``Port.Vertex.Tally.Blink.Waiting.advance,
+     ``Port.Vertex.Tally.Blink.Waiting.five,
+     ``Port.Vertex.Tally.Blink.Waiting.returned,
+     ``Port.Vertex.Tally.Blink.Lap.backwards,
+     ``Port.Vertex.Tally.Blink.fly_inj,
+     ``Port.Vertex.Tally.Blink.Lap.route,
+     ``Port.Vertex.Tally.Blink.Lap.changes,
+     ``Port.Vertex.Tally.Blink.ordered,
+     ``Port.Vertex.Tally.Blink.corner_flip,
+     ``Port.Vertex.Tally.Blink.Across.after,
+     ``Port.Vertex.Tally.Blink.DoubleLap.backwards,
+     ``Port.Vertex.Tally.Blink.end_of_path,
+     ``Port.Vertex.Tally.Blink.last_lap,
+     ``Port.Vertex.Tally.Blink.Finish.place,
+     ``Port.Vertex.Tally.Blink.schedule,
+     ``Port.Vertex.Tally.Blink.Schedule.fill,
+     ``Port.Vertex.Tally.Blink.escape,
+     ``Port.Vertex.Tally.Blink.six,
+     ``Port.Vertex.Tally.Blink.six_escape,
+     ``Straight.Sphere.blink_repair,
+     ``gain_of_tait,
+     ``Straight.Sphere.at_hub]),
+    (``Straight.Sphere.pin_gain,
+    [``Port.Vertex.Tally.Blink.entry,
+     ``Port.Vertex.Tally.Blink.doubles,
+     ``Port.Vertex.Tally.Blink.four_names,
+     ``Port.Vertex.Tally.Blink.actual,
+     ``Port.Vertex.Tally.Blink.changes_one,
+     ``Port.Vertex.Tally.Blink.alternative,
+     ``Port.Vertex.Tally.Blink.spare,
+     ``Port.Vertex.Tally.Blink.shifted,
+     ``Port.Vertex.Tally.Blink.forward,
+     ``Port.Vertex.Tally.Blink.Waiting.advance,
+     ``Port.Vertex.Tally.Blink.Waiting.five,
+     ``Port.Vertex.Tally.Blink.Waiting.returned,
+     ``Port.Vertex.Tally.Blink.Lap.backwards,
+     ``Port.Vertex.Tally.Blink.fly_inj,
+     ``Port.Vertex.Tally.Blink.Lap.route,
+     ``Port.Vertex.Tally.Blink.Lap.changes,
+     ``Port.Vertex.Tally.Blink.ordered,
+     ``Port.Vertex.Tally.Blink.corner_flip,
+     ``Port.Vertex.Tally.Blink.locked,
+     ``Port.Vertex.Tally.Blink.DualTurn.pins,
+     ``Port.Vertex.Tally.Blink.DualTurn.paths,
+     ``Port.Vertex.Tally.Blink.switch_marker,
+     ``Port.Vertex.Tally.Blink.DualTurn.alternate,
+     ``Port.Vertex.Tally.Blink.DualTurn.fair,
+     ``Port.Vertex.Tally.Blink.Toggles.half,
+     ``Port.Vertex.Tally.Blink.toggle,
+     ``Port.Vertex.Tally.Blink.dual,
+     ``Straight.Sphere.blink_rows,
+     ``gain_of_tait,
+     ``Straight.Sphere.at_hub]),
+    (``Straight.Sphere.blink_supply,
+    [``Straight.Sphere.pin_gain,
+     ``Straight.Sphere.duplex_supply,
+     ``Port.Vertex.Tally.Blink.toggle,
+     ``Port.Vertex.Tally.Blink.dual,
+     ``Straight.Sphere.blink_rows])]
+  for (root,required) in checks do
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing exterior corner argument {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 run_cmd do
