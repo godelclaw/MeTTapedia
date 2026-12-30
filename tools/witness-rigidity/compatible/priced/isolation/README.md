@@ -6,6 +6,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Exact decompositions at fixed prices](layers/README.md) split integer and fractional demands into private families, preserving all weights and the price order.
 
+[The cost of forgetting prices](orders/README.md) gives the sharp finite number of filters when local rankings are discarded, allowing different price ranges in every color and coordinate.
+
 [Eight-cycle separation](anchors/README.md#an-exponential-gap-on-disjoint-eight-cycles) gives an exponential gap between the largest clique and the required number of shared filters, already at degree two.
 
 [Shared answers and graph coloring](anchors/README.md) identify the exact filter cost of keeping a shared answer for every center. The largest clique is given by binary nullities of marked induced subgraphs.
