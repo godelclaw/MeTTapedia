@@ -52,6 +52,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Residual functions and the cost of sharing a state](residuals/README.md) characterizes free branching program size by the number of distinct questions remaining in an unrestricted program.
 
+[Distance from equality](peeling/README.md#distance-from-equality) bounds the number of edits to reach a cube by an explicit multiple of the excess in the full-rank count. For hereditary trigger tests only the prohibited sites enter the multiplier.
+
 [A vertex boundary estimate by interpolation](peeling/README.md#a-vertex-boundary-estimate-by-interpolation) proves a consequence of Harper's theorem by induction on the two slices, with equality at the complete Hamming balls.
 
 [How many sets of questions can all be essential?](peeling/README.md) connects private representatives and full centered eluder rank. The number of full-rank sets equals the number of oracles exactly for a subcube. A decomposition by closed sets controls the excess.

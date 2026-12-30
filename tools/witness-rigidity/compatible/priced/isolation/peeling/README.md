@@ -106,3 +106,38 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/peeling/boun
 [Declaration audit](../../../../VertexCurveIsoperimetryAudit.lean) · [Independent check](boundary.py)
 
 The independent test counts neighbors directly in every family through dimension four. Of 65,535 proper families on four sites, 65 attain the interpolated bound. It also checks the scalar recurrence over every integer split through parent dimension eleven, with 525,824 unordered pairs of slice sizes at the last dimension.
+
+## Distance from equality
+
+Write $s=|\mathcal G|-|F|$ and measure distance by the number of words in a symmetric difference. For $n=|S|$, any positive integer $k$ gives some $R\subseteq S$ with
+$$
+|F\triangle 2^R|\le s\max\left(2^{k+1},\,1+\sqrt{\pi(n+4)/8}\,(1+1/k)\right).
+$$
+For each $a>\sqrt{\pi/8}$ and all sufficiently large $n$, this is at most $a\sqrt n\,s$ with a suitable $k$ depending only on $a$. The estimate is uniform over families, ground sets and references. In the original binary coordinates the comparison cube fixes its constant coordinates to the reference.
+
+**A second use of the same bound.** For any hereditary test $H$ allowing the empty set of hits, replace $s$ by the shortfall from the best score, and $n$ by the number of sites whose singleton is forbidden. Then $R$ can be required to contain all individually allowed sites. This follows by the [projection argument](../rigidity/README.md#distance-to-an-optimal-filter) since $s\le D_0(F)$. No growth bound on the number of allowed sites is needed.
+
+### Why there are two terms
+
+Restrict first to the $r$ sites of the support. Compare $F$ to just two cubes, the singleton family containing the empty word and the whole support cube. The smaller of these distances is at most $|\mathcal G|$. When $s>0$ this follows from $|F|+1\le|\mathcal G|$, and at equality we already have a cube. The distance is also at most $2^r-|\mathcal G|+s$.
+
+* If some obstruction $E$ has at most $k$ sites, each nonempty slice of $\mathcal G$ obtained by fixing all coordinates outside $E$ contains a boundary vertex. Indeed a member of maximum size misses at least one site of $E$. Thus $|\mathcal G|\le 2^k|\partial\mathcal G|\le 2^{k+1}s$.
+* Otherwise $(k+1)s\ge k|\partial\mathcal G|$. Apply the midpoint inequality above to the two distances. The smaller one is at most $s+(2^{r-1}/b_r)|\partial\mathcal G|$.
+
+The radius $\rho_r=2^{r-1}/b_r$ satisfies $\rho_{2j+1}=\rho_{2j}$ and $\rho_{2j}^2=W_j(j+1)^2/(2j+1)$ for the partial [Wallis product](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Real/Pi/Wallis.html) $W_j$. This gives $\pi r/8\le\rho_r^2\le\pi(r+4)/8$. Choose $k$ with $\sqrt{\pi/8}(1+1/k)<a$, then let $n$ grow.
+
+### Verification
+
+* [VertexCurveSmallEdge](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveSmallEdge.lean), [VertexCurveApproximate](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveApproximate.lean) and [VertexCurveConstants](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveConstants.lean) prove `boundary_slices`, `near_boundary` and `full_rank_stability`.
+* [VertexCurveWallis](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveWallis.lean) and [VertexCurveRoot](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveRoot.lean) compute `radius_square` and `square_bounds_all`.
+* [VertexCurveUniform](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveUniform.lean) and [VertexCurveUpper](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveUpper.lean) give `excess_bound`, `mixed_bound`, `uniform_upper` and `hereditary_upper`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.VertexCurveUpper
+lake env python3 -B ../../tools/witness-rigidity/replay.py VertexCurveUpperAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/peeling/stability.py
+~~~
+
+[Declaration audit](../../../../VertexCurveUpperAudit.lean) · [Independent check](stability.py)
+
+The direct search through four sites compares the two candidates with every other cube. On four sites, another cube is strictly closer in 41,874 of the 65,520 noncube cases. The maximum over noncubes of the true minimum distance divided by the excess is $3/2$ in both dimensions three and four. The test also checks rational bounds on the radius through dimension 1,000.

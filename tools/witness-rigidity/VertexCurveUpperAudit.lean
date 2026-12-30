@@ -1,0 +1,36 @@
+import Mettapedia.Combinatorics.WitnessRigidity.VertexCurveUpper
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.reaches_rim
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.boundary_slices
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.short_edge
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.radius_pos
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.slack_eq
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.alternative_cube
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.alternative_full
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.alternative_empty
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.near_boundary
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.rate_one
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.long_edges
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.finite_stability
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.full_rank_stability
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.radius_eq
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.middle_choose
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.consecutive
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.wallis_mid
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.radius_square
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.leading_pos
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.square_bounds
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.square_bounds_all
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.radius_lower
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.radius_upper
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.budget_one
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.rate_le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.excess_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.silent_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.mixed_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.enough
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.root_add
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.choose_threshold
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.eventually_budget
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.uniform_upper
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.VertexCurve.hereditary_upper
