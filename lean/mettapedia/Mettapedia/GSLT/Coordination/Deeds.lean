@@ -29,18 +29,32 @@ each other do not hold each other up.
   it, and what was planned before is over.
 * `first_done`: whoever comes first and planned on the present gets on.
 * `someone_wrote`: when a deed that was planned on the present falls, a deed that writes to a topic
-  it rests on was done in between. So planners can hold each other up only by getting on.
+  it rests on was done in between. So planners can hold each other up only by writing. Whether that
+  gets anybody on depends on what is written: see `Controls.talk_stalls`.
 * `done_by`, `run_by`: names do not matter. With others in the planners' places the same deeds are
   done.
 * `stands_after_apart`, `apart_comm`: a deed that writes to nothing on which another rests does not
   hold that other one up. If neither writes to what the other rests on, both are done, and their
   order changes nothing.
 
-## What it does not guarantee
+## What a turn adds
+
+* `goes_succ`, `each_of_falls`: let some news give a decision back only if the one before it was
+  done. Then a planner that was given back has its turn, and two decisions in a row fall only by
+  news that gives back every time.
+* `le_of_turns`: of any `m` decisions of one planner that do not fall by such news about half are
+  done at least, whatever the others do and however quick they are.
+
+What a deed may ignore in its turn is for the deed to say: words, but also a change that it would
+notice itself, as one that replaces lines notices when they are gone.
+
+## What the rule without turns does not guarantee
 
 * `Controls.slow_never_done`: a planner that is always slower than another falls every time. The
-  rule itself gives nobody a turn; where the same is wanted again and again, whoever has waited
-  longest has to go first.
+  rule itself gives nobody a turn.
+* `Controls.talk_stalls`: if all work rests on having read what others say, two planners that
+  only tell each other to go first never get to work, though each deed that falls does so because
+  another was done.
 * `Controls.blind_loses`: a deed that names nothing it rests on is always done. Two that read a
   count of zero and each enter one more then leave the reader believing in one. The rule protects
   only what a deed says it rests on.
@@ -96,6 +110,20 @@ def run (r : Room Topic) : List (Deed Who Topic) → Room Topic
 def done (r : Room Topic) : List (Deed Who Topic) → List (Deed Who Topic)
   | [] => []
   | d :: ds => if Stands r d then d :: done (perform r d) ds else done (perform r d) ds
+
+theorem done_append (r : Room Topic) (ds es : List (Deed Who Topic)) :
+    done r (ds ++ es) = done r ds ++ done (run r ds) es := by
+  induction ds generalizing r with
+  | nil => rfl
+  | cons d ds ih =>
+    simp only [List.cons_append, done, run, ih]
+    split_ifs <;> rfl
+
+theorem run_append (r : Room Topic) (ds es : List (Deed Who Topic)) :
+    run r (ds ++ es) = run (run r ds) es := by
+  induction ds generalizing r with
+  | nil => rfl
+  | cons d ds ih => simp only [List.cons_append, run, ih]
 
 /-! ## Counts only grow -/
 
@@ -250,6 +278,70 @@ theorem apart_comm {r : Room Topic} {d e : Deed Who Topic} (hd : Stands r d) (he
   simp only [enter]
   omega
 
+/-! ## A turn after each fall -/
+
+section Turns
+
+variable (once each : ℕ → Prop) [DecidablePred once] [DecidablePred each]
+
+/-- Whether a planner's decision `n` is done. News of the kind `each n` always gives it back, news
+of the kind `once n` only if the decision before it was done. -/
+def goes : ℕ → Bool
+  | 0 => !decide (each 0) && !decide (once 0)
+  | n + 1 => !decide (each (n + 1)) && (!goes n || !decide (once (n + 1)))
+
+/-- After a fall a planner has its turn: only news that gives back every time can stop it. -/
+theorem goes_succ {n : ℕ} (fell : goes once each n = false) (h : ¬ each (n + 1)) :
+    goes once each (n + 1) = true := by
+  simp [goes, fell, h]
+
+/-- Two falls in a row: the second is due to news that gives back every time. -/
+theorem each_of_falls {n : ℕ} (fell : goes once each n = false)
+    (again : goes once each (n + 1) = false) : each (n + 1) := by
+  by_contra h
+  rw [goes_succ once each fell h] at again
+  exact absurd again (by decide)
+
+/-- Of the first `m` decisions about half are done or fall by news that gives back every time. -/
+theorem le_of_turns (m : ℕ) :
+    m ≤ 2 * ((Finset.range m).filter fun n => goes once each n = true).card +
+      2 * ((Finset.range m).filter each).card + 1 := by
+  -- Without the one more, unless the last decision fell by news of the other kind.
+  have strong : ∀ m, m ≤ 2 * ((Finset.range m).filter fun n => goes once each n = true).card +
+        2 * ((Finset.range m).filter each).card ∨
+      (∃ n, m = n + 1 ∧ goes once each n = false ∧ ¬ each n) ∧
+        m ≤ 2 * ((Finset.range m).filter fun n => goes once each n = true).card +
+          2 * ((Finset.range m).filter each).card + 1 := by
+    intro m
+    induction m with
+    | zero => simp
+    | succ m ih =>
+      have fresh : ∀ p : ℕ → Prop, ∀ [DecidablePred p], m ∉ (Finset.range m).filter p := by simp
+      rw [Finset.range_add_one, Finset.filter_insert, Finset.filter_insert]
+      by_cases g : goes once each m = true
+      · left
+        rw [ite_eq_left g, Finset.card_insert_of_notMem (fresh _)]
+        by_cases e : each m
+        · rw [ite_eq_left e, Finset.card_insert_of_notMem (fresh _)]
+          rcases ih with ih | ⟨-, ih⟩ <;> omega
+        · rw [ite_eq_right e]
+          rcases ih with ih | ⟨-, ih⟩ <;> omega
+      · rw [ite_eq_right g]
+        rw [Bool.not_eq_true] at g
+        by_cases e : each m
+        · left
+          rw [ite_eq_left e, Finset.card_insert_of_notMem (fresh _)]
+          rcases ih with ih | ⟨-, ih⟩ <;> omega
+        · right
+          rw [ite_eq_right e]
+          refine ⟨⟨m, rfl, g, e⟩, ?_⟩
+          rcases ih with ih | ⟨⟨n, rfl, fell, -⟩, -⟩
+          · omega
+          · exact absurd (each_of_falls once each fell g) e
+  rcases strong m with h | ⟨-, h⟩ <;> omega
+
+end Turns
+
 /-! ## Limits -/
 
 namespace Controls
@@ -266,6 +358,38 @@ theorem slow_never_done (n : ℕ) : ∀ d ∈ done (fun _ => n) (round n), d.who
 theorem round_counts_one (n : ℕ) : run (fun _ => n) (round n) = fun _ => n + 1 := by
   funext t
   simp [round, run, perform, Stands, enter]
+
+/-- Two planners in turn: one says something, while the other's work rests on what it had read
+before. `true` is the topic of what is said, `false` that of the work. -/
+def polite : ℕ → List (Deed Bool Bool)
+  | 0 => []
+  | n + 1 => polite n ++ [⟨n % 2 = 0, [], [true]⟩, ⟨n % 2 = 1, [(true, n)], [false]⟩]
+
+theorem run_polite (n : ℕ) : run (fun _ => 0) (polite n) = fun t => if t then n else 0 := by
+  induction n with
+  | zero => funext t; simp [polite, run]
+  | succ n ih =>
+    funext t
+    rw [polite, run_append, ih]
+    cases t <;> simp [run, perform, Stands, enter]
+
+/-- However long they go on, only words are done. -/
+theorem talk_stalls (n : ℕ) : ∀ d ∈ done (fun _ => 0) (polite n), false ∉ d.writes := by
+  induction n with
+  | zero => simp [polite, done]
+  | succ n ih =>
+    intro d hd
+    rw [polite, done_append, run_polite, List.mem_append] at hd
+    rcases hd with hd | hd
+    · exact ih d hd
+    · simp [done, perform, Stands, enter] at hd
+      simp [hd]
+
+/-- With turns every second decision is done, though somebody speaks during each. -/
+theorem turns_in_talk (n : ℕ) : goes (fun _ => True) (fun _ => False) n = decide (n % 2 = 1) := by
+  induction n with
+  | zero => simp [goes]
+  | succ n ih => rw [goes, ih]; rcases Nat.mod_two_eq_zero_or_one n with h | h <;> simp [h] <;> omega
 
 omit [DecidableEq Topic] in
 /-- A deed that names nothing it rests on is always done. -/
