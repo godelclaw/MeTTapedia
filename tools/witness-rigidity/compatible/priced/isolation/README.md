@@ -52,6 +52,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Residual functions and the cost of sharing a state](residuals/README.md) characterizes free branching program size by the number of distinct questions remaining in an unrestricted program.
 
+[Cost of a local table](anchor/README.md#cost-of-a-local-table) quantifies the saving from using a single positive incidence on popular ranks.
+
 [Shared digits for nested supports](anchor/README.md#assigning-the-shared-digits) separates different support sizes by a digit on which both supports must use the same translation.
 
 [Balancing observations with shared coordinates](anchor/README.md) permits groups to share some of their choices and still enforces a cap on each test.

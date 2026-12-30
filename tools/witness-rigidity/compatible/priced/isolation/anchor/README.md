@@ -92,3 +92,47 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/anchor/digit
 [Declaration audit](../../../../ArrayAnchorEscapeAudit.lean) · [Enumeration](digits.py)
 
 The control tests 30,300 thresholds and allocates 133,488 positions across seven supports on 74,088 cells. It checks all 252 ordered level and support comparisons on the entire permitted sets. Removing the inner exclusion for two active types admits a collision at $b=6,i=j=5$ on the all-zero cell.
+
+## Cost of a local table
+
+Use the shared digits above. A single support with $h$ active types has $N$ objects. Each has an integer rank $z$ with $0\le z<s^2$. Suppose distinct ranks are guaranteed at the endpoints of every missing direction within this support. Use positive parameters $w,k,s$ satisfying
+$$
+N+k\le wk,\qquad 2(N+sk)\le tk.
+$$
+With $a_h=(h-1)b/3$, set
+$$
+i(z)=\max\{0,b-1-\lfloor z/(2bw)\rfloor\},\qquad
+p(z)=(i(z)-a_h-1)_+.
+$$
+There is a table repairing all these directions with at most $k$ objects per position. Its total incidence count $L$ satisfies
+$$
+bL+\sum_z p(z)\le 2bN,
+$$
+where the sum counts one summand per object, with multiplicity. Each position containing an object of rank $z$ is either ordinary for level $i(z)$ or lies in the further cell. Every test uses only objects in this support, so it also separates its members from any target outside.
+
+### Construction and cost
+
+Each positive level $i$ has at most $2bw$ possible ranks. Take the $2wp$ most frequent ranks at that level, including empty ranks when necessary. These cover at least $p/b$ of its objects by averaging. Give each selected rank its own tests in chunks of size at most $k$. When $p>0$, the number of positions needed is at most
+$$
+2wp + 1 + N/k \le w(2p+1)= w(Q_h(i)-Q_h(i-1)).
+$$
+If $p=0$, including at level zero, select nothing. All remaining objects use their two base-$s$ digits in the further cell, with separate sets of positions for the digits. Splitting each digit value into chunks again requires at most $2(N/k+s)$ positions. The ordinary and further positions are disjoint. A single incidence therefore suffices on the selected objects, and the total cost follows. The useful pointwise bound on the discount is
+$$
+2wb \le 2wp(z)+2wa_h+4w+\lfloor z/b\rfloor.
+$$
+
+### Verification of the local tables
+
+* [ArrayAnchorScore](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayAnchorScore.lean), [ArrayAnchorSelect](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayAnchorSelect.lean) and [ArrayAnchorLevel](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayAnchorLevel.lean) prove the discount bound and the selection guarantee.
+* [ArrayAnchorPlace](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayAnchorPlace.lean) and [ArrayAnchorEmbed](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayAnchorEmbed.lean) place tests into specified positions and join disjoint placements.
+* [ArrayAnchorChoose](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayAnchorChoose.lean), [ArrayAnchorRemainder](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayAnchorRemainder.lean) and [ArrayAnchorPanel](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayAnchorPanel.lean) give `combined` for the entire table.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.ArrayAnchorPanel
+lake env python3 -B ../../tools/witness-rigidity/replay.py ArrayAnchorPanelAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/anchor/selection.py
+~~~
+
+[Declaration audit](../../../../ArrayAnchorPanelAudit.lean) · [Construction control](selection.py)
+
+The control constructs 198 local tables. The 2,732 singly assigned and 21,028 doubly assigned objects give 1,363,290 ordered differences checked directly on their codes. The peak load is 8 at a local cap of 8.
