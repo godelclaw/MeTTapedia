@@ -97,6 +97,7 @@ ADDITIONS = {
     "WitnessCutContrastAudit.lean": 13,
     "EluderExactAudit.lean": 32,
     "WitnessCutOracleAudit.lean": 37,
+    "ArcSampleLargeAudit.lean": 52,
 }
 
 
