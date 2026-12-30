@@ -259,3 +259,45 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/advice/guard
 [Declaration audit](../../../../FiberReserveCompilerAudit.lean) · [Independent check](guards.py)
 
 The control tests all 125,000 two-site machines with three ordered query states, a designated query start and two terminals, against all nonconstant one-bit linear observations and both targets. Of 227,200 cases meeting the promise, 82,816 reread outside it. In 29,200 cases a particular basis misses a true acceptance. The control checks the union using bases alone. A three-site example uses a free bit to select which parity site comes last and forces two different reserves for this construction.
+
+## Many independent choices of the promise
+
+There is a constant $D>0$ with the following property. Let $n$ be sufficiently large and even, $\ell=\lfloor n/D\rfloor$ and $h=\lfloor n/(128D^2)\rfloor$. On a simple bipartite graph of maximum degree 100 on $n$ sites, offer as many as $2^h$ choices. Each choice sets its **own** system of $h$ parity equations in the input bits, and its own deterministic program. Include dependent equations if fewer are needed. Allow the following behavior.
+
+* Every independent set must satisfy the equations and be accepted for at least one choice.
+* Whenever a word satisfies the equations and is accepted, it has at most $3n/8$ undirected edges between occupied sites.
+* On every word satisfying its equations the program reads each site at most once. Outside that cell the program may behave arbitrarily.
+
+Then some program has **more than $2^\ell$ states**. In particular a free linear sketch with $h$ output bits can choose both the reader and the interpretation of its output. The theorem even allows overlaps of different cells. One can choose among several acceptable observations for the same input.
+
+More generally, each test is equality to a fixed target for a sum in a common cancellative commutative monoid. It suffices that either its image has at most $h+1$ elements or each weight doubles to zero and the image has at most $2^h$ elements. These bounds concern the attainable sums, even if the ambient monoid is infinite.
+
+### Finite inequality
+
+Write $L$ for the number of labels, $q_j$ for their state counts, and $W_j$ for the maximum number of residual predicates of cell $j$ at a cut. Suppose label $j$ has a covering family of the guarded programs above, with reserves of size at most $h$. On any of the [residual-memory hosts](../residuals/README.md) at parameter $\ell$, if
+$$
+L\sum_{i=0}^h\binom ni<2^\ell,
+$$
+then some $j$ satisfies
+$$
+\big[n+1+(q_j3^h+1)(2n+1)\big]W_j>2^{3\ell+1}.
+$$
+Indeed, intersect each guarded branch with its own cell, using the residual monitor. The resulting union is sound and covers the independent sets. The host bound limits the mass captured by each small diagram. Counting the label and the choice of reserve gives the implication. For the constants above put $m=\lfloor n/(4D)\rfloor$. The sum of binomial coefficients is at most $2^{2m}$, $h\le m$ and $4m\le\ell$. The monitor width is at most $2^h$, and for large $n$ the polynomial factor $6(n+1)$ is at most $2^\ell$. These estimates give the stated lower bound.
+
+### Why the advice restriction matters
+
+One arbitrary bit of advice can itself give the answer. It can even change the interpretation of an unseen index. Consider three witnesses $d,y,z$ and possible rows $\{d\}$, $\{d,y\}$ and $\{d,y,z\}$ for the independent, intermediate and far cases. Use columns $\{d,z\},\{y\},\{z\}$. This list isolates on every nonempty subset. Swap the first two columns precisely on far inputs. Always returning the first index now succeeds. Alternatively keep the list fixed and expose the bit to the selector. In each list the dummy membership of every successful column still gives the correct sign at both extremes. This small example concerns arbitrary incidence. It does not impose an encoding by a prescribed formula template.
+
+### Verification
+
+[FiberReserveCells](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiberReserveCells.lean) proves `tradeoff`. [FiberReserveCount](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiberReserveCount.lean) and [FiberReserveEconomy](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiberReserveEconomy.lean) give the volume and state estimates. [FiberReserveOptions](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiberReserveOptions.lean) allows heterogeneous observation types within a common monoid. [FiberReserveHosts](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiberReserveHosts.lean) proves `all_large` and `Resistant.bits`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.FiberReserveHosts
+lake env python3 -B ../../tools/witness-rigidity/replay.py FiberReserveHostsAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/advice/labels.py
+~~~
+
+[Declaration audit](../../../../FiberReserveHostsAudit.lean) · [Independent check](labels.py)
+
+The control verifies the two lists and searches over small reserves on 29,232 ordered four-site tables, using two parity bits or a sum modulo 3, 4 or 5. The minimum size of a reserve representing **every cut** of the chosen order changes with order on 104 tables modulo 4 and 128 modulo 5.

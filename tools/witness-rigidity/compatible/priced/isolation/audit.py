@@ -157,6 +157,7 @@ ADDITIONS = {
     "FiberMonitorBoundAudit.lean": 21,
     "FiberMonitorIntersectionAudit.lean": 29,
     "FiberReserveCompilerAudit.lean": 30,
+    "FiberReserveHostsAudit.lean": 17,
 }
 
 
