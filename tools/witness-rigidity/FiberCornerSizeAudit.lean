@@ -1,0 +1,35 @@
+import Mettapedia.Combinatorics.WitnessRigidity.FiberCornerSize
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberCorner.Same.refl
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberCorner.Same.symm
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberCorner.Same.trans
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberCorner.Same.get
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberCorner.same_add
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberCorner.Same.add
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberCorner.Same.sum
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberCorner.period
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberCorner.mono
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberCorner.discarded
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberCorner.FreeAt.change
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberCorner.repair
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberCorner.unchanged
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberCorner.remote
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberCorner.balance
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberCorner.misses
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberCorner.observed
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberCorner.Selected.out
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberCorner.single_out
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberCorner.single_of
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberCorner.varies_of
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberCorner.varies_on
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberCorner.inside
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberCorner.adjacent
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberCorner.boundary_size
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberCorner.boundary_legal
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberCorner.one
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberCorner.splice
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberCorner.local_sound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberCorner.irredundant
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberCorner.short_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberCorner.short_of_light
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberCorner.reserve
