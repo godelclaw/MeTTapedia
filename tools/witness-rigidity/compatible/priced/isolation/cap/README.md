@@ -48,3 +48,31 @@ lake build Mettapedia.Combinatorics.WitnessRigidity.ArrayCapInverse
 lake env python3 -B ../../tools/witness-rigidity/replay.py ArrayCapTightAudit ArrayCapInverseAudit
 python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/cap/inverse.py
 ~~~
+
+## Capacity three at every budget
+
+[ArrayCapThreshold](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCapThreshold.lean) proves `all_three`. When $m\ge2$,
+
+$$
+\text{every eligible family of }m\text{ rows can be completed in at most }r\text{ more}
+\quad\Longleftrightarrow\quad
+r\ge2\quad\text{and}\quad m<\binom{3r+1}{2}.
+$$
+
+There are no eligible families with fewer than two rows. The worst cost is two through $m=20$, three for $21\le m\le44$, four for $45\le m\le77$, and continues to jump at triangular numbers.
+
+There is also a test for a **particular** family and any $r\ge2$. The exact criterion is just $T\le3r$, with no density hypothesis. The key is finding $00$ when the partition has only two blocks.
+
+* If a tail is below another tail, every positive test of the lower one already contains both, leaving no room in the projection for a third tail. The larger tail misses some old test, which therefore misses both.
+* With four or more tails, any two have a common zero. Use the old test hitting two other tails. At most two tails fit in that test.
+* With at most three incomparable tails, put them in one block and use a blank test. In the previous two cases distribute the tails, separating a nested pair if present. A pair with at most one tail misses one of the new blocks.
+
+See [ArrayCapZero](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCapZero.lean), [ArrayCapTwo](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCapTwo.lean) and [ArrayCapThree](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCapThree.lean). Every two tails occur together so $\binom{T}{2}\le m$. Conversely for $m\ge3$, take as many points as possible subject to $\binom{T}{2}\le m$, use all pairs, pad with distinct singletons and adjoin a universal column. This forces the incidence bound. A universal column also forces at least two additions, since $00$ and the missing directed pattern both require it to be absent. At $m=2$, use rows $\{a,b\},\{b\}$. See [ArrayCapMissing](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCapMissing.lean).
+
+The [independent search](threshold.py) computes actual extension costs by combining row masks. It covers every eligible family on up to four columns and all eligible families on five columns through six rows, then verifies 297 padded extremal families.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.ArrayCapThreshold
+lake env python3 -B ../../tools/witness-rigidity/replay.py ArrayCapThresholdAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/cap/threshold.py
+~~~
