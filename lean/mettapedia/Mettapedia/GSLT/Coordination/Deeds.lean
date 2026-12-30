@@ -39,14 +39,14 @@ each other do not hold each other up.
 
 ## What a turn adds
 
-* `goes_succ`, `each_of_falls`: let some news give a decision back only if the one before it was
-  done. Then a planner that was given back has its turn, and two decisions in a row fall only by
-  news that gives back every time.
-* `le_of_turns`: of any `m` decisions of one planner that do not fall by such news about half are
-  done at least, whatever the others do and however quick they are.
+News that changes nothing a deed rests on may be worth a second look all the same: somebody spoke,
+or began to use what the deed is about to change. Let news of each kind give decisions of a
+planner back only so often until one is done.
 
-What a deed may ignore in its turn is for the deed to say: words, but also a change that it would
-notice itself, as one that replaces lines notices when they are gone.
+* `le_of_turns`: if that is `c` times for all kinds together, then of any `m` decisions that are
+  not given back for a change at least `(m - c) / (c + 1)` are done, whatever the others do and
+  however quick they are.
+* `le_of_falls`: the same for the rule that tells at each fall all that may still be told.
 
 ## What the rule without turns does not guarantee
 
@@ -55,6 +55,9 @@ notice itself, as one that replaces lines notices when they are gone.
 * `Controls.talk_stalls`: if all work rests on having read what others say, two planners that
   only tell each other to go first never get to work, though each deed that falls does so because
   another was done.
+* `Controls.renewed_stalls`: nor does a count help that others can set back. If each word lets the
+  speaker's next use of a file count as new again, one that speaks and looks at the file during
+  each decision holds the planner up for ever, and nobody has got on.
 * `Controls.blind_loses`: a deed that names nothing it rests on is always done. Two that read a
   count of zero and each enter one more then leave the reader believing in one. The rule protects
   only what a deed says it rests on.
@@ -278,67 +281,117 @@ theorem apart_comm {r : Room Topic} {d e : Deed Who Topic} (hd : Stands r d) (he
   simp only [enter]
   omega
 
-/-! ## A turn after each fall -/
+/-! ## A turn after so many falls -/
 
 section Turns
 
-variable (once each : ℕ → Prop) [DecidablePred once] [DecidablePred each]
+variable {Kind : Type*} [Fintype Kind]
 
-/-- Whether a planner's decision `n` is done. News of the kind `each n` always gives it back, news
-of the kind `once n` only if the decision before it was done. -/
-def goes : ℕ → Bool
-  | 0 => !decide (each 0) && !decide (once 0)
-  | n + 1 => !decide (each (n + 1)) && (!goes n || !decide (once (n + 1)))
+/-- A planner's decisions, each of which is done or given back. News of kind `k` has given back
+`told n k` of them since the last that was done, before decision `n`: never more than `most k`, and
+one more each time that a decision is given back without a change. Then all but a fixed share of
+the decisions are done or were given back for a change. -/
+theorem le_of_turns {most : Kind → ℕ} {done change : ℕ → Prop} [DecidablePred done]
+    [DecidablePred change] {told : ℕ → Kind → ℕ} (within : ∀ n, told n ≤ most)
+    (kept : ∀ n, ¬ done n → told n ≤ told (n + 1))
+    (counted : ∀ n, ¬ done n → ¬ change n → told n < told (n + 1)) (m : ℕ) :
+    m ≤ (∑ k, most k + 1) * ((Finset.range m).filter done).card +
+      ((Finset.range m).filter change).card + ∑ k, most k := by
+  have most_of : ∀ n, ∑ k, told n k ≤ ∑ k, most k := fun n =>
+    Finset.sum_le_sum fun k _ => within n k
+  -- What was told since the last decision that was done pays for those given back since.
+  suffices strong : m ≤ (∑ k, most k + 1) * ((Finset.range m).filter done).card +
+      ((Finset.range m).filter change).card + ∑ k, told m k from
+    strong.trans (Nat.add_le_add_left (most_of m) _)
+  induction m with
+  | zero => simp
+  | succ m ih =>
+    have fresh : ∀ p : ℕ → Prop, ∀ [DecidablePred p], m ∉ (Finset.range m).filter p := by simp
+    have more : ((Finset.range m).filter change).card ≤
+        ((Finset.range (m + 1)).filter change).card :=
+      Finset.card_le_card (Finset.filter_subset_filter _ (Finset.range_mono (Nat.le_succ m)))
+    by_cases d : done m
+    · have one : ((Finset.range (m + 1)).filter done).card =
+          ((Finset.range m).filter done).card + 1 := by
+        rw [Finset.range_add_one, Finset.filter_insert, ite_eq_left d,
+          Finset.card_insert_of_notMem (fresh _)]
+      rw [one, Nat.mul_add, Nat.mul_one]
+      have := most_of m
+      omega
+    · have same : ((Finset.range (m + 1)).filter done).card =
+          ((Finset.range m).filter done).card := by
+        rw [Finset.range_add_one, Finset.filter_insert, ite_eq_right d]
+      rw [same]
+      by_cases c : change m
+      · have one : ((Finset.range (m + 1)).filter change).card =
+            ((Finset.range m).filter change).card + 1 := by
+          rw [Finset.range_add_one, Finset.filter_insert, ite_eq_left c,
+            Finset.card_insert_of_notMem (fresh _)]
+        have : ∑ k, told m k ≤ ∑ k, told (m + 1) k := Finset.sum_le_sum fun k _ => kept m d k
+        omega
+      · obtain ⟨le, k, lt⟩ := Pi.lt_def.mp (counted m d c)
+        have : ∑ k, told m k < ∑ k, told (m + 1) k :=
+          Finset.sum_lt_sum (fun k _ => le k) ⟨k, Finset.mem_univ k, lt⟩
+        omega
 
-/-- After a fall a planner has its turn: only news that gives back every time can stop it. -/
-theorem goes_succ {n : ℕ} (fell : goes once each n = false) (h : ¬ each (n + 1)) :
-    goes once each (n + 1) = true := by
-  simp [goes, fell, h]
+variable (most : Kind → ℕ) (change : ℕ → Prop) [DecidablePred change]
+  (news : ℕ → Kind → Prop) [∀ n k, Decidable (news n k)]
 
-/-- Two falls in a row: the second is due to news that gives back every time. -/
-theorem each_of_falls {n : ℕ} (fell : goes once each n = false)
-    (again : goes once each (n + 1) = false) : each (n + 1) := by
-  by_contra h
-  rw [goes_succ once each fell h] at again
-  exact absurd again (by decide)
+/-- How often news of each kind gave decisions back since one was done, before decision `n`. All
+that is new and may still give back does so at once. -/
+def told : ℕ → Kind → ℕ
+  | 0 => 0
+  | n + 1 =>
+    if change n ∨ ∃ k, news n k ∧ told n k < most k then
+      fun k => if news n k ∧ told n k < most k then told n k + 1 else told n k
+    else 0
 
-/-- Of the first `m` decisions about half are done or fall by news that gives back every time. -/
-theorem le_of_turns (m : ℕ) :
-    m ≤ 2 * ((Finset.range m).filter fun n => goes once each n = true).card +
-      2 * ((Finset.range m).filter each).card + 1 := by
-  -- Without the one more, unless the last decision fell by news of the other kind.
-  have strong : ∀ m, m ≤ 2 * ((Finset.range m).filter fun n => goes once each n = true).card +
-        2 * ((Finset.range m).filter each).card ∨
-      (∃ n, m = n + 1 ∧ goes once each n = false ∧ ¬ each n) ∧
-        m ≤ 2 * ((Finset.range m).filter fun n => goes once each n = true).card +
-          2 * ((Finset.range m).filter each).card + 1 := by
-    intro m
-    induction m with
-    | zero => simp
-    | succ m ih =>
-      have fresh : ∀ p : ℕ → Prop, ∀ [DecidablePred p], m ∉ (Finset.range m).filter p := by simp
-      rw [Finset.range_add_one, Finset.filter_insert, Finset.filter_insert]
-      by_cases g : goes once each m = true
-      · left
-        rw [ite_eq_left g, Finset.card_insert_of_notMem (fresh _)]
-        by_cases e : each m
-        · rw [ite_eq_left e, Finset.card_insert_of_notMem (fresh _)]
-          rcases ih with ih | ⟨-, ih⟩ <;> omega
-        · rw [ite_eq_right e]
-          rcases ih with ih | ⟨-, ih⟩ <;> omega
-      · rw [ite_eq_right g]
-        rw [Bool.not_eq_true] at g
-        by_cases e : each m
-        · left
-          rw [ite_eq_left e, Finset.card_insert_of_notMem (fresh _)]
-          rcases ih with ih | ⟨-, ih⟩ <;> omega
-        · right
-          rw [ite_eq_right e]
-          refine ⟨⟨m, rfl, g, e⟩, ?_⟩
-          rcases ih with ih | ⟨⟨n, rfl, fell, -⟩, -⟩
-          · omega
-          · exact absurd (each_of_falls once each fell g) e
-  rcases strong m with h | ⟨-, h⟩ <;> omega
+/-- Decision `n` is given back: for a change every time, for other news only so often. -/
+def Falls (n : ℕ) : Prop := change n ∨ ∃ k, news n k ∧ told most change news n k < most k
+
+instance : DecidablePred (Falls most change news) := fun n =>
+  inferInstanceAs (Decidable (change n ∨ ∃ k, news n k ∧ told most change news n k < most k))
+
+theorem told_succ {n : ℕ} (h : Falls most change news n) (k : Kind) :
+    told most change news (n + 1) k =
+      if news n k ∧ told most change news n k < most k then told most change news n k + 1
+      else told most change news n k := by
+  have h : change n ∨ ∃ k, news n k ∧ told most change news n k < most k := h
+  rw [told, ite_eq_left h]
+
+theorem told_le (n : ℕ) : told most change news n ≤ most := by
+  induction n with
+  | zero => exact fun k => Nat.zero_le _
+  | succ n ih =>
+    intro k
+    by_cases h : Falls most change news n
+    · rw [told_succ most change news h]
+      split
+      · next new => exact new.2
+      · exact ih k
+    · have h : ¬ (change n ∨ ∃ k, news n k ∧ told most change news n k < most k) := h
+      rw [told, ite_eq_right h]
+      exact Nat.zero_le _
+
+/-- However much is said and begun during each decision, a fixed share of those that are not given
+back for a change is done. -/
+theorem le_of_falls (m : ℕ) :
+    m ≤ (∑ k, most k + 1) * ((Finset.range m).filter fun n => ¬ Falls most change news n).card +
+      ((Finset.range m).filter change).card + ∑ k, most k := by
+  have kept : ∀ n, Falls most change news n →
+      told most change news n ≤ told most change news (n + 1) := by
+    intro n h k
+    rw [told_succ most change news h]
+    split
+    · exact Nat.le_succ _
+    · exact le_rfl
+  refine le_of_turns (told_le most change news) (fun n h => kept n (not_not.mp h))
+    (fun n h c => ?_) m
+  have h := not_not.mp h
+  obtain ⟨k, new⟩ := h.resolve_left c
+  refine Pi.lt_def.mpr ⟨kept n h, k, ?_⟩
+  rw [told_succ most change news h, ite_eq_left new]
+  exact Nat.lt_succ_self _
 
 end Turns
 
@@ -385,11 +438,56 @@ theorem talk_stalls (n : ℕ) : ∀ d ∈ done (fun _ => 0) (polite n), false �
     · simp [done, perform, Stands, enter] at hd
       simp [hd]
 
-/-- With turns every second decision is done, though somebody speaks during each. -/
-theorem turns_in_talk (n : ℕ) : goes (fun _ => True) (fun _ => False) n = decide (n % 2 = 1) := by
+/-- News of one kind may give back `c` times, and comes during every decision. -/
+theorem told_in_talk (c n : ℕ) (k : Unit) :
+    told (fun _ => c) (fun _ => False) (fun _ _ => True) n k = n % (c + 1) := by
   induction n with
-  | zero => simp [goes]
-  | succ n ih => rw [goes, ih]; rcases Nat.mod_two_eq_zero_or_one n with h | h <;> simp [h] <;> omega
+  | zero => simp [told]
+  | succ n ih =>
+    have lt : n % (c + 1) < c + 1 := Nat.mod_lt n (by omega)
+    have next : (n + 1) % (c + 1) = (n % (c + 1) + 1) % (c + 1) := (Nat.mod_add_mod n (c + 1) 1).symm
+    by_cases h : n % (c + 1) < c
+    · have falls : Falls (fun _ : Unit => c) (fun _ => False) (fun _ _ => True) n :=
+        Or.inr ⟨k, trivial, lt_of_eq_of_lt ih h⟩
+      rw [told_succ _ _ _ falls, ih, ite_eq_left ⟨trivial, h⟩, next,
+        Nat.mod_eq_of_lt (show n % (c + 1) + 1 < c + 1 by omega)]
+    · have full : n % (c + 1) = c := by omega
+      have stands : ¬ (False ∨ ∃ k : Unit, True ∧
+          told (fun _ => c) (fun _ => False) (fun _ _ => True) n k < c) := by
+        rintro (no | ⟨_, -, less⟩)
+        · exact no
+        · exact h (lt_of_eq_of_lt ih.symm less)
+      rw [told, ite_eq_right stands, next, full, Nat.mod_self]
+      rfl
+
+/-- Then exactly every `c + 1`-st decision is done: no better share can be promised. -/
+theorem turns_in_talk (c n : ℕ) :
+    ¬ Falls (fun _ : Unit => c) (fun _ => False) (fun _ _ => True) n ↔ n % (c + 1) = c := by
+  have lt : n % (c + 1) < c + 1 := Nat.mod_lt n (by omega)
+  simp only [Falls, told_in_talk, true_and, false_or, exists_const]
+  omega
+
+/-- Whether the planner was told that somebody spoke, and that somebody uses its file, if a word
+makes the next use count as new again. During each decision the other says something and begins to
+use the file once more. -/
+def renewed : ℕ → Bool × Bool
+  | 0 => (false, false)
+  | n + 1 =>
+    match renewed n with
+    | (false, _) => (true, false)
+    | (true, false) => (true, false)
+    | (true, true) => (false, false)
+
+/-- No decision is ever done: before each there is one kind of news that may give it back. -/
+theorem renewed_stalls (n : ℕ) : renewed n ≠ (true, true) := by
+  have : ∀ n, renewed (n + 1) = (true, false) := by
+    intro n
+    induction n with
+    | zero => rfl
+    | succ n ih => rw [renewed, ih]
+  rcases n with - | n
+  · decide
+  · rw [this]; decide
 
 omit [DecidableEq Topic] in
 /-- A deed that names nothing it rests on is always done. -/
