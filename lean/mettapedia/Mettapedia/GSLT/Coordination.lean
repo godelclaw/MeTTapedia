@@ -33,6 +33,7 @@ public import Mettapedia.GSLT.Coordination.CrashAmbiguity
 public import Mettapedia.GSLT.Coordination.Notification
 public import Mettapedia.GSLT.Coordination.InteractionLaws
 public import Mettapedia.GSLT.Coordination.StandingAnswers
+public import Mettapedia.GSLT.Coordination.WhoDecides
 
 /-!
 # Coordination across locations
@@ -73,6 +74,12 @@ and how a region declares the coordination it needs.
   transactions are invariant confluent; owned scopes need no coordination.
 * `Declarations`: the verdict needs the invariant, not only the footprint; count bounds have an
   exact decidable table.
+
+## Whose proposal it is
+
+* `WhoDecides`: agreement does not say whose proposal is taken. Never waiting privileges whoever is
+  first, a deadline or a quorum silences whoever is late, and no fixed rule treats all participants
+  and all proposals alike. What a draw, a turn and more evidence can and cannot do about it.
 
 ## Mechanisms, each a refinement
 
