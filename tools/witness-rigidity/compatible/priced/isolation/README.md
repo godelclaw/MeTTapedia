@@ -52,6 +52,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Residual functions and the cost of sharing a state](residuals/README.md) characterizes free branching program size by the number of distinct questions remaining in an unrestricted program.
 
+[The exact cost of term deletion](families/README.md#exact-cost-in-distinct-variables-and-terms) counts both distinct variables and retained terms, with a consequence for nonconstant promises.
+
 [Two families and monotone DNF](families/README.md) proves the skew and symmetric bounds, sharp term deletion, and the same guarantee for ordered prices.
 
 [Transversal-critical hypergraphs](ground/README.md#critical-hypergraphs) gives their exact maximum order for fixed transversal number at least three and sufficiently large rank.

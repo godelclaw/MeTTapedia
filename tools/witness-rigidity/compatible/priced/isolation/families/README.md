@@ -54,3 +54,43 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/families/ske
 [Declaration audit](../../../../TwoFamiliesSharpAudit.lean) · [Independent check](skew.py)
 
 The control builds the evaluation matrix directly from differences and uses exact rational elimination. At $(2,3,7)$ the full matrix on all subsets up to each size is $29\times64$ and has rank ten. The control checks 15 exact ranks and 910,992 priority comparisons, including a range of deletion patterns.
+
+## Small transversals, criticality and the support of a DNF
+
+A width-$a$ DNF is deletion-minimal on the promise if deleting any term changes some answer with at most $b$ zeros. For each term $E$ choose such a zero set $B_E$. It misses $E$ and meets all other terms. This gives the symmetric set pairs $(E,B_E)$ and at most $\binom{a+b}a$ terms. Any subfamily agreeing on the promise must keep **every** term of a deletion-minimal family.
+
+For a hypergraph of rank at most $a$ with transversal number $\tau$ that drops on deletion of any edge, take $b=\tau-1$. Then
+$$
+|\mathcal H|\le\binom{a+\tau-1}a .
+$$
+For $a\ge1$ and $\tau\ge2$ the complete $a$-uniform hypergraph on $a+\tau-1$ sites attains the bound. For $\tau=1$ the extremizer has a single nonempty edge. The critical-family result concerns a bound on the number of **edges**. Counting inclusion-minimal hitting sets is a separate question.
+
+### Exact cost in distinct variables and terms
+
+The [ground-set theorem](../ground/README.md#exact-upper-bound-and-stability) gives a joint bound for the cost of retaining terms. Count one unit per distinct variable still used and $k$ units per retained term. Set $D=a+b$ and fix $b\ge2$. For $D\ge K_b$ and any nonnegative integer $k$ put
+$$
+m=\min\left(D,\left\lfloor\frac{b(D+k+1)}{b+1}\right\rfloor\right).
+$$
+Then the **worst minimum cost** over all width-$a$ input DNFs, when the only operation is deletion of terms, is exactly
+$$
+m+\binom mb(D-m+k).
+$$
+
+To see this, reduce to a deletion-minimal subfamily and let $U$ be its support. When $|U|\ge D$, first restrict each $B_E$ to $U$, then extend it to size $b$ inside $U\setminus E$. The resulting pairs give the [integer reward bound](../ground/README.md#pricing-the-number-of-pairs) with the sides exchanged. For $|U|\le D$ use the term bound and compare with the construction on all $D$ sites. The [critical families](../ground/README.md#critical-hypergraphs) attain the claimed cost and admit no further deletions.
+
+**What forces the cost?** At $k=0$ write $M$ for the maximum above. If $(r+1)K_b\le D$, every deletion-minimal family using at least $M-r$ variables is critical for transversal number $b+1$. Its DNF is true throughout the promise. Conversely if even one promised input is negative, one can retain a subfamily with strictly fewer than $M-r$ variables. The worst cases for deletion thus have extremely simple semantics when arbitrary rewriting is allowed.
+
+### Verification of support bounds
+
+* [TwoFamiliesIrredundant](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesIrredundant.lean) gives `Irredundant.witness`, `critical_bound` and `critical_count`.
+* [TwoFamiliesSupport](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesSupport.lean), [TwoFamiliesPrice](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesPrice.lean) and [TwoFamiliesPromise](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesPromise.lean) give `Irredundant.pad`, `price_maximum`, `price_optimal`, `Irredundant.critical` and `nonconstant`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.TwoFamiliesPromise
+lake env python3 -B ../../tools/witness-rigidity/replay.py TwoFamiliesPromiseAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/families/support.py
+~~~
+
+[Declaration audit](../../../../TwoFamiliesPromiseAudit.lean) · [Independent check](support.py)
+
+The truth-table control ranges over 327,680 families and budgets on four sites. It finds 619 deletion-minimal cases, including 79 critical families with no empty edge. It also checks 16 instances attaining the term bound and 1,030 joint costs.
