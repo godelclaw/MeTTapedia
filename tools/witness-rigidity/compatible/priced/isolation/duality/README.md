@@ -194,3 +194,33 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/duality/comp
 [Declaration audit](../../../../AnchorOrderCompleteAudit.lean) · [Independent check](complete.py)
 
 The control constructs complete price tables using exact fractions. It enumerates all simple cycles and computes the largest attainable target sum for each length and source sum by combining them. Every balanced multiset of non-loop edges splits into simple cycles, so this also tests combinations that use newly added edges. It checks the unit extremizers for $3\le n\le7$ and another 356 complete tables.
+
+## Identical strict entry signs and the even case
+
+For $n=2m\ge4$ and every $H\ge1$ the exact bound is $2m(m+1)H$. For $H\ge2$ it is attained on complete integral tables with $c(i,j)p(i,j)>0$ at every off-diagonal entry. For $H=1$ that extra condition would make the two tables equal.
+
+Use $l=1$, $x=y=m$. Put $s=1$ if $mH$ is even and $s=2$ otherwise. Assign $s$ to the shared edge and opposite charges of magnitude $H$ along the two arms. The absolute cycle totals $u=mH-s,w=mH+s$ are odd and differ by two or four, hence are coprime. The resulting length $(m+1)(u+w)$ is the upper bound.
+
+### Keeping the signs
+
+The following argument works for any of the earlier two-path examples with $L>2a$, where all non-loop source prices have magnitude $H$ apart from at most one edge of magnitude between $1$ and $H$.
+
+1. Choose the orientation with multiplier above one half. If $t<1/2$, use $(-c,p-c)$ in place of $(c,p)$. At exact cancellation the same pair of multiplicities still has target sum one. The increment above the supporting line stays $\delta$, now with multiplier $1-t$. The case $t=1/2$ would give $u-2V=2a/L$ strictly between zero and one. Since $Lt$ is integral, after the choice we have $2t-\delta\ge1$.
+2. On each original non-loop the shifted target is $t c(i,j)+\delta+r(j)-r(i)$. For $|c|\ge2$ this already has the desired strict sign. Adding a constant to the potential before taking fractional parts permits any one vertex to have residual zero. For an exceptional positive edge choose its tail, for a negative edge its head.
+3. Add missing non-loops at $(-1,-2)$. These prices have the same strict sign and satisfy the completion inequality.
+
+For example, on five vertices with $(l,x,y,H,u,w)=(1,2,3,2,3,7)$, $t=23/33$. Normalizing the potential at the root before rounding gives a zero on the positive common edge. Moving the origin to its tail repairs the sign. The delay remains 33.
+
+* [AnchorOrderDirected](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderDirected.lean), [AnchorOrderOrigin](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderOrigin.lean) and [AnchorOrderStrict](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderStrict.lean) prove `Ready.protect`, `Example.strict` and `impossible_unit`. This compares **entry** signs. A cycle total can involve cancellation.
+* [AnchorOrderClipped](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderClipped.lean), [AnchorOrderTrace](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderTrace.lean), [AnchorOrderException](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderException.lean) and [AnchorOrderSaturation](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderSaturation.lean) give the hypotheses on individual entries from three path totals.
+* [AnchorOrderEven](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderEven.lean) proves `Arithmetic.even` and `even_strict`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.AnchorOrderEven
+lake env python3 -B ../../tools/witness-rigidity/replay.py AnchorOrderEvenAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/duality/strict.py
+~~~
+
+[Declaration audit](../../../../AnchorOrderEvenAudit.lean) · [Independent check](strict.py)
+
+The exact rational control checks 552 even examples through 48 letters and height 25, including 486 where the orientation is reversed. It also recomputes the first failure by enumerating cycle combinations on eight of those examples and on the five-vertex control.
