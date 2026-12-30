@@ -120,3 +120,38 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/orders/circu
 [Declaration audit](../../../../AnchorOrderDichotomyAudit.lean) · [Independent check](circulation.py)
 
 The independent check enumerates all simple cycles and computes both finite optima over the preceding two- and three-letter tables. Of 4,112 tables, 866 pass the strict test, 3,102 have a nonpositive two-cycle and 144 first fail on a three-cycle. It also checks all 81 cost assignments in $\{-1,0,1\}$ on a directed four-cycle at length two.
+
+## Fractional covers with potentials
+
+A cover may exploit the fact that positive and negative charges add before the budget test. Let $S(x)\subseteq K$ list the sets containing $x$. Suppose every letter has at least $a>0$ memberships. For each set $j$ supply a real potential $u_j$ satisfying
+
+$$
+u_j(y)-u_j(x)<c(x,y)
+\quad\text{if } R(x,y),\quad x\ne y,\quad j\in S(x)\cap S(y).
+$$
+
+Then $a\rho\le |K|$. More generally a cover of length-$k$ words under the aggregate cost gives $a\rho^k\le |K|$. A set can contain competitors at length one. What matters is the strict inequality after subtracting its own potential.
+
+Indeed, there are $|K|^n$ products and every word is covered at least $a^n$ times. Sampling $\lfloor |K|^n/a^n\rfloor+1$ products misses any fixed word with probability at most one half. Repeating this batch $n|X|+1$ times hits every word for some choice of products. Report a chosen product and the symbol counts of the pairs (set index, letter). This last refinement is polynomial in $n$ and makes the total potential difference vanish. The strict inequalities rule out every nontrivial competition within a color.
+
+On the directed $\ell$-cycle with loops and no other edges, use zero prices first. Delete any one vertex. The distance forward to this vertex strictly decreases along every surviving forward edge. This gives $\ell$ sets with $\ell-1$ memberships per vertex. Every priced problem has at most the unpriced conflicts. Combining this bound with the cycle test proves the exact rates for arbitrary normalized costs.
+
+| Total along the cycle | Filter rate | Packing capacity |
+| --- | --- | --- |
+| Positive | $1$ | $\ell$ |
+| Zero or negative | $\ell/(\ell-1)$ | $\ell-1$ |
+
+The zero-cost row recovers the classical cycle calculation cited above. For general systems the argument gives a certificate for an upper bound. Optimality of such a certificate requires a separate lower bound.
+
+* [AnchorOrderHitting](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderHitting.lean), [AnchorOrderCover](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderCover.lean) and [AnchorOrderFraction](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderFraction.lean) prove the finite rounding bound and `Cover.rate`. [AnchorOrderGrouped](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderGrouped.lean) proves `Cover.grouped` using an arbitrary bijective representation of fixed-length blocks.
+* [AnchorOrderDistance](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderDistance.lean) and [AnchorOrderIsolated](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderIsolated.lean) prove `Cycle.path_cover` and `Cycle.exact_rates`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.AnchorOrderIsolated Mettapedia.Combinatorics.WitnessRigidity.AnchorOrderGrouped
+lake env python3 -B ../../tools/witness-rigidity/replay.py AnchorOrderIsolatedAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/orders/paths.py
+~~~
+
+[Declaration audit](../../../../AnchorOrderIsolatedAudit.lean) · [Independent check](paths.py)
+
+The control uses a deterministic greedy cover and one sum of distances per selected product. It checks every forward transition for cycles with two through six vertices through length four. In 25 cases it covers 2,829 words by 100 products and 308 colors in total. The six-cycle at length four uses five products and 45 colors. These are counts for the constructed colorings.

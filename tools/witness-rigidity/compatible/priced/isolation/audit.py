@@ -135,6 +135,7 @@ ADDITIONS = {
     "AnchorOrderAggregateAudit.lean": 26,
     "AnchorOrderPotentialAudit.lean": 44,
     "AnchorOrderDichotomyAudit.lean": 27,
+    "AnchorOrderIsolatedAudit.lean": 18,
 }
 
 
