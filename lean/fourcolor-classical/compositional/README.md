@@ -21999,3 +21999,106 @@ include a construction with arbitrarily many large vertices and marked
 triangles. The rank argument, the partition theorem and geometric
 supply are proved in Lean. The local Boolean identities have separate
 Micromath proofs.
+
+## When twelve vertices can absorb exactly all the curvature
+
+Call a vertex large if its degree is at least seven. The degrees and
+the number of other vertices are unrestricted. A new
+[Lean theorem](../MettapediaFourColor/ShortBoundaryAngle.lean)
+colours a connected simple spherical triangulation whenever **each
+subset** of the large vertices has total allowance strictly below 480.
+Inside a subset, count only neighbours in that subset.
+
+| Number of such neighbours | Allowance |
+|---|---:|
+| 0, 1 or 2 | 40 |
+| 3 | 35 |
+| 4 | 20 |
+| 5 or more | 20 times (5 minus the number of neighbours) |
+
+Why test subsets? A cut can lose large vertices. The retained ones
+inject into the old ones, with all old adjacencies between their
+images preserved. Extra adjacencies can only lower the allowance.
+This gives an induction on the actual number of darts.
+
+In particular, eleven large vertices contribute at most 440. At
+twelve, one large vertex with three large neighbours saves at least
+five units. All proper subsets are still below 480. This single branch
+suffices, even when the branch vertex has arbitrarily high degree.
+
+### Where 480 comes from
+
+In a surviving core Euler gives twelve more degree-five vertices than the sum
+of the excess degrees above six. Give each such vertex 40 units and
+charge a vertex of degree d above six 40 times (d − 6). That leaves
+480 units. The [local inequalities](../MettapediaFourColor/StraightAngleEuler.lean)
+force the large vertices to accept the surplus. The useful freedom
+is to move a payment between consecutive spokes when the vertex
+on the other side of their common triangle is large. The two
+[corrections](../MettapediaFourColor/StraightAngleRate.lean) cancel
+in a full turn. They change the inequalities across edges without
+changing the total at a vertex.
+
+**Computer checks in the Lean proof.** The short word inequalities
+for degrees five through nine and the edge comparisons include finite
+case splits checked by the kernel. Earlier erasure lemmas also have
+finite checks. The proof uses no classical catalogue or discharging
+theorem. The 633 coverage entries, 473 original certificates and 32
+rules in the separate classical assembly are unchanged.
+
+### The equality case
+
+If twelve large vertices suffice to absorb 480, every payment must
+balance. A large vertex of degree d with k large neighbours can receive
+at most 20 times (d − k). Equality requires 40 times (d − 5).
+Consequently d + k is at most ten **in the reduced core**.
+
+Read a cyclic list of neighbour degrees from a directed edge, clipping
+the entries at seven. Equality gives a short list of tests on such
+words and on opposite pairs. Two additional observations carry the
+geometry.
+
+1. An edge has to occur in a triangle on each side. All rotations of
+   its source word have to retain an opposite partner.
+2. Record an entire circle of neighbours together. When joining two
+   such circles, match both endpoints and both shared corners. Repeat
+   this construction once more.
+
+The [Lean transport](../MettapediaFourColor/StraightAngleStage.lean)
+proves that the actual darts survive any number of the first tests
+and both expansions. The [palette theorem](../MettapediaFourColor/StraightAnglePalette.lean)
+propagates one choice throughout the connected sphere. The three
+available choices are to three-colour a subcubic graph and restore
+independent large vertices, to use pentagon triples, or to prescribe
+one bit per edge and pass the six-state circular test above.
+
+| Stage | Directed labels | Ordered opposite pairs |
+|---|---:|---:|
+| Local words and edge conditions | 1,123 | 10,440 |
+| After six filtering rounds | 675 | 1,540 |
+| One expansion and thirteen rounds | 612 | 678 |
+| Two expansions and two more rounds | 734 | 748 |
+
+**External calculation.** The last relation splits into eight groups
+when both orientations are kept together. One uses the subcubic
+argument, two use triples and five admit common edge bits. All
+rotations, both traversals of each ring and every surviving edge
+are checked. No input maps are enumerated. The
+[whole descent](../MettapediaFourColor/ShortBoundaryTwelve.lean)
+takes `Angle.Endgame` as an explicit premise. Its finite verification
+is a program result. The kernel does not prove that premise.
+The [remaining general problem](../MettapediaFourColor/StraightAngleResidual.lean)
+still includes larger capacities for which equality need not hold.
+
+From this directory after building `PlanarRepair`, compare the whole
+initial relation computed from the Lean predicates against the
+independent Python enumeration, then check the remaining construction.
+
+```sh
+set -eu
+tools=../../../tools/fourcolor/classical
+words=$(mktemp)
+lake env lean --run "$tools/AngleWords.lean" > "$words"
+python3 -I -B "$tools/angle_labels.py" --lean "$words"
+rm "$words"
+```
