@@ -1,0 +1,34 @@
+import Mettapedia.Combinatorics.WitnessRigidity.EluderExact
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Eluder.Sequence.mono
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Eluder.to_pattern
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Eluder.of_pattern
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Eluder.sequence_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Eluder.Sequence.bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Eluder.split_mem
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Eluder.other
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Eluder.Apart.child
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Eluder.common_sequence
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Eluder.weight_zero
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Eluder.weight_pos
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Eluder.weight_add
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Eluder.weight_succ
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Eluder.weight_anti
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Eluder.weight_le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Eluder.split_sum
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Eluder.Apart.kraft
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Eluder.Apart.priced
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Eluder.scan
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Eluder.step_hit
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Eluder.step_miss
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Eluder.Apart.step
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Eluder.Sequence.comb
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Eluder.attained
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Eluder.Sequence.le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Eluder.dimension_le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Eluder.priced_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Eluder.forks_le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Eluder.kraft
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Eluder.minimum
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Eluder.exact_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Eluder.universal_iff

@@ -12,6 +12,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Randomization and advice](advice/README.md) gives a single hard input distribution for all small sound graph programs and bounds the information needed to choose a successful one. It also gives [a law on uniquely satisfiable formulas](advice/README.md#isolation-on-a-visible-distribution-of-formulas) simultaneous over arbitrary lotteries on reliable components with different filter lists.
 
+[The exact price of an adaptive transcript](observations/README.md#the-exact-price-of-an-adaptive-transcript) connects the centered eluder dimension to priced representatives and variable-length codes.
+
 [Which observations matter](observations/README.md) bounds the number of tests that distinguish legal successes from forbidden inputs. It discounts duplicate and complementary responses and handles overlapping certificates.
 
 [Priced groups](blocks/README.md) gives an exact criterion for forcing isolation to disclose every budget test. The criterion allows arbitrary restrictions on the witnesses that can share a point.
