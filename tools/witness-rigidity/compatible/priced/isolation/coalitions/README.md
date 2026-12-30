@@ -111,3 +111,49 @@ lake build Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalitionInverse
 lake env python3 -B ../../tools/witness-rigidity/replay.py ArrayCoalitionInverseAudit
 python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/coalitions/automatic.py
 ~~~
+
+## Which repeated contacts matter?
+
+Fix a column $i$, and assume no row is the singleton $\{i\}$. This holds in every minimum pair cover. Take the $D=w_i$ tests containing $i$ as the observations. Each rival $j$ masks precisely the rows $C_j$ containing both objects. Write $L_i(t)$ for the minimum number of private rows against up to $t$ rivals and $\tau_i$ for the least number that mask every row.
+
+Put $E_i=(k-1)D-(n-1)$ and $H_i=\{j\ne i:|C_j|\ge2\}$. Every rival appears, so summing the excess occurrences beyond the first gives
+
+$$
+|H_i|\le E_i,\qquad
+\left|\bigcup_{j\in H_i}C_j\right|\le 2E_i.
+$$
+
+The incidence relation on those rows and rivals, together with $D$, determines the **entire** response curve.
+
+$$
+L_i(t)=
+\min_{\substack{F\subseteq H_i\\|F|\le t}}
+\left(D-\left|\bigcup_{j\in F}C_j\right|-(t-|F|)\right)_+.
+$$
+
+Dropping all other labels from a coalition can uncover at most one row per dropped label. Conversely, after any choice of $F$, each remaining unit of budget can mask at least one further row until none remain. A singleton row through $i$ would invalidate this last step.
+
+Moreover $D-\tau_i\le E_i$, so $L_i(t)=(\tau_i-t)_+$ for $t\ge E_i$. In particular $E_i=0$ gives $(D-t)_+$ at every budget. Since $E_i\le(k-1)(s+1)$, all these bounds are independent of $n$ at fixed $k$ and fixed additive distance from the Schönheim bound.
+
+### Counts alone lose an observation
+
+Start from the triples $\{x,y,x+y\}$ on the nonzero binary vectors of dimension $b\ge3$. At a fixed object remove three triples, retaining each pair of other objects. Name the six neighbors so these pairs are $15,23,46$. Insert four new triples through the fixed object according to one of these lists of pairs.
+
+| Pairs added | Overlap of the two repeated contacts | Minimum private rows against two rivals |
+|---|---|---|
+| $13,14,25,26$ | None | $D-4$ |
+| $12,13,24,56$ | One row | $D-3$ |
+
+Both remain pair covers, each with exactly four tests above the counting minimum. The target column has the same weight $D=2^{b-1}$ in both, and its intersection count with each named rival agrees. The overlap changes what two rivals can mask together. The example uses only the target column's pair counts.
+
+### Verification
+
+[ArrayCoalitionProfile](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionProfile.lean) and [ArrayCoalitionDefect](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionDefect.lean) bound the linear segment and prove the exact formula at zero defect. [ArrayCoalitionRepeated](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionRepeated.lean) bounds the repeated contacts. [ArrayCoalitionSingletons](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionSingletons.lean) and [ArrayCoalitionCore](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionCore.lean) prove the minimum formula and its threshold form `compact`.
+
+The [independent control](core.py) compares 100,640 complete response curves with direct enumeration and checks the two constructions through 255 objects. At 127 objects their first three values are $(64,62,60)$ and $(64,62,61)$.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalitionCore
+lake env python3 -B ../../tools/witness-rigidity/replay.py ArrayCoalitionCoreAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/coalitions/core.py
+~~~

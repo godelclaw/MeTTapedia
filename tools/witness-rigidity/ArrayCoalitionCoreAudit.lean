@@ -1,0 +1,21 @@
+import Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalitionCore
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.maskable
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.cost_upper
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.cost_lower
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.linear
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.stable
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.envelope_rows
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.optimum_curve
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.no_singletons
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.contact_card
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.count_contacts
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.repeated
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.size_multiple
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.supplement
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.singletons
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.reduced
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.no_budget
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.private_min
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.defect_le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.compact
