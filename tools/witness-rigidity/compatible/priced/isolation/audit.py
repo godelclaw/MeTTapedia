@@ -164,6 +164,7 @@ ADDITIONS = {
     "TriggerObstructionAudit.lean": 22,
     "TriggerDominanceAudit.lean": 40,
     "FiberLiftPolynomialAudit.lean": 22,
+    "TriggerPrefixAudit.lean": 26,
 }
 
 

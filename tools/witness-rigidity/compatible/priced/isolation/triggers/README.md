@@ -164,3 +164,55 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/triggers/pul
 [Declaration audit](../../../../FiberLiftPolynomialAudit.lean) · [Independent check](pull.py)
 
 The control exhausts 50,688 signed projections with three inputs, three physical addresses and weights modulo 2, 3 or 4. In 25,920 cases the attainable range strictly shrinks. Ignoring the offset fails on 31,360. There are 405,504 tests of the supplementary reserve bound. On a three-site path, allowing an output on any subset of the eight words gives 640 independent input and permission-set pairs. The minimum certificate needs zero, one or two sites in 80, 528 and 32 of them respectively.
+
+## Arbitrary terminal outputs on ordinary formulas
+
+**Theorem** (`Trigger.unrestricted`). There are fixed positive integers $C,r$ with the following property for every sufficiently large even $v$. Use ordinary prefix formulas on $N=100vr$ assignment bits, with
+$$
+5+7v+7N \text{ symbol positions},\qquad
+B=(5+7v+7N)(\lceil\log_2 N\rceil+2)
+$$
+physical bits. Any injection of the variable and operator names into the headers works. There exists a fixed valid list of at most $B^2$ affine filters. Now allow **all** subsets of the assignment space as possible terminal outputs.
+
+Put $b=\lfloor v/C\rfloor$. Allow up to $2^b$ deterministic branching programs. Each program can have a separate promise given by $b$ arbitrary parity equations on the physical bits. The equations may be different in every program. In particular this covers a free preliminary tree of $b$ adaptive parity tests, by taking a program for each leaf. On every well-formed satisfiable formula require
+
+* at least one program within its promise halts while retesting at most $\lfloor v/95\rfloor$ distinct physical positions, and
+* every program halting within its promise returns a filter containing exactly one satisfying assignment.
+
+Then **some program has more than $2^b$ states**. A retested position can be used arbitrarily many times. There is no condition on unsatisfiable formulas. The stronger formulation `Lower` admits general light additive observations and arbitrary indices interpreted separately in each branch. The output depends on the branch and terminal state. If it also gets free inspection of the full formula, this model no longer applies.
+
+This is an exponential lower bound in the varying bits and in the number of symbols. In physical bits the lower bound is $2^{\Omega(B/\log B)}$ and the allowance is $\Theta(B/\log B)$ distinct retested positions. The constants are large. The proof gives no unrestricted circuit bound.
+
+### Why a singleton output does not defeat the theorem
+
+Take a graph from the [parity theorem](../corners/README.md#retesting-with-free-parity-observations). Use $100v$ labels, naming each edge once and leaving surplus labels unused. For a setting $(A,d)$, let $P_i(y)$ mean that $A\cap y$ meets a group naming an edge incident with $i$. Use
+$$
+[y=d]\ \vee\
+\left[\left(\bigvee_i P_i(y)\right)\land
+       \bigwedge_i\left(\neg P_i(y)\vee x_i\right)\right].
+$$
+Each varying input $x_i$ occurs just once, as a constant payload. These are all satisfiable. For an independent input the sole solution is $d$. A fixed setting alone would be easy since the singleton output $\{d\}$ works on every input.
+
+The programs must work across settings. Suppose all programs had at most $2^b$ states. Even if the available lists are infinite, the sum of the numbers of states is at most $2^{2b}$. Apply [simultaneous choice](#simultaneous-choice) to their outputs with $L=100C$ and $r=2\lceil\log_2(4L)\rceil$. For $v\ge C$ we have $100v\le 2Lb$. Fix the resulting **one setting for all branches**. Each filter misses fewer than $4b$ labels. In particular no terminal can simply use $\{d\}$ for this setting.
+
+Whenever a successful filter contains $d$, every edge with both endpoints selected has to be missed. Indeed, a singleton intersection at that edge would furnish a different satisfying assignment in the same filter. On an independent input choose a zero endpoint of each missed edge. Any other input on which that output succeeds and those sites remain zero must be independent. Hence at most $4b$ extra zero observations certify the output. The [certificate transfer](#certifying-a-terminal-by-extra-zero-observations) charges for all choices of these observations. With $H$ its observation limit, `ball_bound` and `reserve_bound` give
+$$
+2^b\sum_{j\le 4b}\binom vj\le 2^H,\qquad 4b+b\le H.
+$$
+This contradicts the graph bound. The order of choices is essential. The selected setting can depend on all programs and output labels, and the zero observations can depend on the input and output.
+
+### Verification
+
+* [TriggerPredicate](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerPredicate.lean) gives `confined` and `local_certificates`. [TriggerTransfer](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerTransfer.lean) and [TriggerUnbounded](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerUnbounded.lean) account for state-dependent outputs.
+* [TriggerFormula](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerFormula.lean) realizes the tests in prefix syntax. [TriggerRates](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerRates.lean) and [TriggerDimensions](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerDimensions.lean) give the simultaneous budgets and valid menus.
+* [TriggerPhysical](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerPhysical.lean) proves `all_large`. [TriggerPrefix](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerPrefix.lean) gives the direct output specialization and `unrestricted`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.TriggerPrefix
+lake env python3 -B ../../tools/witness-rigidity/replay.py TriggerPrefixAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/triggers/terminal.py
+~~~
+
+[Declaration audit](../../../../TriggerPrefixAudit.lean) · [Independent check](terminal.py)
+
+On a three-vertex path with two sites per edge, the independent stack evaluator checks 648 formulas across all 81 settings. It tests 5,308,416 pairs of a setting and an arbitrary terminal filter. Grouping by setting, successful inputs and missed labels, the minimum number of zero observations over independent input cases is zero in 180 cases, one in 964 and two in 106. The selected middle vertex against the singleton filter needs two.
