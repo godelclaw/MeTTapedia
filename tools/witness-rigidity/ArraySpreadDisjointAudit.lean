@@ -1,0 +1,35 @@
+import Mettapedia.Combinatorics.WitnessRigidity.ArraySpreadDisjoint
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.Spread.tail
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.enough
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.Spread.rare
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.recover
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.forced
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.force_le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.initial
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.pick_spec
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.Residual.pick_le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.shrink_sub
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.Residual.advance
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.accounting
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.Residual.forced_hit
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.Residual.loss_one
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.transpose_count
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.Residual.loss_total
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.Residual.loss_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.Residual.retain
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.mem_visible
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.visible_cons
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.wins_succ
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.history_count
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.Residual.zero_rank
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.Residual.empty_rank
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.Residual.iterate
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.Spread.majority
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.single_le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.touched_le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.word_pairing
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.meet_large
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.pair_inj
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.Spread.disjoint
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.Spread.cross
