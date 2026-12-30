@@ -155,3 +155,46 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/majority/gat
 ~~~
 
 The control enumerates the minima on one to three bits for all integral promise thresholds in range and both sign policies. It evaluates 72,353 ordered tables on all words, checks the exact acceptance counts, then checks the two rounding inequalities with integers on 9,880 threshold pairs.
+
+## Simultaneous shrinking gaps
+
+Let the input weights be at most $(1/2-\Delta)n$ or at least $(1/2+\Delta)n$. The half-gap $\Delta=\Delta(n)$ is eventually positive and tends to zero. Suppose
+$$
+\frac{\log(1/\Delta)}{\log n}\longrightarrow 0.
+$$
+This includes $\Delta=1/\log n$. For the minimum gate count $S$ in **each** of the four models above, [PromiseDepthShrinking](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PromiseDepthShrinking.lean) proves
+$$
+\frac{\Delta\log S}{\log n}\longrightarrow\frac{\log 2}{4},
+\qquad \Delta\log S\longrightarrow+\infty .
+$$
+Thus the coefficient is about $0.173287$ with this half-gap convention. With the full gap $2\Delta$ multiplying $\log S$, it doubles. In particular no finite $n$-independent coefficient in $\exp((c+o(1))/\Delta)$ can cover these worst-case promises.
+
+### Why the two limits can be taken together
+
+Write $L=\log n$, $\delta=\Delta/L$ and $U=2/\delta$. If $\delta\log K\ge1$ then the normalized cost is at least one. Otherwise $\log(K/\delta)\le U$ by $\log(1/\delta)\le1/\delta$. For the lower bound write $r=\Delta+8\delta$, $x=1/2-r$, $y=1/2+r$ and $D=\log(4/\delta^2)$. The two loss terms $\log(2U/\delta)$ and $\log(8U/\delta^3)$ become $D$ and $2D$. The lower estimate on the normalized cost in this second case is exactly
+$$
+2\Delta+\Delta g(x,y)(1-D/L)-2\Delta D/L-\delta\log(1/y).
+$$
+For $x,y>0$ the elementary bounds $(y-x)/y\le\log(y/x)\le(y-x)/x$ give $\log(y/x)/\Delta\to4$. This holds both with the shift and with $r=\Delta$. Hence $\Delta g(x,y)\to(\log 2)/4$ in both estimates. The remaining terms of the normalized upper bound vanish, including the additive cost proportional to $g$.
+
+More generally if $\log(1/\Delta)/L\to a$ with $0\le a<1/2$, then $D/L\to 2a$. In particular $D<L$ eventually, which supplies the needed $\delta^2 n\ge4$. For this range the proof gives
+$$
+(1-2a)\frac{\log 2}{4}\le
+\liminf\frac{\Delta\log S}{L}\le
+\limsup\frac{\Delta\log S}{L}\le\frac{\log 2}{4}.
+$$
+Only $a=0$ gives equality by this argument. At $\Delta=n^{-1/2}$ the pin-count condition actually fails. Substituting $\Delta=1/n$ into the sharp simultaneous formula would also violate the depth-three upper bound for exact majority.
+
+[PromiseDepthSlope](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PromiseDepthSlope.lean) and [PromiseDepthLoss](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PromiseDepthLoss.lean) evaluate the slope and the loss. [PromiseDepthScale](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PromiseDepthScale.lean) and [PromiseDepthVary](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PromiseDepthVary.lean) handle the lower bound and the large-fan-in case. [PromiseDepthSqueeze](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PromiseDepthSqueeze.lean) and [PromiseDepthShrinking](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PromiseDepthShrinking.lean) compare with the finite upper bound and take the limit.
+
+### Which comparison applies
+
+The [OpenGoat question](https://opengoat.com/c/pnp/t/eae2e2f2da9ccefd92800d87b4c4d37a1a6251d624746506b2eb86d781af9877) asks about a constant for depth three. Finn-Fengming's earlier discussion correctly distinguishes symmetric duality and the need to specify a size scale. The fixed-gap equality and the joint limit above address the worst-case interpretation. [Viola](https://www.khoury.northeastern.edu/home/viola/papers/BPvsE.pdf) gives a bottom fan-in lower bound and a uniform construction for a constant promise gap. [Amano](https://arxiv.org/abs/0902.0047) considers approximation allowing errors on a fraction of inputs. Those two results have different error criteria and do not give matching exponents for this optimization problem. Distinguishing two biased product distributions with bounded error is yet another criterion, as in [Limaye et al.](https://arxiv.org/abs/1809.04092). We make no claim about its sharp constant.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.PromiseDepthShrinking
+lake env python3 -B ../../tools/witness-rigidity/replay.py PromiseDepthShrinkingAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/majority/limits.py
+~~~
+
+The numerical control evaluates the original and simplified bounds separately with high precision, including three positive values of $a$. It checks the failed pin-count condition at the endpoint. The limit proofs are independent of these evaluations.

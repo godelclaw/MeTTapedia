@@ -102,6 +102,7 @@ ADDITIONS = {
     "PromiseDepthProductAudit.lean": 49,
     "PromiseDepthRateAudit.lean": 52,
     "PromiseDepthSharpAudit.lean": 30,
+    "PromiseDepthShrinkingAudit.lean": 20,
 }
 
 
