@@ -152,6 +152,7 @@ import MettapediaFourColor.LocalPortSpinFork
 import MettapediaFourColor.StraightPulseEscape
 import MettapediaFourColor.StraightRibbonEscape
 import MettapediaFourColor.StraightRibbonSignal
+import MettapediaFourColor.StraightRibbonPair
 import MettapediaFourColor.StraightBinaryGain
 import MettapediaFourColor.StraightIsolatedResidual
 import MettapediaFourColor.StraightLevyResidual
@@ -13249,6 +13250,99 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing frame argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
+run_cmd do
+  checkRepairRoots "Joint responses at both six-site boundary orders"
+    [``Port.Vertex.Tally.Ribbon.Joint.reach,
+     ``Port.Vertex.Tally.Ribbon.Joint.read,
+     ``Port.Vertex.Tally.Ribbon.Joint.table,
+     ``Port.Vertex.Tally.Ribbon.Joint.respond,
+     ``Port.Vertex.Tally.Ribbon.Joint.entries,
+     ``Port.Vertex.Tally.Ribbon.Joint.single,
+     ``Port.Vertex.Tally.Ribbon.Joint.joint,
+     ``Port.Vertex.Tally.Ribbon.Joint.split,
+     ``Port.Vertex.Tally.Ribbon.Joint.separate,
+     ``Port.Vertex.Tally.Ribbon.Joint.hit,
+     ``Port.Vertex.Tally.Ribbon.Joint.ready,
+     ``Port.Vertex.Tally.Ribbon.Joint.attack,
+     ``Port.Vertex.Tally.Ribbon.Joint.faces,
+     ``Port.Vertex.Tally.Ribbon.Joint.test,
+     ``Straight.Sphere.six_views,
+     ``Straight.Sphere.six_gain,
+     ``Straight.Sphere.six_supply]
+    [``single_of_minimal,
+     ``Port.Dual.Moment.Triangle.Frame.class_identity,
+     ``Port.Dual.Moment.Triangle.tests,
+     ``Port.Dual.Moment.Triangle.reflected,
+     ``Port.Dual.Moment.Triangle.flanks,
+     ``Port.Dual.Moment.Triangle.pointwise,
+     ``Port.Dual.Moment.Triangle.doubles,
+     ``Port.Dual.Moment.Triangle.escape,
+     ``Port.Dual.Moment.Triangle.opposite,
+     ``Port.Dual.Moment.Triangle.Disks,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Port.Vertex.Tally.Ribbon.Joint.respond,
+    [``Port.Vertex.Tally.Ribbon.Joint.table,
+     ``Port.Vertex.Tally.Ribbon.Joint.read,
+     ``Port.Dual.Moment.separated]),
+    (``Port.Vertex.Tally.Ribbon.Joint.single,
+    [``Port.Vertex.Tally.Ribbon.Joint.entries,
+     ``Port.Vertex.Tally.Ribbon.Joint.respond,
+     ``Port.Vertex.Tally.Ribbon.balance]),
+    (``Port.Vertex.Tally.Ribbon.Joint.split,
+    [``Port.Vertex.Tally.Ribbon.Joint.joint,
+     ``Port.Vertex.Tally.Ribbon.Joint.single]),
+    (``Port.Vertex.Tally.Ribbon.Joint.separate,
+    [``Port.Vertex.Tally.Ribbon.cancel]),
+    (``Port.Vertex.Tally.Ribbon.Joint.hit,
+    [``Port.Vertex.Tally.Ribbon.Joint.separate,
+     ``Port.Vertex.Tally.Ribbon.Joint.split]),
+    (``Port.Vertex.Tally.Ribbon.Joint.attack,
+    [``Port.Vertex.Tally.Ribbon.Joint.ready,
+     ``Port.Vertex.Tally.Ribbon.Joint.hit,
+     ``Port.Vertex.Tally.Ribbon.clear_iff]),
+    (``Port.Vertex.Tally.Ribbon.Joint.faces,
+    [``Port.Vertex.Binary.Trapped.start,
+     ``Port.Vertex.Exchange.Star.Double.stagger]),
+    (``Port.Vertex.Tally.Ribbon.Joint.test,
+    [``Port.Vertex.Tally.Ribbon.Joint.faces,
+     ``Port.Vertex.Tally.Ribbon.Joint.split,
+     ``Port.Vertex.Tally.Ribbon.Joint.attack,
+     ``Port.Vertex.Cube.Phase.route]),
+    (``Straight.Sphere.six_views,
+    [``Port.Vertex.Tally.Ribbon.Joint.test,
+     ``Straight.Sphere.plate_plane]),
+    (``Straight.Sphere.six_gain,
+    [``Port.Vertex.Tally.Ribbon.Joint.attack,
+     ``Straight.Sphere.plate_plane,
+     ``gain_of_tait]),
+    (``Straight.Sphere.six_supply,
+    [``Straight.Sphere.six_views,
+     ``Straight.Sphere.detour_supply,
+     ``gain_of_tait])]
+  for (root,required) in checks do
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing component exchange argument {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in

@@ -17460,6 +17460,90 @@ and the four-input construction are program checks. The
 checks the finite algebraic obstructions and the four local rules.
 The Lean proofs above are independent of this finite example.
 
+### Two different triangle collections can force one repair
+
+Erase adjacent degree-five vertices. Write the six rim sites as
+**u a b v c d** in order. The first centre sees u a b v, the
+second v c d u. They need **different** missing colours.
+
+Suppose two proper exterior colourings give the orders below.
+The fourth colour K can occupy completely different sites in the
+two exteriors. Use only triangles avoiding K in their own colouring.
+
+> If separate collections of triangles leave the same nonempty
+> set of odd rim counts, with every other count even, then at
+> least one of the two colourings can fill both holes after one
+> switch of a whole two-colour component.
+
+The two starts can be chosen independently. The final colouring
+uses only one of them. A prior round of switches fixing the rim
+may prepare either collection by the [shared choice test](#preparing-several-triangles-together).
+
+#### The six-site calculation
+
+Assume neither start finishes in one switch. The following three
+words in each row then occur with **exactly the same K sites**
+within that row.
+
+```text
+             start       left       right
+    +        ABCABC      CBCABA     ABCBAC
+    -        ABCACB      CBCACB     ABCBCB
+```
+
+For the left word consider the AC component at u. If it reaches v,
+it separates the two Bs in the complementary BK graph. Exchanging B
+and K through a alone among the Bs then gives one centre B and
+the other K. Otherwise switch the AC component through u. The
+boundary edges give the stated left word. For the right word use
+AB through v, with CK through b as the finishing alternative.
+[Lean checks these alternatives](../MettapediaFourColor/LocalPortRibbonCross.lean).
+
+Give A, B and C the values −X−Y, X and Y in the starting field.
+Add two corrections at every vertex, writing brackets for indicators.
+
+```text
+(U+X+Y) ([left = C]  − [start = C])
+(V+X+Y) ([right = B] − [start = B])
+```
+
+Every allowed triangle has sum zero. It sees A, B, C exactly once
+in each of the three colourings. Reading off the six sites gives
+
+```text
+         u   a   b   v     c      d
+    +    U   X   Y   V   −V−Y   −U−X
+    -    U   X   Y   V     Y      X
+```
+
+We can make the two rows sum to any target (u,a,b,v,c,d).
+Use (a−d,0,0,b−c) for the four inputs of the first row and
+(u−a+d,a,b,v−b+c) for the second. These [identities](../MettapediaFourColor/LocalPortRibbonLift.lean)
+hold in any abelian group.
+
+Pick one odd site and target a single 1 there, with zeros elsewhere.
+Sum the triangle equations in each field separately, modulo two.
+The total is zero from the triangles and one from the boundary.
+This contradiction proves the claim. More generally the same
+argument uses integer site labels and [triangle weights in any
+abelian group](../MettapediaFourColor/LocalPortRibbonCommon.lean)
+with equal nonzero boundary totals and zero off the rim.
+
+#### Where the two starts come from
+
+[Under failure of repair](../MettapediaFourColor/LocalPortRibbonProfiles.lean),
+every trapped class supplies both starting words. The argument
+uses the earlier six-site frequency calculation and colour symmetry.
+[The spherical consumer](../MettapediaFourColor/StraightRibbonPair.lean)
+supplies an opening at every adjacent pair under failure of strict
+improvement and converts a successful test into an actual gain.
+The [worked example](../../../tools/fourcolor/micromath/embedded#two-collections-on-six-sites)
+has no useful sum from the triangles common to the two fields.
+
+The open issue is geometric. Some supplied pair must yield matching
+nonzero sums or another way out. The theorem does not force the
+sums to exist.
+
 ### When counting triangles gives a repair
 
 Delete a degree-five vertex. Properly colour the rest. Pick a colour

@@ -6734,6 +6734,56 @@ streams are separate from the complete Four Colour proof.
 * Direct proof SHA-256 `698301a3a763f1494d0de14e8eb79d1247956c872e56876e08bcda64b3946510`
 * Shared proof SHA-256 `b5986ab00db9aafb7ffaa896221bf19beb726b9f5941495953129b008c990e54`
 
+## Two collections on six sites
+
+The [six-site argument](../../../lean/fourcolor-classical/compositional#two-different-triangle-collections-can-force-one-repair)
+lets two different exterior fields use different triangles to
+achieve the same nonzero boundary counts.
+
+```sh
+python3 -B paired_ribbon.py
+python3 -B paired_ribbon_laws.py "$UM" "$B" "$DK" run-pair
+```
+
+[The graph replay](paired_ribbon.py) checks one 22-vertex sphere
+with minimum degree five. Remove the adjacent vertices 20 and 21.
+For rim words 012012 and 012021, choose the following triples in
+the respective exteriors. Each triple avoids colour 3.
+
+```text
+    1  2  8        0  1  6
+    4  5 16        0  5  6
+    8  9 15        2  3 10
+    9 15 16        3  4 10
+```
+
+The odd counts in each column are at sites 1, 2, 4 and 5. Using
+only triangles available in both fields leaves no nonzero rim sum.
+Neither field admits a nonzero sum supported on just one of the
+two four-site arcs. Switching the component in colours 2 and 3
+through site 2 permits centre colours 2 and 3.
+
+A second example on this sphere admits that exit only from the
+first field. A third has no one-switch exit from either field
+and no common nonzero boundary sum to start with. Prepare the
+first field by switching 0 and 3 at {8,14}, the other by switching
+2 and 3 at {6,11}. The program checks whole components, the two
+columns above, and restoration from the first prepared field.
+The second still cannot finish in one switch.
+
+[Micromath](paired_ribbon_laws.py) checks the corrected value at
+each rim site and the decomposition of every six-bit target over
+the two-element field. The script reads back the intermediate
+values and the constraints on all ten-bit inputs. Dedukti checks
+the join. Both checkers accept **61,499 instructions**, 585,718
+bytes raw and 436,422 bytes at zstd level 3. Both reject a target
+missing the right correction and a broken join. The geometry,
+arbitrary groups and existential choice of field are in Lean.
+This small proof is separate from the complete classical replay.
+
+* Challenge SHA-256 `0be25031de28906be8e175c7b8b5211c9e40de2af58d114c732e5f61f2c9067b`
+* Proof SHA-256 `44c1337b55ee29e9a9474645dfc75478a9524937ce4c91776e12d7429e203168`
+
 ## Parity on triangles
 
 The [hand argument](../../../lean/fourcolor-classical/compositional#when-counting-triangles-gives-a-repair)
