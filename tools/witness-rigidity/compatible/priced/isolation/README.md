@@ -18,6 +18,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Selective families](selective/README.md) extend the guarantee past the arbitrary-list threshold by counting large filters and compressing batches of test assignments.
 
+[Bounded valid lists](selective/README.md#a-sharp-leading-constant-for-bounded-valid-lists) have minimum length $(3+o(1))q^4$ when there are $q^5$ assignments, the filter size cap is $q$, and the prefix length satisfies the stated bounds. These lists also give an [obstruction to formula encodings](shared/README.md#several-cuts-tolerate-a-linear-number-of-conflicts) with arbitrary numbers of solutions and a linear allowance for conflicts.
+
 [Shared witness tests](shared/README.md) give additive information bounds across a common family of input cuts, including ambiguous isolation without a common witness.
 
 [Recombining independent sets](hybrids/README.md) bounds covers with a different variable partition for each certificate, even when each assembly can violate up to $7v/40$ edges. [Correlating the pieces](coupling/README.md#three-eighths-of-the-vertices-in-conflicting-edges) raises the allowance to $3v/8$ for smaller pieces and gives exponential lower bounds for decomposable circuits with arbitrary sharing.

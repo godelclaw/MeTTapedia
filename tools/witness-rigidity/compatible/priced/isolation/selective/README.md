@@ -124,3 +124,39 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/selective/la
 ~~~
 
 The control checks 2,080 small subsets and a language that includes the whole universe. The full universe defeats every partition in the example and is handled by the singleton stage. It also checks 2,840 exact containment inequalities and 30 parameter choices.
+
+## A sharp leading constant for bounded valid lists
+
+Suppose there are $q^5=2^n$ assignments. A filter may contain at most $q$ assignments. The prefix format with a fixed header must have room for $1+10(2+3n)$ slots and use at most $P\le q^2/512$ physical bits. The minimum length of a list valid for all satisfiable descriptions in this format is
+$$
+(3+o(1))q^4 .
+$$
+The limit is along admissible sizes, uniformly in the choice of header and slot count within these bounds. This counts filters. It makes no claim about the time to find the list or select a successful index.
+
+Here is the finite version from [BoundedSharp](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/BoundedSharp.lean). For any positive integer $c$, take
+$$
+q\ge \max\{42c,3(6c)^5\}.
+$$
+Every valid list of length $K$ under this cap satisfies $3c q^4\le cK+q^4$. The construction above has $cK\le3c q^4+q^4$. Taking $c$ arbitrarily large gives the limit. The upper bound works for any language of the stated description length. The lower bound needs only the ability to realize every nonempty set of up to ten assignments.
+
+### Why covering a point twice can cost more than it saves
+
+Consider any family on $M$ points selecting from all nonempty sets of size at most $2t$, with $t\ge1$. The signature of a point lists the indices of filters containing it. Signatures are nonempty and pairwise distinct. Signatures of size two form the edges of a simple graph on the $K$ indices. Any cycle of length at most $2t$ would be an unselected set. The phenomenon is familiar from the [Moore bound for irregular graphs](https://web.math.princeton.edu/~nalon/PDFS/ahl1.pdf#page=1). We use a weaker elementary estimate suited to finite signatures.
+
+If $K<(D+1)^t$, at most $(D+t)K$ signatures have size two. To see this, in any nonempty induced subgraph of minimum degree at least $D+t$, start at one vertex and take $t$ steps while avoiding visited vertices. Each step offers at least $D+1$ choices. Different paths from this start have different endpoints. Otherwise the symmetric difference of their edge sets has even incidence at every vertex and contains at most $2t$ edges. It is nonempty because at the first divergence the paths take distinct edges and cannot revisit that vertex. This contradicts selection. Consequently every induced subgraph has a vertex of degree less than $D+t$. Delete such vertices one by one to get the edge count.
+
+At most $K$ points have a signature of size one. Charging the rest at least three incidences, with one unit deducted for each size-two signature, gives
+$$
+3M\le \sum_j |F_j| + (D+t+2)K .
+$$
+For $M=q^5$ take $t=5$. If $K\ge3q^4$ the desired lower bound holds already. Otherwise set $D=\lfloor q/(6c)\rfloor$. The stated threshold ensures $(D+1)^5>3q^4$ and $3c(D+7)\le q$. Substitute $\sum_j|F_j|\le Kq$ to obtain the finite result.
+
+[BoundedEnds](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/BoundedEnds.lean) and [BoundedTree](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/BoundedTree.lean) work directly with the endpoint parities of sets of points. [BoundedPairs](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/BoundedPairs.lean) proves the deletion bound, [BoundedTripleCost](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/BoundedTripleCost.lean) counts incidences, and [BoundedLeading](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/BoundedLeading.lean) proves the finite error estimate. [PrefixSmallSets](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrefixSmallSets.lean) supplies the ten-point expressivity used in the application.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.BoundedSharp
+lake env python3 -B ../../tools/witness-rigidity/replay.py BoundedSharpAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/selective/sharp.py
+~~~
+
+The control checks all 32,768 subfamilies of nonempty signatures on four indices and all 32,768 simple graphs on six indices. It tests 100 finite precision parameters and a ten-cycle where two five-edge paths share endpoints. In that example selection through size nine holds, and selection at size ten fails.

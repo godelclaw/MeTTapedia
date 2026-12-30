@@ -93,6 +93,7 @@ ADDITIONS = {
     "WitnessCutSupplyAudit.lean": 30,
     "BoundedPhysicalAudit.lean": 18,
     "BoundedUniversalAudit.lean": 14,
+    "BoundedSharpAudit.lean": 20,
 }
 
 
