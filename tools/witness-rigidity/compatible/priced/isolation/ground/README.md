@@ -78,3 +78,37 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/ground/swaps
 [Declaration audit](../../../../PairGroundPenaltyAudit.lean) · [Independent check](swaps.py)
 
 The control exhausts the set-pair systems on four sites for each common first size $t=1,2,3$, all orders and all initial segments. Every missing replacement received a charge. For $t=2$, dropping the exclusion of other early rows would have made 144 false charges.
+
+## A linear remainder for the ground set
+
+For each fixed $t\ge1$ and all sufficiently large $D$, the union of **both** entries of all pairs has size at most
+$$
+H_t(D)+2\bigl(16\cdot 4^{t+1}t!\bigr)^t t!\,D.
+$$
+This gives a linear error for fixed smaller-side size. The leading term agrees with [Theorem 2 of Iarovikova et al.](https://arxiv.org/pdf/2611.36499#page=2) after setting their $(a,b)=(D-t,t)$ and $s=D-m$. The constant in our error term is large. The proof uses the quantitative deficit above and a growth estimate for the families of subsets of the rows.
+
+Let $U=\bigcup G$. First intersect all second entries with $U$, which preserves every required intersection. In the rest of the argument $C_A$ denotes this restricted entry. At most $\sum_A(D-t-|C_A|)=H_t(D)-L$ different sites were removed. Consequently it suffices to treat the case $L\le |U|$.
+
+Put $p=4^{t+1}t!$ and $b=\lfloor D/(8p)\rfloor$. Call a row exceptional if $|C_A|<2b$ or it has at least $b$ missing replacements. If there are $r$ exceptional rows, the integer bounds give $rb\le c_t L$ for a constant $c_t$ independent of $D$. Let $S$ be the union of their first entries. For $1\le k\le t$ let $L_k$ consist of all $k$-subsets of first entries meeting $U\setminus S$.
+
+Whenever $k<t$, take $X\in L_k$ and a first entry $A$ containing it. This row is nonexceptional. Replacing one specified element of $A\setminus X$ gives at least $b$ ways to extend $X$ by a new site. Double counting gives
+$$
+b|L_k|\le(k+1)|L_{k+1}|,\qquad
+b^{t-1}|U\setminus S|\le t!\,|G|.
+$$
+Now $|G|\le\binom Dt$, $D\le16pb$ for large $D$ and $|S|\le tr$. Therefore $|U|\le (16p)^t t!\,b+tc_t|U|/b$. For $b\ge 2tc_t$ the last term is at most $|U|/2$. This gives the stated result. It also bounds the number of exceptional rows by a constant depending only on $t$.
+
+### Verification of the linear bound
+
+* [PairGroundExceptional](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PairGroundExceptional.lean), [PairGroundLayers](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PairGroundLayers.lean) and [PairGroundSupport](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PairGroundSupport.lean) give `Rows.bad_le`, `Rows.grow`, `Rows.iterate`, `Rows.support` and `absorb`.
+* [PairGroundLinear](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PairGroundLinear.lean) and [PairGroundAmbient](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PairGroundAmbient.lean) give `scale_exists`, `Rows.linear`, `Rows.remainder` and `linear_remainder`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.PairGroundAmbient
+lake env python3 -B ../../tools/witness-rigidity/replay.py PairGroundAmbientAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/ground/layers.py
+~~~
+
+[Declaration audit](../../../../PairGroundAmbientAudit.lean) · [Independent check](layers.py)
+
+The test ranges over 4,446 systems, using relative complements and greedily reduced second entries for all nonempty uniform families of positive row size on up to five sites. It varies $b$ independently to test the growth step. Treating every site as nonexceptional would violate the iterated estimate in 13,594 cases.
