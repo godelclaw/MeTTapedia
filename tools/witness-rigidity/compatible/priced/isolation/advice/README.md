@@ -128,3 +128,41 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/advice/compa
 ~~~
 
 The control evaluates 16,384 concrete prefix inputs and witness assignments, with 79 of 128 sampled tables giving non-affine label functions. It also checks 780 choices of dimensions by integer arithmetic.
+
+## Verifying advice during a free computation
+
+Suppose an input chooses which program to use. The program selected for a cell $g$ of the input space may answer arbitrarily outside $g$. To use a lower bound that requires soundness on *every* input, we can compute the conjunction with $g$. The resulting cost depends on the number of ways the cell can constrain future inputs.
+
+Write $w_g(U)$ for the number of distinct residual functions of $g$ obtained by assigning all sites **outside** $U$. Count both constant functions when present. Put $W_g=\max_U w_g(U)$. Let $f$ have a globally read-once program of $q$ states on $n$ Boolean sites. For **any** two-argument Boolean operation $\circ$, $f\circ g$ has a globally read-once program of size at most
+$$
+\big(n+1+(2n+1)q\big) W_g.
+$$
+This is also true if $q$ counts residuals of an unrestricted program for $f$ at all actual histories. The sharper bound uses a sum of widths at the cuts actually reached in a complete diagram. Sharing states is allowed.
+
+### Proof
+
+Start with any [closed family](../residuals/README.md#three-equal-minima) for $f$ of size $q$. For each residual $p$ record its essential support $V_p$. A diagram node $(p,U)$ means that $U$ is still unqueried and contains $V_p$.
+
+* On the way from $(f,[n])$ to $(f,V_f)$ delete one extra site at a time. This uses at most $n+1$ nodes.
+* At $(p,V_p)$ split on the essential bit supplied by closure whenever $p$ is nonconstant. For each of the two answers, fill the gap from the remaining sites to the support of the child by deleting skipped sites. Including both endpoints, each path has at most $n$ nodes. Together with the split this charges at most $2n+1$ nodes to $p$.
+* A terminal has $U=\varnothing$ and constant $p$.
+
+At each node keep every product $p\circ h$ with $h$ a residual of $g$ on $U$. The size is at most $\sum_{(p,U)} w_g(U)$. Both branches of a query stay in this family by restriction. If the proposed probe is inessential **for the product**, either answer preserves the product. Follow one branch and repeat. The remaining set shrinks strictly, so every nonconstant product eventually gets an essential split. The resulting family is closed. This proof allows complete cancellation of the first predicate's information by the second and requires no fixed global order.
+
+Complete FBDDs are standard, see [Tractable QBF by Knowledge Compilation, p. 4](https://drops.dagstuhl.de/storage/00lipics/lipics-vol126-stacs2019/LIPIcs.STACS.2019.18/LIPIcs.STACS.2019.18.pdf#page=4). For completion on accepting paths in a nondeterministic model see [An FPRAS for Model Counting for Non-Deterministic Read-Once Branching Programs, Lemma 2](https://drops.dagstuhl.de/storage/00lipics/lipics-vol328-icdt2025/html/LIPIcs.ICDT.2025.30/LIPIcs.ICDT.2025.30.html). The estimate here uses the elementary product construction with semantic residuals as states. It is an existence bound. No efficient test for equality of arbitrary residuals is assumed.
+
+### Proof map and controls
+
+* [FiberMonitorSection](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiberMonitorSection.lean) defines `sections`, `menu` and `Width`.
+* [FiberMonitorPadding](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiberMonitorPadding.lean), [FiberMonitorBlock](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiberMonitorBlock.lean) and [FiberMonitorCompletion](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiberMonitorCompletion.lean) construct the complete diagram.
+* [FiberMonitorProduct](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiberMonitorProduct.lean) proves closure. [FiberMonitorBound](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiberMonitorBound.lean) gives `Diagram.cost`, `monitor`, `product` and `free_product`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.FiberMonitorBound
+lake env python3 -B ../../tools/witness-rigidity/replay.py FiberMonitorBoundAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/advice/monitor.py
+~~~
+
+[Declaration audit](../../../../FiberMonitorBoundAudit.lean) · [Independent check](monitor.py)
+
+The truth-table control checks 131,624 products using AND and XOR on every pair of functions through three sites. It finds 34,396 instances of an essential probe for the first predicate becoming inessential for a nonconstant product.
