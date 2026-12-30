@@ -156,6 +156,7 @@ import MettapediaFourColor.StraightRibbonPair
 import MettapediaFourColor.StraightWeave
 import MettapediaFourColor.LocalPortWeaveChain
 import MettapediaFourColor.StraightHexTurn
+import MettapediaFourColor.StraightHexFactor
 import MettapediaFourColor.StraightBinaryGain
 import MettapediaFourColor.StraightIsolatedResidual
 import MettapediaFourColor.StraightLevyResidual
@@ -13253,6 +13254,172 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing frame argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
+run_cmd do
+  checkRepairRoots "Independent palette tests on geometrically supplied openings"
+    [``FourColor.HexTurn.Closed.parallel,
+     ``FourColor.HexTurn.Closed.both,
+     ``FourColor.HexTurn.double_iff,
+     ``FourColor.HexTurn.Twin.read,
+     ``FourColor.HexTurn.Twin.apply,
+     ``FourColor.HexTurn.Tiling.closed,
+     ``FourColor.HexTurn.Exterior.switch_clear,
+     ``FourColor.HexTurn.offset,
+     ``FourColor.HexTurn.Tiling.surjective,
+     ``FourColor.HexTurn.Joined.same,
+     ``FourColor.HexTurn.Exterior.complete,
+     ``FourColor.HexTurn.Shape.hit,
+     ``FourColor.HexTurn.TriangleAt.repair,
+     ``FourColor.HexTurn.TriangleAt.read,
+     ``FourColor.HexTurn.Shape.atSite.repair,
+     ``FourColor.HexTurn.Shape.atSite.read,
+     ``FourColor.HexTurn.Shape.full_iff_satisfies,
+     ``FourColor.HexTurn.Layout.partial,
+     ``FourColor.HexTurn.Layout.extends_iff,
+     ``FourColor.HexTurn.Layout.flips_iff,
+     ``FourColor.HexTurn.Layout.realize,
+     ``FourColor.HexTurn.Edit.adjust,
+     ``FourColor.HexTurn.Edit.change,
+     ``FourColor.HexTurn.Plan.finish,
+     ``FourColor.HexTurn.Exchange.reconcile,
+     ``FourColor.HexTurn.rim_a,
+     ``FourColor.HexTurn.rim_b,
+     ``FourColor.HexTurn.separate,
+     ``FourColor.HexTurn.Routes.swap,
+     ``FourColor.HexTurn.Cell.routes,
+     ``FourColor.HexTurn.Shape.cell.routes,
+     ``FourColor.HexTurn.Shape.cell.incidence,
+     ``FourColor.HexTurn.Openings.marked,
+     ``FourColor.HexTurn.Openings.layout,
+     ``FourColor.HexTurn.Openings.assign,
+     ``FourColor.HexTurn.Openings.exchange,
+     ``FourColor.HexTurn.local_iff,
+     ``FourColor.HexTurn.Shape.same_site,
+     ``FourColor.HexTurn.OneSide.plan,
+     ``FourColor.HexTurn.Layout.project,
+     ``FourColor.HexTurn.Layout.combine,
+     ``FourColor.HexTurn.Openings.factor,
+     ``FourColor.HexTurn.read_rim,
+     ``FourColor.HexTurn.read_inside,
+     ``FourColor.HexTurn.rowX,
+     ``FourColor.HexTurn.rowY,
+     ``FourColor.HexTurn.row_twin,
+     ``FourColor.HexTurn.neighbour,
+     ``FourColor.HexTurn.prune,
+     ``FourColor.HexTurn.many,
+     ``FourColor.HexTurn.supplied,
+     ``FourColor.HexTurn.ArrayOfPairs.twin,
+     ``FourColor.HexTurn.ArrayOfPairs.openings,
+     ``FourColor.HexTurn.ArrayOfPairs.alt,
+     ``FourColor.HexTurn.Layout.colour,
+     ``Straight.Sphere.mixed_pocket_tait,
+     ``Straight.Sphere.mixed_pocket_gain,
+     ``Straight.Sphere.induced_plane,
+     ``Straight.Sphere.induced_factor,
+     ``Straight.Sphere.induced_tait,
+     ``Straight.Sphere.induced_gain,
+     ``Straight.Sphere.any_pair_has_partner,
+     ``Straight.Sphere.partner_or_gain]
+    [``single_of_minimal,
+     ``Port.Dual.Moment.Triangle.Frame.class_identity,
+     ``Port.Dual.Moment.Triangle.tests,
+     ``Port.Dual.Moment.Triangle.reflected,
+     ``Port.Dual.Moment.Triangle.flanks,
+     ``Port.Dual.Moment.Triangle.pointwise,
+     ``Port.Dual.Moment.Triangle.doubles,
+     ``Port.Dual.Moment.Triangle.escape,
+     ``Port.Dual.Moment.Triangle.opposite,
+     ``Port.Dual.Moment.Triangle.Disks,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``FourColor.HexTurn.Closed.both,
+    [``FourColor.HexTurn.Room.rooted,
+     ``FourColor.HexTurn.Closed.parallel,
+     ``FourColor.HexTurn.Closed.vanish]),
+    (``FourColor.HexTurn.Layout.realize,
+    [``FourColor.HexTurn.Tiling.closed,
+     ``FourColor.HexTurn.Tiling.surjective,
+     ``FourColor.HexTurn.Closed.both,
+     ``FourColor.HexTurn.Exterior.switch_clear,
+     ``FourColor.HexTurn.Shape.hit,
+     ``FourColor.HexTurn.Layout.extends_iff]),
+    (``FourColor.HexTurn.Layout.flips_iff,
+    [``FourColor.HexTurn.Exterior.complete,
+     ``FourColor.HexTurn.Joined.same,
+     ``FourColor.HexTurn.Layout.extends_iff]),
+    (``FourColor.HexTurn.Layout.colour,
+    [``FourColor.HexTurn.Layout.realize,
+     ``FourColor.HexTurn.Proper.four]),
+    (``FourColor.HexTurn.Layout.extends_iff,
+    [``FourColor.HexTurn.Layout.partial,
+     ``FourColor.HexTurn.Shape.atSite.repair,
+     ``FourColor.HexTurn.Shape.atSite.read,
+     ``FourColor.HexTurn.Twin.apply,
+     ``FourColor.HexTurn.Tile.apply,
+     ``FourColor.HexTurn.double_iff,
+     ``FourColor.HexTurn.full_iff]),
+    (``FourColor.HexTurn.Exchange.reconcile,
+    [``FourColor.HexTurn.Edit.adjust,
+     ``FourColor.HexTurn.Edit.change,
+     ``FourColor.HexTurn.Plan.finish]),
+    (``FourColor.HexTurn.Openings.exchange,
+    [``FourColor.HexTurn.Openings.assign,
+     ``FourColor.HexTurn.Shape.cell.routes,
+     ``FourColor.HexTurn.Cell.routes,
+     ``FourColor.HexTurn.separate]),
+    (``FourColor.HexTurn.Openings.factor,
+    [``FourColor.HexTurn.Layout.project,
+     ``FourColor.HexTurn.Exchange.reconcile,
+     ``FourColor.HexTurn.Openings.exchange,
+     ``FourColor.HexTurn.Layout.combine,
+     ``FourColor.HexTurn.Layout.extends_iff,
+     ``FourColor.HexTurn.local_iff,
+     ``FourColor.HexTurn.Shape.same_site]),
+    (``FourColor.HexTurn.supplied,
+    [``FourColor.HexTurn.many,
+     ``FourColor.HexTurn.prune,
+     ``FourColor.HexTurn.row_twin,
+     ``Straight.Surround.Toll.on_five]),
+    (``Straight.Sphere.mixed_pocket_gain,
+    [``Straight.Sphere.mixed_pocket_tait,
+     ``FourColor.HexTurn.Layout.realize,
+     ``gain_of_tait]),
+    (``Straight.Sphere.induced_factor,
+    [``Straight.Sphere.induced_plane,
+     ``FourColor.HexTurn.Openings.factor,
+     ``FourColor.HexTurn.ArrayOfPairs.openings,
+     ``Straight.Sphere.plate_plane]),
+    (``Straight.Sphere.induced_gain,
+    [``Straight.Sphere.induced_tait,
+     ``Straight.Sphere.induced_factor,
+     ``gain_of_tait]),
+    (``Straight.Sphere.partner_or_gain,
+    [``Straight.Sphere.induced_gain,
+     ``Straight.Sphere.any_pair_has_partner,
+     ``FourColor.HexTurn.supplied,
+     ``FourColor.HexTurn.Openings.exchange])]
+  for (root,required) in checks do
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing palette argument {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in

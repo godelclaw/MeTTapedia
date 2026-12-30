@@ -19,55 +19,55 @@ def eval (w : I → Fin 3 → A) (f : A → F2) (i : I) := gap (f ∘ w i)
 def Free (s : Finset I) (w : I → Fin 3 → A) (k : I → Fin 3) : Prop :=
   ∀ d : I → F2, ∃ f : A → F2, ∀ i ∈ s, eval w f i (k i) = d i
 
+def Rooted (k : I → Fin 3) := ∀ i, k i = 0 ∨ k i = 2
+
 section
 variable [DecidableEq A]
 
 def pool (w : I → Fin 3 → A) (i : I) := univ.image (w i)
 
-private theorem side (r : Fin 3 → A) (a b : A) (m : a ∈ univ.image r)
-    (n : b ∈ univ.image r) (ne : a ≠ b) :
-    ∃ k, (r k = a ∧ r (step k) = b) ∨ (r k = b ∧ r (step k) = a) := by
-  obtain ⟨i,_,rfl⟩ := mem_image.mp m
-  obtain ⟨j,_,rfl⟩ := mem_image.mp n
-  have neq : i ≠ j := fun e => ne (by rw [e])
-  have : step i = j ∨ step j = i :=
-    (by decide : ∀ i j : Fin 3, i ≠ j → step i = j ∨ step j = i) i j neq
-  exact this.elim (fun h => ⟨_,.inl ⟨rfl,congrArg r h⟩⟩)
-    (fun h => ⟨_,.inr ⟨rfl,congrArg r h⟩⟩)
+private theorem unequal {e : I} (h : Room s (pool w)) (he : e ∈ s) :
+    ∃ r : Fin 3, (r = 0 ∨ r = 2) ∧ w e r ≠ w e (step r) := by
+  by_cases a : w e 0 = w e 1
+  · by_cases b : w e 2 = w e 0
+    · have h' := h {e} (singleton_subset_iff.mpr he) (singleton_nonempty e)
+      have eq : pool w e = {w e 0} := by
+        ext u
+        simp only [pool, mem_image,mem_univ,true_and,mem_singleton]
+        refine ⟨?_,fun u => ⟨0,u.symm⟩⟩
+        rintro ⟨i,rfl⟩
+        fin_cases i
+        · rfl
+        · exact a.symm
+        exact b
+      simp [eq] at h'
+    exact ⟨2,.inr rfl,b⟩
+  exact ⟨0,.inl rfl,a⟩
 
-private theorem distinct {e : I} (h : Room s (pool w)) (he : e ∈ s) :
-    ∃ a ∈ pool w e, ∃ b ∈ pool w e, a ≠ b := by
-  have hi := h {e} (singleton_subset_iff.mpr he) (singleton_nonempty e)
-  apply one_lt_card.mp
-  simpa using hi
-
-omit [DecidableEq A] in
-private theorem pull (w : I → Fin 3 → A) (f t : A → F2) (p : A → A)
-    (i : I) (j : Fin 3) :
-    eval w (fun x => f (p x) + t x) i j =
-      eval (fun a => p ∘ w a) f i j + eval w t i j := by
-  simp only [eval,gap,Function.comp_apply]
-  abel
-
-theorem Room.free (h : Room s (pool w)) :
-    ∃ k, Free s w k := by
+theorem Room.rooted (h : Room s (pool w)) :
+    ∃ k, Rooted k ∧ Free s w k := by
   classical
   induction s using Finset.strongInductionOn generalizing w with
   | _ s ih =>
     rcases s.eq_empty_or_nonempty with rfl|hs
-    · exact ⟨fun _ => 0,fun _ => ⟨fun _ => 0,by simp⟩⟩
+    · exact ⟨fun _ => 0,fun _ => .inl rfl,fun _ => ⟨fun _ => 0,by simp⟩⟩
     obtain ⟨e,he,hc⟩ := h.contract hs
-    obtain ⟨a,ma,b,mb,ab⟩ := distinct h he
-    obtain ⟨r,rr⟩ := side (w e) a b ma mb ab
+    obtain ⟨r,rr,ab⟩ := unequal h he
+    let a := w e r
+    let b := w e (step r)
     let p := identify a b
+    have mem (j) : w e j ∈ pool w e := mem_image.mpr ⟨j,mem_univ _,rfl⟩
     have sc : Room (s.erase e) (pool (fun i => p ∘ w i)) := by
       have eq : pool (fun i => p ∘ w i) = fun i => (pool w i).image p := by
         funext i
         simp only [pool,image_image,Function.comp_def]
       rw [eq]
-      exact hc a ma b mb ab
-    obtain ⟨k,g⟩ := ih _ (erase_ssubset he) sc
-    refine ⟨fun i => if i = e then r else k i,?_⟩
+      exact hc _ (mem _) _ (mem _) ab
+    obtain ⟨k,rt,g⟩ := ih _ (erase_ssubset he) sc
+    refine ⟨fun i => if i = e then r else k i,?_,?_⟩
+    · intro i
+      dsimp only
+      split <;> first | exact rr | exact rt i
     intro d
     let t (x : A) : F2 := if x = a then d e else 0
     obtain ⟨f,eq⟩ := g (fun i => d i + eval w t i (k i))
@@ -75,10 +75,18 @@ theorem Room.free (h : Room s (pool w)) :
     intro i hi
     by_cases ie : i = e
     · subst i
-      rcases rr with ⟨u,v⟩|⟨u,v⟩ <;>
-        simp [eval,gap,u,v,t,p,identify,ab.symm,add_comm,add_left_comm]
+      simp [eval,gap,t,p,identify,a,b,ab.symm,add_comm,add_left_comm]
+    have pull : eval w (fun x => f (p x) + t x) i (k i) =
+        eval (fun j => p ∘ w j) f i (k i) + eval w t i (k i) := by
+      simp only [eval,gap,Function.comp_apply]
+      abel
     simp only [ite_eq_right ie, pull, eq _ (mem_erase.mpr ⟨ie,hi⟩),
       add_assoc,zmod2_add_self,add_zero]
+
+theorem Room.free (h : Room s (pool w)) :
+    ∃ k, Free s w k := by
+  obtain ⟨k,_,g⟩ := h.rooted
+  exact ⟨k,g⟩
 end
 end
 end FourColor.HexTurn

@@ -20345,3 +20345,162 @@ geometric restrictions on the marked vertices and incidence.
 A general triangulation need not even contain one marked triangle.
 [Examples and finite Micromath checks](../../../tools/fourcolor/micromath/embedded#opposite-comparisons-on-a-hexagon)
 show where the second method goes beyond the first.
+
+## Two independent palette tests suffice
+
+There is a way to make separate decisions on two sides of a
+colouring problem and still recover a single genuine witness. The
+reason is a planar cut. This result allows arbitrary ordinary triangles
+between the openings. The number of openings and the length of the
+routes outside them are unbounded.
+
+**Openings.** Erase a collection of adjacent pairs and triangular
+triples of degree-five vertices. No two interiors meet or have an
+edge between them. The rims may share vertices and edges. In each
+rim write the six sites in cyclic order as
+
+```text
+                a
+            j       k
+
+            c       b
+                i
+```
+
+A pair sees a,k,b,i and i,c,j,a. A triple has the neighbour lists
+from [the triangle calculation](#colouring-many-triangular-holes-by-opposite-comparisons),
+allowing the two triples of rim sites to trade roles. The planar
+hypothesis used below is that in the exterior of each individual
+opening the two ends of a binary change on the rim can be separated
+by an interval cut. The [native sphere proof](../MettapediaFourColor/StraightHexFactor.lean)
+obtains this directly from the rotation for every array of pairs.
+
+**Fix the first bit** at each unmarked vertex. It must put a,b,c
+in the first palette and i,j,k in the second. There are two colours
+in each palette. Edges between palettes need no further check.
+Inside each palette give the vertices bits, different at adjacent
+vertices. There are just two further tests on one palette at a time.
+
+* At a pair, the bit at the root a must equal that at b or c.
+  On the second side i must equal j or k.
+* At a triangle, the three private bits must vary. There is no
+  restriction on the shared triple.
+
+[The factorization theorem](../MettapediaFourColor/HexTurnFactor.lean)
+says that a complete colouring with the chosen outside palettes
+exists **if and only if** each of the two systems separately has a
+solution. All requests within a palette use a single assignment.
+Neither system is allowed to give a shared vertex different values
+at its different appearances.
+
+### Why independent choices can be reconciled
+
+For a pair, [the exact joint condition](../MettapediaFourColor/HexTurnTwin.lean)
+is
+
+```text
+(a = b  and  i = j)    or    (a = c  and  i = k).
+```
+
+The two erasures must take different palettes. Otherwise avoiding
+a and i forces them to take the very same colour. In the first
+alternative give the first centre the other colour from a and the
+second the other colour from i. In the second, interchange their roles.
+For a triangle, pair a difference on the private side with an equality
+on the shared side, using the same two indices. Any two of the three
+indices are available there. With two colours the shared side always
+has some equal pair.
+
+Choose one successful comparison per opening on each palette.
+A first proposal can disagree with the second at every opening.
+Keep the first proposal as a reference and choose a feasible second
+proposal with as few disagreements as possible.
+
+1. Pick a disagreement. Suppose the second side chose i,j. At every
+   other opening [connect the chosen pairs on opposite sides](../MettapediaFourColor/HexTurnRoutes.lean)
+   through the erased vertices according to the **second** proposal.
+   In a double opening the two short paths use different centres.
+   In a triple one uses two centres and the other the third. Give the
+   interiors of these paths their respective palette bits temporarily.
+   No proper four-colouring of the interiors is assumed.
+2. On the disputed rim take the cut starting between a and k.
+   The cut is constant on every connected component of each palette.
+   If it returns immediately, between k and b, it separates k from
+   **both** i and j. Otherwise it separates a from b. These are all
+   possible returns. [The other chosen comparisons are unchanged](../MettapediaFourColor/HexTurnBridge.lean)
+   because their paths have equal palette bits throughout.
+3. In the first case, flipping just the indicated second-palette
+   components can make the alternative involving k succeed. If it
+   already succeeds, just select it. This reduces the disagreement
+   count, a contradiction. So at every remaining disagreement the
+   first side can change the comparison opposite the second choice,
+   preserving the comparisons selected by the second proposal at
+   every other opening.
+4. [Correct those first-side comparisons one by one](../MettapediaFourColor/HexTurnReconcile.lean).
+   The final common selection supplies actual colours at every
+   erased vertex. Each flip is a union of whole outside components.
+   The updated proposal can differ from either starting proposal.
+
+The same argument permits position-dependent binary differences on
+either side. The [exact local tests](../MettapediaFourColor/HexTurnTest.lean)
+specialize the argument to these two kinds of holes.
+
+### Getting two openings anywhere in the contact network
+
+[The contact count](#five-disjoint-pairs-of-touching-pentagons)
+supplies at least fifteen degree-five vertices touching another five
+in the remaining minimal case. Choose **any** touching pair. Erase
+those two from consideration, together with their at most six outside
+neighbours. Some other vertices may lose their last active neighbour.
+Each of these can be charged to a removed rim site of degree five.
+No two can charge the same site. Otherwise they and the adjacent
+centre would be three mutually nonadjacent neighbours in a five-cycle.
+
+So [at most fourteen sites are lost](../MettapediaFourColor/HexTurnPrune.lean).
+At least one active edge survives and its ends have no edge to either
+original end. More generally, over 14m active vertices supply
+[m+1 such pairs](../MettapediaFourColor/HexTurnMany.lean), with the
+first pair prescribed. This is stronger separation than mere
+vertex-disjointness.
+
+[Each supplied array](../MettapediaFourColor/HexTurnArray.lean)
+has actual complete neighbour lists. Successful plans give a Tait
+colouring and a strict gain for the signed matching. Under failure
+of gain, **every** permitted choice of the outside palettes on
+the supplied array fails at least one of the two tests. The remaining
+question is how to obtain successful palettes or a different gain.
+The contact count alone does not choose the palettes.
+
+### When counting alone works
+
+There is also a sufficient test that skips both searches. Start
+with a proper exterior colouring with alternating palettes. Give
+each connected component within a palette a bit saying whether to
+interchange its colours. [These choices are exhaustive](../MettapediaFourColor/HexTurnSwitch.lean)
+for all exterior colourings preserving those palettes.
+
+Suppose every nonempty subcollection of h openings touches more
+than h distinct components on each side. Assume all boundary edges occur in pairs among the
+rims and ordinary exterior triangles. Any function of the ordered
+pair of component labels has even total on the rim edges. In an
+ordinary triangle the two crossing edges use identical labels and
+cancel. [This proves the same cancellation identity](../MettapediaFourColor/HexTurnExterior.lean)
+as in a hexagon tiling. The [contracting argument](../MettapediaFourColor/HexTurnForest.lean)
+can always choose a pair through position zero. If any two labels
+differ, at least one of them differs from the root label.
+
+To see why the opposite choices also work, first choose freely
+prescribable comparisons on each side separately. Use the first
+side's positions on both. If a change on the second side preserves
+those positions, cancellation against every first-side assignment
+forces it to preserve all positions. Hence different prescriptions
+on the original second-side choices stay distinct when read at
+the new ones. There are equally many possible bit strings, so
+[every prescription is obtainable](../MettapediaFourColor/HexTurnRooted.lean).
+Subtract the existing differences and solve for the required flips.
+[The resulting colouring](../MettapediaFourColor/HexTurnMixed.lean)
+keeps the palettes even when holes share contacts.
+
+[Worked examples and Micromath laws](../../../tools/fourcolor/micromath/embedded#two-independent-palette-tests)
+include a fixed palette obstruction and a sphere where the two
+independent tests succeed beyond this count.

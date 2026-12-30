@@ -7148,3 +7148,78 @@ Micromath stream.
 challenge.umd  fd4ead573abdbb1040c27a318df0c7b9c7909bda1f0ae62909ed5781275fdf60
 all.ump        aa3f675f563ac7fe67a762f43b5a89bff7e91c207360df491334b594acc2c708
 ```
+
+## Two independent palette tests
+
+[The Lean theorem](../../../lean/fourcolor-classical/compositional#two-independent-palette-tests-suffice)
+allows any number of pair and triangle openings, including shared
+rim sites. Each palette gets a single assignment. The initial pair
+of assignments may select different positions. A planar interval cut
+resolves the disagreements.
+
+```sh
+python3 -B opposite_pair.py
+python3 -B opposite_belt.py
+python3 -B opposite_laws.py "$UM" "$B" "$DK" run-opposite
+```
+
+[Two pairs in a 22-vertex sphere](opposite_pair.py) use the
+[earlier plantri example](paired_ribbon.py). In order a,b,c and i,j,k
+the two rims have triples
+
+```text
+20,21     3  1  5       0  4   2
+11, 6     5 12  1       7  0  18
+```
+
+In one palette assignment, 3–10–16–5 forces 3 and 5 to have
+different second bits. The path 1–8–14–19–12 forces 1 and 12
+to have the same second bit. The first opening requires 3 to
+match 1 or 5. The second requires 5 to match 12 or 1. This would
+make 3 and 5 both match 1. Each opening separately is feasible.
+
+Change the palettes and there is a solution. On the first side
+two openings touch just two components, so the strict count is
+insufficient. The new proposals disagree on the second opening.
+Interchanging the colours on the component consisting of site 18
+alone reconciles both. One complete answer in site order is
+`1010302120232313121032`.
+
+[Mixed belts](opposite_belt.py) have an elementary construction for
+any positive n. Use the preceding three-column belt with end caps and
+rows L (OP)ⁿ R. L and R use triples with different private palettes.
+P uses two adjacent pentagons. O uses four ordinary triangles, with
+two ears and a diagonal. The belt has 18n+42 vertices and 3n+8
+openings. The program checks all edges, builds a disk face by face,
+checks the short cycles and reconstructs the complete colouring for
+n = 1 and 5.
+
+On one side take vertical edges in every band. On the other side
+take the other inter-row comparison in every opening. This shifts
+columns by one in each of n+2 bands. It leaves them fixed in the
+ordinary bands. Each side gives three paths. Use two different joins
+between paths on its two caps, so both comparison graphs are trees.
+The two selections differ at every opening. Propagate bits down
+each tree. The 60- and 132-vertex examples have 6 and 10 openings
+respectively where the resulting proposals share no working
+position at all. For this family a direct solution is to propagate
+down the vertical tree on the second side as well. The planar cut
+argument also applies without a specified tree.
+
+[Micromath](opposite_laws.py) checks four statements. The first two
+read the exact joint test for a pair of adjacent pentagons and
+construct the two centre colours. The third checks the cut at
+one disputed gap. Either the selected comparison changes on one
+side or both alternative comparisons change on the other. The
+fourth corrects a missed bit difference while keeping a second
+prescribed difference. All wires are read back on the common
+ten-bit input. Both checkers accept the joined proof and reject
+a version permitting extra jumps and a broken final substitution.
+There are 76,655 instructions, 726,695 raw bytes and 503,960 bytes
+with Zstandard. This is a separate proof of the local rules.
+The sphere and arbitrary-size reconciliation are proved in Lean.
+
+```text
+challenge.umd  315b924c02ddc5ffdc35a721c89af9b292a24e2cab64a8110fcce6f4ae9fe70f
+all.ump        25361aaf00336d49b78f4957eac1bd0ba74b24e6889dd02c141f15c2f386cb98
+```
