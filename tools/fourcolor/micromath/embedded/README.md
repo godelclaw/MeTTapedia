@@ -6734,6 +6734,64 @@ streams are separate from the complete Four Colour proof.
 * Direct proof SHA-256 `698301a3a763f1494d0de14e8eb79d1247956c872e56876e08bcda64b3946510`
 * Shared proof SHA-256 `b5986ab00db9aafb7ffaa896221bf19beb726b9f5941495953129b008c990e54`
 
+## Two parities and a choice of correction
+
+The [period argument](../../../lean/fourcolor-classical/compositional#why-a-corrected-turn-needs-twenty-positions)
+gives an obstruction to a short return at a pentagon. Run
+
+```sh
+python3 -B pulse.py
+python3 -B pulse_laws.py "$UM" "$B" "$DK" run-pulse
+```
+
+[The graph test](pulse.py) constructs two triangulated spheres from
+annuli, checks short cycles and works with whole connected components
+on the exterior of site 0. Rank A,C,B,D as 0,1,2,3. Exchanging a
+component toggles its low bit. Subtracting one modulo four then
+puts the new rim into the original naming convention. Ignore the
+colour at site 0 until filling it.
+
+The first choice starts with the AC component at the first A. Add
+everything cut off by it from the intervening B, working without
+site 0. The second choice starts with the AC component at the
+second A, does the same enlargement, then takes symmetric difference
+with the entire set of AC sites. The second choice can use more
+than one hidden component. The program checks all the affected
+components and the proper colouring after each exchange.
+
+* On the 72-site sphere the first choice follows the corrected
+  turn for twenty steps and repeats. There is no single finishing
+  switch on any of those twenty openings. On the second step the
+  chosen correction is {37,52}. Switching {7,8}, {40,55,66} or
+  {43,58} instead enables a finishing switch in each case.
+* On the 92-site sphere the second choice repeats after twenty
+  turns, again with no single finishing switch anywhere on the loop.
+  On either sphere changing the choice at the start permits a
+  finishing switch.
+
+[The Micromath proof](pulse_laws.py) checks three Boolean laws.
+
+1. For a proper edge, selection must agree across an edge of the
+   chosen pair. The downhill comparison flips just on selected
+   internal edges. Reranking flips the comparison just on edges
+   incident with rank zero.
+2. Given the two sign relations, odd total switch parity and the
+   reranking count, the two bits add one modulo four.
+3. For every initial pair of bits and every one-hot port, the first
+   return of the combined clock is at twenty.
+
+The script reads the serialized challenge and checks the gates on
+all inputs. Both proof checkers accept the linked **85,923
+instructions**, 814,291 raw bytes and 597,907 bytes at zstd level
+3. Both reject dropping the whole-component condition and duplicating
+an operand in the final join. Dedukti checks the typed joins.
+Lean supplies the geometric counts and the arbitrary-length
+induction. The two graph replays are separate from the Boolean
+proof and from the complete Four Colour certificate.
+
+* Challenge SHA-256 `f59c191d3261f2fd2b8c2502af3b1902b57b84a992f98ab0bd327264ad6bc3cf`
+* Proof SHA-256 `c2e5bc364c5880b737974efb99a71058dcf6286f92d3ad48dbace3ececd501df`
+
 ## Two cuts and the three-input obstruction
 
 The [repair theorem](../../../lean/fourcolor-classical/compositional#keeping-the-right-cycles-of-a-blocked-turn)

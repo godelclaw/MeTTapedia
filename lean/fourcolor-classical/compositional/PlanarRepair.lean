@@ -149,6 +149,7 @@ import MettapediaFourColor.StraightCoupledSum
 import MettapediaFourColor.LocalPortSwirlResult
 import MettapediaFourColor.StraightStrandEscape
 import MettapediaFourColor.LocalPortSpinFork
+import MettapediaFourColor.StraightPulseEscape
 import MettapediaFourColor.StraightBinaryGain
 import MettapediaFourColor.StraightIsolatedResidual
 import MettapediaFourColor.StraightLevyResidual
@@ -13246,6 +13247,125 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing frame argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
+run_cmd do
+  checkRepairRoots "Corrected component exchanges and their period modulo twenty"
+    [``Port.Vertex.Tally.Pulse.directed,
+     ``Port.Vertex.Tally.Pulse.equal_size,
+     ``Port.Vertex.Tally.Pulse.part,
+     ``Port.Vertex.Tally.Pulse.partition_size,
+     ``Port.Vertex.Tally.Pulse.partition_sides,
+     ``Port.Vertex.Tally.Pulse.one_piece,
+     ``Port.Vertex.Tally.Pulse.per_component,
+     ``Port.Vertex.Tally.Pulse.visible_bound,
+     ``Port.Vertex.Tally.Pulse.supply,
+     ``Port.Vertex.Tally.Pulse.exclusive,
+     ``Port.Vertex.Tally.Pulse.paired,
+     ``Port.Vertex.Tally.Pulse.increasing,
+     ``Port.Vertex.Tally.Pulse.change_mark,
+     ``Port.Vertex.Tally.Pulse.same_side,
+     ``Port.Vertex.Tally.Pulse.vertex_difference,
+     ``Port.Vertex.Tally.Pulse.beyond,
+     ``Port.Vertex.Tally.Pulse.edge_difference,
+     ``Port.Vertex.Tally.Pulse.exchanged,
+     ``Port.Vertex.Tally.Pulse.counted,
+     ``Port.Vertex.Tally.Pulse.move_rank,
+     ``Port.Vertex.Tally.Pulse.move_edge,
+     ``Port.Vertex.Tally.Pulse.rebase,
+     ``Port.Vertex.Tally.Pulse.saved_pair,
+     ``Port.Vertex.Tally.Pulse.can_turn,
+     ``Port.Vertex.Tally.Pulse.corrected,
+     ``Port.Vertex.Tally.Pulse.step,
+     ``Port.Vertex.Tally.Pulse.unique_tick,
+     ``Port.Vertex.Tally.Pulse.offset,
+     ``Port.Vertex.Tally.Pulse.shift,
+     ``Port.Vertex.Tally.Pulse.display,
+     ``Port.Vertex.Tally.Pulse.supplied,
+     ``Port.Vertex.Tally.Pulse.next,
+     ``Port.Vertex.Tally.Pulse.aligned,
+     ``Port.Vertex.Tally.Pulse.same_tick,
+     ``Port.Vertex.Tally.Pulse.alike_at,
+     ``Port.Vertex.Tally.Pulse.count,
+     ``Port.Vertex.Tally.Pulse.residues,
+     ``Port.Vertex.Tally.Pulse.period,
+     ``Port.Vertex.Tally.Pulse.sequence,
+     ``Port.Vertex.Tally.Pulse.escape,
+     ``Port.Vertex.Tally.Pulse.early,
+     ``Straight.Sphere.pulse_gain,
+     ``Straight.Sphere.pulse_supply]
+    [``single_of_minimal,
+     ``Port.Dual.Moment.Triangle.Frame.class_identity,
+     ``Port.Dual.Moment.Triangle.tests,
+     ``Port.Dual.Moment.Triangle.reflected,
+     ``Port.Dual.Moment.Triangle.flanks,
+     ``Port.Dual.Moment.Triangle.pointwise,
+     ``Port.Dual.Moment.Triangle.doubles,
+     ``Port.Dual.Moment.Triangle.escape,
+     ``Port.Dual.Moment.Triangle.opposite,
+     ``Port.Dual.Moment.Triangle.Disks,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Port.Vertex.Tally.Pulse.supply,
+    [``Port.Vertex.Tally.Pulse.visible_bound,
+     ``Port.Vertex.Tally.Pulse.per_component,
+     ``Port.Vertex.Tally.Pulse.partition_size,
+     ``Port.Vertex.Tally.Pulse.partition_sides,
+     ``Port.Vertex.Tally.tight,
+     ``Port.Vertex.Tally.cycles]),
+    (``Port.Vertex.Tally.Pulse.next,
+    [``Port.Vertex.Tally.Pulse.step,
+     ``Port.Vertex.Tally.Pulse.corrected,
+     ``Port.Vertex.Tally.Pulse.exchanged,
+     ``Port.Vertex.Tally.Pulse.rebase,
+     ``Port.Vertex.Tally.parity,
+     ``Port.Vertex.Tally.transfer]),
+    (``Port.Vertex.Tally.Pulse.period,
+    [``Port.Vertex.Tally.Pulse.residues,
+     ``Port.Vertex.Tally.Pulse.alike_at,
+     ``Port.Vertex.Tally.Pulse.same_tick,
+     ``Port.Vertex.Tally.Pulse.count,
+     ``Port.Vertex.Tally.Pulse.next]),
+    (``Port.Vertex.Tally.Pulse.sequence,
+    [``Port.Vertex.Tally.Pulse.next,
+     ``Port.Vertex.Tally.Pulse.residues,
+     ``Port.Vertex.Tally.Pulse.supplied,
+     ``Port.Vertex.Tally.Pulse.can_turn,
+     ``Port.Vertex.Tally.Pulse.supply]),
+    (``Port.Vertex.Tally.Pulse.escape,
+    [``Port.Vertex.Tally.Pulse.sequence,
+     ``Port.Vertex.Tally.Pulse.period,
+     ``Port.Vertex.Tally.saturation]),
+    (``Straight.Sphere.pulse_gain,
+    [``Port.Vertex.Tally.Pulse.early,
+     ``Port.Vertex.Tally.Pulse.escape,
+     ``gain_of_tait]),
+    (``Straight.Sphere.pulse_supply,
+    [``Port.Vertex.Tally.Pulse.escape,
+     ``Straight.Sphere.field_or_gain,
+     ``Port.Vertex.Tally.rim,
+     ``gain_of_tait])]
+  for (root,required) in checks do
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing component exchange argument {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 run_cmd do

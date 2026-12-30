@@ -17460,6 +17460,79 @@ and the four-input construction are program checks. The
 checks the finite algebraic obstructions and the four local rules.
 The Lean proofs above are independent of this finite example.
 
+### Why a corrected turn needs twenty positions
+
+Around a permanently locked pentagon, a turn takes us three places
+forward on a five-cycle. It also advances a second clock with four
+positions. This gives a test along a **single walk**, starting at
+any opening. Even if we forget the names of all four colours, the
+first twenty states are different. The earlier
+[count of fields](#counting-the-ways-a-vacancy-can-stay-locked)
+applies to a whole class, without prescribing a way through it.
+
+**The move.** Use the same spherical hypotheses and name the rim
+A B A C D. A component of AC or BD has parity equal to its vertex
+count plus its internal edge count modulo two. Switch the AC
+component containing the first A. If its parity is even, also
+switch one odd AC or BD component disjoint from the rim. The new
+rim, read three sites forward, is C D C B A. All switches keep the
+same colouring on the rest of the exterior.
+
+**Why a correction exists.** Add the two sharp counts for AC and
+BD. Over all their components the sum of vertices minus edges is
+three. A connected component contributes at most one. Two AC
+components and one BD component meet the rim. If the component at
+the first A contributes an even number, the three visible ones
+together contribute at most two. Some hidden component contributes
+one. This [supply argument](../MettapediaFourColor/LocalPortPulseSurplus.lean)
+also works after the primary switch, which preserves the two
+partitions into components.
+
+**The second clock.** Orient each exterior edge arbitrarily once.
+Rank the colours from low to high as A,C,B,D. Keep two bits.
+
+* s is the [sign](../MettapediaFourColor/LocalPortTallyParity.lean)
+  of the repeated colour. It flips after the turn. The hidden
+  correction preserves the new sign.
+* f is the parity of the number of downhill edges plus the number
+  of sites of odd rank, excluding the vacant site.
+
+When two consecutive ranks trade on one component, only its
+internal edges reverse their comparison. Every selected vertex
+changes rank parity. So [the change of f](../MettapediaFourColor/LocalPortPulseSwitch.lean)
+is exactly the component parity. The combined change before
+renaming is one.
+
+Now [read the new rim](../MettapediaFourColor/LocalPortPulseRebase.lean).
+The ranking becomes C,B,D,A. Every site changes rank parity and
+exactly the edges incident with colour A reverse comparison. The
+resulting change is one plus the sign of A in the new field. That
+sign is s, since A is now a side colour and the repeated colour
+has flipped sign. Thus the whole move acts by
+
+    (s, f)  →  (1 − s, f + s mod 2).
+
+It adds one to s + 2f modulo four. If i is the index of the first
+site of the row in a fixed cyclic listing, the single number
+
+    5(s + 2f) + 12i   modulo 20
+
+increases by one. Renaming all colours together preserves the
+ranking read from the row. The [period theorem](../MettapediaFourColor/LocalPortPulsePeriod.lean)
+therefore applies even up to renaming and arbitrary changes at the
+isolated site. If a valid walk returns after a number of turns
+indivisible by twenty, [a repair exists](../MettapediaFourColor/LocalPortPulseOrbit.lean).
+The [native application](../MettapediaFourColor/StraightPulseEscape.lean)
+converts this into strict gain and supplies a walk at every pentagon
+under the no-gain hypothesis.
+
+**What happens at twenty?** On a [72-site sphere](../../../tools/fourcolor/micromath/embedded#two-parities-and-a-choice-of-correction)
+a legal choice of corrections repeats exactly then. At the second
+turn four odd hidden components are available. One continues the
+loop. Each of the other three permits a finishing switch. A return
+at twenty can coexist with an escape, and the two bits alone cannot
+identify which choice will work. These examples are program checks.
+
 ### Changing the opening in a locked Kempe class
 
 Take the edge joining vertices 4 and 12 in the
