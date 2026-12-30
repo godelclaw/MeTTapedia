@@ -126,6 +126,7 @@ ADDITIONS = {
     "BinaryLockHostsAudit.lean": 22,
     "PortLineMenuAudit.lean": 12,
     "PricedLayersConvexAudit.lean": 29,
+    "PortLineHostsAudit.lean": 26,
 }
 
 

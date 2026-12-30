@@ -6,6 +6,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Exact decompositions at fixed prices](layers/README.md) split integer and fractional demands into private families, preserving all weights and the price order.
 
+[Eight bits per vertex](ports/README.md#eight-bits-per-vertex) give a witness relation with one local parity check per bit.
+
 [Overlapping coordinate systems](ports/README.md) use the ordered representative bound to count centers exposed by tests with several answers.
 
 [The cost at a state on actual inputs](binary/README.md#cost-at-a-state-on-actual-inputs) forces exponentially many different continuations at one physical selector state, keeping all copies consistent.
