@@ -238,6 +238,7 @@ ADDITIONS = {
     "ArrayCoalitionAdviceAudit.lean": 24,
     "ArrayCoalitionCubeAudit.lean": 31,
     "ArrayCoalitionPriceAudit.lean": 21,
+    "ArrayCoalitionVectorsAudit.lean": 22,
 }
 
 

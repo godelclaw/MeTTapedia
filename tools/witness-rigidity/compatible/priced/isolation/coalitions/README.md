@@ -311,3 +311,40 @@ lake build Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalitionPrice
 lake env python3 -B ../../tools/witness-rigidity/replay.py ArrayCoalitionPriceAudit
 python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/coalitions/tail.py
 ~~~
+
+## Randomized answers and allowed errors
+
+Fix any one budget $2\le t\le d-2$ at the same sizes. The decoder sees the labelled pair counts. It may return any integer vector of nonnegative counts. It succeeds if at most $h$ coordinates are wrong. Take a nonempty alphabet of $m$ messages, permit unlimited local work and require success probability at least $s$ on **every** minimum family. Shared random coins are independent of the family.
+
+The exact best success probability is
+
+$$
+\frac{1}{2^n}
+\max_{D\subseteq\{0,1\}^n,\ |D|\le m}
+\left|\bigcup_{z\in D} B_h(z)\right|,
+$$
+
+where $B_h(z)$ is a Hamming ball of radius $h$. A finite uniform $n$-bit public seed suffices. The upper bound holds under any finite seed law, including a decoder given the encoder's private coins. The event being optimized matters. With one available message, independent fair guesses succeed at each coordinate with probability one half, and on the whole vector with probability $2^{-n}$.
+
+* For exact reconstruction the value is $\min(1,m/2^n)$. With $b$ fixed bits and $b<n$, even $b=n-1$ gives at most one half.
+* With no randomness, allowing $h$ errors gives precisely the [binary covering code problem](https://pure.tue.nl/ws/files/2274131/425174.pdf#page=30). For the randomized version $2^n s\le m\sum_{j=0}^h\binom nj$ is necessary but may overestimate what a given number of balls covers.
+* As a small control on the formula for a binary cube, three balls of radius one in dimension four cover at most 13 words. The sum of their volumes is 15. This dimension tests the coding step alone.
+
+### Why random translation is optimal
+
+Restrict to the family realizing the whole binary cube with fixed public observations. Decode each integer as one of the two allowed answers, arbitrarily assigning invalid counts to one of them. This can only decrease the number of errors. Fixing the coins now gives at most $m$ possible decoded words. The uniform fraction of inputs on which this deterministic protocol succeeds is bounded by the best covered fraction. Averaging over the coins proves the upper bound by the standard [distributional argument](https://theory.stanford.edu/~tim/w15/l/w15.pdf#page=32).
+
+Conversely, translate the true word by XOR with a shared uniform word. Send the index of a center covering the translated word whenever possible. Undo the translation in the decoder. Each input has exactly the same probability of landing in the covered set. The deterministic reduction to binary words applies to **all** the optima. Public pair counts can be ignored in this direction.
+
+### Verification
+
+* [ArrayCoalitionAverage](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionAverage.lean) proves the upper bound for general relations and finite real probability weights. [ArrayCoalitionSymmetry](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionSymmetry.lean) gives the matching public-coin protocol for any relation with the stated shuffle maps.
+* [ArrayCoalitionCovering](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionCovering.lean) proves the deterministic criterion and the exact recovery probability. [ArrayCoalitionNoise](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionNoise.lean) specializes the shuffle to XOR and proves `coverage_iff`, `chance` and `any_seed`.
+* [ArrayCoalitionVolume](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionVolume.lean) gives the sphere inequality. [ArrayCoalitionVectors](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionVectors.lean) proves `reports_iff` and `vectors_iff` for numeric response vectors. These results formalize the transfer to a coding problem. They leave the general maximum union of balls as a finite optimization.
+* [Independent tests](public.py) search every nonempty code up to dimension four and check all inputs and public translations of the best codes. They also compare optimal binary-message protocols against optimal choices of two outputs for all 512 binary relations between two three-element sets.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalitionVectors
+lake env python3 -B ../../tools/witness-rigidity/replay.py ArrayCoalitionVectorsAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/coalitions/public.py
+~~~

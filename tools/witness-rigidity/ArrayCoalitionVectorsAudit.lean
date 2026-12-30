@@ -1,0 +1,24 @@
+import Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalitionVectors
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.mem_covered
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.average_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.FixedSection.bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.uniform_sum
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.realize_code
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.Shuffle.attain
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.Shuffle.sharp
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.FixedSection.deterministic
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.eq_coverage
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.exact_chance
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.flip_diff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.zero_error
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.coverage_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.chance
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.any_seed
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.error_inj
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.sphere
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.union_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.error_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.recode
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.reports_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.vectors_iff
