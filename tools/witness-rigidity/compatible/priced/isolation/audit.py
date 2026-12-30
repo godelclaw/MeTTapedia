@@ -240,6 +240,7 @@ ADDITIONS = {
     "ArrayCoalitionPriceAudit.lean": 21,
     "ArrayCoalitionVectorsAudit.lean": 22,
     "TriggerEnvelopeAudit.lean": 17,
+    "ArrayCoalitionRequestsAudit.lean": 8,
 }
 
 

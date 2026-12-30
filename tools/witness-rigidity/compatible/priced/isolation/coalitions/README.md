@@ -348,3 +348,30 @@ lake build Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalitionVectors
 lake env python3 -B ../../tools/witness-rigidity/replay.py ArrayCoalitionVectorsAudit
 python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/coalitions/public.py
 ~~~
+
+## Choosing the questions after seeing the table
+
+Suppose both parties see the full labelled pair table for free. A fixed rule reads that table and asks about $k$ distinct objects in any order. It may also choose a different budget $2\le t_j\le d-2$ at each object. This can change the entire questionnaire from one input to another.
+
+**The cost is exactly the cost of communicating $k$ unconstrained bits.** For $n=71\cdot4^r$, $d=(n+1)/3$, the best worst-case success probability with $m\ge1$ possible messages, finite shared randomness and at most $h$ wrong counts is
+
+$$
+2^{-k}\max_{D\subseteq\{0,1\}^k,\ |D|\le m}\left|\bigcup_{z\in D} B_h(z)\right|.
+$$
+
+Optimize the protocol and the finite seed law together. The sender knows the cover. Take the worst case over **all** minimum covers, each fixed before drawing the independent seed. Some tables could individually give away more. For one question and one message a fixed seed gives zero worst-case success for exact recovery, while a shared fair bit gives one half.
+
+In particular exact recovery with probability one costs $k$ bits. This includes the empty request. The rule only sees the public data. It cannot depend on the unknown higher intersections or the sender's message.
+
+The proof uses a more general property. When every private value occurs at one public value, asking a surjective question chosen from the public data preserves that property. Restrict an full binary word to the requested sites at the single common table of the switching family. Distinct sites let us extend any answer back to a full word. At each budget the two numeric answers are distinct. Their decoding depends on the table and cannot increase the error count. This gives the upper bound for **every** finite seed distribution. The matching protocol uses $k$ uniform shared bits, regardless of the table.
+
+The hypotheses matter. Asking for two budgets at one object still reveals at most one bit for these budgets. At budget one, pair counts alone give the answer. [The finite control](requests.py) computes actual masking optima on five relabellings of the 71-object family, chooses three questions from each table, and checks all eight answer patterns and both failures.
+
+* [ArrayCoalitionPanel](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionPanel.lean) proves `FixedSection.ask` and `PublicRequest.section_map`.
+* [ArrayCoalitionRequests](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionRequests.lean) proves `PublicRequest.translate`, `criterion`, `code` and `requests`. The last theorem builds the underlying family for every $r$ and proves the criterion for all requests.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalitionRequests
+lake env python3 -B ../../tools/witness-rigidity/replay.py ArrayCoalitionRequestsAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/coalitions/requests.py
+~~~

@@ -1,0 +1,10 @@
+import Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalitionRequests
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.FixedSection.ask
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.recodeWith
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.PublicRequest.section_map
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.PublicRequest.values
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.PublicRequest.translate
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.PublicRequest.criterion
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.PublicRequest.code
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalition.requests
