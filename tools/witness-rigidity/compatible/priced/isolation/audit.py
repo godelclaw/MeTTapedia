@@ -161,6 +161,7 @@ ADDITIONS = {
     "PercentCornerCoverAudit.lean": 32,
     "FiberCornerSizeAudit.lean": 33,
     "FiberCornerHostsAudit.lean": 11,
+    "TriggerObstructionAudit.lean": 22,
 }
 
 

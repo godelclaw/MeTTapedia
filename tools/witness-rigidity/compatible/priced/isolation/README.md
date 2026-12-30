@@ -52,6 +52,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Residual functions and the cost of sharing a state](residuals/README.md) characterizes free branching program size by the number of distinct questions remaining in an unrestricted program.
 
+[Singleton intersections](triggers/README.md) control which edge tests can be lost to each of many arbitrary filters using one common choice of assignment and mask.
+
 [Retesting with free parity observations](corners/README.md#retesting-with-free-parity-observations) retains the exponential state bound with linearly many parity checks, even with separate equations per program and unrestricted rejecting runs.
 
 [Local extensions](corners/README.md) reduce the exchange condition in the replication bound to triples of selected histories. [Overlapping parity promises](advice/README.md#many-independent-choices-of-the-promise) retain exponential cost on the conflict gap even when separate programs can behave arbitrarily outside their own cells.
