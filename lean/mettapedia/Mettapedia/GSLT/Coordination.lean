@@ -79,7 +79,8 @@ and how a region declares the coordination it needs.
 
 * `WhoDecides`: agreement does not say whose proposal is taken. Never waiting privileges whoever is
   first, a deadline or a quorum silences whoever is late, and no fixed rule treats all participants
-  and all proposals alike. What a draw, a turn and more evidence can and cannot do about it.
+  and all proposals alike. What a draw and a turn can and cannot do about it, why claims that stand
+  need no waiting, and why evidence should count without regard to who brings it.
 
 ## Mechanisms, each a refinement
 

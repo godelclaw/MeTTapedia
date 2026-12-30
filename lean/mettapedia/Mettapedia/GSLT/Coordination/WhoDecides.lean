@@ -37,6 +37,15 @@ A rule that decides at time `T` reads what is there at `T` (`DecidesBy`).
 * `everyone_heard_iff`: some rule that decides at `T` gives everyone a voice exactly when everyone
   has finished by `T`. Waiting for the slowest is enough, and nothing less is.
 
+## Claims that stand
+
+The two sections above are about one decision by itself. Over many decisions a claim that came too
+late for one can stand for the next.
+
+* `wins_le_of_standing`: if each round goes to one with the fewest wins among those whose claims
+  stand, then whoever always has a claim standing is never more than one win behind anybody. No
+  round has to wait, and speed does not matter.
+
 ## No fixed rule is impartial
 
 * `no_impartial_choice`: if two or more participants propose, all different things, then a rule
@@ -57,14 +66,28 @@ What participants have seen can be compared without looking at who they are.
 
 * `Leading`: nobody has seen all that it has seen and more. Somebody always leads
   (`exists_leading`), leading does not depend on names (`leading_comp`), and everybody can lead
-  (`everyone_can_lead`).
-* `Controls.turn_ignores_evidence`: a turn alone can pick one who does not lead.
+  (`everyone_can_lead`). `Controls.turn_ignores_evidence`: a turn alone can pick one who does not
+  lead.
+* `Controls.ping_makes_leader`: but to have seen more is a privilege as well. Something without
+  any bearing on the matter is enough for it.
+
+So it is better to ask what the evidence says than who has it.
+
+* `Unrefuted`: the effects that somebody proposes and nothing seen by anybody refutes.
+  `unrefuted_eq_of_pool`: it does not matter who has seen what. `unrefuted_copies`: names and
+  copies do not matter. `unrefuted_irrelevant`: what refutes nothing changes nothing.
+  `not_mem_unrefuted`: a refutation counts whoever brings it. Chance is needed only between what
+  is left.
+
+## Reopening
+
 * `reopenings_le`: if a decision is reopened only by a new observation, it is reopened at most as
   often as there are observations. `Controls.insistence_never_ends`: if an answer to an answer is
   enough, there is no bound.
 * `Controls.one_can_block`: where any news reopens, one participant with enough news can put a
   decision off as long as it likes. `reopenings_le_card`: if each may reopen once, there are at
-  most as many reopenings as participants.
+  most as many reopenings as participants. A refutation should need no such permit, or the same
+  fact counts from one and not from another.
 -/
 
 @[expose] public section
@@ -268,6 +291,42 @@ theorem everyone_heard_iff [DecidableEq ι] [Nonempty ι] [Nontrivial A] {done :
 
 end Voice
 
+/-! ## Claims that stand -/
+
+section Standing
+
+variable {ι : Type*} [DecidableEq ι]
+
+/-- How many of the first `r` rounds `i` has won. -/
+def wins (winner : ℕ → ι) (r : ℕ) (i : ι) : ℕ :=
+  ((Finset.range r).filter fun k => winner k = i).card
+
+theorem wins_succ (winner : ℕ → ι) (r : ℕ) (i : ι) :
+    wins winner (r + 1) i = wins winner r i + if winner r = i then 1 else 0 := by
+  unfold wins
+  rw [Finset.range_add_one, Finset.filter_insert]
+  split <;> simp
+
+/-- **Nobody gets ahead of one who waits.** Let the winner of each round have the fewest wins so
+far among those whose claims stand. Then whoever has a claim standing in every round is never more
+than one win behind anybody. -/
+theorem wins_le_of_standing {winner : ℕ → ι} {claims : ℕ → Set ι}
+    (fewest : ∀ r, ∀ j ∈ claims r, wins winner r (winner r) ≤ wins winner r j) {i : ι}
+    (standing : ∀ r, i ∈ claims r) (r : ℕ) (j : ι) : wins winner r j ≤ wins winner r i + 1 := by
+  induction r with
+  | zero => simp [wins]
+  | succ r ih =>
+      have low := fewest r i (standing r)
+      rw [wins_succ, wins_succ]
+      by_cases won : winner r = j
+      · rw [won] at low
+        simp only [won, ite_true]
+        omega
+      · simp only [won, ite_false]
+        omega
+
+end Standing
+
 /-! ## No fixed rule is impartial -/
 
 section Impartial
@@ -400,6 +459,46 @@ theorem everyone_can_lead [DecidableEq ι] [Nonempty O] (i : ι) :
     · subst same; exact more.ne rfl
     · simp [Function.update_of_ne same] at more
 
+/-- The effects that somebody proposes and nothing seen by anybody refutes. -/
+def Unrefuted {E : Type*} (refutes : O → E → Prop) (seen : ι → Set O) (p : ι → E) : Set E :=
+  {e | e ∈ Set.range p ∧ ∀ i, ∀ o ∈ seen i, ¬ refutes o e}
+
+/-- **It does not matter who has seen it**: if all together have seen the same, the same effects
+are left. -/
+theorem unrefuted_eq_of_pool {E : Type*} (refutes : O → E → Prop) {seen seen' : ι → Set O}
+    (p : ι → E) (same : ⋃ i, seen i = ⋃ i, seen' i) :
+    Unrefuted refutes seen p = Unrefuted refutes seen' p := by
+  have pooled : ∀ s : ι → Set O,
+      Unrefuted refutes s p = {e | e ∈ Set.range p ∧ ∀ o ∈ ⋃ i, s i, ¬ refutes o e} := by
+    intro s
+    ext e
+    refine and_congr_right fun _ => ⟨fun all o mem => ?_, fun all i o mem => ?_⟩
+    · obtain ⟨i, has⟩ := Set.mem_iUnion.mp mem
+      exact all i o has
+    · exact all o (Set.mem_iUnion.mpr ⟨i, mem⟩)
+  rw [pooled, pooled, same]
+
+/-- **Names and copies do not matter.** -/
+theorem unrefuted_copies {κ E : Type*} (refutes : O → E → Prop) (seen : ι → Set O) (p : ι → E)
+    {copyOf : κ → ι} (onto : Function.Surjective copyOf) :
+    Unrefuted refutes (seen ∘ copyOf) (p ∘ copyOf) = Unrefuted refutes seen p := by
+  ext e
+  simp only [Unrefuted, Set.mem_ofPred_eq, Function.comp_apply, onto.range_comp, onto.forall]
+
+/-- **What refutes nothing changes nothing.** -/
+theorem unrefuted_irrelevant {E : Type*} (refutes : O → E → Prop) (seen more : ι → Set O)
+    (p : ι → E) (irrelevant : ∀ i, ∀ o ∈ more i, ∀ e, ¬ refutes o e) :
+    Unrefuted refutes (fun i => seen i ∪ more i) p = Unrefuted refutes seen p := by
+  ext e
+  exact and_congr_right fun _ => ⟨fun all i o has => all i o (Or.inl has),
+    fun all i o has => has.elim (all i o) fun extra => irrelevant i o extra e⟩
+
+/-- **A refutation counts whoever brings it.** -/
+theorem not_mem_unrefuted {E : Type*} {refutes : O → E → Prop} {seen : ι → Set O} {p : ι → E}
+    {i : ι} {o : O} {e : E} (has : o ∈ seen i) (against : refutes o e) :
+    e ∉ Unrefuted refutes seen p :=
+  fun left => left.2 i o has against
+
 /-- **Each may reopen once**: if every reopening is due to a different participant, there are at
 most as many as there are participants. -/
 theorem reopenings_le_card [Fintype ι] {m : ℕ} {author : Fin m → ι}
@@ -446,6 +545,16 @@ theorem turn_ignores_evidence :
     ∃ seen : Fin 2 → Finset ℕ, ¬ Leading seen ⟨0 % 2, by omega⟩ ∧ Leading seen 1 := by
   refine ⟨![∅, {0}], fun leads => leads 1 (by simp), fun j => ?_⟩
   fin_cases j <;> simp
+
+/-- **To have seen more is a privilege too**: nothing that anybody has seen bears on the matter,
+and still participant `0` alone leads, because it has seen one thing more. -/
+theorem ping_makes_leader :
+    ∃ (refutes : ℕ → Fin 2 → Prop) (seen : Fin 2 → Finset ℕ),
+      (∀ i, ∀ o ∈ seen i, ∀ e, ¬ refutes o e) ∧ ∀ i, Leading seen i ↔ i = 0 := by
+  refine ⟨fun _ _ => False, ![{0}, ∅], fun _ _ _ _ no => no, fun i => ?_⟩
+  fin_cases i
+  · exact iff_of_true (fun j => by fin_cases j <;> simp) rfl
+  · exact iff_of_false (fun leads => leads 0 (by simp)) (by simp)
 
 /-- **Insistence never ends**: two who only answer each other can go on without bound, with
 nothing new seen by anybody. -/
