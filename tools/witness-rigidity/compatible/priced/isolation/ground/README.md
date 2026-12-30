@@ -112,3 +112,37 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/ground/layer
 [Declaration audit](../../../../PairGroundAmbientAudit.lean) · [Independent check](layers.py)
 
 The test ranges over 4,446 systems, using relative complements and greedily reduced second entries for all nonempty uniform families of positive row size on up to five sites. It varies $b$ independently to test the growth step. Treating every site as nonexceptional would violate the iterated estimate in 13,594 cases.
+
+## A dominant region
+
+Continue to assume $L\le |U|$ and take $t\ge2$ fixed. For sufficiently large $D$, there exists a set $R$ of size between $t+2b$ and $D$ such that
+
+* All but $O_t(D)$ of its $t$-subsets $A$ belong to $G$, have no missing replacements and satisfy $A\cup C_A=R$.
+* Every row extending outside $R$ is exceptional. In particular $|U|\le |R|+O_t(1)$.
+
+Call $A$ perfect when it has no missing replacements and write $R_A=A\cup C_A$. If $B$ arises by one replacement from a perfect $A$, then $R_A\subseteq R_B$. Indeed, varying the inserted site gives a row meeting $C_B$ at that site whenever the site is outside $B$. Two adjacent perfect rows thus have the same region.
+
+Write $P_R$ for the perfect rows with region $R$. Given $A\in P_R$ and a $t$-subset $T$ of $R$ outside $P_R$, there is an imperfect row $B$ with
+$$
+B\subseteq A\cup T\subseteq R_B.
+$$
+Choose a member of $P_R$ inside $A\cup T$ maximizing its intersection with $T$. Replace a site outside $T$ by a missing site of $T$. The new row must be imperfect by maximality, and the inclusion follows by propagation.
+
+For fixed $B$, pad $(A\cup T)\setminus B$ to a $t$-subset of $R_B$. This leaves at most $\binom{2t}t^2$ possibilities for $(A,T)$ per padding. Thus the sum of the numbers of missing targets over all perfect starting rows is at most $D^t\binom{2t}t^2$ times the number of imperfect rows. The linear remainder and the deficit bounds give $O_t(D)$ imperfect rows. Since the total load is $H_t(D)-O_t(D)$ and each row pays at most $D$, there are $\Omega_t(D^t)$ perfect starts with $|C_A|\ge 2b$. Averaging proves the first assertion.
+
+If $x\in A\setminus R$, then every $t$-subset of $R$ extending $A\cap R$ is absent from $P_R$ by cross-intersection. For a nonexceptional row replace some $z\in A\setminus\{x\}$ in at least $b$ ways. If any inserted site lies outside $R$, at least two coordinates are free to extend the new intersection. Otherwise pad $(A\setminus\{x,z\})\cap R$ to size $t-2$ avoiding a fixed set of $b$ inserted sites and take any two of them. Either way at least $\binom b2$ targets are absent, contradicting the first assertion for large $D$.
+
+### Verification of the region argument
+
+* [PairGroundNeighbors](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PairGroundNeighbors.lean), [PairGroundBoundary](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PairGroundBoundary.lean), [PairGroundEncode](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PairGroundEncode.lean) and [PairGroundAverage](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PairGroundAverage.lean) give `Rows.same`, `Rows.boundary`, `Rows.encode` and `Rows.select`.
+* [PairGroundDensity](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PairGroundDensity.lean), [PairGroundDominant](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PairGroundDominant.lean) and [PairGroundOutside](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PairGroundOutside.lean) give `Near.density`, `Near.dominant`, `Rows.outside_gap` and `Near.core_bound`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.PairGroundOutside
+lake env python3 -B ../../tools/witness-rigidity/replay.py PairGroundOutsideAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/ground/clusters.py
+~~~
+
+[Declaration audit](../../../../PairGroundOutsideAudit.lean) · [Independent check](clusters.py)
+
+Of 5,328 boundary pairs in 4,446 systems through five sites, 852 would fail if the imperfect row had to lie inside the target alone. Seven larger examples test the outside estimate with 84 eligible outside rows.

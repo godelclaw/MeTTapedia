@@ -52,6 +52,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Residual functions and the cost of sharing a state](residuals/README.md) characterizes free branching program size by the number of distinct questions remaining in an unrestricted program.
 
+[Dominant region](ground/README.md#a-dominant-region) localizes almost all first entries to one set and bounds the number of missing subsets in that set.
+
 [A linear remainder](ground/README.md#a-linear-remainder-for-the-ground-set) bounds the ground set when the smaller side of each intersecting pair has fixed size.
 
 [Missing replacements](ground/README.md#missing-replacements-measure-a-deficit) bounds the number of failed one-site substitutions by the unused mass in the set-pair inequality.

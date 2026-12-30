@@ -1,0 +1,36 @@
+import Mettapedia.Combinatorics.WitnessRigidity.PairGroundOutside
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.mem_cluster
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Rows.region_size
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Rows.region_le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Rows.cluster_sub
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.full_link
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Rows.inclusion
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Rows.same
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.difference_witness
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.closer
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Rows.boundary
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.box_mem
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.square_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Rows.box_size
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Rows.encode
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.mem_sound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.sound_cluster
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.gap_card
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Rows.gaps
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Rows.select
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Scale.bp
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Scale.bd
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Scale.dp
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Near.loss_le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Near.few
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Near.count
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.sound_cover
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Near.density
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Near.dominant
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Rows.outside
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.fill_two
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Rows.outside_gap
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.gap_large
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Near.outside_bad
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Near.core_bound
