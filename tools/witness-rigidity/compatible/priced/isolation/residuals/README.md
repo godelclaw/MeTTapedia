@@ -76,3 +76,25 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/residuals/la
 ~~~
 
 The gate control tests all 16 ways to treat the gray inputs on the complete bipartite graph with two sites on either side under two split orders. A matching illustrates why a large bank for one program alone cannot lower-bound all programs. Pre-reading the first endpoints and forgetting their values produces 512 residuals at one state for nine edges. Testing matched pairs in turn avoids the large bank.
+
+## Cost of identifying repeated input sites
+
+A wiring $p$ presents each physical address as a constant, an input bit or its negation. Count the number $b$ of **distinct source sites** used at least twice, with arbitrary multiplicity. For a predicate $g$ on the physical words and $f(x)=g(p(x))$, write $F$ for the least globally read-once state count. Then
+
+$$
+F(f)-1\le 2^b(F(g)-1).
+$$
+
+[ResidualMemoryPull](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ResidualMemoryPull.lean) also takes an arbitrary physical program and uses its number of residuals in place of $F(g)$. This requires no syntactic normal form and allows loops. In particular a separate wiring, where each input bit occurs at most once, can never increase the optimum even if the physical order is adaptive.
+
+The no-duplication proof projects a closed family directly. If a split is fixed by the wiring or becomes inessential, follow a restriction preserving the projected function. The original support decreases, so for a nonconstant projected function this reaches a usable split. If a site occurs repeatedly, fix every occurrence consistently in two separate wirings. Each has one fewer such site. Join their families by the original test and share the two constants. A nonconstant closed family contains both by following true and false inputs to terminals. If the original predicate is constant, a singleton always suffices. See [ResidualMemoryProject](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ResidualMemoryProject.lean), [ResidualMemoryGlue](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ResidualMemoryGlue.lean) and [ResidualMemoryAliases](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ResidualMemoryAliases.lean).
+
+[Bollig and Wegener, Theorems 1, 2 and 7](https://eccc.weizmann.ac.il/report/1995/042/download/) already establish the read-once projection principle, the failure at multiplicity two, and the logarithmic threshold for the number of repeated variables. The $2^b$ conditioning argument comes from their Theorem 7. The displayed accounting counts terminals and shares both of them throughout. The other parameter here, the number of residuals of arbitrary programs, allows this estimate to be used before imposing any syntactic access restriction.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.ResidualMemoryPull
+lake env python3 -B ../../tools/witness-rigidity/replay.py ResidualMemoryPullAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/residuals/loss.py
+~~~
+
+Independent closure optimization checks all 256 three-bit predicates under all signed substitutions of two source bits and constants. This gives 26,624 substitutions with no duplicated source site and 28,672 with one, counting each predicate separately.

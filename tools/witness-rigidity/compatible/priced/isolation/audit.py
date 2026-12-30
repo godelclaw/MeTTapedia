@@ -107,6 +107,7 @@ ADDITIONS = {
     "AlphabetMinimumAudit.lean": 45,
     "ResidualMemoryExactAudit.lean": 47,
     "ResidualMemoryLocalAudit.lean": 19,
+    "ResidualMemoryPullAudit.lean": 18,
 }
 
 
