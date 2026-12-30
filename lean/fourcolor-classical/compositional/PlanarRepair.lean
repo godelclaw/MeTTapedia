@@ -167,6 +167,7 @@ import MettapediaFourColor.StraightRibbonResidual
 import MettapediaFourColor.StraightCurrentResidual
 import MettapediaFourColor.StraightRoomResidual
 import MettapediaFourColor.StraightBits
+import MettapediaFourColor.StraightHexTurnResidual
 import MettapediaFourColor.StraightPassageResidual
 import MettapediaFourColor.StraightBinaryGain
 import MettapediaFourColor.StraightIsolatedResidual
@@ -14077,6 +14078,221 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing passage dependency {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
+run_cmd do
+  checkRepairRoots "Triangular tilings, complete joint repair and the two free triangles"
+    [``FourColor.HexTurn.Net.mem_exits,
+     ``FourColor.HexTurn.Net.cancel,
+     ``FourColor.HexTurn.Net.three,
+     ``FourColor.HexTurn.Net.perfect,
+     ``FourColor.HexTurn.Net.select,
+     ``FourColor.HexTurn.Net.join_outer,
+     ``FourColor.HexTurn.Net.Pulse.back,
+     ``FourColor.HexTurn.Net.Pulse.out,
+     ``FourColor.HexTurn.Net.Pulse.apart,
+     ``FourColor.HexTurn.Net.flux_outer,
+     ``FourColor.HexTurn.Net.Pulse.same,
+     ``FourColor.HexTurn.Net.flux_even,
+     ``FourColor.HexTurn.Net.lit,
+     ``FourColor.HexTurn.Net.active_sum,
+     ``FourColor.HexTurn.Net.Pulse.pick,
+     ``FourColor.HexTurn.Net.realize,
+     ``FourColor.HexTurn.Net.alternative,
+     ``FourColor.HexTurn.Net.uniform,
+     ``FourColor.HexTurn.Net.corner_constant,
+     ``FourColor.HexTurn.Net.weight_constant,
+     ``FourColor.HexTurn.Net.opposite_zero,
+     ``FourColor.HexTurn.Net.Sheet.lift,
+     ``FourColor.HexTurn.Net.split,
+     ``FourColor.HexTurn.Net.Pulse.even,
+     ``FourColor.HexTurn.Net.Sheet.shade,
+     ``FourColor.HexTurn.Net.reverse_twice,
+     ``FourColor.HexTurn.Net.reverse_edge,
+     ``FourColor.HexTurn.Net.reflect,
+     ``FourColor.HexTurn.Net.ends_zero,
+     ``FourColor.HexTurn.Net.Sheet.reverse,
+     ``FourColor.HexTurn.Net.Sheet.edit,
+     ``FourColor.HexTurn.Net.gap_choice,
+     ``FourColor.HexTurn.Net.Sheet.joint,
+     ``FourColor.HexTurn.Chart.Includes.joint,
+     ``FourColor.HexTurn.Tile.group,
+     ``FourColor.HexTurn.Tile.together,
+     ``FourColor.HexTurn.Tile.single_eq,
+     ``FourColor.HexTurn.Tile.contacts,
+     ``FourColor.HexTurn.Tile.flanks,
+     ``FourColor.HexTurn.Tile.exterior,
+     ``FourColor.HexTurn.Net.panels,
+     ``FourColor.HexTurn.Net.inject_three,
+     ``FourColor.HexTurn.Net.Panels.marked,
+     ``FourColor.HexTurn.Net.Panels.mark_inj,
+     ``FourColor.HexTurn.Net.Panels.one_inj,
+     ``FourColor.HexTurn.Net.Panels.two_inj,
+     ``FourColor.HexTurn.Net.Panels.same,
+     ``FourColor.HexTurn.Net.Panels.position,
+     ``FourColor.HexTurn.Net.Panels.labels,
+     ``FourColor.HexTurn.Net.Panels.primary,
+     ``FourColor.HexTurn.Net.Panels.single,
+     ``FourColor.HexTurn.Net.Panels.double,
+     ``FourColor.HexTurn.Net.Panels.distinct,
+     ``FourColor.HexTurn.Net.Panels.includes,
+     ``FourColor.HexTurn.Net.twist_back,
+     ``FourColor.HexTurn.Net.twist_inj,
+     ``FourColor.HexTurn.Net.Panels.edges,
+     ``FourColor.HexTurn.Net.Panels.border_inj,
+     ``FourColor.HexTurn.Net.Panels.sees,
+     ``FourColor.HexTurn.Net.Panels.off,
+     ``FourColor.HexTurn.Net.Panels.visible,
+     ``FourColor.HexTurn.Net.Panels.other,
+     ``FourColor.HexTurn.Net.Panels.read_border,
+     ``FourColor.HexTurn.Net.Panels.read_ends,
+     ``FourColor.HexTurn.Net.Panels.paired,
+     ``FourColor.HexTurn.Net.next_edge,
+     ``FourColor.HexTurn.Net.around,
+     ``FourColor.HexTurn.Net.across,
+     ``FourColor.HexTurn.Net.Panels.neighbour,
+     ``FourColor.HexTurn.Net.Panels.names,
+     ``FourColor.HexTurn.Net.rotates,
+     ``FourColor.HexTurn.Net.Panels.tied,
+     ``FourColor.HexTurn.Net.Panels.ordered,
+     ``FourColor.HexTurn.Net.Panels.outside,
+     ``FourColor.HexTurn.Net.Panels.outside_three,
+     ``FourColor.HexTurn.Net.leaving,
+     ``FourColor.HexTurn.Net.Panels.arriving,
+     ``FourColor.HexTurn.Net.palette_count,
+     ``FourColor.HexTurn.Net.Panels.darts,
+     ``FourColor.HexTurn.Net.dart_count,
+     ``FourColor.HexTurn.Net.Panels.count,
+     ``FourColor.HexTurn.all_matches,
+     ``FourColor.HexTurn.tiled_field,
+     ``FourColor.HexTurn.tiled_colourable,
+     ``FourColor.HexTurn.all_degree_five_triples,
+     ``FourColor.HexTurn.Net.cycle,
+     ``FourColor.HexTurn.Net.inclusion,
+     ``FourColor.HexTurn.Net.gaps,
+     ``FourColor.HexTurn.Net.marked_edges,
+     ``FourColor.HexTurn.Net.triple_count,
+     ``FourColor.HexTurn.Net.double_count,
+     ``FourColor.HexTurn.Net.all_neighbours,
+     ``FourColor.HexTurn.Net.single_count,
+     ``FourColor.HexTurn.Net.total_count,
+     ``FourColor.HexTurn.Net.density,
+     ``FourColor.HexTurn.Net.covers_iff,
+     ``FourColor.HexTurn.Net.dense_colourable,
+     ``FourColor.HexTurn.Net.twelve_flags,
+     ``Straight.Sphere.two_links,
+     ``Straight.Sphere.tiled_sphere,
+     ``Straight.Sphere.tiled_tait,
+     ``Straight.Sphere.tiled_gain,
+     ``Straight.Sphere.two_free_of_fail,
+     ``Straight.Sphere.density_gain]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``FourColor.HexTurn.Net.perfect,
+    [``FourColor.HexTurn.Net.three]),
+    (``FourColor.HexTurn.Net.Sheet.lift,
+    [``FourColor.HexTurn.Net.realize,
+     ``FourColor.HexTurn.Net.corner_constant,
+     ``FourColor.HexTurn.Net.weight_constant,
+     ``FourColor.HexTurn.Net.opposite_zero]),
+    (``FourColor.HexTurn.Net.Sheet.shade,
+    [``FourColor.HexTurn.Net.Sheet.lift,
+     ``FourColor.HexTurn.Net.Pulse.pick,
+     ``FourColor.HexTurn.Net.select,
+     ``FourColor.HexTurn.Net.perfect,
+     ``FourColor.HexTurn.Net.Pulse.even,
+     ``FourColor.HexTurn.Net.flux_even]),
+    (``FourColor.HexTurn.Net.Sheet.edit,
+    [``FourColor.HexTurn.Net.Sheet.lift,
+     ``FourColor.HexTurn.Net.alternative,
+     ``FourColor.HexTurn.Net.ends_zero]),
+    (``FourColor.HexTurn.Net.Sheet.joint,
+    [``FourColor.HexTurn.Net.Sheet.edit,
+     ``FourColor.HexTurn.Net.Sheet.shade,
+     ``FourColor.HexTurn.Exchange.reconcile]),
+    (``FourColor.HexTurn.Net.Panels.paired,
+    [``FourColor.HexTurn.Net.Panels.border_inj,
+     ``FourColor.HexTurn.Net.Panels.read_border]),
+    (``FourColor.HexTurn.Net.Panels.count,
+    [``FourColor.HexTurn.Net.Panels.darts,
+     ``FourColor.HexTurn.Net.Panels.outside,
+     ``FourColor.HexTurn.Net.Panels.arriving,
+     ``FourColor.HexTurn.Net.dart_count]),
+    (``FourColor.HexTurn.all_matches,
+    [``FourColor.HexTurn.Net.panels,
+     ``FourColor.HexTurn.Net.Panels.distinct,
+     ``FourColor.HexTurn.Net.Panels.paired,
+     ``FourColor.HexTurn.Net.Panels.tied,
+     ``FourColor.HexTurn.Net.Panels.count,
+     ``FourColor.HexTurn.Net.Sheet.joint,
+     ``FourColor.HexTurn.Chart.Includes.joint]),
+    (``FourColor.HexTurn.all_degree_five_triples,
+    [``FourColor.HexTurn.all_matches,
+     ``FourColor.HexTurn.fill,
+     ``FourColor.HexTurn.tiled_field]),
+    (``FourColor.HexTurn.Net.dense_colourable,
+    [``FourColor.HexTurn.Net.density,
+     ``FourColor.HexTurn.Net.double_count,
+     ``FourColor.HexTurn.Net.triple_count,
+     ``FourColor.HexTurn.Net.gaps,
+     ``FourColor.HexTurn.Net.inclusion,
+     ``FourColor.HexTurn.Net.covers_iff,
+     ``FourColor.HexTurn.tiled_colourable]),
+    (``Straight.Sphere.tiled_tait,
+    [``Straight.Sphere.two_links,
+     ``Straight.Sphere.tiled_sphere,
+     ``Straight.Sphere.turn_tait,
+     ``FourColor.HexTurn.Net.Sheet.joint]),
+    (``Straight.Sphere.density_gain,
+    [``Straight.Sphere.tiled_gain,
+     ``gain_of_tait,
+     ``FourColor.HexTurn.Net.twelve_flags]),
+    (``Straight.Sphere.untiled_iff,
+    [``Straight.Sphere.two_free_of_fail,
+     ``Straight.Sphere.tiled_tait]),
+    (``Straight.Sphere.onePair_of_untiled,
+    [``Straight.Sphere.untiled_iff,
+     ``Straight.Sphere.onePair_of_persistence]),
+    (``Straight.Sphere.fourColor_of_untiled,
+    [``Straight.Sphere.onePair_of_untiled,
+     ``fourColor_of_onePair]),
+    (``Straight.Sphere.drawing_of_untiled,
+    [``Straight.Sphere.fourColor_of_untiled,
+     ``Straight.Sphere.two_free_of_fail])]
+  let blocked := [`FourColor.fourColorTheorem, `FourColor.BasicFourColor,
+    `FourColor.CompositionalComplete, `FourColor.Bulk, `FourColor.Discharge,
+    `FourColor.Present, `FourColor.Configurations, `FourColor.Reduce,
+    `FourColor.ClassicalAssembly, `FourColor.TriangleChainComplete,
+    `FourColor.theConfigs, `FourColor.theDrules, `FourColor.reducible_all,
+    `FourColor.theRedpart, `FourColor.redpartSound_theRedpart, `FourColor.P2Replay62,
+    `FourColor.P2Conditional, `FourColor.WheelRepairData, `FourColor.ExceptionalRepairData]
+  for (root,required) in checks do
+    for ax in (← liftCoreM <| collectAxioms root) do
+      unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
+        throwError m!"Unexpected axiom in {root}: {ax}"
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if blocked.any (·.isPrefixOf (privateToUserName n)) then
+          throwError m!"Unexpected dependency in {root}: {n}"
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing tiling dependency {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in

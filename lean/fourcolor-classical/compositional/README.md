@@ -20243,6 +20243,9 @@ fields. A general proof that some such route finishes is still missing.
 
 ## Colouring many triangular holes by opposite comparisons
 
+The [unrestricted tiling theorem](#colouring-a-sphere-tiled-by-pentagon-triples)
+below removes the fork and balance hypotheses for spherical tilings.
+
 Mark vertices of degree five in a finite simple connected spherical
 triangulation. Require the marked vertices to induce disjoint triangles,
 every triangle to meet the marks, and every edge at a marked vertex
@@ -21782,3 +21785,101 @@ depend on the indicated program-checked tests. Ruling out this
 [remaining geometry](../MettapediaFourColor/StraightPassageResidual.lean)
 for all candidate maps is open. The estimates concern existence
 within a class and give no bound on the number of exchanges.
+
+## Colouring a sphere tiled by pentagon triples
+
+Let a simple connected spherical triangulation have exactly two common
+neighbours at the ends of each edge. Mark any selection of degree-five
+vertices such that the marked subgraph is a disjoint union of triangles.
+The remaining degrees are unrestricted. If every triangle meets a mark,
+then [the graph is four-colourable](../MettapediaFourColor/HexTurnTriples.lean).
+The proof chooses all the boundary comparisons jointly. The two sets
+of sites can have very different sizes.
+
+The coverage test is numerical. With n vertices and m marked vertices,
+the number of triangles left untouched is
+
+    2n − 4 − 10m/3.
+
+Indeed each marked triple meets 15 triangles with multiplicity.
+Subtract twice for each of its three edges and add back the central
+triangle, giving ten distinct triangles. Two distinct marked triples
+cannot meet the same triangle. In Lean the
+[count](../MettapediaFourColor/HexTurnDensity.lean) uses ordered
+triples, avoiding any choice of orientation. An incomplete tiling
+leaves at least two triangles uncovered.
+
+### How to choose all the comparisons
+
+Erase the marked triangles. Each leaves a hexagonal rim whose sites
+alternate between two palettes A and B. Each pair of opposite sites
+has the same index, 0, 1 or 2. At any hole one palette supplies the
+three sites touching one mark each, the other supplies the sites
+touching two marks each. Which palette plays which role may change
+at the next hole. The [local rule](#colouring-many-triangular-holes-by-opposite-comparisons)
+asks for two different shades on the first side and equal shades at
+the same two indices on the second side. The two private sites
+supply the unused shade of their palette to their respective marks.
+The last mark takes the shade opposite the equal pair.
+
+Here is a stronger [comparison theorem](../MettapediaFourColor/HexTurnJoint.lean).
+For every hole prescribe **either** equality or difference on each
+side. There are two global shade assignments and a choice of two
+indices per hole that realize all the prescriptions at once.
+
+1. **Which differences come from site bits?** Put a bit at each of
+   the 3h positions of h holes. A position records the difference of
+   the other two A sites. The bits sum to zero at each hole and also
+   at every B site. For the latter, each rim edge occurs twice.
+   These are all the tests. The A differences have rank at least
+   |A|−1 by connectivity. The h+|B| tests have rank at least
+   h+|B|−1 for the same reason. Euler gives |A|+|B| = 2h+2, so the
+   ranks add up to 3h. The [rank proof](../MettapediaFourColor/HexTurnIntegration.lean)
+   only needs the lower bound on the total. The
+   [connectivity](../MettapediaFourColor/HexTurnTied.lean) and
+   [size bound](../MettapediaFourColor/HexTurnSheetCount.lean)
+   follow from the original graph.
+2. **Get started on each side.** Join the three A sites within
+   each hexagon. This gives a central triangle and three wings.
+   The dual network has three ports per cell. Every connection lies
+   on an even-degree subgraph. To see this, give one endpoint of its
+   crossed edge a bit one and all other sites zero, then follow the
+   edges whose bits differ. Thus every odd set of cells has at least
+   three exits. Counting exits from odd components after removing any
+   set of cells gives Tutte's condition, hence a
+   [perfect matching](../MettapediaFourColor/HexTurnTutte.lean).
+   Give unmatched connections bit one. Each centre has exactly two
+   ones, and each wing transmits the sum of its outer bits inward.
+   This supplies both parity tests in step 1. The recovered A shades
+   [vary at every hole](../MettapediaFourColor/HexTurnNetShades.lean),
+   so either requested comparison is available. Repeat for B.
+3. **Resolve a disagreement.** Draw on A the pairs currently selected
+   by B. If the disputed edge is a bridge, toggling one component of
+   A changes just this comparison. If it lies on a cycle, mark the
+   two endpoints of each selected pair in the cycle, at its own hole.
+   These marks pass the two parity tests for B. They have two ones at
+   each participating hole and meet every A site evenly. The B edit
+   supplied by step 1 preserves every selected comparison and toggles
+   both alternatives at the disputed hole. Thus B can adopt the
+   original A choice. Repeat these cycle moves until all remaining
+   disagreements are bridges, then do the necessary bridge moves.
+   The [formal exchange](../MettapediaFourColor/HexTurnDualMove.lean)
+   uses binary dependencies in place of explicit cycles.
+   [Reconciliation](../MettapediaFourColor/HexTurnReconcile.lean)
+   minimizes the number of disagreements before the bridge moves.
+
+The [native consumer](../MettapediaFourColor/StraightHexTurnTiled.lean)
+returns a Tait colouring and hence strict gain on the original cubic
+graph. This uses full colouring witnesses, without an assumption about
+an exterior colouring or a finite list of successful tiles. In the
+[remaining problem](../MettapediaFourColor/StraightHexTurnResidual.lean)
+every choice of marked triples leaves two or more triangles free.
+No general repair for that residual follows from the count. The
+classical proof still has 633 coverage entries, 473 original repair
+certificates and 32 rules.
+
+[Micromath and worked examples](../../../tools/fourcolor/micromath/embedded#choosing-both-comparisons)
+include a sphere with 20 holes and palette sizes 12 and 30.
+The argument above can be checked by hand. The finite Boolean
+identities are checked separately in Micromath. The general
+incidence argument and all geometric implications are in Lean.

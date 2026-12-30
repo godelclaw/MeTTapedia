@@ -7568,3 +7568,55 @@ SHA-256 digests
 challenge.umd   4484ca8dc73e0be08e12979ea9f37d4ebb63d9b941151f2a526d55b009d79fe6
 shared/all.ump  c15b2d70bd5ed7338e4dd0bc5a002977d861ab47cdd4604ee80ba1195ebfb2cb
 ```
+
+## Choosing both comparisons
+
+In a spherical tiling by disjoint triangles of degree five,
+a choice at a hole may affect many other holes. The
+[global argument](../../../../lean/fourcolor-classical/compositional#colouring-a-sphere-tiled-by-pentagon-triples)
+uses two bit fields, one per palette. Each hole requests a difference
+on one side and equality on the other, at the same pair of indices.
+
+[Four local laws](tile_laws.py) recover a varying triple from
+wing parities, reduce the incidence product to paired rim terms,
+transport a binary dependency to an edit on the other side and
+restore a triangle after that edit. In the last law one comparison
+is preserved and another is allowed to change. The reader decodes
+the joint challenge and checks every wire against a separate
+description on all ten-bit inputs. The stock and independent
+checkers accept the linked proof. They reject the challenge
+allowing a zero edit and the proof with a repeated final premise.
+
+| Instructions | Bytes | Bytes with zstd at level 3 |
+|---:|---:|---:|
+| 98,186 | 936,571 | 685,612 |
+
+```sh
+python3 tile_laws.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"
+python3 tile_demo.py
+```
+
+[The construction](tile_demo.py) uses NetworkX for the initial
+perfect matchings. It then uses only binary propagation, cuts and
+cycles and checks each original edge. For example, take an
+icosahedron, subdivide every edge once, and place a triangle of
+new vertices in every old face. Join each new vertex to one old
+corner and its two adjacent subdivision sites. The 102 vertices
+comprise 60 marks, 12 original corners and 30 subdivision sites.
+The balanced test would require one side of size 21. Here all
+three private sites at every hole are original corners, so the
+test that distinguishes sites touched by a pair of marks also fails.
+The joint construction handles this sphere and the two examples
+with equal palette sizes. The matching and edit counts may depend
+on the initial choices.
+
+The demonstration is executable evidence. The universal matching,
+rank and spherical reconstruction proofs are in Lean. These Boolean
+proofs are separate from the complete Four Colour certificate.
+
+SHA-256 digests
+
+```text
+challenge.umd  a7720f530be12e40d1ef5e2339d13d7046408e1bf31cbfb38f0399278178c7c2
+all.ump        dfa344820ce565a3c3332cf58765959149d60ba54abc463aa4dc6461b729c2bf
+```
