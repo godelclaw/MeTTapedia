@@ -112,6 +112,7 @@ ADDITIONS = {
     "AddressMixBitsAudit.lean": 25,
     "AddressMixMassAudit.lean": 29,
     "AddressMixLowerAudit.lean": 16,
+    "AddressMixRereadAudit.lean": 34,
 }
 
 

@@ -1,0 +1,36 @@
+import Mettapedia.Combinatorics.WitnessRigidity.AddressMixReread
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.at_slot
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.data_bit
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.distinct
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.axes
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.checksum
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.Scan.done
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.Scan.reads
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.Scan.history
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.finite_win
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.fresh
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.Scan.once
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.Scan.free
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.Scan.wins
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.Scan.size
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.bit_original
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.bit_copy
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.copied
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.count_copies
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.Scan.exact_path
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.Scan.single
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.Scan.cost
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.clean
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.length
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.fold
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.all_sites
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.data_pass
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.address_pass
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.register
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.final_output
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.finished
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.computes
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.Scan.pull
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.state_count
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AddressMix.machines

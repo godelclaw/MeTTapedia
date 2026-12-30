@@ -66,3 +66,21 @@ distinct residual functions over its reachable histories. A residual fixes the o
 Run `python3 -B histories.py` for all $3^9$ partial assignments of a small instance using six independent columns with parity attached. It checks support recovery for all 15,904 extendible histories. The zero residual arises with 210 different masks, illustrating why extendibility matters. This instance checks the parity argument alone.
 
 [Lean declaration audit](../../../../AddressMixLowerAudit.lean)
+
+## A scan with one final query
+
+Choose $b$ distinct addresses in $X=\mathbb F_2^\ell$. The first word has $b$ data bits and $\ell$ auxiliary bits. Place the data at the chosen addresses and pad the remaining entries by zero. The key is the sum of the addresses of the one bits plus the auxiliary word interpreted as a vector. Recovering the data and key also recovers the auxiliary word. Each weight occurs at most twice, once among the data addresses and once among the basis vectors.
+
+Give only the $b$ data bits a second physical position. The physical program works on **all** assignments to both copies. Identify the copies to obtain a program for the original test with the same states.
+
+1. Scan the first word accumulating its parity and key.
+2. Scan the second word accumulating total parity and only the address at that key. The key remains stored.
+3. Reject odd parity. For even parity, the marker, constant blocks and padded slots need no query. A genuine data slot requests its second physical copy and returns the bit directly.
+
+For $n=b+\ell+|Y|$ and $q=2^\ell$, this takes $8nq^2+b+2$ states, including the two terminals. It allows arbitrary skipping of unused copies. The physical probe list has no repetitions, and its image under identification has at most one probe beyond first occurrences. This bound holds on every input, including rejections.
+
+[AddressMixScan](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AddressMixScan.lean), [AddressMixOnce](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AddressMixOnce.lean) and [AddressMixDouble](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AddressMixDouble.lean) prove a general result for a register scan followed by an optional indexed query. [AddressMixFold](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AddressMixFold.lean) and [AddressMixRegisters](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AddressMixRegisters.lean) verify both accumulation phases. [AddressMixData](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AddressMixData.lean), [AddressMixProgram](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AddressMixProgram.lean) and [AddressMixReread](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AddressMixReread.lean) prove correctness, the logical trace bound and the exact size for this construction.
+
+Run `python3 -B scan.py` for a direct check on 655,872 physical inputs with $b=1,2,3$, using a basis for the second-word sum together with parity. This includes inconsistent copies. Among consistent inputs 8,208 use the final query. Every doubled site can be the one selected.
+
+[Lean declaration audit](../../../../AddressMixRereadAudit.lean)
