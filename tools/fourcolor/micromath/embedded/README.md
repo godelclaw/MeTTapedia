@@ -5972,6 +5972,49 @@ Challenge SHA-256
 Shared proof SHA-256
 `71da56f47e0924c858bfe6c74f0e98f6a856e3b9b0c6382eab5b1e7b0d01cda0`.
 
+### The first different side
+
+In the [mixed fan](../../../../lean/fourcolor-classical/compositional#three-exchanges-on-a-mixed-fan),
+a path can shield the beginning of a row. One component exchange changes
+just that initial run. Micromath checks how to colour the entire fan
+after this choice. Lean proves when the path forces that exchange to
+work, and handles the other branches.
+
+Use colours 0,1,2,3 in binary. Both ends are 0, the hub is 1, and
+the middle and the initial post are 3. The first side started at 2.
+One bit for each later side tells whether it started at 2 or 3.
+
+| Original side | Run still active before pair | New side | Following post | Petals |
+|---|---|---:|---:|---|
+| 2 | yes | 1 | 2 | 2,3 first, then 0,3 |
+| 3 | either | 3 | 1 | 0,2 |
+| 2 | no | 2 | 1 | 0,3 |
+
+The first 3 ends the run. The left petal after the first pair is
+always 0. The right petal depends only on the original side. To check a
+pair one needs its side bit, the preceding side bit and the incoming run
+bit. The [producer](mixed_fan.c) uses these three actual wires at each
+step and joins the conclusions. A second schedule proves four pairs
+at once. The statement in each comparison is identical.
+
+| Petals | Groups of four pairs | Individual pairs | Raw bytes for individual pairs | Zstd bytes |
+|---:|---:|---:|---:|---:|
+| 8 | 6,298 | 4,938 | 47,923 | 30,854 |
+| 48 | 19,314 | 7,658 | 76,103 | 47,945 |
+| 112 | 22,346 | 12,010 | 121,191 | 72,583 |
+
+The middle two columns count ordinary proof instructions.
+[Readback](mixed_fan.py) reconstructs the hub wheel, the outer cycle
+and the two contacts per petal from the challenge. For n pairs these
+give 10n+8 edges. Both checkers accept both schedules and reject an
+added requirement that the final post differ from the hub. When every
+free side starts at 3 the last post equals 1. These measurements cover
+the finite reconstruction circuits only.
+
+```sh
+python3 -B mixed_fan.py "$UM" "$OUT"
+```
+
 ### Two pins on an odd ring
 
 In the [widened cut](../../../../lean/fourcolor-classical/compositional#splitting-a-widened-cut)

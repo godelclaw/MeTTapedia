@@ -16,6 +16,10 @@ lake exe cache get
 lake build
 ```
 
+[Mixed fans](#three-exchanges-on-a-mixed-fan) admit arbitrarily many changes
+of side colour under a common post condition. [The wheel test](#the-exact-conflict-on-a-wheel)
+characterizes the obstruction with a fixed exterior.
+
 [A widened cut](#splitting-a-widened-cut) combines independent colourings of the two sides
 while preserving one phase of exchanges from a specified lift.
 
@@ -15802,6 +15806,107 @@ the repair operates on that same exterior colouring. A triangle
 within S can put a marked vertex across the middle edge and interrupt
 the count. The theorem leaves that situation and the general problem
 of separated components open.
+
+### Three exchanges on a mixed fan
+
+Let a hub have neighbours L, n pairs of consecutive degree-five
+vertices, R and M, in this cyclic order. Here n can be any positive
+integer. Erase the hub and the pairs. The exterior has these contacts.
+
+```text
+             A₀ -- X₁ -- A₁ -- X₂ -- A₂        ...        Aₙ
+            /   \  / \   /  \   /  \  /                     \
+           L --- u₁ - v₁ --- u₂ -- v₂          ...     vₙ -- R
+            \                                                /
+             --------------------- M -----------------------
+```
+
+The hub sees the lower row and M. Each pair sees its own side Xᵢ,
+with uᵢ also seeing the preceding post Aᵢ₋₁ and vᵢ the following post Aᵢ.
+
+**Law.** Start with any proper exterior colouring. Suppose all the posts
+have the same colour, available at the hub against L, R and M. If X₁
+differs from M, at most **three individual exchanges** suffice, followed
+by a direct filling. Each exchange swaps two colours on one connected
+component of the current exterior. The same vertex can appear at several
+contacts. Each exchange and the final reconstruction use a single colour
+there.
+
+[The proof for all lengths](../MettapediaFourColor/LocalPortMixedFanChoose.lean)
+starts with the [pair transfer](../MettapediaFourColor/LocalPortPairedLaw.lean).
+It already fills the row if L and R differ or some side matches their
+common colour. Otherwise name L and R 0, the posts 1, X₁ 2 and M 3.
+All sides are now 2 or 3. If all are 2, the earlier one-exchange
+[constant case](../MettapediaFourColor/LocalPortStrideEscape.lean)
+applies. Let j be the first index with Xⱼ = 3.
+
+1. If the 0–2 component of L misses X₁, switch it. Either the ends
+   differ or both are 2 and X₁ matches them. Otherwise a 0–2 path
+   from L to X₁ separates A₀ from the remaining 1–3 contacts.
+   [Switch A₀](../MettapediaFourColor/LocalPortMixedFanCorner.lean)
+   to 3, keeping every other contact fixed.
+2. In the **new** field inspect the 0–3 component of Xⱼ. If it misses
+   both ends, it also misses A₀ and M. [Switch it](../MettapediaFourColor/LocalPortMixedFanOpen.lean)
+   to put 0 at Xⱼ. Repeat the first 0–2 connectivity test. A path
+   permits returning A₀ to 1, leaving the match at Xⱼ. Without a path,
+   switch X₁ to 0. Put 1 at the hub and 2,3 on the first pair.
+   The remaining row starts with pin 3 and ends against 0 or 2.
+3. Otherwise a 0–3 path joins Xⱼ to an end. The 1–2 component at
+   X₁ contains every side and post from X₁ through Aⱼ₋₁. It cannot
+   reach any later post. Switch it. The beginning of the exterior
+   word is now `0 3 (1 2)^{j−1} 3 1`. The hub can use 1. Put 2,3
+   on the first pair, then 0,3 before j and 0,2 at j. The rest starts
+   with pin 2 against terminal 0. Equivalently, every u after the first
+   can be 0 and every v can take whichever of 2 and 3 was absent at
+   its original side.
+
+**Why the switch stops.** Look at the disk of the single vacant
+vertex uⱼ. Four positions in order are Aⱼ₋₁, Xⱼ, vⱼ, hub.
+The path from Xⱼ can be continued to the hub through the terminal.
+A path from Aⱼ₋₁ to a later post could be continued back along vacant
+petals to vⱼ. These connections would cross. The [disk proof](../MettapediaFourColor/LocalPortMixedFanLater.lean)
+uses auxiliary bits on vacant vertices solely to detect the crossing.
+No exchange uses a vacant vertex. M has colour 3, so this 1–2 switch
+also leaves M fixed. Without the hypothesis on M, a path to M on the
+other side of the disk could interfere with the hub colour.
+
+[Recognition](../MettapediaFourColor/LocalPortMixedFanGeometry.lean)
+uses the actual rotation and the five-neighbour disks. The
+[spherical consumer](../MettapediaFourColor/StraightMixedFan.lean)
+produces a strict gain from the resulting full colouring. Supply of the
+starting exterior with the stated post and side conditions is still
+needed. The [Micromath comparison](../../../tools/fourcolor/micromath/embedded#the-first-different-side)
+covers the explicit construction in step 3.
+
+### The exact conflict on a wheel
+
+Fix a proper exterior colouring and an ordered closed walk in it.
+Join each site of a new inner ring to the endpoints of its corresponding
+outer edge and to the new hub. For any proposed hub colour h, list at
+each inner site the colours missing from h and its two outside neighbours.
+
+Start anywhere the list has only one entry. Carry the forced colour
+forward, deleting it from the next list. Stop a run when two choices
+remain. The precise obstruction is a run that arrives at a singleton
+asking for the colour forced immediately before it. It suffices to
+inspect runs of at most one circuit, including the closing edge.
+
+To see sufficiency, start at a singleton and keep all possible last
+colours. Two possible predecessors allow the entire next list. Whenever
+only one colour survives, it is either forced by the list alone or by
+the preceding forced colour. Any failure, including failure to close,
+therefore gives the indicated run. If no singleton exists, the presence
+of h alternates on the outer walk. Unequal lists allow a start with a
+colour absent at the preceding site and a greedy traversal. Equal lists
+allow alternation.
+
+[Forced runs](../MettapediaFourColor/LocalPortTrackPin.lean) ·
+[Closing the ring](../MettapediaFourColor/LocalPortTrackCircle.lean) ·
+[Two choices](../MettapediaFourColor/LocalPortTrackFree.lean) ·
+[Equivalence for the attached graph](../MettapediaFourColor/LocalPortTrackWheel.lean)
+
+This is exact for an unchanged exterior and a specified hub colour.
+A conflict alone says nothing about reachability after exchanges.
 
 ### Splitting a widened cut
 

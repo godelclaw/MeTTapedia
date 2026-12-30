@@ -131,6 +131,8 @@ import MettapediaFourColor.StraightCubeGain
 import MettapediaFourColor.StraightGuardSupply
 import MettapediaFourColor.LocalPortWidenDrawing
 import MettapediaFourColor.LocalPortWidenEscape
+import MettapediaFourColor.LocalPortTrackWheel
+import MettapediaFourColor.StraightMixedFan
 import MettapediaFourColor.StraightBinaryGain
 import MettapediaFourColor.StraightIsolatedResidual
 import MettapediaFourColor.StraightLevyResidual
@@ -13228,6 +13230,117 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing frame argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Forced colours on a ring and mixed fans"
+    [``Port.Vertex.Widen.Track.Pin.read,
+     ``Port.Vertex.Widen.Track.clear,
+     ``Port.Vertex.Widen.Track.viable,
+     ``Port.Vertex.Widen.Track.Live.realize,
+     ``Port.Vertex.Widen.Track.advance,
+     ``Port.Vertex.Widen.Track.back,
+     ``Port.Vertex.Widen.Track.close,
+     ``Port.Vertex.Widen.Track.pinned,
+     ``Port.Vertex.Widen.Track.fresh,
+     ``Port.Vertex.Widen.Track.uniform,
+     ``Port.Vertex.Widen.Track.free,
+     ``Port.Vertex.Widen.Track.nonempty,
+     ``Port.Vertex.Widen.Track.alternate,
+     ``Port.Vertex.Widen.Track.decide_cap,
+     ``Port.Vertex.Widen.Track.attached,
+     ``Port.Vertex.Widen.Track.obstruction,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.pins,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.match_side,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.first_pin,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.turn,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.after_prefix,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.Done.realise,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.restore,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.nz,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.take_root,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.outside,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.keep_pair,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.Constant.follow,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.barrier,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.different,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.together,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.Palette.first_axis,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.Palette.next_axis,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.contact,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.Cap.edge,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.Cap.wall,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.Border.avoid,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.Cap.change_post,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.read_posts,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.Cap.break_start,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.Cap.hit,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.Cap.free,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.Lane.level,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.Lane.run,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.Cap.run,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.sites_add,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.Cap.later,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.Cap.arc,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.Cap.different,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.first_change,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.Cap.constant,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.Palette.exhaust,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.Cap.mixed,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.corridor,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.anchored,
+     ``Straight.Sphere.mixed_fan,
+     ``Straight.Sphere.mixed_fan_gain]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Straight.Sphere.mixed_fan_gain,
+    [``Port.Dual.Moment.Paired.Stride.Mixed.Done.realise,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.anchored,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.corridor,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.Cap.mixed,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.Cap.different,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.Cap.arc,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.Cap.later,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.Cap.free,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.Cap.hit,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.Cap.break_start,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.Cap.wall,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.turn,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.after_prefix,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.Lane.run,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.barrier,
+     ``Port.Dual.Moment.Paired.Stride.Mixed.restore,
+     ``Port.Dual.Moment.Paired.Stride.Layout.lift,
+     ``Port.Dual.Moment.Paired.construct]),
+    (``Port.Vertex.Widen.Track.obstruction,
+    [``Port.Vertex.Widen.Track.attached,
+     ``Port.Vertex.Widen.Track.decide_cap,
+     ``Port.Vertex.Widen.Track.pinned,
+     ``Port.Vertex.Widen.Track.alternate,
+     ``Port.Vertex.Widen.Track.free,
+     ``Port.Vertex.Widen.Track.viable,
+     ``Port.Vertex.Widen.Track.clear])]
+  for (root,required) in checks do
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing geometric argument {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 run_cmd do
