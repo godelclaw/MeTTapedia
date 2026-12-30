@@ -402,3 +402,48 @@ The control tests 2,786,919 pairs with $2tH\le2^{19}$ and checks 4,083 sample br
 | 1,872 | 78 | 12 | 4 |
 | 17,712 | 12 | 738 | 5 |
 | 197,192 | 314 | 314 | 6 |
+
+## Even all simple-cycle signs can miss the longest delay
+
+For $n\ge3$, $H\ge8n$ the sharp horizon above is attained on complete integral tables of height $H$ with all of these properties simultaneously.
+
+* The entries on each directed nonloop edge have the same strict sign.
+* The two totals on **every simple directed cycle** have the same strict sign.
+* More generally, this holds for every nonempty balanced set of $d$ distinct nonloop edges with $8d\le H$ and $2d<L$, where $L$ is the sharp horizon. Balance means that each letter has equal indegree and outdegree in the set.
+
+Thus recording all these comparisons can still leave the first failing balanced word at length $L$. Repeated edges in that word matter. The theorem concerns refinement of balanced prices. An asymptotic separation in coloring or packing requires further arguments such as those in the [paired example](../pairing/README.md).
+
+### Construction
+
+Keep the oriented paths and the potential origin giving strict entry signs on the original relation. Write $t$ for the multiplier, $\delta=1/L$ and $f$ for the fractional part of the potential. We have $2t-\delta\ge1$ and $t+\delta\le1$. On each original nonloop edge,
+$$
+p_{ij}=t c_{ij}+\delta+f_j-f_i.
+$$
+All original nonloop source charges are multiples of $H$ except possibly one. Let $r$ be the exceptional charge reduced into $[-H/2,H/2)$, taking zero if there is none. For every added edge use
+$$
+c_{ij}=u=\begin{cases}4&r\ge0,\\-2&r<0,\end{cases}
+\qquad p_{ij}=\lfloor t u+\delta+f_j-f_i\rfloor.
+$$
+When $u=4$ the expression inside the floor exceeds one. When $u=-2$ it is strictly negative. These charges stay within the height and satisfy the same upper price inequality as before. Thus the original obstruction persists and no shorter one appears.
+
+Take a balanced set as above. Write $C,P$ for its totals, $j$ for the number of added edges. Summing and cancelling the potential gives
+$$
+t C+d/L-j\le P\le t C+d/L.
+$$
+For $j>0$, the residue of $C$ modulo $H$ is that of $ju+r'$ with $r'\in\{0,r\}$ because the exceptional edge appears at most once. For $u=4$, $4j\le4j+r'<H$. For $u=-2$, $-H<-2j+r'<0$ and $H-2j+r'\ge2j$. Consequently either $C<0$ or $C\ge2j$. This argument uses $8j\le H$ alone. The negative case gives $P<0$ by integrality of $C$ and $d/L<1/2$. In the positive case $t>1/2$ gives $P>0$. For $j=0$ we have equality $P=tC+d/L$, and $C=0$ is impossible since $P$ is integral. Simple cycles satisfy the size conditions because $L>2n$.
+
+### Proof map and controls
+
+* [AnchorOrderHalfInterval](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderHalfInterval.lean) and [AnchorOrderSubsetSums](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderSubsetSums.lean) handle the single exceptional residue. [AnchorOrderRoundDown](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderRoundDown.lean) and [AnchorOrderRoundTable](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderRoundTable.lean) give the complete pair.
+* [AnchorOrderBalancedEdges](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderBalancedEdges.lean) and [AnchorOrderSignMargin](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderSignMargin.lean) give the two inequalities. [AnchorOrderEdgeSigns](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderEdgeSigns.lean) proves `Concordance.preserve` with the sharper condition $8j\le H$.
+* [AnchorOrderCycleSigns](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderCycleSigns.lean) proves `Dual.Fork.Completion.Concordance.exact_delay` with separate formulas for even and odd alphabets.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.AnchorOrderCycleSigns
+lake env python3 -B ../../tools/witness-rigidity/replay.py AnchorOrderCycleSignsAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/duality/cycles.py
+~~~
+
+[Declaration audit](../../../../AnchorOrderCycleSignsAudit.lean) · [Independent check](cycles.py)
+
+The control tests 378,940 simple cycles over 120 tables and 1,412 balanced subsets in small instances. Both orientations occur. At $n=3,H=7$ this particular rule admits a three-cycle with totals $1,-1$. That shows why a height condition enters this construction. The optimal threshold for simultaneous sign agreement remains open here.
