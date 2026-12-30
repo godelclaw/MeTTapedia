@@ -20993,3 +20993,103 @@ by one joint fill work. For instance the eight-site case on 246 vertices
 uses components of 105 and 16 sites. These are replay checks for the
 specified openings. The Lean proof puts no bound of two on the number
 of exchanges in general.
+
+## Why a second hexagon forces a strict increase
+
+Use the same exterior class and opening counts X as above. Around
+a pentagon y, take consecutive neighbours x,h,j,u with degrees
+5,6,6 and arbitrary respectively. Write the two rims, reversing
+one of them, as
+
+```text
+h     x y j k l m
+j     y h k r s u
+```
+
+Include x,y,h,j in the erased region. If the class cannot fill the
+graph and T = X(hy) is positive, then **X(ju) > T**. This works even
+when some other edges have no openings in this class.
+
+Here is the argument. At the first hexagon,
+
+```text
+2 X(hj) = 2 T + X(hl)       X(hk) + X(hl) = 2 T.
+```
+
+At the second hexagon X(ju) is at least X(hj), with strict inequality
+if X(hk) is positive. One of X(hl) and X(hk) must be positive, so
+one of the two steps is strict. The [growth theorem](../MettapediaFourColor/LocalPortSlopeLaw.lean)
+also gives 2 (X(ju) + X(jk)) = 3 (T + X(hj)).
+
+* **Return through a pentagon.** If u has degree five, erase u as
+  well. The equalities around u and y give X(ju) = X(uy) = T, a
+  contradiction. Thus any fault on hy can be repaired by exchanges
+  on the exterior followed by a joint fill. The [three consecutive
+  corners](../MettapediaFourColor/LocalPortSlopeSupply.lean) supply
+  the two rims. There is no condition on the fifth neighbour of y.
+  The interior with these degrees and adjacencies occurs in RSST
+  configuration 5, with ring size eight.
+* **A network of returns.** A step may be preceded and followed by
+  nondecreasing comparisons. Allow every member of a finite set of
+  directed edges either such a step to another member or two outputs
+  in the set with combined count at least three times its count.
+  A maximum positive member cannot exist. The [network theorem](../MettapediaFourColor/LocalPortSlopeChain.lean)
+  starts from any specified fault in the set. All comparisons use
+  **one** class on the exterior of the union, even if the steps
+  overlap. [StraightSlope](../MettapediaFourColor/StraightSlope.lean)
+  supplies the planar cuts and converts both repairs into strict
+  improvements of the signed matching state.
+
+### Checking the second step
+
+The boundary of x,y,h,j in order is l,k,r,s,u,v,n,m, where v is
+the remaining neighbour of y and n lies between v and m at x. Let a
+word stand for the population with exactly those eight colours, up
+to a common renaming. Use the count for a fixed choice of labels.
+For the first test, delete the tile x,y,h,j and suppose its exterior
+has no filling. Two words, 01010121 and 01010202, have zero population
+by following a single turn of the two-colour cut. The [switches](../MettapediaFourColor/LocalPortSlopeSteps.lean)
+give the following inequalities after renaming.
+
+```text
+01010123 + 01012103 <= 01012123
+01010203            <= 01010202
+01020301            <= 01010203 + 01020302
+01213102            <= 01012103
+01012123            <= 01021213
+01020303            <= 01020301
+01020302 + 01021213 <= 01020303 + 01021312
+01021312            <= 01213013
+01212302 + 01213203 <= 01213202
+01213013            <= 01213023
+01213023            <= 01213203
+01213202            <= 01213102
+```
+
+For example, the first row before renaming sends 02020213 and
+02021203 into 02021213 by interchanging 0 with 1 at the fifth
+or seventh site of the displayed word. The two images are disjoint.
+The cut starting at gap 1 (numbered from zero) returns to gap 6 in
+one case and gap 4 in the other. The [switch proof](../MettapediaFourColor/LocalPortSlopeSwitch.lean)
+distinguishes the actual pairings, including cases where the image
+depends on the return. Adding the rows cancels everything except
+
+```text
+01010123 + 01212302 <= 01010202 = 0.
+```
+
+The second row also kills 01010203. Together with 01010121 these
+are all the possible nonfilling boundary words for the second
+hexagon's pattern 012323. In the six-site count formula its
+coefficient b therefore vanishes. The difference
+4 (X(ju) − X(hj)) is 3 (c − b), where c is another nonnegative
+pattern count. If c also vanishes, [seven more switches](../MettapediaFourColor/LocalPortSlopeFall.lean)
+and the [rim projections](../MettapediaFourColor/LocalPortSlopeProjection.lean)
+exclude pattern 032102 at h. The first hexagon's count formula then
+gives X(hk) = 0. This proves both comparisons used above.
+
+The finite checks of boundary completions, permitted cut partners and
+pattern projections use Lean kernel evaluation. The counts range over
+complete colourings of arbitrary finite exteriors. A proof that every
+remaining map supplies a return or another improvement is still missing.
+No catalogue dependency is removed by this comparison alone.

@@ -161,6 +161,7 @@ import MettapediaFourColor.StraightHexSupply
 import MettapediaFourColor.StraightHexCuts
 import MettapediaFourColor.StraightHexJoint
 import MettapediaFourColor.StraightTrinityHook
+import MettapediaFourColor.StraightSlope
 import MettapediaFourColor.StraightBinaryGain
 import MettapediaFourColor.StraightIsolatedResidual
 import MettapediaFourColor.StraightLevyResidual
@@ -13258,6 +13259,182 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing frame argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
+run_cmd do
+  checkRepairRoots "Strict growth across consecutive hexagons"
+    [``Port.Dual.Moment.Slope.shift,
+     ``Port.Dual.Moment.Slope.disjoint,
+     ``Port.Dual.Moment.Slope.onReturn,
+     ``Port.Dual.Moment.Slope.returnsTo,
+     ``Port.Dual.Moment.Slope.vanish,
+     ``Port.Dual.Moment.Slope.squeeze,
+     ``Port.Dual.Moment.Slope.vanish',
+     ``Port.Dual.Moment.Slope.step1,
+     ``Port.Dual.Moment.Slope.step2,
+     ``Port.Dual.Moment.Slope.step3,
+     ``Port.Dual.Moment.Slope.step4,
+     ``Port.Dual.Moment.Slope.step5,
+     ``Port.Dual.Moment.Slope.step6,
+     ``Port.Dual.Moment.Slope.step7,
+     ``Port.Dual.Moment.Slope.step8,
+     ``Port.Dual.Moment.Slope.step9,
+     ``Port.Dual.Moment.Slope.step10,
+     ``Port.Dual.Moment.Slope.step11,
+     ``Port.Dual.Moment.Slope.Invariant.uniform,
+     ``Port.Dual.Moment.Slope.invariant,
+     ``Port.Dual.Moment.Slope.Missing.avoid,
+     ``Port.Dual.Moment.Slope.collapse,
+     ``Port.Dual.Moment.Slope.cascade,
+     ``Port.Dual.Moment.Slope.j_normal,
+     ``Port.Dual.Moment.Slope.h_normal,
+     ``Port.Dual.Moment.Slope.Invariant.transport,
+     ``Port.Dual.Moment.Slope.noFive,
+     ``Port.Dual.Moment.Slope.noNine,
+     ``Port.Dual.Moment.Slope.grow,
+     ``Port.Dual.Moment.Slope.Rows.clear,
+     ``Port.Dual.Moment.Slope.Rows.outside,
+     ``Port.Dual.Moment.Slope.Rows.distinct,
+     ``Port.Dual.Moment.Slope.Rows.sectors,
+     ``Port.Dual.Moment.Slope.Rows.account,
+     ``Port.Dual.Moment.Slope.Rows.star,
+     ``Port.Dual.Moment.Slope.turn,
+     ``Port.Dual.Moment.Slope.flat_eq,
+     ``Port.Dual.Moment.Slope.Rows.readJ,
+     ``Port.Dual.Moment.Slope.Rows.readH,
+     ``Port.Dual.Moment.Slope.Rows.write_out,
+     ``Port.Dual.Moment.Slope.reverse,
+     ``Port.Dual.Moment.Slope.Rows.put,
+     ``Port.Dual.Moment.Slope.Rows.avoid,
+     ``Port.Dual.Moment.Slope.Rows.seen,
+     ``Port.Dual.Moment.Slope.Rows.projected,
+     ``Port.Dual.Moment.Slope.readings,
+     ``Port.Dual.Moment.Slope.Rows.readings_far,
+     ``Port.Dual.Moment.Slope.Rows.readings_near,
+     ``Port.Dual.Moment.Slope.growth,
+     ``Port.Dual.Moment.Slope.Growth.progress,
+     ``Port.Dual.Moment.Slope.Growth.spread,
+     ``Port.Dual.Moment.Slope.Step.increase,
+     ``Port.Dual.Moment.Slope.Returns.zero,
+     ``Port.Dual.Moment.Slope.Returns.repair,
+     ``Port.Dual.Moment.Slope.Step.repair,
+     ``Port.Dual.Moment.Slope.Run.chart,
+     ``Port.Dual.Moment.Slope.Run.out,
+     ``Port.Dual.Moment.Slope.Run.loop,
+     ``Port.Dual.Moment.Slope.Run.repair,
+     ``Straight.Sphere.slope_cuts,
+     ``Straight.Sphere.slope_repair,
+     ``Straight.Sphere.slope_gain,
+     ``Straight.Sphere.slope_run_gain,
+     ``Straight.Sphere.slope_loads]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Port.Dual.Moment.Slope.collapse,
+    [``Port.Dual.Moment.Slope.vanish,
+     ``Port.Dual.Moment.Slope.squeeze,
+     ``Port.Dual.Moment.Slope.step2,
+     ``Port.Dual.Moment.Slope.step8,
+     ``Port.Dual.Moment.Slope.step6,
+     ``Port.Dual.Moment.Slope.disjoint,
+     ``Port.Dual.Moment.Slope.onReturn,
+     ``Port.Dual.Moment.Slope.step11,
+     ``Port.Dual.PlanarCuts.Measure.can]),
+    (``Port.Dual.Moment.Slope.cascade,
+    [``Port.Dual.Moment.Slope.collapse,
+     ``Port.Dual.PlanarCuts.Measure.forbid]),
+    (``Port.Dual.Moment.Slope.Rows.projected,
+    [``Port.Dual.Moment.Slope.noNine,
+     ``Port.Dual.Moment.Slope.noFive,
+     ``Port.Dual.Moment.Slope.Rows.put,
+     ``Port.Dual.Moment.Slope.Rows.avoid,
+     ``Port.Dual.Moment.Slope.Rows.seen,
+     ``Port.Dual.Moment.Slope.Rows.readJ,
+     ``Port.Dual.Moment.Slope.Rows.readH,
+     ``Port.Dual.Moment.Slope.invariant,
+     ``Port.Wheel.naming]),
+    (``Port.Dual.Moment.Slope.growth,
+    [``Port.Dual.Moment.Slope.Rows.projected,
+     ``Port.Dual.Moment.Slope.Rows.readings_near,
+     ``Port.Dual.Moment.Slope.Rows.readings_far,
+     ``Port.Dual.Moment.Slope.readings,
+     ``Port.Vertex.Tally.Blink.populations,
+     ``Port.Dual.Moment.Six.distribution]),
+    (``Port.Dual.Moment.Slope.Returns.repair,
+    [``Port.Dual.Moment.Slope.Returns.zero,
+     ``Port.Dual.Moment.Slope.Step.increase,
+     ``Port.Dual.Moment.Slope.growth,
+     ``Port.Dual.Moment.Slope.Growth.progress,
+     ``Port.Dual.Moment.Triple.Feeds.grow,
+     ``Port.Dual.Moment.Triple.Lead.compare]),
+    (``Port.Dual.Moment.Slope.Run.repair,
+    [``Port.Dual.Moment.Slope.Step.repair,
+     ``Port.Dual.Moment.Slope.Returns.repair,
+     ``Port.Dual.Moment.Slope.Run.loop,
+     ``Port.Dual.Moment.Slope.Run.chart,
+     ``Port.Dual.Moment.Triangle.glue]),
+    (``Straight.Sphere.slope_cuts,
+    [``Straight.Sphere.planar_disk,
+     ``Port.Dual.Moment.Slope.Rows.sectors,
+     ``Port.Dual.Moment.Slope.Rows.account,
+     ``Port.Dual.Moment.Slope.Rows.outside,
+     ``Port.Dual.Moment.Slope.Rows.star,
+     ``Port.Dual.Moment.Slope.Rows.distinct]),
+    (``Straight.Sphere.slope_loads,
+    [``Straight.Sphere.slope_cuts,
+     ``Straight.Sphere.basic_atlas,
+     ``Straight.Sphere.opening_loads,
+     ``Port.Dual.Moment.Slope.growth,
+     ``Port.Dual.Moment.Slope.Growth.progress,
+     ``Port.Dual.Moment.Slope.Growth.spread,
+     ``Straight.Sphere.from_colour]),
+    (``Straight.Sphere.slope_gain,
+    [``Straight.Sphere.slope_cuts,
+     ``Straight.Sphere.basic_atlas,
+     ``Port.Dual.Moment.Slope.Returns.repair,
+     ``Straight.Sphere.open_edge,
+     ``Straight.Sphere.from_colour,
+     ``gain_of_tait]),
+    (``Straight.Sphere.slope_run_gain,
+    [``Straight.Sphere.slope_repair,
+     ``Port.Dual.Moment.Slope.Run.repair,
+     ``Straight.Sphere.open_edge,
+     ``Straight.Sphere.slope_cuts,
+     ``Straight.Sphere.from_colour,
+     ``gain_of_tait])]
+  let blocked := [`FourColor.fourColorTheorem, `FourColor.BasicFourColor,
+    `FourColor.CompositionalComplete, `FourColor.Bulk, `FourColor.Discharge,
+    `FourColor.Present, `FourColor.Configurations, `FourColor.Reduce,
+    `FourColor.ClassicalAssembly, `FourColor.TriangleChainComplete,
+    `FourColor.theConfigs, `FourColor.theDrules, `FourColor.reducible_all,
+    `FourColor.theRedpart, `FourColor.redpartSound_theRedpart, `FourColor.P2Replay62,
+    `FourColor.P2Conditional, `FourColor.WheelRepairData, `FourColor.ExceptionalRepairData]
+  for (root,required) in checks do
+    for ax in (← liftCoreM <| collectAxioms root) do
+      unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
+        throwError m!"Unexpected axiom in {root}: {ax}"
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if blocked.any (·.isPrefixOf (privateToUserName n)) then
+          throwError m!"Unexpected dependency in {root}: {n}"
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing growth dependency {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
