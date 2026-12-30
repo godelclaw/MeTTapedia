@@ -70,3 +70,47 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/ports/parity
 ~~~
 
 The control checks 32,768 combinations of a bipartite graph and its marks with three vertices per side. Of 5,504 matchings tested across those graphs, all 3,398 induced matchings permit every translation. Each of the remaining 2,106 fails. Repeating a neighbor can already fail on a single edge. [Declaration audit](../../../../PortLineHostsAudit.lean)
+
+## Explicit compact 3-CNF
+
+For all sufficiently large even $v$, the instance with $v$ vertices has exactly
+
+* $N=1+1120v$ assignment bits,
+* $J=1+4129v$ clauses of three literal slots, allowing repeated literals,
+* $L=3J(1+\lceil\log_2 N\rceil)$ physical bits in the [grid encoding](../cnf/README.md).
+
+Every fixed polynomial degree $d$ is allowed, with the size threshold depending on $d$. For every fixed list of at most $L^d$ filters on complete assignments, a center exists for which the bounds below apply. This holds separately for lists observing just the $8v$ original bits. Both domains have valid lists of size at most $L^2$ for the **entire** grid class. No description bound on individual filters is needed.
+
+For a fixed list and center the marking varies only one physical sign per vertex. Every grid in the family is satisfiable. Suppose a deterministic branching program returns any successful column on the two ends of the graph promise. It may depend on the center. For some absolute $B>0$, set $t=\lfloor v/B\rfloor$.
+
+* Global read-once programs need more than $2^{3t+1}$ states.
+* With unrestricted reuse, relabel returns by membership of the center in the output column. The resulting program has more than $2^{3t+1}$ residual functions. If there are at most $2^t$ states, a single physical state carries more than $2^{2t}$ distinct residual questions on represented inputs and has more than $t$ live physical addresses. These statements use the [physical state definitions](../binary/README.md#cost-at-a-state-on-actual-inputs).
+* `Panel.views` also allows different observation maps with bounded multiplicities and multiple distinct passing answers, under the preceding exponential menu inequality.
+
+The state lower bound here uses global read-once access. The earlier [larger grid construction](../cnf/README.md) tolerates a positive reread budget. A bound on residual functions alone does not bound the number of states when reuse is unrestricted. In particular this result does not separate unrestricted circuit classes.
+
+### Accounting for the code
+
+| Per vertex | Variables | Clauses |
+|---|---:|---:|
+| Original data | 8 | 0 |
+| Neighbor parity including initial bit | 808 | 3208 |
+| Equality tests on pairs of bits | 16 | 48 |
+| Equality tests on halves | 32 | 96 |
+| Equality tests on a byte | 256 | 768 |
+| Change implications | 0 | 8 |
+| Gate for the marking | 0 | 1 |
+
+One true constant and its unit clause are shared. Each of the eight scans starts at false and accumulates the neighboring bits by XOR over 100 slots. Absent neighbors use the true constant. Padding contributes equally to the two parity values being compared. Each nonempty neighbor must occur once. For every bit of every vertex the change implication says either the bit equals its reference value or the final parity differs from its reference value. These tests use literal signs fixed by the center.
+
+The shared equality decoder contains one conjunction per possible value of each aligned pair of bits, each half, and the full byte. A marking clause is the disjunction of the shared true variable with varying sign and the appropriate byte test repeated twice. All auxiliary values in the circuit are fixed functions of the raw assignment and the neighbor lists alone. In particular the circuit has no dedicated bit whose meaning changes with the center. Every comparison with every possible byte is already present. Thus the original observation maps may be pulled back to raw assignments before choosing the center.
+
+[PortLineReadout](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PortLineReadout.lean) defines the encoding. [PortLineCompare](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PortLineCompare.lean), [PortLineXor](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PortLineXor.lean) and [PortLineStatic](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PortLineStatic.lean) prove unique extension. [PortLineGrid](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PortLineGrid.lean) proves both directions of the model correspondence. [PortLinePhysical](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PortLinePhysical.lean) and [PortLineBounds](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PortLineBounds.lean) transfer the lower bounds to packed grids. [PortLineSize](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PortLineSize.lean) and [PortLineLarge](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PortLineLarge.lean) prove the uniform size and menu statements, culminating in `PortLine.all_large`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.PortLineLarge
+lake env python3 -B ../../tools/witness-rigidity/replay.py PortLineLargeAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/ports/grid.py
+~~~
+
+The independent control builds the 322,101-bit grid for a single edge with full padding. It compares all 65,536 raw assignments for each of four centers and four markings, checks every single auxiliary flip against its defining gate, and verifies the exact physical sign positions after packing. [Declaration audit](../../../../PortLineLargeAudit.lean)

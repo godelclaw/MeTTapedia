@@ -6,6 +6,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Exact decompositions at fixed prices](layers/README.md) split integer and fractional demands into private families, preserving all weights and the price order.
 
+[Compact three-literal grids](ports/README.md#explicit-compact-3-cnf) use $1120v+1$ variables and $4129v+1$ clauses for global read-once lower bounds and unrestricted residual counts.
+
 [Eight bits per vertex](ports/README.md#eight-bits-per-vertex) give a witness relation with one local parity check per bit.
 
 [Overlapping coordinate systems](ports/README.md) use the ordered representative bound to count centers exposed by tests with several answers.
