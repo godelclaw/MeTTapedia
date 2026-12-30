@@ -6733,3 +6733,65 @@ streams are separate from the complete Four Colour proof.
 * Challenge SHA-256 `daa107d2ea78ffd8f4c6c89bd41e46331fbbdc667afcb1c8602253c7e6d0045d`
 * Direct proof SHA-256 `698301a3a763f1494d0de14e8eb79d1247956c872e56876e08bcda64b3946510`
 * Shared proof SHA-256 `b5986ab00db9aafb7ffaa896221bf19beb726b9f5941495953129b008c990e54`
+
+## Two cuts and the three-input obstruction
+
+The [repair theorem](../../../lean/fourcolor-classical/compositional#keeping-the-right-cycles-of-a-blocked-turn)
+uses selection along whole cycles. The following pair of runs tests
+the geometry and checks the resulting algebraic laws.
+
+```sh
+python3 -B strand.py
+python3 -B strand_laws.py "$UM" "$B" "$DK" run-strand
+```
+
+[The graph program](strand.py) reads the cuts, the reference sphere
+and the tubes at lengths zero and one from the Lean definitions.
+It computes the actual nonzero components and integrates their sum.
+The result agrees at every vertex with the two overlapping changes
+proved in Lean for the reference and for arbitrary tube length.
+
+The negative test has its own sphere. Grow seven annuli by the words
+2, 12, 210, 111, 201, 111, 110. Use the same indexing as in
+[the weighted test](swirl.py) with a ten-site last ring and no diagonal
+flip. The script checks sphere growth, short cycles, all twenty
+single-rim positions and the two possible turns at each. It also checks
+a successful four-turn combination and restores all 102 vertex colours.
+
+#### Finite obstruction
+
+Allow a different ternary coefficient for every cycle of each turn.
+The linear form at a triangle is the sum of those coefficients times
+the corresponding orientations. Every such form must be nonzero.
+The 1,140 triples of distinct turns suffice to test all sums with
+at most three inputs since coefficients may vanish.
+
+* Four turns rotate the graph by three sectors. The trits and whole
+  components transform by the same rotation. This leaves 228 triples.
+* 52 triples vanish at a site independently of the coefficients.
+  For each other triple, find a small set of required forms.
+  The program uses A,B,A+B nonzero to eliminate A−B. At most seven
+  eliminations expose a line of four forms that cannot all be nonzero.
+* Use an independent subset of the original required forms as coordinates.
+  Their values must be signs. The program expands each remaining form
+  in this basis and checks the coefficient vector back against the
+  original row. Forgetting the unused sites can only make success easier.
+  There are 33 distinct resulting systems, each of rank at most ten.
+
+[The proof producer](strand_laws.py) proves all 33 obstructions on
+arbitrary signs. It also proves the local equivalence between a zero
+merged orientation and one of the four forbidden joint choices. Each
+trit is a difference of two bits. Readback tests every linear form,
+the local wires and the whole challenge on all 1,024 assignments.
+Graph construction, extraction of forms and the change of basis are
+program checks outside Micromath. The general correspondence of two
+cuts with a compatible repair on a sphere is proved in Lean.
+
+The linked stock proof uses **461,506 instructions**, 4,580,976 raw
+bytes and 2,984,007 bytes with zstd level 3. Both checkers accept it
+and reject a missing line constraint and a duplicated operand in
+the last join. Dedukti also rejects a duplicated first branch.
+This proof is separate from the complete Four Colour certificate.
+
+* Challenge SHA-256 `d6f4ec94ab3211af122b355d718b5b8da21275cb7131a1d9d615c4100fc42d56`
+* Proof SHA-256 `f4e1bbf00f8a7e42eea3281d47e093bcaca2cd5801b30f5a6e7c0e4366fa79ac`

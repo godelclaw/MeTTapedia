@@ -17351,6 +17351,115 @@ The remaining issue is to find coefficients that work on all
 triangles at once, or to obtain a gain by changing the inputs.
 An identity among squares alone supplies no such coefficients.
 
+### Keeping the right cycles of a blocked turn
+
+A colouring that fails in one place can still have useful parts.
+The [227-vertex example](#when-all-twenty-turns-fail-together) separates
+two uses of the same information. Every weighted sum of its twenty
+turns fails. We can colour the graph using **parts of just three**.
+
+#### What can be kept?
+
+Use the [ternary edge labels](#five-individually-blocked-turns-give-a-colouring).
+Add one to each label, modulo three. On an ordinary triangle the labels
+remain 0,1,2 in some order. On either failed triangle all become zero.
+Keep the nonzero sides. Every triangle has two such sides or none.
+On the sphere these sides trace disjoint cycles of triangles. Each
+alternates 1 and 2. A whole cycle can be kept or erased while preserving
+every triangle sum. Erasing only half could break the sum.
+
+Keep one middle field B intact. Take two shifted fields A,C for the
+optional cycles. Write a,b,c for their orientations at one triangle,
+with b belonging to B. The local sum must be nonzero. That gives
+[exactly four rules](../MettapediaFourColor/LocalPortTriadStrandRules.lean).
+
+| When this sum vanishes | Consequence at the triangle |
+|---|---|
+| b | Select at least one of the two cycles |
+| b+a | Selecting the left forces the right |
+| b+c | Selecting the right forces the left |
+| b+a+c | Selecting both is forbidden |
+
+The first rule needs a little geometry. Let m be the position of the
+repeated colour of B. Take the other openings at m+2 and m+3 around
+the five-ring. The only two zeros of b touch the same spoke, m+1.
+That spoke [is active in each outer field](../MettapediaFourColor/LocalPortTriadStrandAnchor.lean).
+Thus the same left cycle meets both zeros, and so does the same right
+cycle. Start with one of those two cycles.
+
+    select one cycle at the common spoke
+              |
+              +-- follow the entire cycle
+              +-- follow every implication to the other field
+              |
+         check for a forbidden pair
+
+A clash gives two paths from the start to a forbidden pair. Every
+valid choice containing the start must contain both paths. In the
+absence of a clash, take exactly the reached sites. All four rules
+hold. Trying both starts is therefore **necessary and sufficient**
+for this operation. There is no search through subsets. A queue
+visits each reached site at most once per side, even on a loop.
+
+Lean proves [the criterion](../MettapediaFourColor/LocalPortTriadStrandTrace.lean),
+[exact reconstruction on a sphere](../MettapediaFourColor/LocalPortTriadStrandRestore.lean)
+and [the resulting gain](../MettapediaFourColor/StraightStrandEscape.lean).
+The last file supplies the two starts at **every** pentagonal opening
+under the residual hypotheses. In the absence of gain, both must have
+clashing paths for **every** permitted choice of the three inputs.
+It remains open whether all these clashes can coexist in the residual
+geometry.
+
+#### The same repair at two different caps
+
+Number turns from zero. Use turns 0,1,2 with turn 1 in the middle.
+After the usual renaming, keep three cycles, one from the left and
+two from the right. Their sides are the cuts of the following vertex sets.
+
+    west   0 1 2 3   6 8 9 10    17 18 20 21 23       30
+    east   0   2 3 4   8 9 10 12    18 20 21 23 24 26
+
+To see the result directly, start from the renamed middle colouring.
+Add the two-bit value 1 on the west set and 3 on the east set using
+exclusive-or. On the overlap apply both changes. Set the centre to 0.
+[Lean checks the edge differences](../MettapediaFourColor/LocalPortSwirlFork.lean)
+and [the separation from whole fields](../MettapediaFourColor/LocalPortSwirlStrict.lean).
+In particular both starting sides admit a repair.
+
+Only edges meeting the inner part need inspection. An arbitrary exterior
+may continue the cap if its three inputs agree on this collar, those
+incident edges map into the reference and the middle colouring is
+proper outside the vacancy. [The transfer theorem](../MettapediaFourColor/LocalPortSwirlTemplate.lean)
+proves that assertion without assumptions on how the exterior is built.
+The [arbitrarily long tubes](../MettapediaFourColor/LocalPortSpinFork.lean)
+meet the hypotheses. Every repeated band retains its middle colouring.
+
+#### Why a fourth input can be necessary
+
+There is a different [102-vertex sphere](../../../tools/fourcolor/micromath/embedded/strand.py)
+with a twenty-turn orbit. Give each cycle of each chosen turn its
+**own** coefficient 0,1 or 2. No three turns suffice, even when they
+need not be consecutive. Four suffice. The example has ten edges
+joining two sixes with two opposite degree-five tips. Such patterns
+are already excluded at the final residual gate. This is a lower bound
+for an operation at a fixed opening, with no conclusion about other
+openings or general exchanges.
+
+Here is the obstruction test. A triangle reads a linear form in
+the cycle coefficients. It must be nonzero. If three forms A,B,A+B
+must all be nonzero modulo three, then A and B have equal values.
+Subtract a multiple of A−B from any other form at will. If both A+B
+and A−B are required together with A and B, the test is over.
+
+Rotation by three sectors identifies groups of five triples. Of
+228 representatives, 52 leave a zero site immediately. For 140 the
+four forbidden forms are already present. For the other 36, at most
+seven such deductions expose them. These counts, geometry, orbit
+and the four-input construction are program checks. The
+[Micromath replay](../../../tools/fourcolor/micromath/embedded#two-cuts-and-the-three-input-obstruction)
+checks the finite algebraic obstructions and the four local rules.
+The Lean proofs above are independent of this finite example.
+
 ### Changing the opening in a locked Kempe class
 
 Take the edge joining vertices 4 and 12 in the

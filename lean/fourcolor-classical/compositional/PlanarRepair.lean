@@ -147,6 +147,8 @@ import MettapediaFourColor.StraightTernaryGain
 import MettapediaFourColor.LocalPortSpinObserve
 import MettapediaFourColor.StraightCoupledSum
 import MettapediaFourColor.LocalPortSwirlResult
+import MettapediaFourColor.StraightStrandEscape
+import MettapediaFourColor.LocalPortSpinFork
 import MettapediaFourColor.StraightBinaryGain
 import MettapediaFourColor.StraightIsolatedResidual
 import MettapediaFourColor.StraightLevyResidual
@@ -13244,6 +13246,154 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing frame argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Two simultaneous cuts beyond whole-field combinations"
+    [``Port.Vertex.Tally.Triad.Strand.side.ij,
+     ``Port.Vertex.Tally.Triad.Strand.side.jk,
+     ``Port.Vertex.Tally.Triad.Strand.side.ki,
+     ``Port.Vertex.Tally.Triad.Strand.side.turn,
+     ``Port.Vertex.Tally.Triad.Strand.part_symm,
+     ``Port.Vertex.Tally.Triad.Strand.Whole.apply,
+     ``Port.Vertex.Tally.Triad.Strand.Whole.sum,
+     ``Port.Vertex.Tally.Triad.Strand.Whole.read,
+     ``Port.Vertex.Tally.Triad.Strand.merge_symm,
+     ``Port.Vertex.Tally.Triad.Strand.merge_sum,
+     ``Port.Vertex.Tally.Triad.Strand.merge_read,
+     ``Port.Vertex.Tally.Triad.Strand.at_site,
+     ``Port.Vertex.Tally.Triad.Strand.exact_rules,
+     ``Port.Vertex.Tally.Triad.Strand.Resolved.step,
+     ``Port.Vertex.Tally.Triad.Strand.Resolved.seed,
+     ``Port.Vertex.Tally.Triad.Strand.Resolved.clear,
+     ``Port.Vertex.Tally.Triad.Strand.Rooted.grow,
+     ``Port.Vertex.Tally.Triad.Strand.criterion,
+     ``Port.Vertex.Tally.Triad.Strand.anchored,
+     ``Port.Vertex.Tally.Triad.Strand.offset_symm,
+     ``Port.Vertex.Tally.Triad.Strand.offset_sum,
+     ``Port.Vertex.Tally.Triad.Strand.offset_read,
+     ``Port.Vertex.Tally.Triad.Strand.standard,
+     ``Port.Vertex.Tally.Triad.Strand.exact_reconstruction,
+     ``Port.Vertex.Tally.Triad.Strand.restore,
+     ``Straight.Sphere.strand_gain,
+     ``Straight.Sphere.strand_escape,
+     ``Straight.Sphere.strand_supply,
+     ``Port.Vertex.Tally.Triad.Strand.thin_spoke,
+     ``Port.Vertex.Tally.Triad.Strand.thin_shifts,
+     ``Port.Vertex.Tally.Triad.Strand.trim_symm,
+     ``Port.Vertex.Tally.Triad.Strand.Cut.triangle,
+     ``Port.Vertex.Tally.Triad.Strand.Cut.edge,
+     ``Port.Vertex.Tally.Triad.Strand.Cut.whole,
+     ``Port.Vertex.Tally.Triad.Strand.Cut.value,
+     ``Port.Vertex.Tally.Triad.Strand.cuts_resolved,
+     ``Port.Vertex.Tally.Triad.Strand.Match.turn,
+     ``Port.Vertex.Tally.Triad.Strand.Works.complete,
+     ``Port.Vertex.Tally.Triad.Strand.Works.resolved,
+     ``Port.Vertex.Tally.Triad.Strand.Patch.remote,
+     ``Port.Vertex.Tally.Triad.Strand.Patch.quiet,
+     ``Port.Vertex.Swirl.Fork.ok,
+     ``Port.Vertex.Swirl.Fork.turn,
+     ``Port.Vertex.Swirl.Fork.local_checks,
+     ``Port.Vertex.Swirl.Fork.works,
+     ``Port.Vertex.Swirl.Fork.clear,
+     ``Port.Vertex.Swirl.Fork.strict,
+     ``Port.Vertex.Swirl.Fork.Fits.value,
+     ``Port.Vertex.Swirl.Fork.Fits.transfer,
+     ``Port.Vertex.Spin.Mix.Fork.project_zero,
+     ``Port.Vertex.Spin.Mix.Fork.remote_seam,
+     ``Port.Vertex.Spin.Mix.Fork.remote_window,
+     ``Port.Vertex.Spin.Mix.Fork.colouring,
+     ``Port.Vertex.Spin.Mix.Fork.read,
+     ``Port.Vertex.Spin.Mix.Fork.head_check,
+     ``Port.Vertex.Spin.Mix.Fork.Copies.turn,
+     ``Port.Vertex.Spin.Mix.Fork.copy_link,
+     ``Port.Vertex.Spin.Mix.Fork.copy_spoke,
+     ``Port.Vertex.Spin.Mix.Fork.fit,
+     ``Port.Vertex.Spin.Mix.Fork.reached,
+     ``Port.Vertex.Spin.Mix.Fork.outside,
+     ``Port.Vertex.Spin.Mix.Fork.independent_of_length]
+    [``single_of_minimal,
+     ``Port.Dual.Moment.Triangle.Frame.class_identity,
+     ``Port.Dual.Moment.Triangle.tests,
+     ``Port.Dual.Moment.Triangle.reflected,
+     ``Port.Dual.Moment.Triangle.flanks,
+     ``Port.Dual.Moment.Triangle.pointwise,
+     ``Port.Dual.Moment.Triangle.doubles,
+     ``Port.Dual.Moment.Triangle.escape,
+     ``Port.Dual.Moment.Triangle.opposite,
+     ``Port.Dual.Moment.Triangle.Disks,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Port.Vertex.Tally.Triad.Strand.criterion,
+    [``Port.Vertex.Tally.Triad.Strand.exact_rules,
+     ``Port.Vertex.Tally.Triad.Strand.at_site,
+     ``Port.Vertex.Tally.Triad.Strand.Resolved.seed,
+     ``Port.Vertex.Tally.Triad.Strand.Rooted.grow,
+     ``Port.Vertex.Tally.Triad.Strand.merge_read]),
+    (``Port.Vertex.Tally.Triad.Strand.exact_reconstruction,
+    [``Port.Vertex.Tally.Triad.Strand.criterion,
+     ``Port.Vertex.Tally.Triad.Strand.merge_sum,
+     ``Port.Vertex.Tally.Triad.Strand.Whole.sum,
+     ``Port.Vertex.Tally.Triad.Strand.part_symm,
+     ``Port.Vertex.Tally.Triad.realises]),
+    (``Straight.Sphere.strand_escape,
+    [``Straight.Sphere.strand_gain,
+     ``Port.Vertex.Tally.Triad.Strand.restore,
+     ``Port.Vertex.Tally.Triad.Strand.Rooted.grow,
+     ``Port.Vertex.Tally.Triad.Strand.exact_rules,
+     ``Port.Vertex.Tally.Triad.Strand.standard,
+     ``Port.Vertex.Tally.Triad.Gram.adjacent_zero,
+     ``Port.Vertex.Tally.Triad.Strand.merge_sum,
+     ``Port.Vertex.Tally.Triad.realises,
+     ``gain_of_tait]),
+    (``Straight.Sphere.strand_supply,
+    [``Straight.Sphere.strand_escape,
+     ``Straight.Sphere.sum_supply]),
+    (``Port.Vertex.Swirl.Fork.strict,
+    [``Port.Vertex.Swirl.visit,
+     ``Port.Vertex.Swirl.forward,
+     ``Port.Vertex.Swirl.no_regular,
+     ``Port.Vertex.Swirl.normalized_input,
+     ``Port.Vertex.Swirl.barrier,
+     ``Port.Vertex.Swirl.Fork.clear,
+     ``Port.Vertex.Tally.Triad.Strand.thin_shifts,
+     ``Port.Vertex.Tally.Triad.Strand.Cut.edge,
+     ``Port.Vertex.Tally.Triad.Strand.Works.resolved,
+     ``Port.Vertex.Tally.Triad.Strand.Works.complete,
+     ``Port.Vertex.Swirl.Fork.local_checks,
+     ``Port.Vertex.Swirl.Fork.works]),
+    (``Port.Vertex.Spin.Mix.Fork.independent_of_length,
+    [``Port.Vertex.Spin.Mix.Fork.reached,
+     ``Port.Vertex.Spin.Mix.Fork.fit,
+     ``Port.Vertex.Spin.Mix.Fork.head_check,
+     ``Port.Vertex.Spin.Mix.Fork.colouring,
+     ``Port.Vertex.Spin.Mix.Fork.copy_link,
+     ``Port.Vertex.Swirl.Fork.Fits.transfer,
+     ``Port.Vertex.Swirl.Fork.local_checks,
+     ``Port.Vertex.Tally.Triad.Strand.Works.complete,
+     ``Port.Vertex.Spin.Mix.Fork.outside,
+     ``Port.Vertex.Spin.circuit,
+     ``Port.Vertex.Spin.proper])]
+  for (root,required) in checks do
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing ternary combination argument {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 run_cmd do
