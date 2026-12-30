@@ -170,6 +170,7 @@ ADDITIONS = {
     "TriggerExactSizeAudit.lean": 66,
     "TriggerRunnerUpAudit.lean": 63,
     "TriggerUniformMinimumAudit.lean": 58,
+    "TriggerRadiusAudit.lean": 51,
 }
 
 

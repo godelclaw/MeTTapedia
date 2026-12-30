@@ -238,3 +238,41 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/rigidity/int
 The control tests all filters and all target families through three sites. Of 65,536 pairs on three sites, 3,319 attain the optimum, including 2,736 with noncubical filters. On four sites it checks all 327,680 pairs of a filter and a complete uniform layer. The three interior minima are 8, 7 and 4.
 
 The simultaneous use of all possible destinations and the zero-slice identity grew out of joint work with GödelClaw.
+
+## How much does a deletion cost?
+
+Let $M=2^S\setminus F$ be the deleted words, $m=|M|$, $n=|S|$, and $D$ the shortfall for [interval targets](#which-coordinates-and-assignments-are-essential). Put $c(T)=|\{d\in M:d\cap T=\varnothing\}|$. Deleting a center removes its settings. Occasionally another active set gains a new possible target and compensates for that loss. There is a sharp threshold for this effect.
+
+* For any $V$, $\sum_{T\in V:\ n-|T|>m}c(T)\le D\le\sum_{T\in V}c(T)$.
+* When $S\notin V$, equality with the right side for **every** deletion of at most $m$ words holds exactly when $m<n-|T|$ for every $T\in V$. If $V$ is empty the test holds for every $m$.
+* For $q$ labels with $r>0$ sites each, count settings missing at least $g$ labels, $1\le g\le q$. The first failure of additivity occurs at exactly $gr$ deletions. The largest allowed target touches $q-g$ full groups. At the threshold, deleting all singleton words in the other $g$ groups gives back exactly one setting.
+
+To see the obstruction, suppose a larger active set $E$ can serve $T\subsetneq E$. Choose $j\in E\setminus T$. For each $i\notin T$ we can exhibit a different deleted word. Take $\{i\}$ for $i\in E$ and $\{j,i\}$ otherwise. Either would have given a hit outside $T$. Thus $n-|T|\le m$. Below that cost only $E=T$ can serve $T$, and its unused capacity is exactly $c(T)$. These unused capacities add by the preceding identity. In the other direction $E=T$ always qualifies for a center in $F_T$.
+
+For sharpness delete all singletons outside a chosen target $T$. Every proper active set still has all its hits, since a spare site can be used as padding. The full active set with empty center now has hit set $T$. If $S\notin V$, that gives exactly one new setting.
+
+### A bound without a density hypothesis
+
+For every test, all targets $T$ for which $T\cup\{i\}\in V$ for every site $i$ contribute their full $c(T)$ simultaneously. Indeed, charge each setting to a target of largest cardinality in its menu. An interior target can receive only its original active set. On the other targets the charge still fits into the zero-slice capacity. This argument also works for tests with no closure assumptions.
+
+In particular, if every set up to size $t$ belongs to $V$, then
+$$
+D\ge \sum_{d\in M}\sum_{0\le j<t}\binom{n-|d|}{j}.
+$$
+For the missed-label threshold take $t=q-g$. Allowing the empty set and every singleton already forces $D\ge m$. If $n\ge3$ the unique way to have $D=1$ is to delete the all-ones assignment. Indeed, $m=1$ is necessary and every singleton target has $n-|T|>1$. A deleted word missing any site would cost both the empty target and that singleton. For two sites and $V$ the empty target together with both singleton targets, deleting either singleton word also costs one.
+
+### Verification
+
+* [TriggerNeighborhood](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerNeighborhood.lean), [TriggerLocalLoss](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerLocalLoss.lean) and [TriggerInterior](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerInterior.lean) prove `ceiling_cover`, `charges`, `interior_bound` and `initial_bound`.
+* [TriggerDense](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerDense.lean), [TriggerDenseLoss](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerDenseLoss.lean) and [TriggerSecond](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerSecond.lean) prove `CanSend.cost`, `small_targets`, `deletion_bound` and `one_short`. [TriggerSecondTail](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerSecondTail.lean) proves `second_iff` and `second_threshold`.
+* [TriggerTailLoss](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerTailLoss.lean), [TriggerCutoff](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerCutoff.lean), [TriggerSharpCutoff](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerSharpCutoff.lean) and [TriggerRadius](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerRadius.lean) give `tail_charge`, `cutoff`, `deletion_radius` and `exact_threshold_radius`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.TriggerRadius
+lake env python3 -B ../../tools/witness-rigidity/replay.py TriggerRadiusAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/rigidity/deletions.py
+~~~
+
+[Declaration audit](../../../../TriggerRadiusAudit.lean) · [Independent check](deletions.py)
+
+The control tests all filters and all target families through three sites. It finds 236 three-site families exhibiting a failure of additivity. On four sites it checks all 327,680 distinct pairs of a filter and a missed-label test with equal group sizes. All seven choices of $(r,g)$ give the predicted first failure.
