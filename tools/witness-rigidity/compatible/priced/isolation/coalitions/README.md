@@ -271,3 +271,43 @@ lake build Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalitionCube
 lake env python3 -B ../../tools/witness-rigidity/replay.py ArrayCoalitionCubeAudit
 python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/coalitions/switches.py
 ~~~
+
+## The exact number of bits for all minimum arrays
+
+Fix $n=71\cdot4^r$ and $d=(n+1)/3$. Allow **any** minimum pair cover of cap four, with the objects labelled. All are strength-two arrays. A single message encodes the family and one common decoder answers for all objects. For a finite message alphabet $M$ the sharp results are as follows.
+
+| Requested vector | Information given to the decoder for free | Exact condition |
+|---|---|---|
+| One budget $2\le t\le d-2$ | All labelled pair counts | $\lvert M\rvert\ge2^n$ |
+| Every budget $t\ge2$ simultaneously | None | $\lvert M\rvert\ge2^n$ |
+| Every budget $t\ge0$ simultaneously | All labelled pair counts | $\lvert M\rvert\ge2^n$ |
+
+The cost is exactly $n$ fixed-length bits in each case. The first lower bound also holds without the free information. For $t\ge d-1$ all answers are zero. With the table, budgets zero and one are free.
+
+### Why the sharp cost is one bit per object
+
+The construction attains the pair lower bound. Thus $4m=nd$ for every minimum cover. Each weight is at least $d$ and each row occupies at most four slots, so equality forces all weights to be $d$ and all rows full.
+
+Through object $i$ there are $3d=n+1$ contacts counting multiplicity, distributed among $n-1$ rivals. At least one rival meets $i$ twice. Taking it first saves at least one unit of budget. The excess is exactly two, so no coalition saves more than two units. In particular the least budget $\tau_i$ masking everything is $d-1$ or $d-2$. The [linear segment](#which-repeated-contacts-matter) already starts by budget two.
+
+$$
+a_i=\mathbf1[\tau_i=d-2],\qquad L_i(t)=(d-1-a_i-t)_+ \quad(t\ge2).
+$$
+
+This proves the upper bound without having to classify the overlaps. To include $t=1$ use $d$ minus the largest off-diagonal entry in row $i$ of the pair table. The construction realizes every $a$ with that table held fixed, and each informative budget determines $a$. The price measures how much the chosen observations forget. It says nothing about the time needed to obtain the message.
+
+### A general transfer principle
+
+Let $X$ be the inputs, $Y$ the target values, $P$ the free observations. Suppose there is a section $s:Y\to X$ realizing each target on a legal input, with the **same** free observation for every $s(y)$. Then a protocol reconstructing the target from an input and a protocol given the target directly require the same message alphabet. This holds for any success criterion depending on the target and the outputs as a function of a shared random seed. In one direction restrict the encoder to $s(y)$ and supply the constant free observation. In the other direction the encoder first evaluates the target. This last step requires unrestricted encoding work. An access bound would require a separate simulation.
+
+### Verification
+
+* [ArrayCoalitionMinima](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionMinima.lean) and [ArrayCoalitionTail](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionTail.lean) prove regularity of all optima and the two possible tails. [ArrayCoalitionBefore](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionBefore.lean) handles budgets zero and one.
+* [ArrayCoalitionSection](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionSection.lean) proves `FixedSection.transfer`. [ArrayCoalitionPrice](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionPrice.lean) proves `budget_iff`, `tail_iff`, `curve_iff` and `unanimous`. Use `cube` from [ArrayCoalitionCube](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionCube.lean) to supply the family and its identity label map.
+* [Local enumeration](tail.py) covers 1,708 choices of the repeated supports for $4\le d\le9$ including identical doubles, disjoint doubles and a single triple contact. These are incidence patterns through one object. No global realization is needed for the control.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalitionPrice
+lake env python3 -B ../../tools/witness-rigidity/replay.py ArrayCoalitionPriceAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/coalitions/tail.py
+~~~
