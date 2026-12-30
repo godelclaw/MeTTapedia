@@ -212,3 +212,42 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/families/cap
 [Declaration audit](../../../../TwoFamiliesSublinearAudit.lean) · [Independent check](capped.py)
 
 The enumeration checks 109 instances, with 17,398 maximal cliques and 10,074 within the output cap. The exact 120 certificate is checked in Python.
+
+## An exact translation into binary covering arrays
+
+This second construction gives a stronger finite count using more sites. It identifies exactly what a replacement can do at every width.
+
+A binary covering array on $n$ columns is a family of row supports $S\subseteq[n]$ realizing every specification of at most $b$ distinct columns by zeros and ones. Equivalently, for disjoint $X,Y$ with $|X|+|Y|\le b$, some row contains $X$ and misses $Y$. This is the usual [covering array](https://math.nist.gov/coveringarrays/coveringarray.html) condition of strength $b$ when $n\ge b$.
+
+Give each column $i$ a core site and a private group of $c+2$ other sites called its pads. Encode a row $S$ by the term requiring
+
+* the core sites of all columns outside $S$,
+* every pad of every column in $S$.
+
+The term has width $n+(c+1)|S|$. An input with zero sites $B$ imposes $X$ from its zero core sites and $Y$ from columns with at least one zero pad. The term succeeds precisely when $X\subseteq S$ and $Y\cap S=\varnothing$.
+
+**Normalization.** Start with the DNF encoding any covering array, with $b\ge2$. Each pair consisting of a core and one of its own pads is a negative test. Hence any valid replacement term must require all pads in every column with free core. Delete its other pad requirements. The resulting term has exactly the displayed form, and every newly accepted promised input has a consistent specification. Applying this independently to all terms preserves agreement. Conversely every replacement covering array gives a valid DNF. Thus every pair of budgets on term count and maximum width translates exactly to a budget on row count and a row cost $n+(c+1)|S|$.
+
+**An exact minimum.** Put $n=a-b(c+1)\ge2b$. Use every $b$-set as a row. Any consistent specification extends to a $b$-set, so this is a covering array. The original terms have width $a$. Even with new terms of width up to $a+c$, normalization allows at most $b$ ones per row. Every $b$-set must occur, so the exact minimum is $\binom nb$. In general, a row weight cap $k$ forces at least $\binom nb/\binom kb$ rows for $k\ge b$, by counting the all-ones specifications.
+
+Consequently any universal term count $r$ for width $a+c$ satisfies
+$$
+(a+b)\left(\binom{a+b}{b}-r\right)\le b^2(c+2)\binom{a+b}{b}.
+$$
+For $n\ge2b$, losing $b(c+2)$ columns from $a+b$ destroys at most $b(c+2)\binom{a+b-1}{b-1}$ subsets. For smaller $a$ the inequality is automatic. This estimate holds at every $a,c$ and every $b\ge2$.
+
+### Verification of the translation
+
+* [TwoFamiliesBundle](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesBundle.lean) and [TwoFamiliesArray](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesArray.lean) give `term_width`, `code_iff`, `uniform_array` and `array_iff`.
+* [TwoFamiliesNormalize](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesNormalize.lean) and [TwoFamiliesRowWeight](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesRowWeight.lean) give `respects_pads`, `rewrite_iff`, `ArrayCovers.compulsory` and `capped_rows`.
+* [TwoFamiliesLower](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesLower.lean) gives `Universal.lower` and `Universal.deficit`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.TwoFamiliesLower
+lake env python3 -B ../../tools/witness-rigidity/replay.py TwoFamiliesLowerAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/families/array.py
+~~~
+
+[Declaration audit](../../../../TwoFamiliesLowerAudit.lean) · [Independent check](array.py)
+
+The control tests all 626,688 candidate terms across five instances, including every noncanonical term. It computes the minimum at each weight cap for strength two. For six columns at strength three, the cap of three ones requires 20 rows. Without the cap, 12 suffice by a twofold triple system with two constant rows, and splitting on one column forces at least six rows in each half.

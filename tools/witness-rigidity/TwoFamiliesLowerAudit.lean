@@ -1,0 +1,31 @@
+import Mettapedia.Combinatorics.WitnessRigidity.TwoFamiliesLower
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.padLabels_le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.mem_left
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.mem_right
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.mem_free
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.free_term
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.code_size
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.term_width
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.term_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.code_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.code_sound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.ArrayCovers.semantics
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.uniform_array
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.specify_size
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.specify_pad
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.array_of_semantics
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.array_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.respects_pads
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.normalize
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.rewrite_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.ArrayCovers.capacity
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.ArrayCovers.row_cap
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.ArrayCovers.compulsory
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.free_cap
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.capped_rows
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.uniform_width
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.Universal.lower
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.choose_deletion
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.choose_cost
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.Universal.deficit
