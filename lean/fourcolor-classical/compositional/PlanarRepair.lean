@@ -155,6 +155,7 @@ import MettapediaFourColor.StraightRibbonSignal
 import MettapediaFourColor.StraightRibbonPair
 import MettapediaFourColor.StraightWeave
 import MettapediaFourColor.LocalPortWeaveChain
+import MettapediaFourColor.StraightHexTurn
 import MettapediaFourColor.StraightBinaryGain
 import MettapediaFourColor.StraightIsolatedResidual
 import MettapediaFourColor.StraightLevyResidual
@@ -13252,6 +13253,145 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing frame argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
+run_cmd do
+  checkRepairRoots "Geometric supply for simultaneous triangular fillings"
+    [``FourColor.HexTurn.potential,
+     ``FourColor.HexTurn.Full.step,
+     ``FourColor.HexTurn.full_iff,
+     ``FourColor.HexTurn.turn_constant,
+     ``FourColor.HexTurn.tick_symm,
+     ``FourColor.HexTurn.tick_out,
+     ``FourColor.HexTurn.Corner.adj,
+     ``FourColor.HexTurn.Corner.single,
+     ``FourColor.HexTurn.Tile.next,
+     ``FourColor.HexTurn.Tile.edges,
+     ``FourColor.HexTurn.tick_closed,
+     ``FourColor.HexTurn.gradient,
+     ``FourColor.HexTurn.Tile.flow,
+     ``FourColor.HexTurn.Tile.read,
+     ``FourColor.HexTurn.Corner.sound,
+     ``FourColor.HexTurn.Corner.fits,
+     ``FourColor.HexTurn.Corner.isolated,
+     ``FourColor.HexTurn.Tile.apply,
+     ``FourColor.HexTurn.partial_fill,
+     ``FourColor.HexTurn.extends_iff,
+     ``FourColor.HexTurn.Tile.fork,
+     ``FourColor.HexTurn.turn_of_varied,
+     ``FourColor.HexTurn.matches_of_test,
+     ``FourColor.HexTurn.Mixed.matches,
+     ``FourColor.HexTurn.Proper.four,
+     ``FourColor.HexTurn.fill,
+     ``FourColor.HexTurn.colourable,
+     ``FourColor.HexTurn.degree_five_clusters,
+     ``FourColor.HexTurn.Other.rev,
+     ``FourColor.HexTurn.Link.opposite,
+     ``FourColor.HexTurn.Link.two,
+     ``FourColor.HexTurn.Triples.two,
+     ``FourColor.HexTurn.packed_of_triples,
+     ``FourColor.HexTurn.Tile.reaches,
+     ``FourColor.HexTurn.VariedTriples.mixed,
+     ``FourColor.HexTurn.of_triples,
+     ``FourColor.HexTurn.Room.contract,
+     ``FourColor.HexTurn.Room.free,
+     ``FourColor.HexTurn.Closed.vanish,
+     ``FourColor.HexTurn.Closed.kernel,
+     ``FourColor.HexTurn.Closed.dual,
+     ``FourColor.HexTurn.Paired.closed,
+     ``FourColor.HexTurn.sparse_room,
+     ``FourColor.HexTurn.Chart.Includes.matches,
+     ``FourColor.HexTurn.Chart.merge,
+     ``FourColor.HexTurn.Chart.Includes.supply,
+     ``FourColor.HexTurn.Chart.Includes.balanced,
+     ``FourColor.HexTurn.Chart.Includes.sparse,
+     ``FourColor.HexTurn.balanced_colourable,
+     ``Straight.Sphere.turn_level,
+     ``Straight.Sphere.turn_tait,
+     ``Straight.Sphere.turn_gain,
+     ``Straight.Sphere.mixed_turn_gain,
+     ``Straight.Sphere.triple_turn_gain,
+     ``Straight.Sphere.balanced_turn_gain]
+    [``single_of_minimal,
+     ``Port.Dual.Moment.Triangle.Frame.class_identity,
+     ``Port.Dual.Moment.Triangle.tests,
+     ``Port.Dual.Moment.Triangle.reflected,
+     ``Port.Dual.Moment.Triangle.flanks,
+     ``Port.Dual.Moment.Triangle.pointwise,
+     ``Port.Dual.Moment.Triangle.doubles,
+     ``Port.Dual.Moment.Triangle.escape,
+     ``Port.Dual.Moment.Triangle.opposite,
+     ``Port.Dual.Moment.Triangle.Disks,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``FourColor.HexTurn.gradient,
+    [``FourColor.HexTurn.potential,
+     ``FourColor.HexTurn.tick_closed]),
+    (``FourColor.HexTurn.extends_iff,
+    [``FourColor.HexTurn.Tile.read,
+     ``FourColor.HexTurn.full_iff,
+     ``FourColor.HexTurn.partial_fill,
+     ``FourColor.HexTurn.Tile.apply]),
+    (``FourColor.HexTurn.degree_five_clusters,
+    [``FourColor.HexTurn.gradient,
+     ``FourColor.HexTurn.extends_iff,
+     ``FourColor.HexTurn.matches_of_test,
+     ``FourColor.HexTurn.turn_constant]),
+    (``FourColor.HexTurn.of_triples,
+    [``FourColor.HexTurn.colourable,
+     ``FourColor.HexTurn.VariedTriples.mixed,
+     ``FourColor.HexTurn.packed_of_triples]),
+    (``FourColor.HexTurn.Room.free,
+    [``FourColor.HexTurn.Room.contract]),
+    (``FourColor.HexTurn.Closed.dual,
+    [``FourColor.HexTurn.Closed.kernel,
+     ``FourColor.HexTurn.Closed.vanish]),
+    (``FourColor.HexTurn.Chart.Includes.sparse,
+    [``FourColor.HexTurn.sparse_room,
+     ``FourColor.HexTurn.Paired.closed,
+     ``FourColor.HexTurn.Closed.dual,
+     ``FourColor.HexTurn.Room.free,
+     ``FourColor.HexTurn.Chart.Includes.supply]),
+    (``FourColor.HexTurn.balanced_colourable,
+    [``FourColor.HexTurn.Chart.Includes.balanced,
+     ``FourColor.HexTurn.extends_iff,
+     ``FourColor.HexTurn.Paired.closed,
+     ``FourColor.HexTurn.partial_fill]),
+    (``Straight.Sphere.turn_gain,
+    [``Straight.Sphere.turn_tait,
+     ``Straight.Sphere.turn_level,
+     ``FourColor.HexTurn.extends_iff,
+     ``gain_of_tait]),
+    (``Straight.Sphere.triple_turn_gain,
+    [``Straight.Sphere.turn_gain,
+     ``FourColor.HexTurn.matches_of_test,
+     ``FourColor.HexTurn.packed_of_triples]),
+    (``Straight.Sphere.balanced_turn_gain,
+    [``Straight.Sphere.turn_gain,
+     ``FourColor.HexTurn.Paired.closed,
+     ``FourColor.HexTurn.Closed.dual,
+     ``FourColor.HexTurn.Room.free])]
+  for (root,required) in checks do
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing hexagon argument {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in

@@ -16,6 +16,9 @@ lake exe cache get
 lake build
 ```
 
+[Opposite comparisons](#colouring-many-triangular-holes-by-opposite-comparisons)
+coordinate arbitrary collections of triangular holes from their incidence.
+
 [Five blocked turns](#five-individually-blocked-turns-give-a-colouring) give a complete
 colouring by adding their edge labels, for every length of the tube.
 
@@ -20223,3 +20226,122 @@ The [native application](../MettapediaFourColor/LocalPortFiveMobile.lean)
 uses just the one-defect supply from minimality. It needs no
 contraction to choose the entries. The five starts can have different
 fields. A general proof that some such route finishes is still missing.
+
+## Colouring many triangular holes by opposite comparisons
+
+Mark vertices of degree five in a finite simple connected spherical
+triangulation. Require the marked vertices to induce disjoint triangles,
+every triangle to meet the marks, and every edge at a marked vertex
+to have exactly two common neighbours of its ends. There can be any
+number of holes. Either of the two supply tests below suffices.
+
+**One hole.** Remove a marked triangle x,y,z. Its outside contacts
+in cyclic order are a,k,b,i,c,j. The three neighbour lists are
+
+```text
+x    y z   a j k          x touches a alone among a,b,c
+y    z x   b k i          y touches b alone
+z    x y   c i j          z touches c alone
+```
+
+[Recognition](../MettapediaFourColor/HexTurnCluster.lean) recovers the
+lists from the hypotheses. In the link of x each neighbour has degree
+two. Five sites in a simple 2-regular graph form a pentagon. The two
+neighbours of the marked edge y,z on the rest of the pentagon are k,j.
+Across holes, a contact can occur many times.
+
+**Two palettes.** Name each colour by two bits. On an edge touching
+a mark, request equal first bits if the ends have a common marked
+neighbour. Request different first bits on all other edges. With
+three or two marks on a triangle there are no changes. With one
+mark there are two. The case of no marks is excluded. Thus parity
+on any closed walk is zero, by summing inside it on the sphere.
+[Lean integrates the edge requests](../MettapediaFourColor/HexTurnPotential.lean).
+The sites a,b,c have one palette, i,j,k the other. Every edge
+between outside sites is already proper.
+
+**Exactly what the outside must remember.** Write each site name
+for its second bit. The necessary and sufficient test for the hole is
+
+```text
+(a differs from b AND i equals j)   OR
+(b differs from c AND j equals k)   OR
+(c differs from a AND k equals i).
+```
+
+Two of x,y,z cannot both use the i,j,k palette. They would have to
+avoid the same shared colour and still differ. So exactly two use
+the a,b,c palette. If they are x,y, use the complements of a,b and
+give z the complement of the common bit at i,j. Rotate for the other
+choices. [This test](../MettapediaFourColor/HexTurnTile.lean) concerns
+the indicated palette scheme. [Simultaneous filling](../MettapediaFourColor/HexTurnAssemble.lean)
+uses a single second bit per outside vertex, even when it plays
+different roles in different holes.
+
+### The local test
+
+Flag a site if it touches two adjacent marks. The three double contacts
+i,j,k are always flagged. If among a,b,c there is both a flagged and
+an unflagged site at every hole, use the flags themselves as the
+second bits. [The test](../MettapediaFourColor/HexTurnFork.lean)
+involves adjacency alone. No previous colouring is needed.
+
+### The balanced test
+
+This second method allows all three flags to agree. Take a collection
+of hexagons on two disjoint sets of sites A and B. In each hexagon
+write down the three opposite pairs, one site on each side per pair.
+At every hole require a corresponding hexagon with the singles on
+one side and the doubles on the other. The assignment of roles may
+change independently from one hole to the next.
+
+Use the following incidence conditions, where m is the number of hexagons.
+
+* Each rim edge occurs in a pair of copies. Corners of B are connected
+  by steps within triples and there are m+1 such corners in total.
+* Every nonempty family of h hexagons sees at least h+1 different
+  A corners. One sufficient check uses only distinct A corners on
+  each hexagon, at most three appearances per A site, connectivity
+  through A triples and more than m A sites. Indeed equality in the
+  count of 3h appearances would use every incident hexagon at every
+  site reached and thus exhaust the connected side.
+
+Choose one comparison in each A triple, with the opposite comparison
+in B automatically chosen. We want the differences on *both* sides
+to be freely prescribable.
+
+1. **On A, contract.** This is a forest instance of the independent
+   transversal argument. A family is tight if h hexagons see h+1
+   sites. Two tight families meeting in at least two sites share
+   a nonempty tight family of hexagons, by counting their union
+   and intersection. Pick a hexagon in a smallest tight family,
+   or any if none exists. Compare any two of its A corners,
+   identify them and remove this hexagon. The only possible failure
+   of the count would be a tight family missing this hexagon but
+   containing both sites. The intersection just proved would
+   contradict minimality. [Iterate](../MettapediaFourColor/HexTurnTight.lean).
+   On lifting an identification with prescribed difference d,
+   flip one copy by d, accounting for the same flip in the requests
+   passed to the smaller problem. [This gives arbitrary differences](../MettapediaFourColor/HexTurnForest.lean).
+2. **On B, cancel.** Suppose every selected B pair agrees. Sum the
+   products of the A and B bits around each rim, modulo two. For
+   opposite triples x and y, with y₀=y₁, this sum is exactly
+   (x₀+x₁)(y₁+y₂). In the global sum each product occurs twice.
+   Set just one selected A difference to one. The identity forces
+   the third B bit on that hexagon to agree as well. Repeat for
+   every hexagon. By connectivity the B bits are constant.
+3. **Count and fill.** A B assignment is determined by the m selected
+   differences and one starting bit, since two assignments giving
+   the same data differ by a constant. Both sides have 2^(m+1)
+   possibilities. [Every request can therefore be met](../MettapediaFourColor/HexTurnBalance.lean).
+   Prescribe difference one on the single contacts, zero opposite.
+   [Put the two assignments together](../MettapediaFourColor/HexTurnChart.lean)
+   and use the exact test above.
+
+The [native consumer](../MettapediaFourColor/StraightHexTurn.lean)
+turns either construction on the actual dual into a Tait colouring
+and a strict improvement of the signed matching. The class uses
+geometric restrictions on the marked vertices and incidence.
+A general triangulation need not even contain one marked triangle.
+[Examples and finite Micromath checks](../../../tools/fourcolor/micromath/embedded#opposite-comparisons-on-a-hexagon)
+show where the second method goes beyond the first.

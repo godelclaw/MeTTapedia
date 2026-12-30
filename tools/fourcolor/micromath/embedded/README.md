@@ -7086,3 +7086,65 @@ This proof is separate from the complete Four Colour certificate.
 
 * Challenge SHA-256 `d6f4ec94ab3211af122b355d718b5b8da21275cb7131a1d9d615c4100fc42d56`
 * Proof SHA-256 `f4e1bbf00f8a7e42eea3281d47e093bcaca2cd5801b30f5a6e7c0e4366fa79ac`
+
+## Opposite comparisons on a hexagon
+
+The [two supply tests](../../../lean/fourcolor-classical/compositional#colouring-many-triangular-holes-by-opposite-comparisons)
+fill all the triangles of degree five at once. Run
+
+```sh
+python3 -B hex_packing.py
+python3 -B turn_laws.py "$UM" "$B" "$DK" run-turn
+```
+
+[The graph program](hex_packing.py) constructs two types of spheres,
+checks them by growing a disk, recognises the holes from degrees and
+reads the final colouring back against every edge. It checks the short
+cycles as in [the exchange examples](port_surface.py).
+
+| Construction | Vertices | Degree at least seven | Holes | Pass local flag test | Filled together |
+|---|---:|---:|---:|---:|---:|
+| Two poles, n=5 | 52 | 12 | 10 | 10 | 10 |
+| Two poles, n=8 | 82 | 18 | 16 | 16 | 16 |
+| Four bands | 72 | 18 | 14 | 6 | 14 |
+| Six bands | 102 | 28 | 20 | 12 | 20 |
+
+**Two poles.** Start with a cycle of 2n sites. On one side use
+every other site, on the second side use the rest. On either side
+put an inner ring alternating p and v around a pole. Below each p
+put an adjacent pair of new vertices. They close the triangle with
+p, touch the two nearest v sites respectively and meet consecutive
+edges of the outside cycle. Each pair sees its common middle site
+and has one single contact at each end of the two-edge interval.
+The latter two sites are double contacts from the other side.
+The pole is only a single contact. Thus every triangle passes the
+flag test. For n at least five the poles have degree 2n, the cycle
+sites seven, the v sites six and the rest five.
+
+**Bands.** On each ring of six, write the sites A₀ B₀ A₁ B₁ A₂ B₂.
+Join Aⱼ to the next ring's Bⱼ. Close both ends by hexagons. Each
+hexagonal region gets its own choice of A or B singles and a triangle
+of degree-five vertices. Within the bands use opposite comparisons
+between successive rings, joining Aⱼ₊₁ to the next Aⱼ₊₁ and Bⱼ to
+the next Bⱼ, for j modulo three. On the first cap compare A₀ to A₁
+and B₁ to B₂. On the last compare A₁ to A₂ and B₂ to B₀. On each
+side three paths are joined into a tree. Any requested differences
+can be propagated from one root. This argument works for any length.
+The four graph replays are finite tests of the constructions.
+
+**Micromath scope.** [The four laws](turn_laws.py) check necessity of
+opposite comparisons, an explicit filling, the flag test with a
+constant double bit, and cancellation of the six edge products when
+one B pair agrees. Necessity normalises the first outside bit of each
+palette to zero by renaming its colours. The emitted wires are read
+back on all 1,024 inputs to the common interface. Both checkers accept
+the joined proof and reject dropping the shared comparison or breaking
+the final substitution. It takes 92,589 instructions and 878,498 bytes.
+The graph recognition, arbitrary-size assembly and incidence argument
+are Lean results. These local laws are separate from the complete
+Micromath stream.
+
+```text
+challenge.umd  fd4ead573abdbb1040c27a318df0c7b9c7909bda1f0ae62909ed5781275fdf60
+all.ump        aa3f675f563ac7fe67a762f43b5a89bff7e91c207360df491334b594acc2c708
+```
