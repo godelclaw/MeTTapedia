@@ -210,6 +210,7 @@ ADDITIONS = {
     "ArrayPlaneLimitAudit.lean": 29,
     "ArrayPlaneAssignmentAudit.lean": 17,
     "ArrayDesignEmbeddingAudit.lean": 16,
+    "ArrayDesignDecompositionAudit.lean": 25,
 }
 
 
