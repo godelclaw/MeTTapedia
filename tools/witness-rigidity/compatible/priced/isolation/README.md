@@ -52,6 +52,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Residual functions and the cost of sharing a state](residuals/README.md) characterizes free branching program size by the number of distinct questions remaining in an unrestricted program.
 
+[Classification for arbitrary forbidden intersections](rigidity/README.md#classification-for-arbitrary-forbidden-intersections) determines every maximum ternary family. One sign per connected component of minimal patterns suffices, even with no product structure and an empty-reverse condition.
+
 [A sharp loss from inconsistent signs](rigidity/README.md) quantifies the deficit of two decreasing tests from their common pivotal supports, with a matching example for every overlap.
 
 [Exponential ambiguity](triggers/README.md#exponentially-many-survivors) allows up to $2^{(1-\delta)N}$ satisfying assignments for any fixed $\delta>0$ on suitable layouts. The lower bound even allows a separate cap per block, with an exact covering criterion for the common witness.

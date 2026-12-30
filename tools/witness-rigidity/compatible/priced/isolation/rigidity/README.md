@@ -51,3 +51,70 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/rigidity/com
 [Declaration audit](../../../../TriggerTightAudit.lean) · [Independent check](compare.py)
 
 The control exhausts all pairs of hereditary tests through four sites. On four sites there are 28,224 pairs, 824 equalities, 903,168 coordinate switches and 712,336 comparisons using a specified common pivotal site and two supports. Of these comparisons 7,772 attain the support bound. All 175 ordered pairs of intersecting supports admit the displayed sharp example.
+
+## Classification for arbitrary forbidden intersections
+
+Fix any family $\Gamma\subseteq 2^S$ with $\varnothing\notin\Gamma$. Let $X$ be **any** family of ternary words. Assume that for each ordered pair $(A,D),(A',D')$ in $X$,
+$$
+A'\cap D=\varnothing\quad\Longrightarrow\quad A\cap D'\notin\Gamma .
+$$
+Coincident words are allowed. The maximum size is $M(S,\Gamma)$ above. The theorem `extremizers` determines all the families of that size.
+
+1. Make a graph whose vertices are the inclusion-minimal members of $\Gamma$. Join two when they intersect.
+2. Choose a sign independently for each connected component.
+3. Include exactly those words in which no minimal member is contained in the set of sites bearing its chosen sign.
+
+There are exactly $2^c$ maximizers for $c$ components, including one when $\Gamma$ is empty. Sites outside all minimal members are free. If the empty set is forbidden, the diagonal test forces $X=\varnothing$.
+
+**At equality a stronger law follows.** Every forward intersection avoids containing any forbidden set, even when the reverse intersection is nonempty. Thus replacing $\Gamma$ by its upward closure, or dropping the reverse condition, leaves the entire set of maximizers unchanged. These changes can affect smaller feasible families.
+
+For instance, on four sites forbid $\{1,2\}$ and $\{3,4\}$. There are four maximum families of $8^2=64$ words. Adding $\{1,2,3\}$ leaves all four intact. Adding $\{2,3\}$ instead connects the components and leaves two maximizers.
+
+### A proof by sections
+
+Fix a site $i$ and remove it from the ground set. Let $A,D,O$ now denote the three families of suffixes with a positive, negative or neutral lift, respectively. Define
+$$
+U=A\cup O,\qquad V=D\cup O,\qquad W=A\cap D .
+$$
+Both $U,V$ satisfy the deletion constraints. The family $W$ satisfies the contracted constraints $\Gamma_i(T)=\Gamma(T)\lor\Gamma(T\cup\{i\})$. Indeed one can choose equal lifts or a positive and a negative lift in the desired order. Keep all forbidden sets in this step.
+
+The canonical bound splits into twice the deletion bound plus the contraction bound. In the actual family,
+$$
+|U|+|V|+|W|-|X|
+$$
+is exactly the number of suffixes having only the neutral lift or having both signs without neutral. Therefore equality forces equality for all three smaller problems, with $A\cap D\subseteq O\subseteq A\cup D$.
+
+**The two projections agree.** Induct on the ground set. If $\{i\}$ is forbidden, the neutral suffix belongs to each projection and has a nonneutral lift. This excludes the opposite sign everywhere at $i$. One projection is then contained in the other, so equality of their sizes suffices.
+
+Otherwise suppose $U\ne V$. By induction their orientations disagree on some minimal edge $T$ of the deletion. Neither pure word on $T$ belongs to their intersection, hence neither belongs to $W$. Apply the classification of $W$. There exist minimal contracted edges $E,F\subseteq T$ with opposite forbidden signs, say positive on $E$ and negative on $F$. They are disjoint by consistency, nonempty, and consequently proper subsets of $T$. By minimality of $T$, both $E\cup\{i\}$ and $F\cup\{i\}$ must be forbidden.
+
+The pure negative word on $E$ and the pure positive word on $F$ belong to $W$, by minimality in the contraction. Each has both nonneutral lifts. Consider the mixed suffix positive on $E$ and negative on $F$. It belongs to both projections, since neither sign contains a deletion edge. A positive lift would meet the negative lift of the first pure word exactly on $E\cup\{i\}$ with empty reverse. A negative lift would similarly violate $F\cup\{i\}$. This leaves a neutral-only line, a contradiction.
+
+**Finish.** Since $U=V$ at every site and both signs without neutral are impossible, every word remains in $X$ after neutralizing any one site. For each minimal edge the two opposite pure words cannot both occur. Choose an absent sign. Neutralization forces every member of $X$ to avoid that sign on the edge. The resulting signed family contains $X$. By the [comparison theorem](#a-sharp-cost-of-inconsistent-signs) equality forces consistent signs and equality of the families. Conversely every consistent choice works. Reading the missing pure words distinguishes all component choices.
+
+### One forbidden size
+
+Forbidding intersections of size $t$ gives maximum
+$$
+\sum_{j=0}^{t-1}\binom nj2^{n-j}.
+$$
+For $t=1$ the maximizers allow neutral and one chosen sign at each coordinate independently. For $2\le t\le n$ the only maximizers are $|A|<t$ and $|D|<t$. Any two $t$-sets are linked through a $t$-set containing one point of each. If $t>n$ both descriptions give the full cube.
+
+[Girão and Snyder, Theorem 1.2 and Section 2.1](https://arxiv.org/pdf/1706.06994#page=3) give this value and classify equality for disjoint pairs from two set families avoiding all cross-intersections of size $t$. Here $X$ may be a nonrectangular family, the prohibition can depend on the exact subset, and a nonempty reverse intersection exempts the pair. The two-family result follows by taking the disjoint pairs from the two families. At equality the blank word belongs to $X$, so both families contain the empty set. Their members can then all be read off from the pure words.
+
+### Verification
+
+* [TriggerSlices](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerSlices.lean), [TriggerRecurrence](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerRecurrence.lean) and [TriggerSharp](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerSharp.lean) prove `census`, `recurrence` and `Sharp.sections`.
+* [TriggerPure](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerPure.lean), [TriggerDifference](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerDifference.lean) and [TriggerSingleton](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerSingleton.lean) read orientations from pure words. [TriggerMixed](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerMixed.lean) and [TriggerAgreement](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerAgreement.lean) prove `agree`.
+* [TriggerClosure](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerClosure.lean) proves `classify`. [TriggerComponents](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerComponents.lean) proves the bijection and `number`. [TriggerClassification](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerClassification.lean) gives `extremizers` and `Sharp.hereditary`.
+* [TriggerUniform](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerUniform.lean) and [TriggerExactSize](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerExactSize.lean) give `singleton_equality` and `uniform_equality`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.TriggerExactSize
+lake env python3 -B ../../tools/witness-rigidity/replay.py TriggerExactSizeAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/rigidity/classify.py
+~~~
+
+[Declaration audit](../../../../TriggerExactSizeAudit.lean) · [Independent check](classify.py)
+
+The control builds a conflict graph and enumerates every maximum independent set without imposing signs or closure. It exhausts the 139 forbidden families without the empty pattern on ground sets of zero through three sites. On four sites it checks all 167 antichains of nonempty patterns, finding 489 maximizers in total. For each maximizer it also checks the stronger avoidance condition. This brackets every family having the same minimal edges between the antichain and its upward closure.

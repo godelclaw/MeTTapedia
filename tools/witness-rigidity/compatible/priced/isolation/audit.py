@@ -167,6 +167,7 @@ ADDITIONS = {
     "TriggerPrefixAudit.lean": 26,
     "TriggerToleranceAudit.lean": 34,
     "TriggerTightAudit.lean": 55,
+    "TriggerExactSizeAudit.lean": 66,
 }
 
 
