@@ -52,6 +52,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Residual functions and the cost of sharing a state](residuals/README.md) characterizes free branching program size by the number of distinct questions remaining in an unrestricted program.
 
+[The exact crossover](scale/README.md#the-exact-crossover-for-four-patterns) attains the quadratic lower bound for all positive limiting intensities, including the golden ratio at intensity one.
+
 [Uniform pair-cover asymptotics](scale/README.md) include all fixed, growing and oscillating caps in a single estimate.
 
 [Capped binary arrays](assembly/README.md) combine line intersections and balanced point sets. Distinct slopes across groups allow the same rows to cover pairs and distinguish columns.

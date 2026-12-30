@@ -214,6 +214,7 @@ ADDITIONS = {
     "ArrayDesignScheduleAudit.lean": 5,
     "ArrayAssemblyFiniteAudit.lean": 31,
     "ArrayScalePairsAudit.lean": 34,
+    "ArrayScaleCrossoverAudit.lean": 20,
 }
 
 
