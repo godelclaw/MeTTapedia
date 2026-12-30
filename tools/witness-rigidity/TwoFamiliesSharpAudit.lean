@@ -1,0 +1,32 @@
+import Mettapedia.Combinatorics.WitnessRigidity.TwoFamiliesSharp
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.dimension
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.start
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.prepend
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.linear
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.powers
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.product_mem
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.packed
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.occurs
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.degree_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.evaluation
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.constant_ne
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.detects
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.labels
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.certificate
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.chain
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.skew
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.robust
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.retained
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.triangular
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.ordered
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.weighted
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.unique
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.exact_width
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.deletion
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.essential
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.deletion_optimal
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.dnf_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.same_transversals
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.symmetric
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.extremal
