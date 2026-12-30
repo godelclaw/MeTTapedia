@@ -129,6 +129,7 @@ ADDITIONS = {
     "PortLineHostsAudit.lean": 26,
     "PortLineLargeAudit.lean": 36,
     "AnchorGraphBlockAudit.lean": 43,
+    "AnchorGraphGridAudit.lean": 57,
 }
 
 

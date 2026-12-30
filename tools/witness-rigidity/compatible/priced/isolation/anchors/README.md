@@ -46,3 +46,58 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/anchors/cont
 [Declaration audit](../../../../AnchorGraphBlockAudit.lean) · [Independent check](control.py)
 
 The control tests all 1,024 marked simple graphs on four labeled vertices, enumerating 2,172 cliques through zero. It checks containment in a single fixed space, tests two planes independently and finds 15 cases with a gap between the clique and vertex-cover bounds. Those 15 comparisons alone leave the chromatic number undecided.
+
+## An exponential gap on disjoint eight-cycles
+
+Mark all sites of $m$ disjoint eight-cycles. Use $k$ planes. On words with $8mk$ bits, join distinct centers whenever one is feasible for the other. The clique formula above is exact, yet underestimates the required filter count by an exponential factor.
+
+$$
+\omega=4^{mk},\qquad (14/3)^{mk}\le\chi\le 8^{mk}.
+$$
+
+With one cycle and a byte per vertex, $\omega=65{,}536$ and every anchored list has at least **224,934** filters. This applies to the actual three-literal grids, with full assignments or any fixed observation injective on the encoded words. The two grids use the same center, with the markings all zero and all one. For each center some index must isolate on both grids. The index need not be the same across centers. This lower bound does not apply to ordinary validity, which allows the two grids to use different indices.
+
+### Why the clique stops at four
+
+Number vertices modulo eight. Write $e_i$ for the word with ones at $i,i+1$. Consider the two-bit linear map
+
+$$
+T(w)=(w_1+w_3+w_7, w_5+w_7)
+$$
+
+over $\mathbb F_2$. The only nonzero feasible difference killed by $T$ is $b=e_0+e_3$. The differences feasible both from zero and from $b$ are exactly $0,e_0,e_3,b$. These form a clique. If $T$ identifies two members of any clique, translate one member to zero. The other becomes $b$, forcing the entire clique into that four-set. Otherwise $T$ is injective there. Appending $w_0$ to $T$ separates every feasible nonzero difference, giving the stated coloring upper bound.
+
+### A stronger filter bound
+
+Use the following integer weight on differences, with zero elsewhere.
+
+| Difference | Count | Weight each |
+|---|---:|---:|
+| Zero | 1 | 12 |
+| $e_i$ | 8 | 3 |
+| $e_i+e_{i+3}$ | 8 | 2 |
+| $e_i+e_{i+4}$ | 4 | 1 |
+
+Every weighted change is feasible. Call the weight function $L$. Its sum is 56. Every Walsh coefficient is nonnegative, verified in Lean by a finite sign calculation. If $s_i$ is the sign of a character on $e_i$, the coefficient is
+
+$$
+12+3\sum_i s_i+2\sum_i s_i s_{i+3}+\sum_{i=0}^3s_i s_{i+4}.
+$$
+
+For $r=mk$ and any color class $C$, the sum of the product weight $L^{\otimes r}(u+v)$ over ordered pairs in $C$ is exactly $12^r|C|$. Only the diagonal contributes. The Walsh expansion is a sum of squares with nonnegative coefficients. Keeping just the constant term gives at least $56^r |C|^2/256^r$. Summing the resulting size bounds over colors proves $14^r\le 3^r\chi$. All calculations in this proof use integers. The method is a [Delsarte bound](https://ir.cwi.nl/pub/9904/9904D.pdf) on a binary group. The particular support comes from the parity tests on the eight-cycle.
+
+### Theorem map and checks
+
+* [AnchorGraphCycle](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorGraphCycle.lean), [AnchorGraphWindow](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorGraphWindow.lean) and [AnchorGraphFour](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorGraphFour.lean) prove the two finite tests, `Eight.four` and the coloring `Eight.colors`.
+* [AnchorGraphEnergy](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorGraphEnergy.lean) and [AnchorGraphTensor](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorGraphTensor.lean) bound color classes under any nonnegative signed expansion supported on compatible pairs. [AnchorGraphWalsh](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorGraphWalsh.lean) and [AnchorGraphFourier](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorGraphFourier.lean) specialize this to weighted changes with nonnegative Walsh spectrum.
+* [AnchorGraphMoves](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorGraphMoves.lean) and [AnchorGraphScore](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorGraphScore.lean) supply the certificate. [AnchorGraphCopies](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorGraphCopies.lean) identifies independent copies with extra planes. [AnchorGraphDisjoint](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorGraphDisjoint.lean) proves the separation for arbitrary finite plane and copy sets. [AnchorGraphGrid](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorGraphGrid.lean) connects `Eight.one_grid` and `Eight.physical` directly to filter success on observed models of three-literal grids.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.AnchorGraphGrid
+lake env python3 -B ../../tools/witness-rigidity/replay.py AnchorGraphGridAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/anchors/cycle.py
+~~~
+
+[Declaration audit](../../../../AnchorGraphGridAudit.lean) · [Independent check](cycle.py)
+
+The control reconstructs the 21 allowed differences, all 12 maximum cliques through zero, the eight-coloring and the spectrum on all 256 frequencies. Deleting either family of double-edge terms leaves a negative coefficient. Deleting just the single-edge terms preserves positivity but weakens the ratio to $32/12$.

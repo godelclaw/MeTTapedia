@@ -6,6 +6,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Exact decompositions at fixed prices](layers/README.md) split integer and fractional demands into private families, preserving all weights and the price order.
 
+[Eight-cycle separation](anchors/README.md#an-exponential-gap-on-disjoint-eight-cycles) gives an exponential gap between the largest clique and the required number of shared filters, already at degree two.
+
 [Shared answers and graph coloring](anchors/README.md) identify the exact filter cost of keeping a shared answer for every center. The largest clique is given by binary nullities of marked induced subgraphs.
 
 [Compact three-literal grids](ports/README.md#explicit-compact-3-cnf) use $1120v+1$ variables and $4129v+1$ clauses for global read-once lower bounds and unrestricted residual counts.
