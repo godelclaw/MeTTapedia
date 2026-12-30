@@ -9,6 +9,7 @@ from collections import Counter
 from fractions import Fraction
 from functools import cache
 from heapq import heappop, heappush
+from itertools import combinations
 from math import gcd
 from pathlib import Path
 from runpy import run_path
@@ -70,8 +71,29 @@ def valid(bits, x, y, u, v):
             assert between(x) != between(u) or between(y) != between(v)
 
 
-def equations(words):
-    # A probe marks the first sites of four consecutive runs.
+def probes(bits, run, expanded):
+    if not expanded:
+        for h in range(1 if len(run) == 4 else len(run)):
+            yield (run + run)[h:h + 4]
+        return
+
+    # In a cyclic list of at most eight runs, four alternating marks
+    # include a pair consecutive in that list. Each gap is odd.
+    for group in combinations(run, 4):
+        x, y, u, v = group
+        if bits[x] != bits[u] or bits[y] != bits[v] or bits[x] == bits[y]:
+            continue
+        for j in range(4):
+            z = group[j:] + group[:j]
+            if (run.index(z[0]) + 1) % len(run) == run.index(z[1]):
+                yield z
+                break
+        else:
+            raise AssertionError("no consecutive pair of turns")
+
+
+def equations(words, expanded):
+    # The four marks are at starts of alternating runs.
     # A global change of names permutes the three summands in pay.
     rows = {}
     for i, w in enumerate(words):
@@ -80,12 +102,7 @@ def equations(words):
             run = tuple(j for j in range(len(w)) if bits[j] != bits[j - 1])
             if not 4 <= len(run) <= 8:
                 continue
-            seen = set()
-            for h in range(len(run)):
-                group = (run + run)[h:h + 4]
-                if frozenset(group) in seen:
-                    continue
-                seen.add(frozenset(group))
+            for group in probes(bits, run, expanded):
                 x, y, u, v = group
                 key = bits, group
                 if key not in rows:
@@ -100,15 +117,15 @@ def reduce_row(row):
     return {i: x // divisor for i, x in row.items() if x}
 
 
-def potential(words):
-    """Keep the coordinates that are nonzero on the rational kernel.
+def kernel(words, expanded=False):
+    """Return each coordinate as a form on the rational kernel.
 
     A row is a homogeneous equation on word counts. Eliminate a pivot
     from all other live equations, save its equation, and reconstruct
     each coordinate as a linear form in the remaining free variables.
     """
     names = sorted(words)
-    rows = [reduce_row(q) for q in equations(names)]
+    rows = [reduce_row(q) for q in equations(names, expanded)]
     columns = [set() for _ in names]
     queue = []
 
@@ -150,13 +167,18 @@ def potential(words):
         forms[i] = {t: Fraction(x, p[i]) for t, x in coeff.items() if x}
 
     # Read the kernel back through every original row.
-    for q in equations(names):
+    for q in equations(names, expanded):
         coeff = Counter()
         for j, a in q.items():
             for t, b in forms[j].items():
                 coeff[t] += a * b
         assert not any(coeff.values())
-    return {w for i, w in enumerate(names) if forms[i]}, len(names) - len(pivots)
+    return {w: forms[i] for i, w in enumerate(names)}, len(names) - len(pivots)
+
+
+def potential(words):
+    forms, dimension = kernel(words)
+    return {w for w in words if forms[w]}, dimension
 
 
 def bound(words, label):
@@ -167,7 +189,7 @@ def bound(words, label):
     return final
 
 
-def main():
+def invariant():
     r.readback()
     for name in ("5565", "55665"):
         assert not prune(unfilled(name))
@@ -190,7 +212,8 @@ def main():
     raw = set().union(*project(r.FORWARD, prune(entry)).values())
     print(len(raw - allowed), "extra outputs if the step ignores counts")
     assert raw - allowed
+    return first, step, allowed
 
 
 if __name__ == "__main__":
-    main()
+    invariant()

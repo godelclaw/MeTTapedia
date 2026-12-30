@@ -164,6 +164,7 @@ import MettapediaFourColor.StraightTrinityHook
 import MettapediaFourColor.StraightSlope
 import MettapediaFourColor.StraightHalfResidual
 import MettapediaFourColor.StraightRibbonResidual
+import MettapediaFourColor.StraightCurrentResidual
 import MettapediaFourColor.StraightBinaryGain
 import MettapediaFourColor.StraightIsolatedResidual
 import MettapediaFourColor.StraightLevyResidual
@@ -13535,6 +13536,143 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing ribbon dependency {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
+run_cmd do
+  checkRepairRoots "Weight growth and exterior repair on closed chains"
+    [``Port.Dual.Rolling.Real.centre,
+     ``Port.Dual.Rolling.Real.named_centre,
+     ``Port.Dual.Rolling.Real.miss_iff,
+     ``Port.Dual.Rolling.Real.count_slice,
+     ``Port.Dual.Rolling.Real.read_count,
+     ``Port.Dual.Rolling.tile_ready,
+     ``Port.Dual.Rolling.tile_grow,
+     ``Port.Dual.Rolling.tile_aligned,
+     ``Port.Dual.Rolling.tile_realised,
+     ``Port.Dual.Rolling.tile_native,
+     ``Port.Dual.Rolling.tile_rim,
+     ``Port.Dual.Rolling.chart_named,
+     ``Port.Dual.Rolling.six_chart,
+     ``Port.Dual.Rolling.six,
+     ``Port.Dual.Rolling.Current.Test.inductive_law,
+     ``Port.Dual.Rolling.Current.Passed.long,
+     ``Port.Dual.Rolling.Current.Passed.on_trace,
+     ``Port.Dual.Rolling.Current.Passed.at_source,
+     ``Port.Dual.Rolling.Current.readings,
+     ``Port.Dual.Rolling.Current.native_rule,
+     ``Port.Dual.Rolling.Current.native_source,
+     ``Port.Dual.Rolling.Chain.adjacent,
+     ``Port.Dual.Rolling.Chain.shared,
+     ``Port.Dual.Rolling.Chain.six,
+     ``Port.Dual.Rolling.Current.on_path,
+     ``Port.Dual.Rolling.Current.at_start,
+     ``Port.Dual.Rolling.Current.forward,
+     ``Port.Dual.Rolling.Current.minimum,
+     ``Port.Dual.Rolling.Current.Ray.chain,
+     ``Port.Dual.Rolling.Current.increase,
+     ``Port.Dual.Rolling.Current.growth,
+     ``Port.Dual.Rolling.Current.Mouth.chain,
+     ``Port.Dual.Rolling.Current.Mouth.rim,
+     ``Port.Dual.Rolling.Current.initial_sum,
+     ``Port.Dual.Rolling.Current.contact,
+     ``Port.Dual.Rolling.Current.Link.ends,
+     ``Port.Dual.Rolling.Current.Link.toll,
+     ``Port.Dual.Rolling.Current.Reach.compare,
+     ``Port.Dual.Rolling.Current.Circuit.repair,
+     ``Port.Dual.Rolling.Current.descent,
+     ``Port.Dual.Rolling.Current.terminal,
+     ``Port.Dual.Rolling.Current.supplied,
+     ``Straight.Sphere.current_repair,
+     ``Straight.Sphere.current_gain,
+     ``Straight.Sphere.current_ends]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Port.Dual.Rolling.Real.read_count,
+    [``Port.Dual.Rolling.Real.miss_iff,
+     ``Port.Dual.Rolling.Real.swap_sum,
+     ``Port.Dual.Rolling.sum_population,
+     ``Port.Dual.Rolling.Real.count_slice]),
+    (``Port.Dual.Rolling.Current.forward,
+    [``Port.Dual.Rolling.Current.on_path,
+     ``Port.Dual.Rolling.Current.Passed.on_trace,
+     ``Port.Dual.Rolling.Current.native_rule,
+     ``Port.Dual.Rolling.Current.readings,
+     ``Port.Dual.Rolling.Real.read_count]),
+    (``Port.Dual.Rolling.Current.growth,
+    [``Port.Dual.Rolling.Current.increase,
+     ``Port.Dual.Rolling.Current.forward]),
+    (``Port.Dual.Rolling.Current.contact,
+    [``Port.Dual.Rolling.Current.initial_sum,
+     ``Port.Dual.Rolling.Current.growth,
+     ``Port.Dual.Rolling.Current.minimum]),
+    (``Port.Dual.Rolling.Current.Circuit.repair,
+    [``Port.Dual.Rolling.Current.Link.toll,
+     ``Port.Dual.Rolling.Current.Reach.compare,
+     ``Port.Dual.Rolling.Current.contact,
+     ``Port.Dual.Moment.Slope.Charge.cost,
+     ``Port.Dual.Moment.Stable.orbit]),
+    (``Port.Dual.Rolling.Current.supplied,
+    [``Port.Dual.Rolling.Current.Circuit.repair,
+     ``Port.Dual.Rolling.Current.terminal]),
+    (``Straight.Sphere.current_gain,
+    [``Straight.Sphere.current_repair,
+     ``Port.Dual.Rolling.Current.Circuit.repair,
+     ``Straight.Sphere.open_edge,
+     ``Straight.Sphere.from_colour,
+     ``gain_of_tait]),
+    (``Straight.Sphere.current_ends,
+    [``Straight.Sphere.current_gain,
+     ``Port.Dual.Rolling.Current.terminal,
+     ``Port.Dual.Rolling.Current.growth]),
+    (``Straight.Sphere.ribbon_of_current,
+    [``Straight.Sphere.current_ends]),
+    (``Straight.Sphere.persist_of_current,
+    [``Straight.Sphere.ribbon_of_current,
+     ``Straight.Sphere.persist_of_ribbon]),
+    (``Straight.Sphere.onePair_of_current,
+    [``Straight.Sphere.ribbon_of_current,
+     ``Straight.Sphere.onePair_of_ribbon]),
+    (``Straight.Sphere.fourColor_of_current,
+    [``Straight.Sphere.ribbon_of_current,
+     ``Straight.Sphere.fourColor_of_ribbon]),
+    (``Straight.Sphere.drawing_of_current,
+    [``Straight.Sphere.fourColor_of_current,
+     ``Straight.Sphere.current_ends,
+     ``Straight.Sphere.ends_high])]
+  let blocked := [`FourColor.fourColorTheorem, `FourColor.BasicFourColor,
+    `FourColor.CompositionalComplete, `FourColor.Bulk, `FourColor.Discharge,
+    `FourColor.Present, `FourColor.Configurations, `FourColor.Reduce,
+    `FourColor.ClassicalAssembly, `FourColor.TriangleChainComplete,
+    `FourColor.theConfigs, `FourColor.theDrules, `FourColor.reducible_all,
+    `FourColor.theRedpart, `FourColor.redpartSound_theRedpart, `FourColor.P2Replay62,
+    `FourColor.P2Conditional, `FourColor.WheelRepairData, `FourColor.ExceptionalRepairData]
+  for (root,required) in checks do
+    for ax in (← liftCoreM <| collectAxioms root) do
+      unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
+        throwError m!"Unexpected axiom in {root}: {ax}"
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if blocked.any (·.isPrefixOf (privateToUserName n)) then
+          throwError m!"Unexpected dependency in {root}: {n}"
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing weight dependency {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in

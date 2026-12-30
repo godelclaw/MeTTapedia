@@ -21440,3 +21440,106 @@ the original equations. Ignoring the equations on the move admits
 program checks. Lean proves the counting, cancellation, conditional
 induction and geometric use. The problem of enough distinct
 high-degree destinations remains open.
+
+## Why a long strip can send a strict increase sideways
+
+The same counts give a comparison at **every** triangle along
+the strip. The exit may be through the side of the strip, well
+before the walk stops. This strengthens the return argument even
+when the straight destination has high degree.
+
+Take one Kempe class on the exterior with a set S of vertices free.
+Assume it gives no proper colouring of the whole graph. Write X(uv)
+for the number of complete fields in this class with uv the only
+fault. [Reading a count](../MettapediaFourColor/LocalPortRollingLedger.lean)
+on a triangle with its three sites temporarily isolated multiplies
+X by 64. Every choice of the three old labels gives a copy. Using
+the same class everywhere allows us to cancel this factor, including
+when a walk visits the same vertex twice.
+
+Start in S with the consecutive triangles xya, yab, abc of degrees
+5,5,6,6,6. At abc write A, B, C for X(ab), X(ac), X(bc). Write
+T for X(ay), the common weight at the pentagon y. The
+[initial identities](../MettapediaFourColor/LocalPortRollingEntrance.lean) give
+
+```text
+B + 2A = 4T             2C = 2T + A
+4(B + C) = 8T + 3B.
+```
+
+Move across bc to bcd. At the new triangle use primes for the
+same three slots. The [transition](../MettapediaFourColor/LocalPortRollingForce.lean)
+is
+
+```text
+A' = C            4B' = A + 2C            2C' = 2B + C.
+```
+
+Use these equations even on the last step. Iterate when d is
+another hexagon in S. Two useful calculations are
+
+```text
+4(B' + C') = 4(B + C) + A
+8P' = 9P + A + 2B                 P = 3A + 14B + 16C.
+```
+
+The [second bound](../MettapediaFourColor/LocalPortRollingStretch.lean)
+gives growth by at least 9/8 at each step. For a return, the first
+bound is enough. Around c the four edges other than ca and cb have
+twice their weights equal to
+
+```text
+B + 2C,   B + C,   B + C,   2B + C.
+```
+
+Thus **every** such exit ku at **any** later triangle ijk satisfies
+`8 X(ku) ≥ 8 T + 3 X(ac)`, where ac still denotes the first
+triangle's edge. If u is a pentagon in S, its weight has gained
+at least 3/8 of that original count.
+
+### Choosing one fault for all starting fields
+
+Allow the short directed links above and these new long links.
+In both cases [choose an edge](../MettapediaFourColor/LocalPortRollingLink.lean)
+from the geometry whose count is at most four times the gain.
+For a long link choose ac. On a closed walk of pentagons containing
+a link, take that link's edge. Starting with that single fault gives
+it positive count in its own exterior class. A nondecreasing return
+to the start is impossible. Hence **every** such start has a repair
+in its own exterior class. Touching pentagons may be traversed
+freely in this argument.
+
+On a finite nonempty set of pentagons it suffices that each member
+can reach a link landing back in the set. Otherwise the search
+can reach a [terminal group](../MettapediaFourColor/LocalPortRollingReturns.lean).
+The [native consumer](../MettapediaFourColor/StraightCurrent.lean)
+uses single-fault supply to turn a closed walk into strict gain.
+[CurrentRemaining](../MettapediaFourColor/StraightCurrentResidual.lean)
+still requires gain in the terminal case, with all the weight
+constraints retained.
+
+### Finite arithmetic for the transition
+
+```sh
+python3 -I -B tools/fourcolor/micromath/embedded/hex_current.py
+```
+
+The [replay](../../../tools/fourcolor/micromath/embedded/hex_current.py)
+first checks the 506-word invariant. On the surviving sets use all
+alternating choices of four run starts for splits with four, six or
+eight changes of side. These include the previous probes. Apply
+the two projections to **the same** solution of the move equations.
+
+* At the start there are two free coordinates. Both satisfy the
+  initial equations and the five identities in
+  [Rule](../MettapediaFourColor/LocalPortRollingCurrent.lean).
+* The move has 19 free coordinates. Write e for the five left sides
+  minus right sides of Rule, in declaration order. On every basis
+  direction the new error is `(-5 e₂, 0, 0, 0, 0)`, counting from
+  one. In particular zero errors propagate. Two moves remove even
+  an initial error wherever both moves obey the word restriction.
+
+The finite checks use integer elimination and rational substitution
+in Python. Lean proves the interpretation, induction and conditional
+repair. The implications to the Four Colour Theorem and plane drawings
+still require the finite tests and the universal geometric step.
