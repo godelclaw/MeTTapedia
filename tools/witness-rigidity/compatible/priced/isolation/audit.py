@@ -230,6 +230,7 @@ ADDITIONS = {
     "ArrayCapTightAudit.lean": 22,
     "ArrayCapInverseAudit.lean": 25,
     "ArrayCapThresholdAudit.lean": 18,
+    "ArrayCapSharpAudit.lean": 28,
 }
 
 

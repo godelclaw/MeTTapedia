@@ -1,0 +1,30 @@
+import Mettapedia.Combinatorics.WitnessRigidity.ArrayCapSharp
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCap.affordable
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCap.spend_rate
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCap.width_pos
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCap.width_sq
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCap.cheaper
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCap.root_top
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCap.trial_top
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCap.trial_rate
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCap.trial_le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCap.width_upper
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCap.width_rate
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCap.width_top
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCap.shifted
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCap.near
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCap.ready
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCap.eventual_inverse
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCap.finite
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCap.attained
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCap.uniform_attained
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCap.price_le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCap.price_uniform
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCap.ceil_bounds
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCap.price_rate
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCap.close
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCap.lower
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCap.eventual_upper
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCap.sharp
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayCap.witnesses

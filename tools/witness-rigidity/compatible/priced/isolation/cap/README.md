@@ -76,3 +76,37 @@ lake build Mettapedia.Combinatorics.WitnessRigidity.ArrayCapThreshold
 lake env python3 -B ../../tools/witness-rigidity/replay.py ArrayCapThresholdAudit
 python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/cap/threshold.py
 ~~~
+
+## Fixed and uniform limits over all row counts
+
+Let $P(m,u)$ be the worst minimum number of new rows for a family with exactly $m$ old rows at cap $u$. Put $P(m)=\sup_{u\ge1}P(m,u)$. A budget with no eligible family has cost zero.
+
+For every fixed integer $k\ge2$,
+
+$$
+\frac{W(m,k)}{\sqrt m}\longrightarrow\sqrt{k(k-1)},\qquad
+P(m,k+1)=\left\lceil\frac{W(m,k)}{k+1}\right\rceil
+\quad\text{for all sufficiently large }m.
+$$
+
+Consequently,
+
+$$
+\lim_{m\to\infty}\frac{P(m,k+1)}{\sqrt m}=\frac{\sqrt{k(k-1)}}{k+1},
+\qquad
+\lim_{m\to\infty}\frac{P(m)}{\sqrt m}=1 .
+$$
+
+The second limit has a useful quantifier order. For any $c<1$, one can choose **one cap** such that for every sufficiently large integer $m$ there is an eligible family of exactly $m$ distinct tests at that cap forcing more than $c\sqrt m$ new tests. The [uniform upper bound](../anchor/README.md#the-sharp-uniform-extension-coefficient) allows the cap to vary arbitrarily with $m$.
+
+1. For trial width $n=\lfloor c\sqrt m\rfloor$, pay for a minimum pair cover and for all $n$ singleton tests. By the [pair covering limit](../scale/README.md) the cost divided by $m$ tends to $c^2/(k(k-1))$. This gives the lower bound on $W$ for every positive $c<\sqrt{k(k-1)}$. The other direction uses only pair counting. See [ArrayCapCost](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCapCost.lean), [ArrayCapTrial](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCapTrial.lean) and [ArrayCapRate](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCapRate.lean).
+2. Subtracting $u(u+2)$ leaves the same leading coefficient, so both finite hypotheses hold eventually. See `eventual_inverse` in [ArrayCapEventual](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCapEventual.lean).
+3. [ArrayCapPrice](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCapPrice.lean) defines the least budgets and bounds the rounding error. [ArrayCapFixed](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCapFixed.lean) gives `price_rate` and the choice of a cap. [ArrayCapSharp](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCapSharp.lean) combines them with [ArrayAnchorUpper](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayAnchorUpper.lean) in `sharp` and exhibits the uniform lower quantifiers in `witnesses`.
+
+The [independent control](rates.py) generates 6,978 lines in small affine spaces and checks that every pair lies on exactly one line. It then tests the finite threshold and exact rational scaling errors at 561 higher dimensions and checks 498 choices of a fixed cap.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.ArrayCapSharp
+lake env python3 -B ../../tools/witness-rigidity/replay.py ArrayCapSharpAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/cap/rates.py
+~~~
