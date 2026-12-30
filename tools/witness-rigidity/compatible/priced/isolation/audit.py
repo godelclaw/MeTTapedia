@@ -99,6 +99,7 @@ ADDITIONS = {
     "WitnessCutOracleAudit.lean": 37,
     "ArcSampleLargeAudit.lean": 52,
     "SelectiveBankUpperAudit.lean": 62,
+    "PromiseDepthProductAudit.lean": 49,
 }
 
 

@@ -14,6 +14,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [The exact price of an adaptive transcript](observations/README.md#the-exact-price-of-an-adaptive-transcript) connects the centered eluder dimension to priced representatives and variable-length codes.
 
+[Positive width in signed DNFs](majority/README.md) bounds failure on independent completions by a product over distinct live terms.
+
 [Many possible answers at zero](banks/README.md) gives logarithmic witness length and a constant probe bound with a fixed list valid on every nonempty assignment set.
 
 [A bounded-error separation](sampling/README.md) gives a fixed valid list with 300 nonadaptive probes at error at most one third on a family where every exact selector requires linearly many probes.
