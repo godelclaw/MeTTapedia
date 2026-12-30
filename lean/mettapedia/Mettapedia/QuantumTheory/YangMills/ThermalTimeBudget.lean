@@ -111,9 +111,10 @@ theorem value_deriv {s : ℝ → ℝ} (hs : Differentiable ℝ s) (x : ℝ) :
   rw [Z.cube x, mul_div_cancel_left₀ _ (by norm_num : (4:ℝ) ≠ 0)] at h
   exact h
 
-theorem flux {x z : ℝ} (hz : z ≤ 0)
-    (hp : ∀ u ∈ Icc z 0, speed u * Z.V x u ≤ Z.H x u + (4*speed u-1) * Z.U x u) :
-    (∫ u in z..0, speed u * factor u * Z.V x u) ≤ Z.U x 0 - factor z * Z.U x z := by
+theorem flux_source {x z A : ℝ} (hz : z ≤ 0)
+    (hp : ∀ u ∈ Icc z 0, speed u * Z.V x u + exp (2*u)*A^2 ≤ Z.H x u + (4*speed u-1) * Z.U x u) :
+    (∫ u in z..0, speed u * factor u * Z.V x u) +
+      A^2/5*(1-exp (5*z)) ≤ Z.U x 0 - factor z * Z.U x z := by
   let f (u : ℝ) := (4*speed u - 1)*factor u * Z.U x u + factor u * Z.H x u
   have hu : Continuous (Z.U x) := Z.continuous_U.comp (continuous_const.prodMk continuous_id)
   have hv : Continuous (Z.V x) := Z.continuous_V.comp (continuous_const.prodMk continuous_id)
@@ -124,21 +125,39 @@ theorem flux {x z : ℝ} (hz : z ≤ 0)
       (f' := f) (a := z) (b := 0)
       (fun u _ => (factor_deriv u).fun_mul (Z.time_deriv x u)) (hf.intervalIntegrable _ _)
     simpa only [factor_zero, one_mul] using hh
-  rw [← he]
+  have hc : (∫ u in z..0, A^2 * exp (5*u)) = A^2/5*(1-exp (5*z)) := by
+    have hh (u : ℝ) :
+        HasDerivAt (fun t => A^2/5 * exp (5*t)) (A^2 * exp (5*u)) u := by
+      convert (((hasDerivAt_id' u).const_mul 5).exp.const_mul (A^2/5)) using 1 <;> try rfl
+      ring
+    rw [integral_eq_sub_of_hasDerivAt (fun u _ => hh u)
+      (by exact (show Continuous (fun t => A^2 * exp (5*t)) by fun_prop).intervalIntegrable _ _)]
+    simp only [mul_zero, exp_zero]
+    ring
+  have hc' : Continuous (fun t : ℝ => A^2 * exp (5*t)) := by fun_prop
+  have hi : IntervalIntegrable (fun u => speed u * factor u * Z.V x u) volume z 0 :=
+    ((continuous_speed.mul continuous_factor).mul hv).intervalIntegrable z 0
+  rw [← he, ← hc, ← intervalIntegral.integral_add hi (hc'.intervalIntegrable z 0)]
   apply integral_mono_on hz
-    (((continuous_speed.mul continuous_factor).mul hv).intervalIntegrable _ _)
+    (hi.add (hc'.intervalIntegrable z 0))
     (hf.intervalIntegrable _ _)
   intro u h
-  simp only [f, Pi.mul_apply]
-  linarith only [mul_le_mul_of_nonneg_left (hp u h) (factor_pos u).le]
+  simp only [f]
+  have hw := mul_le_mul_of_nonneg_right (factor_bounds h.2).1
+    (show 0 ≤ exp (2*u)*A^2 by positivity)
+  rw [← mul_assoc, ← exp_add, show 3*u+2*u = 5*u by ring] at hw
+  linarith only [hw, mul_le_mul_of_nonneg_left (hp u h) (factor_pos u).le]
 
-/-- The term at time fraction one cancels before either estimate at
-the moving endpoint is applied. -/
-theorem rate_bound {s : ℝ → ℝ} {x M : ℝ} (hz : s x ≤ 0) (hd : -1 ≤ deriv s x)
+theorem flux {x z : ℝ} (hz : z ≤ 0)
+    (hp : ∀ u ∈ Icc z 0, speed u * Z.V x u ≤ Z.H x u + (4*speed u-1) * Z.U x u) :
+    (∫ u in z..0, speed u * factor u * Z.V x u) ≤ Z.U x 0 - factor z * Z.U x z := by
+  simpa using Z.flux_source (A := 0) hz (by simpa using hp)
+
+theorem rate_bound_source {A : ℝ} {s : ℝ → ℝ} {x M : ℝ} (hz : s x ≤ 0) (hd : -1 ≤ deriv s x)
     (hp : ∀ u ∈ Icc (s x) 0,
-      speed u * Z.V x u ≤ Z.H x u + (4*speed u-1) * Z.U x u)
+      speed u * Z.V x u + exp (2*u)*A^2 ≤ Z.H x u + (4*speed u-1) * Z.U x u)
     (hn : 0 ≤ Z.W x (s x)) (hw : Z.W x (s x) ≤ M) (hu : -Z.U x (s x) ≤ M) :
-    Z.rate s x ≤ 2 * exp 4 * exp (3*s x) * M := by
+    Z.rate s x + A^2/5*(1-exp (5*s x)) ≤ 2 * exp 4 * exp (3*s x) * M := by
   have hm := hn.trans hw
   obtain ⟨hl,hh⟩ := speed_bounds hz
   have hf := factor_pos (s x)
@@ -147,8 +166,17 @@ theorem rate_bound {s : ℝ → ℝ} {x M : ℝ} (hz : s x ≤ 0) (hd : -1 ≤ d
   have ha := mul_le_mul_of_nonneg_left ((mul_le_mul_of_nonneg_right hh hn).trans
     (by simpa using hw : 1 * Z.W x (s x) ≤ M)) hf.le
   unfold rate
-  linarith only [Z.flux hz hp, he, ha, mul_le_mul_of_nonneg_left hu hf.le,
+  linarith only [Z.flux_source hz hp, he, ha, mul_le_mul_of_nonneg_left hu hf.le,
     mul_le_mul_of_nonneg_right (factor_bounds hz).2 hm]
+
+/-- The term at time fraction one cancels before either estimate at
+the moving endpoint is applied. -/
+theorem rate_bound {s : ℝ → ℝ} {x M : ℝ} (hz : s x ≤ 0) (hd : -1 ≤ deriv s x)
+    (hp : ∀ u ∈ Icc (s x) 0,
+      speed u * Z.V x u ≤ Z.H x u + (4*speed u-1) * Z.U x u)
+    (hn : 0 ≤ Z.W x (s x)) (hw : Z.W x (s x) ≤ M) (hu : -Z.U x (s x) ≤ M) :
+    Z.rate s x ≤ 2 * exp 4 * exp (3*s x) * M := by
+  simpa using Z.rate_bound_source (A := 0) hz hd (by simpa using hp) hn hw hu
 
 theorem controls {s : ℝ → ℝ} {x : ℝ} (hz : s x ≤ 0) (ht : exp (3*s x) ≤ 1/32)
     (hq : 0 ≤ Z.W x 0)
@@ -181,6 +209,50 @@ theorem controls {s : ℝ → ℝ} {x : ℝ} (hz : s x ≤ 0) (ht : exp (3*s x) 
   unfold c at hb
   linarith only [hb, mul_le_mul_of_nonneg_left ht hq, hq]
 
+/-- On a finite interval one can control the terminal trace together
+with the integral of the squared vacuum energy. The moving duration
+need only work as far as the right endpoint. -/
+theorem interval_budget {s A : ℝ → ℝ} {a y M : ℝ} (hay : a ≤ y)
+    (hs : Differentiable ℝ s) (hA : Continuous A)
+    (hn : ∀ x ∈ Icc a y, 0 ≤ Z.W x 0)
+    (hz : ∀ x ∈ Icc a y, s x ≤ 0 ∧ exp (3*s x) ≤ 1/32 ∧ -1 ≤ deriv s x)
+    (hl : ∀ x ∈ Icc a y, ∀ u ∈ Icc (s x) 0, 99/100 * Z.W x 0 ≤ Z.W x u)
+    (hp : ∀ x ∈ Icc a y, ∀ u ∈ Icc (s x) 0,
+      speed u * Z.V x u + exp (2*u)*(A x)^2 ≤ Z.H x u + (4*speed u-1) * Z.U x u)
+    (hm : ∀ x ∈ Icc a y, Z.W x (s x) ≤ M ∧ -Z.U x (s x) ≤ M) :
+    Z.W y 0 / 16 + (∫ x in a..y, A x ^ 2) / 8 ≤
+      Z.value s a + (∫ x in a..y, 2 * exp 4 * exp (3*s x)) * M := by
+  let k := fun x => 2 * exp 4 * exp (3*s x)
+  have hk : Continuous k := by
+    have := hs.continuous
+    unfold k
+    fun_prop
+  have hc : Continuous (fun x => A x ^ 2) := by fun_prop
+  let f := fun x => Z.value s x + (∫ u in a..x, A u ^ 2) / 8 - (∫ u in a..x, k u) * M
+  have hd (x : ℝ) : HasDerivAt f (Z.rate s x + A x ^ 2 / 8 - k x * M) x :=
+    ((Z.value_deriv hs x).fun_add ((integral_hasDerivAt_right (hc.intervalIntegrable a x)
+      hc.stronglyMeasurable.stronglyMeasurableAtFilter hc.continuousAt).div_const 8)).fun_sub
+      ((integral_hasDerivAt_right (hk.intervalIntegrable a x)
+        hk.stronglyMeasurable.stronglyMeasurableAtFilter hk.continuousAt).mul_const M)
+  have he : AntitoneOn f (Icc a y) := by
+    apply antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc a y)
+      (fun x _ => (hd x).continuousAt.continuousWithinAt)
+      (fun x _ => (hd x).hasDerivWithinAt)
+    intro x hxi
+    have hx : x ∈ Icc a y := interior_subset hxi
+    obtain ⟨hsx,ht,hdx⟩ := hz x hx
+    obtain ⟨h1,h2⟩ := hm x hx
+    have h3 := hl x hx (s x) ⟨le_rfl,hsx⟩
+    have hr := Z.rate_bound_source hsx hdx (hp x hx) (by linarith [hn x hx]) h1 h2
+    have hh := (exp_le_exp.mpr (show 5*s x ≤ 3*s x by linarith)).trans ht
+    unfold k
+    linarith only [hr, mul_le_mul_of_nonneg_right hh (sq_nonneg (A x)), sq_nonneg (A x)]
+  have he' := he (left_mem_Icc.mpr hay) (right_mem_Icc.mpr hay) hay
+  simp only [f, integral_same, zero_mul, zero_div, add_zero, sub_zero, k] at he'
+  have hy := right_mem_Icc.mpr hay
+  have hb := Z.controls (hz y hy).1 (hz y hy).2.1 (hn y hy) (hl y hy)
+  linarith only [he', hb]
+
 /-- Bound the absolute trace for all larger cubes. The endpoint
 bounds may use the largest cube trace up to the current length.
 The integral budget applies only beyond the reference scale. -/
@@ -203,36 +275,45 @@ theorem uniform {s : ℝ → ℝ} {a B C : ℝ}
   rcases le_total y a with h|h
   · exact le_max_of_le_left (h0 y ⟨hy.1,h⟩)
   apply le_max_of_le_right
-  let k := fun x => 2 * exp 4 * exp (3*s x) * C
-  have hk : Continuous k := by
-    have := hs.continuous
-    unfold k
-    fun_prop
-  let M := Z.W y 0
-  let f := fun x => Z.value s x - (∫ u in a..x, k u) * M
-  have hd (x : ℝ) : HasDerivAt f (Z.rate s x - k x * M) x :=
-    (Z.value_deriv hs x).fun_sub ((integral_hasDerivAt_right (hk.intervalIntegrable a x)
-      hk.stronglyMeasurable.stronglyMeasurableAtFilter hk.continuousAt).mul_const M)
-  have he : AntitoneOn f (Icc a y) := by
-    apply antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc a y)
-      (fun x _ => (hd x).continuousAt.continuousWithinAt)
-      (fun x _ => (hd x).hasDerivWithinAt)
-    intro x hxi
-    obtain ⟨hx,hxy⟩ := interior_subset hxi
-    obtain ⟨hsx,_,hdx⟩ := hz x hx
-    obtain ⟨h1,h2⟩ := hm x hx M (fun t ht => hmax ⟨ht.1,ht.2.trans (hxy.trans hy.2)⟩)
-    have h3 := hl x hx (s x) ⟨le_rfl,hsx⟩
-    have hr := Z.rate_bound hsx hdx (hp x hx) (by linarith [hn x hx]) h1 h2
-    exact sub_nonpos.mpr (by unfold k; rw [mul_assoc _ C]; exact hr)
-  have he' := he (left_mem_Icc.mpr h) (right_mem_Icc.mpr h) h
-  simp only [f, integral_same, zero_mul, sub_zero] at he'
-  have hc := Z.controls (hz y h).1 (hz y h).2.1 (hn y h) (hl y h)
-  have hk' : (∫ x in a..y, k x) * M ≤ 1/32 * M :=
-    mul_le_mul_of_nonneg_right (hb y h) (hn y h)
-  change M ≤ _
-  change M / 16 ≤ _ at hc
-  linarith only [hk', hc, he']
+  have hi := Z.interval_budget (A := fun _ => 0) h hs continuous_const
+    (fun x hx => hn x hx.1) (fun x hx => hz x hx.1) (fun x hx => hl x hx.1)
+    (fun x hx u hu => by simpa using hp x hx.1 u hu)
+    (M := C * Z.W y 0)
+    (fun x hx => hm x hx.1 _ (fun t ht => hmax ⟨ht.1,ht.2.trans (hx.2.trans hy.2)⟩))
+  have hk := mul_le_mul_of_nonneg_right (hb y h) (hn y h)
+  rw [intervalIntegral.integral_mul_const, mul_assoc] at hk
+  simp at hi hk
+  linarith only [hk, hi]
 
 end Trace
+
+/-- A bound on the trace and the cumulative squared energy whenever
+the trace has stayed below a trial ceiling closes on the full interval.
+The estimates used to prove the premise may depend on the endpoint. -/
+theorem seed_window {Q I : ℝ → ℝ} {a b K L : ℝ}
+    (hab : a ≤ b) (hQ : Continuous Q) (ha : Q a ≤ L) (hl : 16*K < L)
+    (he : ∀ X ∈ Icc a b, (∀ x ∈ Icc a X, Q x ≤ L) →
+      Q X / 16 + I X / 8 ≤ K + I X / 16)
+    (hn : ∀ x ∈ Icc a b, 0 ≤ I x) : Q b + I b ≤ 16*K := by
+  suffices hh : ∀ x ∈ Icc a b, Q x ≤ L by
+    linarith only [he b (right_mem_Icc.mpr hab) hh]
+  intro y hy
+  by_contra! h
+  let S := Icc a b ∩ Q ⁻¹' Ici L
+  have hc : IsCompact S := isCompact_Icc.inter_right (isClosed_Ici.preimage hQ)
+  obtain ⟨z,hz,hmin⟩ := hc.exists_isMinOn ⟨y,hy,h.le⟩ continuous_id.continuousOn
+  have hcz : Q z ≤ L := by
+    obtain ⟨w,hw,hw'⟩ := intermediate_value_Icc hz.1.1 hQ.continuousOn
+      (show L ∈ Icc (Q a) (Q z) from ⟨ha,hz.2⟩)
+    have hzw : z ≤ w := hmin
+      (show w ∈ S from ⟨⟨hw.1,hw.2.trans hz.1.2⟩,le_of_eq hw'.symm⟩)
+    exact (hzw.antisymm hw.2) ▸ hw'.le
+  have hlim (x : ℝ) (hx : x ∈ Icc a z) : Q x ≤ L := by
+    by_contra! ht
+    have hzx : z ≤ x := hmin (show x ∈ S from ⟨⟨hx.1,hx.2.trans hz.1.2⟩,ht.le⟩)
+    rw [hzx.antisymm hx.2] at hcz
+    exact ht.not_ge hcz
+  have hh : L ≤ Q z := hz.2
+  linarith only [he z hz.1 hlim, hn z hz.1, hh, hl]
 
 end Mettapedia.QuantumTheory.YangMills.TransferDefect.Thermal.Time

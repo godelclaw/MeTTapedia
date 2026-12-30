@@ -260,22 +260,19 @@ theorem logTime_derivatives {t : ℝ} (ht : 0 < t) :
 lemma logTime_value (t : ℝ) : X.logTime t 0 = ∑' i, X.weight t i := by
   simp [logTime]
 
-/-- The time inequality on a four-dimensional thermal box. The two
-log-time derivatives on the first cut refer to one fixed spatial
-spectrum. Changing the other periods uses three separate cuts.
-The last assumption is a Euclidean momentum estimate after adding G
-to the energy in time units. -/
-theorem time_inequality (Y : Fin 3 → Section κ)
+/-- Retain any summable part of the slack in the momentum cone. -/
+theorem time_inequality_source (Y : Fin 3 → Section κ)
     (P : Fin 3 → ι → ℝ) (Q : Fin 3 → κ → ℝ)
     {t a G : ℝ} {y : Fin 3 → ℝ} (ht : 0 < t) (hy : ∀ l, 0 < y l) (ha : 0 ≤ a)
     (hp : ∀ l i, |P l i| ≤ X.energy i) (hq : ∀ l i, |Q l i| ≤ (Y l).energy i)
     (hc : ∀ l ξ, (∑' i, X.boosted (P l) t ξ i) =
       ∑' i, (Y l).boosted (Q l) (y l) ξ i)
-    (he : ∀ i, a * (∑ l, (t * P l i)^2) ≤ (X.scaledEnergy t i + G)^2) :
+    {d : ι → ℝ} {S : ℝ} (hd : HasSum (fun i => X.weight t i * d i) S)
+    (he : ∀ i, a * (∑ l, (t * P l i)^2) + d i ≤ (X.scaledEnergy t i + G)^2) :
     let T := deriv (X.logTime t) 0
     let T₂ := deriv (deriv (X.logTime t)) 0
     let D := T + ∑ l, deriv ((Y l).logTime (y l)) 0
-    a * D + 2 * G * T - G^2 * X.logTime t 0 ≤ T₂ + (4*a - 1) * T := by
+    a * D + S + 2 * G * T - G^2 * X.logTime t 0 ≤ T₂ + (4*a - 1) * T := by
   let R (l : Fin 3) := deriv (deriv (fun ξ => ∑' i, X.boosted (P l) t ξ i)) 0
   have hr (l : Fin 3) : deriv ((Y l).logTime (y l)) 0 ≤ R l := by
     have eq := funext (hc l)
@@ -297,10 +294,67 @@ theorem time_inequality (Y : Fin 3 → Section κ)
         Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_ofNat]
       have h := mul_le_mul_of_nonneg_left (he i) (show 0 ≤ X.weight t i from (exp_pos _).le)
       linarith only [h])
-    (hm.mul_left a) ((h₂.add (h₁.mul_left (3*a - 1 - 2*G))).add (h₀.mul_left (G^2)))
+    ((hm.mul_left a).add hd) ((h₂.add (h₁.mul_left (3*a - 1 - 2*G))).add (h₀.mul_left (G^2)))
   dsimp only
   linarith only [hb, mul_le_mul_of_nonneg_left (Finset.sum_le_sum
     (s := Finset.univ) (fun l _ => hr l)) ha]
+
+/-- The time inequality on a four-dimensional thermal box. The two
+log-time derivatives on the first cut refer to one fixed spatial
+spectrum. Changing the other periods uses three separate cuts.
+The last assumption is a Euclidean momentum estimate after adding G
+to the energy in time units. -/
+theorem time_inequality (Y : Fin 3 → Section κ)
+    (P : Fin 3 → ι → ℝ) (Q : Fin 3 → κ → ℝ)
+    {t a G : ℝ} {y : Fin 3 → ℝ} (ht : 0 < t) (hy : ∀ l, 0 < y l) (ha : 0 ≤ a)
+    (hp : ∀ l i, |P l i| ≤ X.energy i) (hq : ∀ l i, |Q l i| ≤ (Y l).energy i)
+    (hc : ∀ l ξ, (∑' i, X.boosted (P l) t ξ i) =
+      ∑' i, (Y l).boosted (Q l) (y l) ξ i)
+    (he : ∀ i, a * (∑ l, (t * P l i)^2) ≤ (X.scaledEnergy t i + G)^2) :
+    let T := deriv (X.logTime t) 0
+    let T₂ := deriv (deriv (X.logTime t)) 0
+    let D := T + ∑ l, deriv ((Y l).logTime (y l)) 0
+    a * D + 2 * G * T - G^2 * X.logTime t 0 ≤ T₂ + (4*a - 1) * T := by
+  simpa only [zero_mul, mul_zero, zero_pow (by decide : 2 ≠ 0), add_zero] using
+    X.time_inequality_source Y P Q ht hy ha hp hq hc (G := G) (d := fun _ => 0)
+      (S := 0) (by simp) (fun i => by simpa using he i)
+
+/-- The squared absolute ground energy survives even if no state
+other than the designated ground state gives a positive surplus. -/
+theorem time_ground (Y : Fin 3 → Section κ)
+    (P : Fin 3 → ι → ℝ) (Q : Fin 3 → κ → ℝ)
+    (i₀ : ι) {t a : ℝ} {y : Fin 3 → ℝ} (ht : 0 < t) (hy : ∀ l, 0 < y l) (ha : 0 ≤ a)
+    (hp : ∀ l i, |P l i| ≤ X.energy i) (hq : ∀ l i, |Q l i| ≤ (Y l).energy i)
+    (hc : ∀ l ξ, (∑' i, X.boosted (P l) t ξ i) =
+      ∑' i, (Y l).boosted (Q l) (y l) ξ i)
+    (hg : X.energy i₀ = 0) (ho : X.offset ≤ 0)
+    (he : ∀ i, a * (∑ l, (t * P l i)^2) ≤ X.scaledEnergy t i ^ 2) :
+    let T := deriv (X.logTime t) 0
+    let T₂ := deriv (deriv (X.logTime t)) 0
+    let D := T + ∑ l, deriv ((Y l).logTime (y l)) 0
+    a * D + (t * X.offset)^2 ≤ T₂ + (4*a - 1) * T := by
+  classical
+  let d (i : ι) := if i = i₀ then (t * X.offset)^2 else 0
+  have hd : HasSum (fun i => X.weight t i * d i) (X.weight t i₀ * (t * X.offset)^2) := by
+    have hw : (fun i => X.weight t i * d i) =
+        (fun i => if i = i₀ then X.weight t i₀ * (t * X.offset)^2 else 0) := by
+      funext i
+      by_cases h : i = i₀ <;> simp [h, d]
+    rw [hw]
+    exact hasSum_ite_eq _ _
+  have hc' (i : ι) : a * (∑ l, (t * P l i)^2) + d i ≤ (X.scaledEnergy t i + 0)^2 := by
+    by_cases h : i = i₀
+    · subst i
+      have hz (l) : P l i₀ = 0 := abs_nonpos_iff.mp ((hp l i₀).trans_eq hg)
+      simp [d, scaledEnergy, hg, hz]
+    · simpa [d, h] using he i
+  have hs := X.time_inequality_source Y P Q ht hy ha hp hq hc hd hc'
+  have hw : 1 ≤ X.weight t i₀ := by
+    apply one_le_exp_iff.mpr
+    simp only [scaledEnergy, hg, zero_add, neg_nonneg]
+    exact mul_nonpos_of_nonneg_of_nonpos ht.le ho
+  dsimp only at hs ⊢
+  linarith only [hs, mul_le_mul_of_nonneg_right hw (sq_nonneg (t * X.offset))]
 
 end Section
 end Mettapedia.QuantumTheory.YangMills.TransferDefect.Momentum
