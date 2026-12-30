@@ -52,6 +52,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Residual functions and the cost of sharing a state](residuals/README.md) characterizes free branching program size by the number of distinct questions remaining in an unrestricted program.
 
+[Small survival tests in the Rödl nibble](nibble/README.md) control every round using at most two links, with an explicit finite error for arbitrary intermediate laws.
+
 [The quadratic lower bound](spread/README.md#a-quadratic-lower-bound-in-the-transition-region) forces a golden-ratio coefficient at unit intensity, for both binary tests and bounded-width rewrites.
 
 [A joint bound on intersection and distinctness](spread/README.md#a-joint-obstruction-to-intersection-and-distinctness) charges both effects against the same incidence budget and transfers to arrays and rewrites.
