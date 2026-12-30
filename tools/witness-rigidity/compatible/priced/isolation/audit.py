@@ -193,6 +193,7 @@ ADDITIONS = {
     "PairGroundGallaiAudit.lean": 25,
     "TwoFamiliesSharpAudit.lean": 30,
     "TwoFamiliesPromiseAudit.lean": 16,
+    "TwoFamiliesEqualityAudit.lean": 36,
 }
 
 

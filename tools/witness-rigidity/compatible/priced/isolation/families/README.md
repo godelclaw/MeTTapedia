@@ -94,3 +94,46 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/families/sup
 [Declaration audit](../../../../TwoFamiliesPromiseAudit.lean) · [Independent check](support.py)
 
 The truth-table control ranges over 327,680 families and budgets on four sites. It finds 619 deletion-minimal cases, including 79 critical families with no empty edge. It also checks 16 instances attaining the term bound and 1,030 joint costs.
+
+## Counting short minimal transversals
+
+Write $\mathcal B(G)$ for the family of inclusion-minimal hitting sets of $G$. If each input lists the sites set to one, the predicate that all edges of $G$ are hit has $\mathcal B(G)$ as its least exact monotone DNF under inclusion. Every positive set contains a minimal one. At any minimal positive input the only possible witnessing term of an exact DNF is that input itself.
+
+Take any rank bound $a\ge1$. The maximum number of members of $\mathcal B(G)$ of size at most $b$ is **$a^b$**. In particular, if a monotone CNF has clause width $a$ and admits a DNF of width $b$, its canonical minimum DNF has at most $a^b$ terms. For $a>1$, equality for the number of short minimal transversals holds exactly when $G$ consists of $b$ disjoint edges of size $a$. The extremal formula is the AND of $b$ disjoint $a$-way ORs. For $a=1$ any number of distinct singleton edges up to $b$ also gives equality.
+
+The branching proof of the count appears in [Damaschke, Proposition 1](https://doi.org/10.1016/j.disopt.2010.02.006). We use the weighted statement, a monotonicity law and a sharp overlap penalty.
+
+### A Kraft sum that decreases under refinement
+
+For a family of terms $H$ put $w_a(H)=\sum_{T\in H}a^{-|T|}$. If $H\subseteq\mathcal B(G)$ then $w_a(H)\le1$. Branch on one edge $E$. Each $T$ occurs in at least one branch $i\in T\cap E$. Within that branch the map $T\mapsto T\setminus\{i\}$ is injective and gives minimal transversals of the edges avoiding $i$. There are at most $a$ branches and each costs a factor $1/a$. For the empty hypergraph the only minimal transversal is empty. The proof uses integer weights $a^{b-|T|}$ with a common upper bound $b$ on sizes.
+
+More generally, if every member of $H$ contains some member of an arbitrary family $W$, then
+$$
+w_a(H)\le w_a(W).
+$$
+For each $S\in W$, remove $S$ from every transversal containing it and use the same argument on edges disjoint from $S$. One consequence is **monotonicity**. Adding clauses of width at most $a$ to a CNF of width at most $a$ can only decrease the Kraft sum of its prime terms. Use the old prime terms as $W$.
+
+For any two edges $X,Y$ with $s=|X\cap Y|$, take as $W$ all singletons in the intersection and all pairs from opposite differences. This gives
+$$
+w_a(H)\le \frac{s}{a}+\frac{|X\setminus Y|\,|Y\setminus X|}{a^2}
+\le 1-\frac{s(a-s)}{a^2}.
+$$
+With just two full edges and all minimal transversals the bound is exact. A single short edge also forces strict loss by taking $X=Y$. Consequently weight one requires disjoint full edges and the complete family of minimal transversals. Conversely on disjoint full edges, taking one site per edge gives weight one. For the unweighted count with $a>1$, equality additionally forces every transversal to have size $b$.
+
+The maximum size of a minimal transversal matters. A minimum transversal of size one alone allows arbitrarily many prime terms. For example, take edges consisting of a common vertex and one of $m$ disjoint pairs. There is a singleton transversal and there are $2^m$ other minimal transversals, each choosing one site of every pair.
+
+### Verification of the Kraft sum
+
+* [TwoFamiliesMinimal](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesMinimal.lean), [TwoFamiliesKraft](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesKraft.lean) and [TwoFamiliesPrime](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesPrime.lean) give `kraft`, `minimal_count`, `minimum_DNF` and `prime_bound`.
+* [TwoFamiliesRefine](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesRefine.lean) and [TwoFamiliesPenalty](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesPenalty.lean) give `kraft_above`, `kraft_refine`, `kraft_antitone`, `kraft_two` and `penalty`.
+* [TwoFamiliesSaturation](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesSaturation.lean), [TwoFamiliesMatching](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesMatching.lean), [TwoFamiliesGrid](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesGrid.lean) and [TwoFamiliesEquality](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesEquality.lean) give `minimal_optimal`, `saturated_iff` and `maximal_iff`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.TwoFamiliesEquality
+lake env python3 -B ../../tools/witness-rigidity/replay.py TwoFamiliesEqualityAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/families/kraft.py
+~~~
+
+[Declaration audit](../../../../TwoFamiliesEqualityAudit.lean) · [Independent check](kraft.py)
+
+Exhaustion of all 65,536 hypergraphs on four sites finds 30 cases of Kraft equality at the least positive rank bound and 54 tight penalties for overlapping distinct edges. It checks all 524,288 one-edge deletions. The script also checks products with up to five disjoint edges of size up to five.
