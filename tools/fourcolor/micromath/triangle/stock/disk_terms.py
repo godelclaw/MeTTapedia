@@ -55,7 +55,7 @@ class Terms:
             acc = self.union(acc, self.new("single", n, n))
         return acc
 
-    def disk(self, side, g, cut):
+    def disk(self, side, g, cut, *, marks=((0, 1),)):
         ring = g["ring"]
         inside = sorted(set(range(g["vertices"])) - set(ring))
         positions = self.labels(inside) | self.labels(ring)
@@ -83,10 +83,10 @@ class Terms:
             internal,
             self.pair(self.word(groups), self.word([positions[v] for v in inside])),
         )
-        require(g["contract"] == [(0, 1)], "marked interior edge")
-        mark = self.word([self.pair(name[0], name[1])])
+        require(tuple(g["contract"]) == marks, "ordered marked edges")
+        mark = self.word([self.pair(name[a], name[b]) for a, b in marks])
         require(self.fields.setdefault("Marks", mark) == mark, "common marked names")
-        self.fields["Marked"] = self.pack([edge(0, 1)])
+        self.fields["Marked"] = self.pack([edge(a, b) for a, b in marks])
         spokes = 0
         for v in reversed(ring):
             spokes = self.union(spokes, self.pack([edge(v, w) for w in adjacent(v)]))

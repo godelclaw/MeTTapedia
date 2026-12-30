@@ -22,7 +22,7 @@ def totals(log, record, count):
     return stats["output_steps"]
 
 
-def trace_join(tmp, stock, producer, review, base, log):
+def trace_join(tmp, stock, producer, review, base, log, *, rows=None, other=()):
     """Locate the original equations in the two modules, before row relocation."""
     scan = tmp / "scan"
     sp.run(["c++", "-std=c++17", "-O3", HERE.parent / "embedded/urban_scan.cpp",
@@ -39,7 +39,7 @@ def trace_join(tmp, stock, producer, review, base, log):
     require(laws == CHART["laws"], "triangle laws")
     six = review / "control6/proof.umd"
     require(digest(six)[0] == EXPECTED["six_challenge_sha256"], "scan definitions")
-    shared, a, b, c, first, second = CHART["passes"][0]["trace"]
+    shared, a, b, c, first, second = rows or CHART["passes"][0]["trace"]
     trace = [f"input row {r} pruned" for r in EXPECTED["pruned_host_guard_rows"]]
     for name, folder, end in (("cf027", child, first), ("cf035", base, second)):
         key = EXPECTED["modules"][name]
@@ -54,12 +54,13 @@ def trace_join(tmp, stock, producer, review, base, log):
     for law, row in zip(("diagram-triangle-repair", "diagram-triangle-guard", "triangle-stock-guard"),
                         (a, b, c), strict=True):
         trace.append(f"cut {cut} row {laws[law]} becomes row {row}")
+    trace.extend(other)
     require(sorted(trace) == sorted(s for s in log if s.startswith(("cut ", "input row "))),
             "trace of substitutions")
 
 
-def trace_passes(join, logs, axis=None):
-    initial, *passes = CHART["passes"]
+def trace_passes(join, logs, axis=None, *, receipt=CHART, prefix="joint"):
+    initial, *passes = receipt["passes"]
     if axis:
         passes[-1] = axis["pass"]
     count = totals(join, initial, EXPECTED["statistics"]["input_steps"])
@@ -67,7 +68,7 @@ def trace_passes(join, logs, axis=None):
     for i, record in enumerate(passes, 1):
         if "schedule" in record:
             sched = record["schedule"]
-            stage = (logs / f"joint{i}.schedule").read_text().splitlines()
+            stage = (logs / f"{prefix}{i}.schedule").read_text().splitlines()
             report = [s for s in stage if " input," in s][-1]
             keys = ("input", "out", "hits", "trials", "replaced", "moved", "limited")
             require([int(x) for x in re.findall(r"\d+", report)] == [sched[k] for k in keys],
@@ -78,7 +79,7 @@ def trace_passes(join, logs, axis=None):
             require([s for s in stage if s.startswith("row ")] ==
                     [f"row {a} -> {b}" for a, b in shift], "scheduled trace")
             before = record["scheduled"]
-        log = (logs / f"joint{i}.compose").read_text().splitlines()
+        log = (logs / f"{prefix}{i}.compose").read_text().splitlines()
         if axis and record is passes[-1]:
             require([s for s in log if s.startswith("axis ")] ==
                     ["axis " + " ".join(map(str, axis["attempts"]))], "axis applications")

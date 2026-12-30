@@ -10,6 +10,8 @@ equation is still `true = challenge(X,Y)`.
 brings the complete proof with one repair for two exclusions to
 565,323,234 instructions. Applying the same general optimizations
 with the original repairs gives 564,872,238 instructions.
+[Using one triangle theorem twice](#using-one-triangle-theorem-twice)
+reduces four repair obligations to two in 565,348,860 instructions.
 
 ## Sharing equations across the entire proof
 
@@ -529,6 +531,121 @@ python3 -B check_schedule.py "$UM" control control.axis.ump.zst \
   --axis --reduce-log control.axis \
   --logs control{1.schedule,1.compose,2.schedule,2.compose}
 ```
+
+## Using one triangle theorem twice
+
+Split a boundary edge of a triangular face, and join the new vertex
+to the opposite corner. The [triangle theorem](../triangle/#proof-by-hand)
+transports the repair back across this operation. In both of the
+following applications the original and split disks have the same
+marked edges in the common names.
+
+| Original | Split | Ring sizes | Edges | Contraction marks |
+|---|---|---|---|---|
+| cf027 | cf035 | 9 to 10 | 33 to 35 | 0–1 |
+| cf269 | cf293 | 13 to 14 | 50 to 52 | 2–3, 2–8, 1–2 |
+
+For the second application use the three marks of the actual
+exclusions in the host. The catalogue by itself gives a different
+single mark. The [input builder](marks.py) reconstructs the two
+graphs and the ordered triples, checking their geometries against
+the pinned source. Its copy of cf293 for the generation of inputs
+changes only the list of marks. All labels below start at zero.
+
+```text
+cf269      0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21
+cf293      0 1 2 3 4 5 6 7 8 9 12 10 11 13 15 16 17 18 19 20 21 22
+
+cf269 rim  9    10 13 12 20 19 18 21 16 17 14 15 8
+cf293 rim  9 14 12 13 11 21 20 19 22 17 18 15 16 8
+```
+
+Turn each stored list four places to the left. The edge 9–10 of the
+first disk becomes the path 9–14–12. Vertex 14 also joins vertex 3.
+All four names used by the marks stay fixed, including 8 on the
+rim. To check disjointness the [producer](marks.patch) chooses an
+endpoint outside those four names and eliminates membership in the
+marked set one edge at a time. The same proof of transport now
+applies to a larger rim and several marks sharing a vertex.
+
+The cf293 repair comes from the original proof. The new cf269
+exclusion depends on that repair, the chart and the general transfer
+law. [The dependency audit](check_marks.py) follows ten rows, including
+the two general equations shared across both applications. It checks
+that each parent repair occurs in both of its exclusions, that each
+chart reaches the intended smaller disk and that all four exclusions
+reach the unchanged final theorem. Stopping the trace at those four
+rows removes all the tracked repair dependencies.
+
+| Complete proof with the same optimizations | Instructions | Raw bytes | Zstandard bytes |
+|---|---:|---:|---:|
+| Original repairs | 564,872,238 | 6,562,146,432 | 3,440,110,544 |
+| One transferred repair | 565,323,234 | 6,568,367,130 | 3,440,952,326 |
+| Two transferred repairs | 565,348,860 | 6,564,305,744 | 3,450,524,098 |
+
+With the [second transfer](marks.json) the proof uses two repairs
+for four exclusions. The additional transfer costs 25,626 instructions
+and saves 4,061,386 raw bytes. The compression figures use Zstandard
+1.4.8, single thread, level 3. Classical coverage and the final
+one-universe challenge are unchanged.
+
+### Replay both transfers
+
+First follow [the reused edge laws](#replay-the-reused-edge-laws)
+through `check_chart.py ... generate`. Keep that producer, the stock
+tree, the two modules and `small.ump`. From `full`, build a separate
+producer for the second application. Use absolute paths and fresh
+directories. The producer uses the same source revision as the
+original. The checker uses the unchanged stock tree.
+
+```sh
+set -euo pipefail
+full=$PWD
+second="$work/second"
+marked="$work/marked"
+mkdir "$second"
+git -C "$UM" archive HEAD | tar -xf - -C "$second"
+(
+  cd "$second"
+  git apply --unidiff-zero --whitespace=error "$full/../triangle/producer.patch"
+  cp "$full"/../triangle/*.inc prover/four-color/
+  git apply --unidiff-zero --whitespace=error "$full/../triangle/stock/producer-stock.patch"
+  cp "$full"/../triangle/stock/*.inc prover/four-color/
+  git apply --unidiff-zero --whitespace=error "$full/chart.patch"
+  git apply --unidiff-zero --whitespace=error "$full/marks.patch"
+)
+python3 -B marks.py "$UM" terms "$second"
+make -C "$second" definitions/build-four-color-finitary-challenge \
+  prover/prove-four-color-finitary build/four-color/flip-certificate
+python3 -B marks.py "$UM" generate "$second" "$marked" small.ump
+```
+
+Use the [same schedule function](#replay-the-two-passes) and binaries
+as above. For each parent module track both its repair
+and its exclusion. The original host equation for each
+replacement is checked during the join.
+
+```sh
+d="$marked/module2"
+./compose "$challenge" 28 \
+  --join "$module/challenge.umd" "$module/proof.ump" 472897855 25187367 25585933 25922591 25938411 26323558 \
+  --join "$parent/challenge.umd" "$parent/proof.ump" 472931817 25175274 \
+  --join "$marked/p293.umd" "$marked/p293.ump" 190453201 20179868 \
+  --join "$d/challenge.umd" "$d/proof.ump" 163562151 36350393 37284356 37620602 37636451 38398112 \
+  --host 34508380 36309166 163561975 190453041 474058392 <small.ump 2>combined.join |
+  zstd -q --single-thread -3 -o combined.ump.zst
+schedule_pass combined comb1 15884304 16305889 16319043 16524342 16524701 16524743 20538993 20539153 23255523 23255742
+schedule_pass comb1 comb2 14628005 15014048 15025664 15220475 15220752 15220782 19178663 19178791 21708648 21708818
+mapfile -t rows < <(awk '/^input row/{print $6}' comb2.compose)
+zstd -qdc comb2.ump.zst |
+  ./compose "$challenge" 28 --axis "${rows[@]}" 2>comb3.compose |
+  zstd -q --single-thread -3 -o comb3.ump.zst
+python3 -B check_marks.py "$UM" "$work/theory" "$review" "$parent" \
+  "$second" "$marked" . comb3.ump.zst
+```
+
+The two checkers accept the complete stream and reject the altered
+challenge. No linked module or external lemma is an additional axiom.
 
 ## Direct application of the triangle theorem
 

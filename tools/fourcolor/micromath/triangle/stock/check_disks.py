@@ -74,7 +74,7 @@ def files(inputs, name):
     return " ".join(map(str, paths))
 
 
-def verify_batch(stock, folder, mode, size, rows):
+def verify_batch(stock, folder, mode, size, rows, *, module_sha=MODULE):
     raw = mode == "module"
     suffix = "challenge.umd" if raw else "proof.umd"
     data = (folder / suffix).read_bytes()
@@ -93,7 +93,7 @@ def verify_batch(stock, folder, mode, size, rows):
     )
     root = expression(data)
     if raw:
-        need(digest(data) == MODULE, "changed independent child challenge")
+        need(digest(data) == module_sha, "changed independent child challenge")
         pos = 24 + struct.unpack_from("<Q", data, 16)[0] * 32
         changed = data[: pos - 24] + struct.pack("<3Q", 3, 7, 7) + data[pos:]
     else:
@@ -116,7 +116,7 @@ def verify_batch(stock, folder, mode, size, rows):
     }
 
 
-def batch(stock, prover, inputs, work, child, ids, mode):
+def batch(stock, prover, inputs, work, child, ids, mode, *, parent="cf035", module_sha=MODULE):
     raw = mode == "module"
     direct = mode != "control"
     rows = ids[:-1] if direct else ids
@@ -152,7 +152,7 @@ def batch(stock, prover, inputs, work, child, ids, mode):
     if direct:
         env.update(
             UM4CT_TRIANGLE_STRUCTURE=str(child),
-            UM4CT_TRIANGLE_INDEX=str(ids.index("cf035")),
+            UM4CT_TRIANGLE_INDEX=str(ids.index(parent)),
         )
     with (folder / "run.log").open("w") as log:
         sp.run(cmd, check=True, cwd=folder, stdout=log, stderr=sp.STDOUT, env=env)
@@ -161,7 +161,8 @@ def batch(stock, prover, inputs, work, child, ids, mode):
         == direct,
         "transport branch",
     )
-    result = verify_batch(stock, folder, mode, 1 if raw else len(ids), len(rows))
+    result = verify_batch(stock, folder, mode, 1 if raw else len(ids), len(rows),
+                          module_sha=module_sha)
     print(folder.name, result["exported"], flush=True)
     return result
 

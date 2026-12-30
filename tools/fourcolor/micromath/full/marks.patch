@@ -1,0 +1,91 @@
+--- a/prover/four-color/triangle-instance.inc
++++ b/prover/four-color/triangle-instance.inc
+@@ -7,2 +7,2 @@
+-  Symbol name[2][15];
+-  Theorem markEq,typed[2][15],values[2][15];
++  Symbol name[2][22];
++  Theorem markEq,typed[2][22],values[2][22];
+@@ -107 +107 @@
+-  for(int j=14;j>=start;j--){
++  for(int j=21;j>=start;j--){
+@@ -123 +123 @@
+-  int end=c->name[0][i]==c->name[1][i]?15:i+1;
++  int end = c->name[0][i]==c->name[1][i]?22:i+1;
+@@ -137 +137 @@
+-  *c=(StockChart){.p=p,.s=s,.at=require_graph_apply(s),.x=p.h5,.y=p.h7,.w=p.h4,.z=p.k10,
++  *c=(StockChart){.p=p,.s=s,.at=require_graph_apply(s),.x=p.h9,.y=p.h10,.w=p.h3,.z=p.k14,
+@@ -140,2 +140,2 @@
+-    .name={{p.h0,p.h1,p.h2,p.h3,p.h4,p.h5,p.h6,p.h7,p.h8,p.h9,p.h10,p.h11,p.h12,p.h13,p.h14},
+-           {p.k0,p.k1,p.k2,p.k4,p.k3,p.k5,p.k6,p.k9,p.k7,p.k8,p.k11,p.k12,p.k13,p.k14,p.k15}}};
++    .name={{p.h0,p.h1,p.h2,p.h3,p.h4,p.h5,p.h6,p.h7,p.h8,p.h9,p.h10,p.h11,p.h12,p.h13,p.h14,p.h15,p.h16,p.h17,p.h18,p.h19,p.h20,p.h21},
++           {p.k0,p.k1,p.k2,p.k3,p.k4,p.k5,p.k6,p.k7,p.k8,p.k9,p.k12,p.k10,p.k11,p.k13,p.k15,p.k16,p.k17,p.k18,p.k19,p.k20,p.k21,p.k22}}};
+@@ -146 +146 @@
+-  for(int d=0;d<2;d++)for(int j=0;j<15;j++){
++  for(int d=0;d<2;d++)for(int j=0;j<22;j++){
+@@ -152 +152 @@
+-  for(int j=0;j<15;j++)if(c->name[d][j]==a)return j;
++  for(int j=0;j<22;j++)if(c->name[d][j]==a)return j;
+@@ -304,11 +304,18 @@
+-static Theorem sn_mark_rule(StockChart*c,Symbol a,Symbol b,bool right){
+-  Symbol test=set_in(set_upair(a,b),c->p.Marked),g;
+-  Symbol u=c->p.h0,v=c->p.h1,r=right?b:a;
+-  Symbol A=neg(eq_value(r,u)),B=neg(eq_value(r,v));
+-  g=both(both(boolean.True,both(A,B)),test);
+-  Symbol e=set_upair(a,b),mark=set_upair(u,v);
+-  ThmBody set=view(c->p.Marked,sets.Union2);
+-  theory_require(set.x==boolean.False&&set.y==set_singleton(mark),"oriented shared mark");
+-  Theorem alternatives=fol_rewrite(sc_right(logic_assume(g)),set_insert_membership(e,boolean.False,mark));
+-  Symbol l=both(g,set_in(e,boolean.False)),h=both(g,eq_value(e,mark));
+-  Theorem left=fol_rewrite(sc_right(logic_assume(l)),set_empty(e));
++/* Discharge one disjointness claim for an arbitrary member of the
++ * marked set, recurring on the strict prefix in the membership proof. */
++static Theorem sn_missing(StockChart*c,Symbol a,Symbol b,Symbol r,Symbol set,Symbol g){
++  Symbol e=set_upair(a,b);
++  if(set==boolean.False) return fol_rewrite(sc_right(logic_assume(g)),set_empty(e));
++  ThmBody union_node=view(set,sets.Union2);
++  Symbol mark=view(union_node.y,sets.Singleton).x;
++  Symbol u=0,v=0;
++  StockPair p=c->p;
++  Symbol candidates[][2]={{p.h2,p.h3},{p.h2,p.h8},{p.h1,p.h2}};
++  for(unsigned i=0;i<3;i++) if(mark==set_upair(candidates[i][0],candidates[i][1])){
++    u=candidates[i][0];v=candidates[i][1];break;
++  }
++  theory_require(u&&v,"mark in shared list");
++  Symbol previous=union_node.x;
++  Theorem alternatives=fol_rewrite(sc_right(logic_assume(g)),set_insert_membership(e,previous,mark));
++  Symbol l=both(g,set_in(e,previous)),h=both(g,eq_value(e,mark));
++  Theorem left=sn_missing(c,a,b,r,previous,l);
+@@ -318,3 +325,11 @@
+-  Theorem noU=contradict(sc_right(logic_assume(f)),logic_extract(f,A),boolean.False);
+-  Theorem noV=contradict(sc_right(logic_assume(k)),logic_extract(k,B),boolean.False);
+-  Theorem notEqual=logic_curry(logic_or_cases(alternatives,left,logic_or_cases(possibilities,noU,noV)));
++  Theorem noU=contradict(sc_right(logic_assume(f)),logic_extract(f,neg(eq_value(r,u))),boolean.False);
++  Theorem noV=contradict(sc_right(logic_assume(k)),logic_extract(k,neg(eq_value(r,v))),boolean.False);
++  return logic_or_cases(alternatives,left,logic_or_cases(possibilities,noU,noV));
++}
++static Theorem sn_mark_rule(StockChart*c,Symbol a,Symbol b,bool right){
++  Symbol e=set_upair(a,b),test=set_in(e,c->p.Marked),r=right?b:a;
++  StockPair p=c->p;
++  Symbol checks=both(both(neg(eq_value(r,p.h1)),neg(eq_value(r,p.h2))),
++                     both(neg(eq_value(r,p.h3)),neg(eq_value(r,p.h8))));
++  Symbol g=both(both(boolean.True,checks),test);
++  Theorem notEqual=logic_curry(sn_missing(c,a,b,r,c->p.Marked,g));
+@@ -326 +341,2 @@
+-  Symbol u=c->p.h0,v=c->p.h1,r=a!=u&&a!=v?a:b;
++  StockPair p=c->p;
++  Symbol r=a!=p.h1 && a!=p.h2 && a!=p.h3 && a!=p.h8 ?a:b;
+@@ -328,2 +344,3 @@
+-  Theorem facts[]={sn_and_true(),sn_solved(sn_neq(c->s,r,u)),sn_solved(sn_neq(c->s,r,v))};
+-  return sn_discharge(proof,a,b,3,facts);
++  Theorem facts[]={sn_and_true(),sn_solved(sn_neq(c->s,r,p.h1)),sn_solved(sn_neq(c->s,r,p.h2)),
++                   sn_solved(sn_neq(c->s,r,p.h3)),sn_solved(sn_neq(c->s,r,p.h8))};
++  return sn_discharge(proof,a,b,5,facts);
+@@ -490 +507 @@
+-  Theorem endpoints=sc_join(c->typed[0][5],c->typed[0][7]);
++  Theorem endpoints=sc_join(c->typed[0][9],c->typed[0][10]);
+@@ -502 +519 @@
+-  Theorem y=sc_under(c->values[0][7],cons,p.kRest,false);
++  Theorem y=sc_under(c->values[0][10],cons,p.kRest,false);
+@@ -504 +521 @@
+-  Theorem cut=tc_binary(cons,c->values[0][5],z);
++  Theorem cut=tc_binary(cons,c->values[0][9],z);
