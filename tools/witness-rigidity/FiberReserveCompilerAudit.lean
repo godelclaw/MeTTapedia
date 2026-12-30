@@ -1,0 +1,32 @@
+import Mettapedia.Combinatorics.WitnessRigidity.FiberReserveCompiler
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberReserve.fresh
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberReserve.stationary
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberReserve.next_mark
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberReserve.asks
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberReserve.increment
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberReserve.simulate
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberReserve.free
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberReserve.wins
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberReserve.add_site
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberReserve.repair
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberReserve.ternary
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberReserve.size
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberReserve.kept
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberReserve.branch_size
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberReserve.branch_sound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberReserve.Ranked.enlarge
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberReserve.Ranked.chain
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberReserve.decreasing
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberReserve.Ranked.prefix
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberReserve.new_forms
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberReserve.update_forms
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberReserve.ranked
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberReserve.doubling
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberReserve.parity_rank
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberReserve.sufficient
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberReserve.compile
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberReserve.compile_sums
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberReserve.compile_parity
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberReserve.compile_bits
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberReserve.compile_correct

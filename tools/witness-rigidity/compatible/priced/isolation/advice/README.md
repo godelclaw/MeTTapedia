@@ -209,3 +209,53 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/advice/secti
 [Declaration audit](../../../../FiberMonitorIntersectionAudit.lean) · [Independent check](sections.py)
 
 The control tests 69,424 choices of weights, target and cut over binary vector spaces and cyclic groups. This includes 14,632 empty cells. It compares truth tables for the remaining sites directly and tests the modulo-three counterexample.
+
+## Read-once only on the promised inputs
+
+Fix Boolean input sites $I$, an additive observation $v_i$ at each site and a cell
+$$
+A=\left\{x:\sum_{i:x_i=1} v_i=a\right\}.
+$$
+Suppose a deterministic $q$-state program $M$ never reads a site twice on inputs in $A$, including rejections. Outside $A$ it may repeat probes arbitrarily, loop, and give wrong answers. In particular, the preceding direct product estimate need not apply to $M$ itself.
+
+For $h$ parity observations there is a family of globally read-once programs indexed by sets $S\subseteq I$ of size at most $h$. Each has at most $1+q3^{|S|}$ states. Every accepting run of $M$ on $A$ is preserved by some member with exactly the same probe sequence. Every member accepts only words accepted by $M$, even outside $A$. For a cancellative commutative monoid with $m$ elements the same statement holds with $m-1$ in place of $h$.
+
+The choice of family member is existential. The theorem supplies an OR of deterministic branches. An individual branch can miss a genuine accepting input, and it can accept inputs outside the promise. Checking $A$ by the [product theorem](#verifying-advice-during-a-free-computation) after the transformation eliminates those outside acceptances.
+
+### Why the compilation works
+
+For a fixed initial reserve $S$, track the still unused part $T$ of $S$ and the sum $b$ already observed. At the start and after each probe, keep going only if
+$$
+\exists D\subseteq T,\qquad b+\sum_{i\in D}v_i=a.
+$$
+After querying $i$ remove it from $T$ and add $v_i$ if the answer was one. An invalid pair goes to a rejecting terminal. A viable pair can be stored in three symbols per reserve site. Record the sites outside $T$, and on $T$ store one correcting subset $D$ by its indicator. Cancellation determines $b$ from this data.
+
+**Safety.** Just before a putative first repeated probe the summary is exact. Keep the prefix bits, use a correcting subset on $T$, and set every other unread site to zero. This input belongs to $A$ and replays the prefix. The next query would repeat on $A$, contradicting the hypothesis. This argument also gives a general guard theorem. The mark on a set of assigned sites must update on each fresh probe, and a valid mark must imply that some completion satisfies the promise.
+
+**Coverage.** For a set $U$ write $F(U)$ for all sums obtainable on $U$. Along any fixed accepting run, unread sets form a descending chain. Scan the chain backwards, starting with the terminal unread set, and retain an inserted site exactly when it changes the attainable set. The update
+$$
+F(U\cup\{i\})=F(U)\cup(v_i+F(U))\qquad (i\notin U)
+$$
+depends only on the previous observation. Thus the retained set $S$ represents every unread set $U$ on the chain simultaneously, in the sense that $F(S\cap U)=F(U)$. The actual suffix supplies an attainable correction at every prefix. Each informative insertion increases the cardinality by at least one, or doubles it in the parity case. Hence the claimed bounds.
+
+The abstract chain lemma uses only a one-site update and a natural rank that grows on informative insertions. It applies to arbitrary nested cuts, even with multiple sites changing between cuts. Here the number of parity observations can be replaced by any $h$ bounding all attainable cardinalities by $2^h$.
+
+### Scope and comparison
+
+[Gryaznov, Pudlák and Talebanfard](https://arxiv.org/abs/2201.10997) study programs querying linear forms with independence restrictions. Here the branch receives a fixed set of constraints on the input, then probes individual coordinates. Those coordinate observations can be linearly dependent on the constraints. The distinction between always reading once and requiring one efficient accepting walk is important. [Xiao and Huang](https://arxiv.org/abs/2612.38952) study a different function and allow unrestricted alternative walks. Our guard argument needs a restriction on rejecting runs **inside** the promise as well, because the correcting assignment need only replay the prefix.
+
+### Proof map and controls
+
+* [FiberReserveGuard](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiberReserveGuard.lean), [FiberReserveStep](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiberReserveStep.lean) and [FiberReserveSimulation](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiberReserveSimulation.lean) give the extension criterion, exact simulation through a valid prefix, global read-once and the characterization of accepting branches.
+* [FiberReserveRepair](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiberReserveRepair.lean), [FiberReserveTernary](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiberReserveTernary.lean) and [FiberReserveBranch](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiberReserveBranch.lean) construct the guard and prove the ternary bound.
+* [FiberReserveRank](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiberReserveRank.lean) and [FiberReserveChain](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiberReserveChain.lean) give the simultaneous representation theorem. [FiberReserveGrowth](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiberReserveGrowth.lean) and [FiberReserveDoubling](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiberReserveDoubling.lean) instantiate it. [FiberReserveCompiler](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiberReserveCompiler.lean) proves `compile_sums`, `compile_bits` and `compile_correct`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.FiberReserveCompiler
+lake env python3 -B ../../tools/witness-rigidity/replay.py FiberReserveCompilerAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/advice/guards.py
+~~~
+
+[Declaration audit](../../../../FiberReserveCompilerAudit.lean) · [Independent check](guards.py)
+
+The control tests all 125,000 two-site machines with three ordered query states, a designated query start and two terminals, against all nonconstant one-bit linear observations and both targets. Of 227,200 cases meeting the promise, 82,816 reread outside it. In 29,200 cases a particular basis misses a true acceptance. The control checks the union using bases alone. A three-site example uses a free bit to select which parity site comes last and forces two different reserves for this construction.

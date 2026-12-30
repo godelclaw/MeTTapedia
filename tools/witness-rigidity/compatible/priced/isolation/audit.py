@@ -156,6 +156,7 @@ ADDITIONS = {
     "AnchorOrderCycleSignsAudit.lean": 23,
     "FiberMonitorBoundAudit.lean": 21,
     "FiberMonitorIntersectionAudit.lean": 29,
+    "FiberReserveCompilerAudit.lean": 30,
 }
 
 
