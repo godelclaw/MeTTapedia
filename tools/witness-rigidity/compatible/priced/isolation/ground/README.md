@@ -42,3 +42,39 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/ground/sampl
 [Declaration audit](../../../../PairGroundControlAudit.lean) · [Independent check](sampling.py)
 
 The independent check uses rational probabilities of the stop position and enumerates all permutations on six sites for each of 510 ordered targets at $t=1,2,3$. It also verifies the formulas for the inclusion probabilities through 19 sites.
+
+## Missing replacements measure a deficit
+
+For each $A\in G$, count pairs $(x,y)\in A\times C_A$ for which $A-\{x\}+\{y\}$ is absent from $G$. Write $M_0$ for the sum of these counts. Put $s_t=2(1+2^{t+1})(2t+2)!$ and $N=s_tD$. Then
+$$
+\frac{M_0}{(t+1)!\binom{N+t+1}{t+1}}
+\le 2(t+1)\left(1-\sum_{A\in G}\binom{t+|C_A|}t^{-1}\right).
+$$
+This strengthens the ordinary inequality by charging each missing replacement to orders on which **no** row has all its first sites before all its second sites. The proof was developed jointly with GödelClaw.
+
+Apply the preceding initial-segment estimate to $T=A\cup\{y\}$ and $X=C_A\setminus\{y\}$. Require $A\setminus\{x\}$ first, then $y$, then $x$. This rules out the event for $A$. If some other $B$ succeeds, then $C_B$ meets $A$, so all sites of $B$ are early. They must lie in $T$. Since $x$ is the last site of $T$, $x\notin B$. Thus $B$ is precisely the missing replacement. For a fixed ordering, all charged first entries are $t$-subsets of the same $T$ from any one charge, giving at most $t+1$ choices. For each such entry, $x$ must be its last site and $y$ the only early site of its second entry.
+
+For the integer version put $m_A=t+|C_A|$ and
+$$
+L=H_t(D)-\sum_A (D-m_A),\qquad H_t(D)=\max_m\binom mt(D-m).
+$$
+The loss $L$ is nonnegative. It dominates $H_t(D)$ times the ordinary Bollobás deficit. For $D\ge4(t+1)$ the estimate above implies
+$$
+M_0\le 2(t+1)(s_t+1)^{t+1}4^{t+1}t!\, L.
+$$
+The constant was chosen for simple integer estimates. Independently, each row for which $2\cdot4^{t+1}t!\,m_A\le D$ consumes at least $D$ units of loss for $t\ge1$. Both bounds apply to the same $L$ and need no randomness in the input.
+
+### Verification of the deficit bounds
+
+* [PairGroundSwap](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PairGroundSwap.lean), [PairGroundCharges](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PairGroundCharges.lean) and [PairGroundDeficit](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PairGroundDeficit.lean) give `Mark.none`, `amount_one`, `active_bound` and `deficit`.
+* [PairGroundLoss](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PairGroundLoss.lean) and [PairGroundPenalty](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PairGroundPenalty.lean) give `peak_lower`, `Rows.unspent`, `Rows.misses_le`, `Rows.penalty` and `tiny_cost`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.PairGroundPenalty
+lake env python3 -B ../../tools/witness-rigidity/replay.py PairGroundPenaltyAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/ground/swaps.py
+~~~
+
+[Declaration audit](../../../../PairGroundPenaltyAudit.lean) · [Independent check](swaps.py)
+
+The control exhausts the set-pair systems on four sites for each common first size $t=1,2,3$, all orders and all initial segments. Every missing replacement received a charge. For $t=2$, dropping the exclusion of other early rows would have made 144 false charges.
