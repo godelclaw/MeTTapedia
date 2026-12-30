@@ -136,3 +136,29 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/anchors/dual
 [Declaration audit](../../../../AnchorGraphOptimalAudit.lean) · [Independent check](dual.py)
 
 The control contracts both certificates on all 65,536 ordered pairs. The unnormalized primal matrix has entry sum 14,336 and trace 3,072. The common weighted sum is 172,032. This is a concrete computation within the [Delsarte and Lovász framework](https://ir.cwi.nl/pub/9904/9904D.pdf).
+
+## Multiple colors improve the upper bound
+
+The earlier three-bit coloring uses $8^r$ filters for $r$ planes, where each extra cycle counts as another group of planes. Here is a different bound,
+
+$$
+\chi_r\le (5r+1)\big(\lfloor32^r/5^r\rfloor+1\big).
+$$
+
+It saves a factor greater than seven at $r=32$. It gives an exponential upper rate of $32/5$, while the lower rate is at least $14/3$. For small $r$ the earlier construction can be smaller.
+
+Project each plane to five bits by the binary linear map with columns $0,16,6,26,11,25,13,19$ in cyclic vertex order, writing each column as an integer with bit zero least significant. On nonzero feasible differences the high bit of the result is one, or the result belongs to $\{1,2,4,8,15\}$. This describes a map into a graph on two copies of the folded five-cube with every cross edge present. In particular no edge collapses. Give each projected word its translate of $\{0,3,5,9,14\}$ as a palette of five colors. The difference of any two elements of this set has high bit zero and avoids all five listed directions. Thus adjacent words have disjoint palettes.
+
+In $r$ planes, each projected word permits $5^r$ of the $32^r$ possible color vectors. A list meeting every palette gives a proper coloring by assigning any one list position in each palette. If every vertex permits at least $a$ of $N$ colors and $ba\ge N$, then $2(N-a)^b\le N^b$. Each batch of $b$ independent uniform choices therefore halves the miss probability. More precisely, for $t$ choices on $M$ vertices a list exists whenever $M(N-a)^t<N^t$. Apply this to the projected graph on $32^r$ vertices with $5r+1$ batches. This is a finite rounding argument, with no assumption that the successful list is generated efficiently.
+
+[AnchorGraphMultiple](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorGraphMultiple.lean) and [AnchorGraphHalving](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorGraphHalving.lean) prove the general bound. [AnchorGraphQuotient](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorGraphQuotient.lean) proves transfer through a map preserving every distinct adjacent pair. [AnchorGraphFold](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorGraphFold.lean) gives the explicit map and palettes. [AnchorGraphReduced](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorGraphReduced.lean) proves the bound for all powers, disjoint cycles and actual three-literal grids.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.AnchorGraphReduced
+lake env python3 -B ../../tools/witness-rigidity/replay.py AnchorGraphReducedAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/anchors/fold.py
+~~~
+
+[Declaration audit](../../../../AnchorGraphReducedAudit.lean) · [Independent check](fold.py)
+
+The control tests all 256 words against every nonzero feasible difference. There are 13 distinct projected directions. Each of the 32 colors is available at 40 words. Greedy rounding on two planes uses 64 colors, tying the elementary product construction. The general upper bound gives a factor of about 7.84 at 32 planes.
