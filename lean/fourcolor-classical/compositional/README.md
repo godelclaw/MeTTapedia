@@ -17460,6 +17460,53 @@ and the four-input construction are program checks. The
 checks the finite algebraic obstructions and the four local rules.
 The Lean proofs above are independent of this finite example.
 
+### How to fold a repair and pass a refusal back
+
+Let f send the vertices of a larger graph to the vertices of a
+smaller one and every edge to an edge. A colouring r pulls back
+to r ∘ f. A successful prescription on the smaller graph therefore
+gives a successful one on the larger graph whenever the lists pull
+back too. The proposal cost stays within the **same upper bound**
+provided each exceptional site has at most one copy.
+
+What if the repair uses actual exchanges? Each lifted two-colour
+component projects into a single component. Thus taking the whole
+inverse image switches a union of components. On a finite graph,
+switch them one by one. If every edge has a lift and all copies of
+each selected site can reach each other in the lifted two-colour
+graph, the inverse image is one component. To follow a path, switch
+copies at each site to reach the next lifted edge.
+[The fold laws](../MettapediaFourColor/LocalPortWeaveFold.lean)
+include both statements. Connectedness of the whole graph would
+be too weak for the single-switch conclusion.
+
+A refusal to accept **any** two-proposal mixture travels the other
+way. A folded graph could have a blocked path which breaks at a
+duplicated site when unfolded. Instead pass just the necessary
+arrows back through the regions. To test a promised arrow i → j,
+add the arrows already proved at the far end of this region.
+Check whether j is reachable from i. If so, every proper choice
+respecting the far end carries the choice of q at i to j. If not,
+choosing q exactly downstream from i disproves the promise.
+[The same test](../MettapediaFourColor/LocalPortWeaveRelay.lean)
+decides whether the lists at the near end can be satisfied.
+
+[The composition theorem](../MettapediaFourColor/LocalPortWeaveChain.lean)
+allows different regions and different port sets at every step.
+It includes joining overlapping arguments and discarding unused
+arrows. A contradiction at the last region rules out a global
+mixture even if some vertices were never inspected. Conversely,
+every valid implication between the choices has such a derivation,
+possibly using the entire graph as one region.
+
+On the [repeated nine-site block](../../../tools/fourcolor/micromath/embedded#two-proposals-and-one-exception)
+the fold transports both positive repairs. The three finite
+Micromath statements use the other direction to exclude all
+zero-exception repairs from the six stated proposals. The formal
+systems prove separate statements. Identifying the fields, graph
+and ports in this particular family uses the given construction
+and the finite replay.
+
 ### When two proposals suffice and where to make an exception
 
 Suppose two proper colourings p and q of the same graph are on the

@@ -154,6 +154,7 @@ import MettapediaFourColor.StraightRibbonEscape
 import MettapediaFourColor.StraightRibbonSignal
 import MettapediaFourColor.StraightRibbonPair
 import MettapediaFourColor.StraightWeave
+import MettapediaFourColor.LocalPortWeaveChain
 import MettapediaFourColor.StraightBinaryGain
 import MettapediaFourColor.StraightIsolatedResidual
 import MettapediaFourColor.StraightLevyResidual
@@ -13251,6 +13252,82 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing frame argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
+run_cmd do
+  checkRepairRoots "Transferring implications through repeated regions"
+    [``Port.Dual.Moment.Weave.Fold.proper,
+     ``Port.Dual.Moment.Weave.Fold.phase,
+     ``Port.Dual.Moment.Weave.Fold.route,
+     ``Port.Dual.Moment.Weave.Fold.chain,
+     ``Port.Dual.Moment.Weave.Fold.flip,
+     ``Port.Dual.Moment.Weave.Fold.single,
+     ``Port.Dual.Moment.Weave.Fold.cost,
+     ``Port.Dual.Moment.Weave.paint_iff,
+     ``Port.Dual.Moment.Weave.carries,
+     ``Port.Dual.Moment.Weave.carries_iff,
+     ``Port.Dual.Moment.Weave.admits_iff,
+     ``Port.Dual.Moment.Weave.atPorts_iff,
+     ``Port.Dual.Moment.Weave.Derived.holds,
+     ``Port.Dual.Moment.Weave.Derived.refuse,
+     ``Port.Dual.Moment.Weave.derived_iff]
+    [``single_of_minimal,
+     ``Port.Dual.Moment.Triangle.Frame.class_identity,
+     ``Port.Dual.Moment.Triangle.tests,
+     ``Port.Dual.Moment.Triangle.reflected,
+     ``Port.Dual.Moment.Triangle.flanks,
+     ``Port.Dual.Moment.Triangle.pointwise,
+     ``Port.Dual.Moment.Triangle.doubles,
+     ``Port.Dual.Moment.Triangle.escape,
+     ``Port.Dual.Moment.Triangle.opposite,
+     ``Port.Dual.Moment.Triangle.Disks,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Port.Dual.Moment.Weave.Fold.phase,
+    [``Port.Dual.Moment.Weave.Fold.proper]),
+    (``Port.Dual.Moment.Weave.Fold.route,
+    [``Port.Dual.Moment.Weave.Fold.phase,
+     ``Port.Vertex.Cube.Phase.route,
+     ``Port.Vertex.route_proper]),
+    (``Port.Dual.Moment.Weave.Fold.single,
+    [``Port.Dual.Moment.Weave.Fold.chain,
+     ``Port.Dual.Moment.Weave.Fold.flip]),
+    (``Port.Dual.Moment.Weave.Fold.cost,
+    [``Port.Dual.Moment.Weave.Fold.proper]),
+    (``Port.Dual.Moment.Weave.carries_iff,
+    [``Port.Dual.Moment.Weave.carries,
+     ``Port.Dual.Moment.Weave.paint_iff]),
+    (``Port.Dual.Moment.Weave.admits_iff,
+    [``Port.Dual.Moment.Weave.carries,
+     ``Port.Dual.Moment.Weave.paint_iff]),
+    (``Port.Dual.Moment.Weave.Derived.refuse,
+    [``Port.Dual.Moment.Weave.Derived.holds,
+     ``Port.Dual.Moment.Weave.atPorts_iff,
+     ``Port.Dual.Moment.Weave.admits_iff]),
+    (``Port.Dual.Moment.Weave.derived_iff,
+    [``Port.Dual.Moment.Weave.Derived.holds,
+     ``Port.Dual.Moment.Weave.paint_iff])]
+  for (root,required) in checks do
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing component exchange argument {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
