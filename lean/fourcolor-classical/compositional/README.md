@@ -17460,6 +17460,84 @@ and the four-input construction are program checks. The
 checks the finite algebraic obstructions and the four local rules.
 The Lean proofs above are independent of this finite example.
 
+### When two proposals suffice and where to make an exception
+
+Suppose two proper colourings p and q of the same graph are on the
+table. At each site we may choose either proposal. We also have a
+list of allowed colours at each site. For example, after prescribing
+different colours at two missing adjacent pentagons, delete each
+prescribed colour from the lists of **all** its neighbours.
+
+Draw an arrow from i to a neighbour j if q(i) = p(j). Taking q at
+i forces us to take q at j. Start at every site where p is forbidden
+and follow all the arrows.
+
+* If we ever reach a site where q is forbidden, record the path.
+  A path of length zero counts.
+* Otherwise take q on the reached sites and p elsewhere. Every list
+  is satisfied. Edges with both ends in the same part are safe by
+  properness. A clash across the cut would be an arrow we missed.
+
+This proves [an exact criterion](../MettapediaFourColor/LocalPortWeaveReach.lean).
+A successful mixture need not be reachable by switching each site at
+most once. For finite graphs [the extra test](../MettapediaFourColor/LocalPortWeaveDirect.lean)
+is that each arrow on a **reachable directed cycle** has its reverse.
+The resulting schedule uses entire two-colour components.
+
+#### Reconstructing a joint choice
+
+A piece with k ports can discard the interior for this test. Keep
+
+* one bit saying whether the interior and its ports admit any mixture,
+* two bits per port recording the forced choices in either direction,
+* the directed reachability relation between ports.
+
+This uses at most k² + 2k + 1 bits in addition to the two proposed
+colours at each port. Prescribe **one colour at each shared site**.
+Use the same prescription in every incident piece. In a piece with
+prescribed ports, any conflict path has two ends. If neither end
+comes from a prescription, the first bit rules it out. If exactly
+one does, the forced choices rule it out. If both do, the relation
+rules it out. These checks are also necessary. When the proposals
+agree at a site the test uses its actual colour.
+
+[The port test](../MettapediaFourColor/LocalPortWeaveInterface.lean)
+and [assembly theorem](../MettapediaFourColor/LocalPortWeaveCover.lean)
+give complete colourings for arbitrary covers of sites and edges.
+All overlaps must be ports. There is no assumption of a tree of pieces.
+
+#### A path tells us where to branch
+
+Every successful colouring has to depart from **both** proposals
+somewhere on each recorded path. Thus k vertex-disjoint conflict
+paths cost at least k such exceptions. Pick any one conflict path.
+Try a site on it and a permitted third choice there. Remove its
+incident edges and forbid that colour at every neighbour. The
+number of exceptions still available falls by one. Conversely,
+restore the chosen site after solving the smaller problem. This
+proves [both directions of the recursion](../MettapediaFourColor/LocalPortWeaveBranch.lean).
+
+A failed first exception has [four possible explanations](../MettapediaFourColor/LocalPortWeaveGuards.lean).
+A new conflict path can have two original ends, either one of
+them, or neither. In the last case the path runs between neighbours
+of the chosen site. Checking only the original ends loses this case.
+
+[Recipes](../MettapediaFourColor/LocalPortWeaveTree.lean) combine
+these steps with joint assembly at the leaves. They are exact for
+any exception budget. The width and branching cost may grow.
+[The spherical consumer](../MettapediaFourColor/StraightWeave.lean)
+restores the two centres, obtains a Tait colouring and gives strict
+gain. In the absence of gain, at **every** supplied adjacent pair,
+every two proper exteriors, every relative permutation of colours
+and every choice of distinct centre colours have a conflict path
+on which every allowed first exception leaves another conflict.
+
+[An unbounded family](../../../tools/fourcolor/micromath/embedded#two-proposals-and-one-exception)
+shows why the extra choice matters. Six specific starts defeat
+every two-proposal mixture, yet one exception works at every length.
+The universal issue is how to supply a successful repair in every
+remaining map.
+
 ### Two different triangle collections can force one repair
 
 Erase adjacent degree-five vertices. Write the six rim sites as

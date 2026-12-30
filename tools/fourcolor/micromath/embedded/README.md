@@ -6734,6 +6734,105 @@ streams are separate from the complete Four Colour proof.
 * Direct proof SHA-256 `698301a3a763f1494d0de14e8eb79d1247956c872e56876e08bcda64b3946510`
 * Shared proof SHA-256 `b5986ab00db9aafb7ffaa896221bf19beb726b9f5941495953129b008c990e54`
 
+## Two proposals and one exception
+
+A useful [colouring rule](../../../lean/fourcolor-classical/compositional#when-two-proposals-suffice-and-where-to-make-an-exception)
+lets every vertex choose between two proper exterior colourings.
+Here is a limit on the rule and a way around it.
+
+```sh
+python3 -B weave_tube.py
+python3 -B weave_laws.py "$UM" "$B" "$DK" run-weave
+```
+
+[The graph program](weave_tube.py) gives a sphere with two
+adjacent degree-five vertices 59 and 60. Removing them leaves
+rim 0 to 5. Their neighbour lists on the rim are 0123 and 3450.
+The two centres must receive distinct colours. In the following
+diagram each capital denotes a ring of nine vertices.
+
+```text
+59   (60 0 1 2 3)   4..12   13..21   22..30   A   (B A)^n   B   C   58
+                                            31..39       40..48 49..57
+```
+
+Here n is any nonnegative integer. Around the first annulus advance
+by 1,1,2,2,3 in order. Across each ordinary annulus connect site i
+on the left to i and i+1 on the right, modulo nine. For every B to
+A seam use the reverse of the A to B incidence. Both poles see their
+whole adjacent ring. This triangulates a sphere. Each added pair
+contributes eighteen degree-six sites, giving 61 + 18n vertices.
+There are sixteen fives, one seven, one nine and otherwise sixes.
+The short-cycle checks in the program concern the 61-vertex base.
+
+**Six starts.** Use the two exterior strings FIRST and OTHER and
+the two one-component responses from each. In order the rim words are
+
+```text
+012012    212010    012102
+012021    212021    012121
+```
+
+The program verifies a route from the first row to the second up
+to colour names. Fold every copy of A and B back onto the original
+two rows. Every edge goes to an edge. Pulling back an exchange
+therefore switches a union of whole components. For the four
+responses and the two-step solution below the program checks more.
+Every selected site in a repeated row connects inside its A B pair
+to a selected crossing edge. Following such an edge out and back
+into the next copy connects the two lifts of its endpoint. The
+path to that edge can be retraced in the next copy. Since every
+base edge is represented, these lifts form a single component.
+
+**What fails.** Choose any two of the six starts, even the same one
+twice. Rename their colours independently. No choice between the two
+colours at **each individual site** can restore both centres. This
+includes any single Kempe switch from one of the six starts, which
+mixes that colouring with a global transposition. It makes no claim
+about other starts in their class.
+
+**Why every length fails.** A common permutation can be cancelled,
+and exchanging the proposals inverts the relative permutation. There
+are 21 × 24 = 504 alignments. Mark a site when it takes the first
+proposal. An edge i j with first(i) = second(j) gives the implication
+“mark i forces mark j”. The program finds a small list of such
+implications, possibly along paths, on the nine sites of A.
+
+1. The end A B C 58 enforces the list.
+2. In A B A′, the list on A′ implies the same list on A.
+3. On 0 through 39, the list on A rules out every mixture and
+   every choice of distinct centre colours.
+
+Induction from the right proves the claim. In 462 alignments the
+list is empty. In 22 one implication suffices and in 20 two suffice.
+Checking a list only needs directed reachability, including the
+already established arrows on A′. There is no bound on path length.
+
+**What works.** Take FIRST and rename OTHER by (2,1,3,0) in image
+order. Give 59 and 60 the colours 3 and 1. Use 3 at site 21, where
+neither proposal gives 3. Forbid 3 at all its neighbours and follow
+the remaining forced choices. The program checks every edge. Pull
+this colouring back through the fold. Site 21 has a single copy,
+so the cost is exactly one at every length. A different solution
+uses two whole switches from FIRST, first by difference 2 at site 1,
+then by 3 at site 2, and gives the centres 2 and 1.
+
+**Verification.** [The Micromath replay](weave_laws.py) proves the
+three finite implications above. The first nine bits select the
+alignment. Four bits encode the two centre colours and up to forty
+bits choose the proposals on each piece. The reader checks every
+conjunct of the serialized statements on its full set of inputs.
+Dedukti checks the join. The stock and independent checkers accept
+**2,388,386 instructions**, 32,982,202 bytes raw and 17,639,211 at
+zstd level 3. Both reject a target omitting the head's relay
+assumptions and a proof with a broken join. The graph, positive
+witnesses, symmetry reduction and interpretation of the induction
+are separate from this Boolean check. This example contributes no
+instructions to the complete Four Colour proof.
+
+* Challenge SHA-256 `c732e8aa965997faf37782ac8ee79283a2df75f2c2b15fb30d4b4fcc20bd6c2c`
+* Proof SHA-256 `dc3e61784e28dafe195759f51305a8323f9cb546bc7797ca565e84d60c7514e3`
+
 ## Two collections on six sites
 
 The [six-site argument](../../../lean/fourcolor-classical/compositional#two-different-triangle-collections-can-force-one-repair)

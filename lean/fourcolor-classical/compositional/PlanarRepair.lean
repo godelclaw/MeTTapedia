@@ -153,6 +153,7 @@ import MettapediaFourColor.StraightPulseEscape
 import MettapediaFourColor.StraightRibbonEscape
 import MettapediaFourColor.StraightRibbonSignal
 import MettapediaFourColor.StraightRibbonPair
+import MettapediaFourColor.StraightWeave
 import MettapediaFourColor.StraightBinaryGain
 import MettapediaFourColor.StraightIsolatedResidual
 import MettapediaFourColor.StraightLevyResidual
@@ -13250,6 +13251,129 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing frame argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
+run_cmd do
+  checkRepairRoots "Conflict paths and reconstruction across overlapping regions"
+    [``Port.Dual.Moment.Weave.Thread.first,
+     ``Port.Dual.Moment.Weave.Thread.last,
+     ``Port.Dual.Moment.Weave.Thread.prefix,
+     ``Port.Dual.Moment.Weave.Thread.path,
+     ``Port.Dual.Moment.Weave.thread_of_path,
+     ``Port.Dual.Moment.Weave.Thread.follows,
+     ``Port.Dual.Moment.Weave.Blocked.witness,
+     ``Port.Dual.Moment.Weave.Take.next,
+     ``Port.Dual.Moment.Weave.Take.mandatory,
+     ``Port.Dual.Moment.Weave.least_proper,
+     ``Port.Dual.Moment.Weave.least_ok,
+     ``Port.Dual.Moment.Weave.least_mix,
+     ``Port.Dual.Moment.Weave.zero_iff,
+     ``Port.Dual.Moment.Weave.packing,
+     ``Port.Dual.Moment.Weave.drop_ok,
+     ``Port.Dual.Moment.Weave.descend,
+     ``Port.Dual.Moment.Weave.restore,
+     ``Port.Dual.Moment.Weave.include_site,
+     ``Port.Dual.Moment.Weave.branch,
+     ``Port.Dual.Moment.Weave.Take.arrow,
+     ``Port.Dual.Moment.Weave.Take.follow,
+     ``Port.Dual.Moment.Weave.Take.component,
+     ``Port.Dual.Moment.Weave.least_edge,
+     ``Port.Dual.Moment.Weave.Turnable.plan,
+     ``Port.Dual.Moment.Weave.direct_iff,
+     ``Port.Dual.Moment.Weave.Compatible.clear,
+     ``Port.Dual.Moment.Weave.compatible_of_mix,
+     ``Port.Dual.Moment.Weave.pin_iff,
+     ``Port.Dual.Moment.Weave.piece,
+     ``Port.Dual.Moment.Weave.Cover.assemble,
+     ``Port.Dual.Moment.Weave.Cover.exact,
+     ``Port.Dual.Moment.Weave.guard_fail,
+     ``Port.Dual.Moment.Weave.stops_iff,
+     ``Port.Dual.Moment.Weave.one_iff,
+     ``Port.Dual.Moment.Weave.clear_interception,
+     ``Port.Dual.Moment.Weave.Recipe.within,
+     ``Port.Dual.Moment.Weave.Recipe.of_within,
+     ``Port.Dual.Moment.Weave.arcs_fill,
+     ``Port.Dual.Moment.Weave.shut_iff,
+     ``Straight.Sphere.weave_gain,
+     ``Straight.Sphere.recipe_gain,
+     ``Straight.Sphere.weave_paths,
+     ``Straight.Sphere.weave_supply]
+    [``single_of_minimal,
+     ``Port.Dual.Moment.Triangle.Frame.class_identity,
+     ``Port.Dual.Moment.Triangle.tests,
+     ``Port.Dual.Moment.Triangle.reflected,
+     ``Port.Dual.Moment.Triangle.flanks,
+     ``Port.Dual.Moment.Triangle.pointwise,
+     ``Port.Dual.Moment.Triangle.doubles,
+     ``Port.Dual.Moment.Triangle.escape,
+     ``Port.Dual.Moment.Triangle.opposite,
+     ``Port.Dual.Moment.Triangle.Disks,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Port.Dual.Moment.Weave.zero_iff,
+    [``Port.Dual.Moment.Weave.Blocked.witness,
+     ``Port.Dual.Moment.Weave.least_proper,
+     ``Port.Dual.Moment.Weave.least_ok]),
+    (``Port.Dual.Moment.Weave.packing,
+    [``Port.Dual.Moment.Weave.Blocked.witness]),
+    (``Port.Dual.Moment.Weave.branch,
+    [``Port.Dual.Moment.Weave.Blocked.witness,
+     ``Port.Dual.Moment.Weave.descend,
+     ``Port.Dual.Moment.Weave.restore]),
+    (``Port.Dual.Moment.Weave.one_iff,
+    [``Port.Dual.Moment.Weave.branch,
+     ``Port.Dual.Moment.Weave.zero_iff,
+     ``Port.Dual.Moment.Weave.stops_iff]),
+    (``Port.Dual.Moment.Weave.direct_iff,
+    [``Port.Vertex.Exchange.plan_iff,
+     ``Port.Dual.Moment.Weave.Turnable.plan,
+     ``Port.Dual.Moment.Weave.Take.component]),
+    (``Port.Dual.Moment.Weave.pin_iff,
+    [``Port.Dual.Moment.Weave.Compatible.clear,
+     ``Port.Dual.Moment.Weave.compatible_of_mix]),
+    (``Port.Dual.Moment.Weave.Cover.assemble,
+    [``Port.Dual.Moment.Weave.pin_iff]),
+    (``Port.Dual.Moment.Weave.Recipe.within,
+    [``Port.Dual.Moment.Weave.Cover.assemble,
+     ``Port.Dual.Moment.Weave.include_site]),
+    (``Port.Dual.Moment.Weave.Recipe.of_within,
+    [``Port.Dual.Moment.Weave.Cover.exact,
+     ``Port.Dual.Moment.Weave.branch]),
+    (``Straight.Sphere.weave_gain,
+    [``Port.Dual.Moment.Weave.arcs_fill,
+     ``gain_of_tait]),
+    (``Straight.Sphere.recipe_gain,
+    [``Straight.Sphere.weave_gain,
+     ``Port.Dual.Moment.Weave.Recipe.within]),
+    (``Straight.Sphere.weave_paths,
+    [``Port.Dual.Moment.Weave.shut_iff,
+     ``Straight.Sphere.weave_gain]),
+    (``Straight.Sphere.weave_supply,
+    [``Straight.Sphere.weave_paths,
+     ``Straight.Sphere.six_supply,
+     ``Straight.Sphere.detour_supply,
+     ``gain_of_tait])]
+  for (root,required) in checks do
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing component exchange argument {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
