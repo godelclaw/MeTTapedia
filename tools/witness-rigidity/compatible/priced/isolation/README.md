@@ -52,6 +52,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Residual functions and the cost of sharing a state](residuals/README.md) characterizes free branching program size by the number of distinct questions remaining in an unrestricted program.
 
+[Distinct intersecting columns](upgrade/README.md) admit a full four-pattern extension with at most $4\lceil\sqrt m\rceil$ extra rows. The two optima have the same uniform asymptotic law.
+
 [The uniform asymptotic law](scale/README.md#a-single-law-over-the-entire-range) gives the optimal row count and encoded DNF term count even when the intensity and cap oscillate.
 
 [The exact crossover](scale/README.md#the-exact-crossover-for-four-patterns) attains the quadratic lower bound for all positive limiting intensities, including the golden ratio at intensity one.

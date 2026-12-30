@@ -1,0 +1,46 @@
+# From distinct columns to all four pair patterns
+
+Consider $m$ tests on $n\ge2$ objects. Each test can answer yes on at most $u$ objects. Assume $u\ge2$, distinct columns, and for every pair at least one test answering yes on both. Can we recover both directions of separation and the joint negative answer, keeping all the original tests?
+
+**Yes.** If $m\le t^2$, at most $4t$ more tests suffice, under the same cap. In particular take $t=\lceil\sqrt m\rceil$. Counting a test once even if it is repeated can only help.
+
+## The exact obstruction
+
+Let $C_i$ be the set of tests answering yes on $i$. We already have $11$. A blank test supplies $00$. The only missing ordered observations $10$ are the pairs $i\ne j$ with $C_i\subseteq C_j$. New tests must hit each of those directed pairs by containing $i$ and omitting $j$. This criterion is necessary and sufficient for all directed separations. In particular each distinct tail of such a pair must occur in a new test.
+
+If the tails lie in $S$, assign labels to $S$ that differ across every missing pair internal to $S$. With at most $t^d$ labels and $d\ge1$, write the labels in $d$ digits from an alphabet of size $t$. For each digit position and value partition the objects in the corresponding bucket into tests of size at most $u$. This also handles targets outside $S$. The number $r$ of new tests satisfies
+$$
+ru\le d\bigl(|S|+t(u-1)\bigr).
+$$
+The argument only uses a proper coloring of the conflicts. A code identifying every object may be more expensive.
+
+Use all objects for $S$. Every column is nonempty, and strict inclusion increases its size. So $|C_i|-1$ takes only $m$ values and two digits suffice. Counting ordered pairs including the diagonal gives $n^2\le m u^2$. Therefore $n\le tu$ and $r<4t$, leaving room for the blank. The blank matters even at large $n/u$. All triples containing one fixed object give distinct intersecting columns when $n\ge4$, yet no test omits that object.
+
+## Comparing the optima
+
+Write $W$ for the least size with distinct intersecting columns and $M$ for the least size with all four patterns. The extension gives
+$$
+W\le M\le W+4\lceil\sqrt W\rceil .
+$$
+For $q=n/u\ge1$, $W\ge q^2$. Taking $t=\lceil W/q\rceil$ gives $M\le(1+8/q)W$. Consequently the [uniform law](../scale/README.md#a-single-law-over-the-entire-range) applies verbatim to $W$. Write $z=u/(u-1)$ and $a=\log n/(q\log q)$. As $q\to\infty$,
+$$
+W\sim M\sim q^2\frac{z+\sqrt{z^2+4a^2}}2 .
+$$
+The extension bound applies to each input family. An obstruction to extending a particular family need not force a gap between the optima.
+
+## Verification
+
+* [ArrayUpgradePieces](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayUpgradePieces.lean), [ArrayUpgradeLabels](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayUpgradeLabels.lean) and [ArrayUpgradeDigits](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayUpgradeDigits.lean) prove the general price of a digit code.
+* [ArrayUpgradeDeficit](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayUpgradeDeficit.lean) proves `repairs_iff`, `repairs_of_code` and `Repairs.obligatory`.
+* [ArrayUpgradeRecognition](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayUpgradeRecognition.lean) and [ArrayUpgradeExtension](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayUpgradeExtension.lean) prove `Recognizes.extend`.
+* [ArrayUpgradeMinimum](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayUpgradeMinimum.lean), [ArrayUpgradeRelative](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayUpgradeRelative.lean) and [ArrayUpgradeUniform](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayUpgradeUniform.lean) prove `finite_gap`, `relative` and `weak_uniform`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.ArrayUpgradeUniform
+lake env python3 -B ../../tools/witness-rigidity/replay.py ArrayUpgradeUniformAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/upgrade/recover.py
+~~~
+
+[Declaration audit](../../../../ArrayUpgradeUniformAudit.lean) · [Exhaustive control](recover.py)
+
+The control tests every row family on two through four objects at each cap from two to the number of objects. For $n=4,u=3$ there are 17,344 distinct intersecting families, 3,776 of which miss at least one directed separation. The optima are $W=3$ and $M=5$.
