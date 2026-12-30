@@ -68,3 +68,24 @@ Indeed common continuations determine the first bits already inspected and the p
 Run `python3 -B marker.py` to test every table translation for moduli 4 through 7, with and without the singleton marker, and the reachable-key inequality on 14,260 masks. The table argument alone works for composite moduli.
 
 [Lean declaration audit](../../../../PrimeTableMassAudit.lean)
+
+## Counting without parity
+
+Assume every column has nonzero low coordinate and that the event bound and surjectivity hold for **every** set of at least $k$ sites in $Y$. For any $n$ satisfying $2k+n\le |Y|$, a globally read-once program with $Q$ states for the table test satisfies
+
+$$
+(p-1)p^2 n\,2^{|I|}\le pQ .
+$$
+
+The result also holds with the number of residuals of any program in place of $Q$. The cost counts the states of the whole graph. In particular it allows merging of histories.
+
+For counts $j$ of observed second-word positions with $k+j<|Y|$, every uninspected site is essential in the residual.
+
+* For a fresh first bit, compare the two assignments differing there. If all common continuations give equal answers, the table comparison recovers the full first word in both cases. This contradicts the changed bit.
+* For a fresh second bit, hold the first word fixed. Even after excluding this bit there are at least $k$ free sites left to vary the table. The two values of the bit change the low coordinate. Translation rigidity gives a distinguishing continuation.
+
+The extra site in the second argument explains the strict inequality. An uninspected bit need only matter on **some** continuation. Once the essential sites are determined, the [layer argument](../addresses/README.md#counting-across-adaptive-layers) works for the $n$ consecutive counts starting at $k$. The factor $(p-1)/p$ comes from the cumulative event estimate, with no further cost for the number of possible observation masks.
+
+See [PrimeTableToggle](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrimeTableToggle.lean), [PrimeTableSupport](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrimeTableSupport.lean), [PrimeTableVisits](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrimeTableVisits.lean), [PrimeTableLayer](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrimeTableLayer.lean) and [PrimeTableLower](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrimeTableLower.lean). Run `python3 -B essential.py` to check 28 single-bit changes and 60 completion cases. A column changing only an unselected high coordinate can be invisible when the low-coordinate hypothesis is removed.
+
+[Lean declaration audit](../../../../PrimeTableLowerAudit.lean)
