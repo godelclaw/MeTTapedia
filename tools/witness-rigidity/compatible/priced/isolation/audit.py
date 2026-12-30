@@ -219,6 +219,7 @@ ADDITIONS = {
     "ArrayUpgradeUniformAudit.lean": 23,
     "ArrayUpgradeObstructionAudit.lean": 27,
     "ArrayUpgradeCoefficientAudit.lean": 22,
+    "ArrayBandPartitionAudit.lean": 19,
 }
 
 
