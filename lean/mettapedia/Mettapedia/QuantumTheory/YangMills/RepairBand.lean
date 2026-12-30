@@ -25,17 +25,19 @@ open CoverBox (box)
 
 variable {n : Axis → ℕ} {t : ℝ} {S : Finset (Box n)} {r k : ℕ}
 
-theorem potential_cover (ht : 0 ≤ t) (I : Finset (Box n)) (U W : Field (Box n) SU2)
+/-- All bounded face costs can use the same set of witnesses. -/
+theorem observable_cover (g : ℝ → ℝ) (hg : ∀ x : ℝ, 0 ≤ x → x ≤ 2 → 0 ≤ g x ∧ g x ≤ 16)
+    (I : Finset (Box n)) (U W : Field (Box n) SU2)
     (G : Finset (Box n))
     (h : ∀ x ∈ I, x ∉ S.biUnion (box r) → x ∈ G ∧ ∀ i j, front U x i j = front W x i j) :
-    potential t U I ≤ potential t W G + 2 * cubeCost r * #S := by
-  let f (V : Field (Box n) SU2) (x) := ∑ i, ∑ j, bandEnergy t (front V x i j)
+    (∑ i, ∑ j, ∑ x ∈ I, g (front U x i j)) ≤
+      (∑ i, ∑ j, ∑ x ∈ G, g (front W x i j)) + 2 * cubeCost r * #S := by
+  let f (V : Field (Box n) SU2) (x) := ∑ i, ∑ j, g (front V x i j)
   have hn (V : Field (Box n) SU2) (x) : 0 ≤ f V x := sum_nonneg fun _ _ =>
-    sum_nonneg fun _ _ => le_trans (by positivity) (bandEnergy_bounds ht (front_nn _ _ _ _)).1
+    sum_nonneg fun _ _ => (hg _ (front_nn _ _ _ _) (front_le _ _ _ _)).1
   have hb (x) : f U x ≤ 256 := by
     refine le_trans (sum_le_sum fun i _ => sum_le_sum fun j _ =>
-      (bandEnergy_bounds ht (front_nn U x i j)).2.trans (mul_le_mul_of_nonneg_left
-        (pow_le_pow_left₀ (front_nn U x i j) (front_le U x i j) 2) (by norm_num))) ?_
+      (hg _ (front_nn U x i j) (front_le U x i j)).2) ?_
     norm_num [Axis]
   let D := S.biUnion (box r)
   have he : (∑ x ∈ D, f U x) ≤ 2 * cubeCost r * #S := by
@@ -48,12 +50,23 @@ theorem potential_cover (ht : 0 ≤ t) (I : Finset (Box n)) (U W : Field (Box n)
   have hu : ∑ x ∈ I \ D, f U x = ∑ x ∈ I \ D, f W x := by
     exact sum_congr rfl fun x hx => by
       simp only [f,(h x (mem_sdiff.mp hx).1 (mem_sdiff.mp hx).2).2]
-  rw [potential,potential,reorder,reorder]
+  rw [reorder,reorder]
   change ∑ x ∈ I, f U x ≤ ∑ x ∈ G, f W x + _
   have hadd : I \ D = I \ (I ∩ D) := by ext; simp
   rw [← sum_sdiff (show I ∩ D ⊆ I from inter_subset_left),← hadd,hu]
   exact add_le_add (sum_le_sum_of_subset_of_nonneg hs (fun x _ _ => hn W x))
     ((sum_le_sum_of_subset_of_nonneg inter_subset_right (fun x _ _ => hn U x)).trans he)
+
+private theorem bounded_band (ht : 0 ≤ t) (x : ℝ) (hx : 0 ≤ x) (hu : x ≤ 2) :
+    0 ≤ bandEnergy t x ∧ bandEnergy t x ≤ 16 := by
+  obtain ⟨hl,hr⟩ := bandEnergy_bounds ht hx
+  constructor <;> nlinarith
+
+theorem potential_cover (ht : 0 ≤ t) (I : Finset (Box n)) (U W : Field (Box n) SU2)
+    (G : Finset (Box n))
+    (h : ∀ x ∈ I, x ∉ S.biUnion (box r) → x ∈ G ∧ ∀ i j, front U x i j = front W x i j) :
+    potential t U I ≤ potential t W G + 2 * cubeCost r * #S :=
+  observable_cover (bandEnergy t) (bounded_band ht) I U W G h
 
 theorem enlarge_pair (ht : 0 ≤ t) (U : Field (Box n) SU2) (I P : Finset (Box n)) :
     potential t U P ≤ potential t U I + 3 * faces U (P \ I) 2 ∧
@@ -89,15 +102,16 @@ theorem editFactor_pos : 0 < D.editFactor := by
   unfold editFactor
   positivity
 
-theorem edits (hn : ∀ i, 2*D.m < dilate k n i)
+theorem edit_cost (hn : ∀ i, 2*D.m < dilate k n i)
     (rank : Box (dilate k n) ↪ ℕ) (A : Box (dilate k n) → Bool)
     (U : Field (Box (dilate k n)) SU2)
-    (hp : D.T.prob U A ≠ 0) (ht : 0 ≤ t) :
+    (hp : D.T.prob U A ≠ 0)
+    (g : ℝ → ℝ) (hg : ∀ x : ℝ, 0 ≤ x → x ≤ 2 → 0 ≤ g x ∧ g x ≤ 16) :
     let W := D.replaced rank A U
     let P := D.incoming G true
     let cost := D.editFactor * faces U P 3
-    potential t W (parents k G) ≤ potential t U P + cost ∧
-    faces W (parents k G) 3 ≤ faces U P 3 + cost := by
+    (∑ i, ∑ j, ∑ x ∈ parents k G, g (front W x i j)) ≤
+      (∑ i, ∑ j, ∑ x ∈ P, g (front U x i j)) + cost := by
   intro W P cost
   let S := peaks U P (D.T.θ/2)
   have hh (x) (hx : x ∈ parents k G) (h : x ∉ S.biUnion (box (D.R+4))) :
@@ -119,10 +133,20 @@ theorem edits (hn : ∀ i, 2*D.m < dilate k n i)
     have he := mul_le_mul_of_nonneg_left (peak_count P U ht'.le 3) D.editFactor_pos.le
     refine le_trans (le_of_eq ?_) he
     rw [editFactor,← mul_assoc,div_mul_cancel₀ _ (pow_pos ht' _).ne']
-  have hp' := potential_cover ht _ W U _ hh
-  have hf := cubic_cover _ W U _ hh
-  exact ⟨hp'.trans (add_le_add le_rfl hm), hf.trans (add_le_add le_rfl
-    (by linarith only [hm,mul_nonneg (cubeCost_pos (D.R+4)).le (Nat.cast_nonneg (α := ℝ) S.card)]))⟩
+  exact (observable_cover g hg _ W U _ hh).trans (add_le_add le_rfl hm)
+
+theorem edits (hn : ∀ i, 2*D.m < dilate k n i)
+    (rank : Box (dilate k n) ↪ ℕ) (A : Box (dilate k n) → Bool)
+    (U : Field (Box (dilate k n)) SU2)
+    (hp : D.T.prob U A ≠ 0) (ht : 0 ≤ t) :
+    let W := D.replaced rank A U
+    let P := D.incoming G true
+    let cost := D.editFactor * faces U P 3
+    potential t W (parents k G) ≤ potential t U P + cost ∧
+    faces W (parents k G) 3 ≤ faces U P 3 + cost := by
+  exact ⟨D.edit_cost G hn rank A U hp (bandEnergy t) (bounded_band ht),
+    D.edit_cost G hn rank A U hp (fun x => x^3) (fun x hx hu =>
+      ⟨pow_nonneg hx _, (pow_le_pow_left₀ hx hu 3).trans (by norm_num)⟩)⟩
 
 def noiseFactor (k : ℕ) (c : ℝ) :=
   64 * localFactor k + 512 * (4 * localFactor k + c)
