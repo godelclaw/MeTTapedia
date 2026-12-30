@@ -41,3 +41,48 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/orders/profi
 [Declaration audit](../../../../AnchorOrderAggregateAudit.lean) · [Independent check](profiles.py)
 
 The control tests 2,380 profiles with up to three coordinates, two colors per coordinate and rank caps up to two, including empty cases. It checks the upper coloring on 75,895 words and every pair in the constructed lower-bound families, totaling 38,410 recorded words.
+
+## Contextual prices and balanced transitions
+
+A price may depend on the center as well as the witness. Write $c(x,y)=p(x,y)-p(x,x)$ for the cost of replacing $x$ by $y$. Use **one budget test after addition**. A word $y$ competes at $x$ when
+
+$$
+(\forall i,\ R(x_i,y_i))\quad\text{and}\quad\sum_i c(x_i,y_i)\le 0.
+$$
+
+On a fixed finite nonempty alphabet $X$, let $P_n$ be the minimum number of filters and $A_n$ the largest number of centers one filter can serve. One filter serves a set precisely when no two distinct members compete in either direction. A class can itself be used as the filter in the space of injective observations. Both limits exist and satisfy
+
+$$
+\rho=\inf_{n>0} P_n^{1/n},\qquad
+\gamma=\sup_{n>0} A_n^{1/n},\qquad
+\rho\gamma\ge |X|.
+$$
+
+Concatenation works because a feasible change inside a class costs strictly more than zero whenever the block changes, and exactly zero when it stays fixed. Thus $P_n$ is submultiplicative and $A_n$ is supermultiplicative. Covering all words gives $P_n A_n\ge |X|^n$.
+
+**Comparison rule.** Compare two systems on the same alphabet, even with different feasibility relations. Suppose every competition in system 1 between words of equal symbol counts is also a competition in system 2. Then
+
+$$
+P_n^{(1)}\le (n+1)^{|X|} P_n^{(2)},\qquad
+A_n^{(2)}\le (n+1)^{|X|} A_n^{(1)}.
+$$
+
+Simply split a coloring or a single class by symbol counts. In particular $\rho_1\le\rho_2$ and $\gamma_1\ge\gamma_2$. The ordered pairs of letters in an equal-count transition form a nonnegative integral circulation. Conversely, listing each arc with its given multiplicity realizes any such circulation. Thus the signs of the total costs on these circulations determine both rates.
+
+Changing $c$ to $\lambda c(x,y)+f(y)-f(x)$ for any $\lambda>0$ preserves both rates. If $R$ is symmetric and $c(x,y)+c(y,x)\le 0$ on every feasible pair, **both finite optima** already agree with the zero-price case. At least one of the two totals is nonpositive.
+
+For zero prices, $\log\rho$ is the [directed Dilworth rate of Simonyi and Tóth](https://arxiv.org/abs/1406.0767), with loops implicit. For unrestricted feasibility and utility $U(y,x)=-c(x,y)$ for reporting $y$ at truth $x$, the undirected conflict graph is the sender graph of [Vora and Kulkarni, Definition 3.2 and Theorem 3.2](https://arxiv.org/pdf/2006.10641#page=11). Thus $\gamma$ specializes to the noiseless information extraction capacity. The Lean results concern the combinatorial quantities. The game-theoretic interpretation uses their theorem.
+
+* [AnchorOrderCount](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderCount.lean) connects `menu` and `danger_eq` to filters. [AnchorOrderConcat](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderConcat.lean) and [AnchorOrderRate](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderRate.lean) prove the coloring limit.
+* [AnchorOrderIndependent](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderIndependent.lean) and [AnchorOrderCapacity](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderCapacity.lean) prove the packing limit and `product_rate`.
+* [AnchorOrderLoss](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderLoss.lean) removes fixed polynomial factors. [AnchorOrderTypes](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderTypes.lean) proves `Refines.rates`. [AnchorOrderPotential](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderPotential.lean) proves `potential` and `symmetric`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.AnchorOrderPotential
+lake env python3 -B ../../tools/witness-rigidity/replay.py AnchorOrderPotentialAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/orders/potentials.py
+~~~
+
+[Declaration audit](../../../../AnchorOrderPotentialAudit.lean) · [Independent check](potentials.py)
+
+For each directed off-diagonal entry the control allows an absent edge or cost $-1,0,1$. It computes both optima exactly before and after the change $c\mapsto 2c+y^2-x^2$ through length four on two letters and length two on three letters. There are 12,368 table-length pairs and 502 distinct labelled conflict graphs. At least one finite optimum changes in 3,177 cases.
