@@ -228,6 +228,7 @@ ADDITIONS = {
     "ArrayAnchorMomentAudit.lean": 17,
     "ArrayAnchorUpperAudit.lean": 25,
     "ArrayCapTightAudit.lean": 22,
+    "ArrayCapInverseAudit.lean": 25,
 }
 
 
