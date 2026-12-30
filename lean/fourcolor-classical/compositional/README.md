@@ -21883,3 +21883,119 @@ include a sphere with 20 holes and palette sizes 12 and 30.
 The argument above can be checked by hand. The finite Boolean
 identities are checked separately in Micromath. The general
 incidence argument and all geometric implications are in Lean.
+
+## One bit at a seam, six states along a fan
+
+Take a finite connected simple triangulation of the sphere. Give each
+edge a bit. The bit is one if the two corners facing each other across
+that edge have the same colour. A zero says the two colours differ.
+
+                          c
+                         / \
+                        a---b
+                         \ /
+                          d
+
+                  bit on ab = [c and d agree]
+
+Here is the [exact test](../MettapediaFourColor/EdgeTurnSimple.lean).
+At any vertex, read the incident edge bits in circular order. Start
+at position zero on a triangle, facing forward. For each bit take one
+step in the current direction. Reverse direction after a one. At the end
+we must be back at position zero facing forward. The same edge bit must
+be used at both ends.
+
+* Passing everywhere is equivalent to realizing all the bits by one
+  proper four-colouring. No cyclic order of the colours is prescribed.
+* For **each** passing marking there are exactly 24 labelled colourings.
+  Choose the three distinct colours of one oriented face. Across each
+  edge the next colour is forced, either the old opposite colour or
+  the remaining fourth colour. The [bijection](../MettapediaFourColor/EdgeTurnPacking.lean)
+  separates this choice of frame from the marking itself.
+* The open fan has [six effects](../MettapediaFourColor/EdgeTurnProduct.lean).
+  Record a reversal bit s and displacement k modulo three. Concatenating
+  (s,k) with (t,l) gives (s+t, k+(−1)^s l), with bit addition modulo two.
+  Every effect has a representative of length at most three. Append the
+  inverse of one effect to distinguish it from any different effect.
+  Six is therefore sharp for testing arbitrary word continuations.
+  The number of bits on a boundary of many different vertices can grow.
+
+### Why independent readings around vertices suffice
+
+The [local test](../MettapediaFourColor/EdgeTurnCircuit.lean) gives each
+corner a sign, its direction of travel. At each vertex the signs sum to
+zero modulo three. Two consecutive signs differ just when their separating
+edge has bit one. A star can reverse all its signs at once. The issue
+is to make these reversals agree so that each triangular face has a
+single sign.
+
+Read the signs as bits for a moment. We want every corner to be a vertex
+bit plus a face bit. Across an edge, add the four corners at its two
+ends and on its two faces. The result is zero, since both ends read
+the same edge bit. These equations suffice on the sphere.
+
+1. The map from vertex and face bits to corners has rank V+F−1. Only a
+   constant assignment disappears, by connectivity of the incidences.
+2. The E equations on the four corners have rank E−1. A dependence
+   gives the same coefficient to the two edges meeting at every corner,
+   hence to all edges.
+3. By Euler these ranks add to 2E, the number of corners. This proves
+   [the lift](../MettapediaFourColor/EdgeTurnLift.lean). Reversing the
+   stars according to the vertex bits leaves the required face signs.
+
+The rest uses the Heawood signing construction, also described by
+E. G. Belaga in the appendix to *Mod 3 arithmetic on triangulated
+Riemann surfaces*. [Integrate the turns](../MettapediaFourColor/SphericalTurns.lean)
+modulo three to get edge names. Interpret those names as the three
+nonzero Klein differences and [translate the face charts](../MettapediaFourColor/HeawoodAssembly.lean).
+The proof checks [both values of every bit](../MettapediaFourColor/EdgeTurnWitness.lean)
+in the recovered colouring. Reading the sense of each coloured triangle
+[gives the converse](../MettapediaFourColor/EdgeTurnRead.lean).
+
+### Gluing and the choice that is still needed
+
+Partition the vertices in any way. A piece stores the **joint** set of
+cut-edge strings for which some internal assignment passes all its stars.
+The [elimination theorem](../MettapediaFourColor/EdgeTurnPieces.lean)
+says that a specified string on the cuts is realizable by a complete
+colouring exactly when each piece accepts its restriction. Choose a
+single internal witness for each piece, then read each dart from its
+own piece. On an internal edge the two readings already agree. At a cut
+edge the shared bit gives agreement. The spherical test now reconstructs
+one colouring. Taking the bits of a colouring proves the reverse.
+
+For a fixed exterior at a [degree-five hole](../MettapediaFourColor/EdgeTurnVacancy.lean)
+the comparisons across the five missing spokes are visible on the rim.
+A proper five-cycle uses three or four colours. With four it has one
+equal pair at distance two and reverses direction once. With three
+there are two such pairs. Their centres are consecutive, so the two
+reversals cancel and the three other steps go around once. This test
+applies after any sequence of actual Kempe exchanges.
+
+At six a fixed exterior requires more care. The rims 012012 and 012312
+give six zero bits. Only the first leaves a colour for the hub. This
+[example](../MettapediaFourColor/EdgeTurnPentagon.lean) explains why the
+piece theorem checks all the stars and reconstructs colours globally.
+General geometric supply of a joint passing assignment remains open.
+
+### A family supplied by degree residues
+
+Suppose all triangles are facial, the minimum degree is at least three,
+and every degree leaves remainder zero or two on division by three.
+Mark the vertices with remainder two. Suppose each marked vertex lies
+in exactly one all-marked triangle. Edges between these triangles are
+allowed. There is no upper bound on the degrees, the number of such
+triangles or the size of the intervening regions.
+
+Reverse the sign on precisely these triangles. The local sum stays
+unchanged at an unmarked vertex and drops by two at a marked one.
+So every sum is divisible by three. The [recognition proof](../MettapediaFourColor/EdgeTurnIslandCount.lean)
+uses the unordered triangles of the graph. The [native consumer](../MettapediaFourColor/StraightEdgeTurn.lean)
+returns strict gain from a complete Tait colouring. No classical repair
+certificate is used. The existing classical ledger is unchanged.
+
+[Micromath laws and examples](../../../tools/fourcolor/micromath/embedded#the-six-effects-of-a-fan)
+include a construction with arbitrarily many large vertices and marked
+triangles. The rank argument, the partition theorem and geometric
+supply are proved in Lean. The local Boolean identities have separate
+Micromath proofs.

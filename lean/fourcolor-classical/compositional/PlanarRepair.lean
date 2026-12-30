@@ -167,6 +167,9 @@ import MettapediaFourColor.StraightRibbonResidual
 import MettapediaFourColor.StraightCurrentResidual
 import MettapediaFourColor.StraightRoomResidual
 import MettapediaFourColor.StraightBits
+import MettapediaFourColor.StraightEdgeTurn
+import MettapediaFourColor.EdgeTurnPacking
+import MettapediaFourColor.EdgeTurnVacancy
 import MettapediaFourColor.StraightHexTurnResidual
 import MettapediaFourColor.StraightPassageResidual
 import MettapediaFourColor.StraightBinaryGain
@@ -14293,6 +14296,213 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing tiling dependency {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
+run_cmd do
+  checkRepairRoots "Six states on a fan, exact sewing and triangular islands"
+    [``FourColor.EdgeTurn.across,
+     ``FourColor.EdgeTurn.jump_both,
+     ``FourColor.EdgeTurn.agree_both,
+     ``FourColor.EdgeTurn.annihilate,
+     ``FourColor.EdgeTurn.corner_constant,
+     ``FourColor.EdgeTurn.rim_constant,
+     ``FourColor.EdgeTurn.lift,
+     ``FourColor.EdgeTurn.read,
+     ``FourColor.EdgeTurn.sign_add,
+     ``FourColor.EdgeTurn.sign_ne,
+     ``FourColor.EdgeTurn.signing,
+     ``FourColor.EdgeTurn.assemble,
+     ``FourColor.EdgeTurn.target,
+     ``FourColor.EdgeTurn.ends,
+     ``FourColor.EdgeTurn.tips,
+     ``FourColor.EdgeTurn.paint,
+     ``FourColor.EdgeTurn.read_three,
+     ``FourColor.EdgeTurn.reverse_name,
+     ``FourColor.EdgeTurn.read_triangle,
+     ``FourColor.EdgeTurn.read_closes,
+     ``FourColor.EdgeTurn.read_bits,
+     ``FourColor.EdgeTurn.local_iff,
+     ``FourColor.EdgeTurn.proper3,
+     ``FourColor.EdgeTurn.across_edge,
+     ``FourColor.EdgeTurn.along,
+     ``FourColor.EdgeTurn.determines,
+     ``FourColor.EdgeTurn.twenty_four,
+     ``FourColor.EdgeTurn.relabel,
+     ``FourColor.EdgeTurn.bijective,
+     ``FourColor.EdgeTurn.witnesses,
+     ``FourColor.EdgeTurn.join_assoc,
+     ``FourColor.EdgeTurn.zero_join,
+     ``FourColor.EdgeTurn.join_zero,
+     ``FourColor.EdgeTurn.undo_left,
+     ``FourColor.EdgeTurn.undo_right,
+     ``FourColor.EdgeTurn.append,
+     ``FourColor.EdgeTurn.snoc,
+     ``FourColor.EdgeTurn.cyclic,
+     ``FourColor.EdgeTurn.reverse,
+     ``FourColor.EdgeTurn.flip,
+     ``FourColor.EdgeTurn.represent,
+     ``FourColor.EdgeTurn.distinguish,
+     ``FourColor.EdgeTurn.all_six,
+     ``FourColor.EdgeTurn.initial,
+     ``FourColor.EdgeTurn.advance,
+     ``FourColor.EdgeTurn.contribution,
+     ``FourColor.EdgeTurn.jumps_of_prefix,
+     ``FourColor.EdgeTurn.read_prefix,
+     ``FourColor.EdgeTurn.close_prefix,
+     ``FourColor.EdgeTurn.closes,
+     ``FourColor.EdgeTurn.next,
+     ``FourColor.EdgeTurn.origin,
+     ``FourColor.EdgeTurn.emits,
+     ``FourColor.EdgeTurn.no_repeat,
+     ``FourColor.EdgeTurn.tally,
+     ``FourColor.EdgeTurn.test,
+     ``FourColor.EdgeTurn.passes,
+     ``FourColor.EdgeTurn.at_owner,
+     ``FourColor.EdgeTurn.compatible,
+     ``FourColor.EdgeTurn.stitch,
+     ``FourColor.EdgeTurn.stitch_count,
+     ``FourColor.EdgeTurn.denotes,
+     ``FourColor.EdgeTurn.eliminate,
+     ``FourColor.EdgeTurn.endpoints,
+     ``FourColor.EdgeTurn.legal_iff,
+     ``FourColor.EdgeTurn.criterion,
+     ``FourColor.EdgeTurn.count_visible,
+     ``FourColor.EdgeTurn.read_unique,
+     ``FourColor.EdgeTurn.total,
+     ``FourColor.EdgeTurn.corner_sum,
+     ``FourColor.EdgeTurn.boundary_local,
+     ``FourColor.EdgeTurn.island_turn,
+     ``FourColor.EdgeTurn.islands_local,
+     ``FourColor.EdgeTurn.islands_witness,
+     ``FourColor.EdgeTurn.corner_tip,
+     ``FourColor.EdgeTurn.corner_angle,
+     ``FourColor.EdgeTurn.corner_only,
+     ``FourColor.EdgeTurn.dart_of_corner,
+     ``FourColor.EdgeTurn.flag,
+     ``FourColor.EdgeTurn.corner_count,
+     ``FourColor.EdgeTurn.island_supply,
+     ``FourColor.EdgeTurn.island_colourable,
+     ``FourColor.EdgeTurn.pentagon,
+     ``FourColor.EdgeTurn.six_can_lie,
+     ``FourColor.EdgeTurn.vacancy,
+     ``FourColor.EdgeTurn.blocked,
+     ``FourColor.EdgeTurn.fill,
+     ``FourColor.EdgeTurn.locked_iff,
+     ``Straight.Sphere.bit_tait,
+     ``Straight.Sphere.island_tait,
+     ``Straight.Sphere.bit_gain,
+     ``Straight.Sphere.island_gain]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``FourColor.EdgeTurn.lift,
+    [``FourColor.EdgeTurn.corner_constant,
+     ``FourColor.EdgeTurn.rim_constant,
+     ``FourColor.EdgeTurn.annihilate,
+     ``FourColor.HexTurn.Net.realize]),
+    (``FourColor.EdgeTurn.paint,
+    [``FourColor.EdgeTurn.lift,
+     ``FourColor.EdgeTurn.signing,
+     ``FourColor.EdgeTurn.tips,
+     ``FourColor.HeawoodAssembly.assemble]),
+    (``FourColor.EdgeTurn.local_iff,
+    [``FourColor.EdgeTurn.read_bits,
+     ``FourColor.EdgeTurn.paint,
+     ``FourColor.EdgeTurn.read_closes]),
+    (``FourColor.EdgeTurn.witnesses,
+    [``FourColor.EdgeTurn.paint,
+     ``FourColor.EdgeTurn.determines,
+     ``FourColor.EdgeTurn.relabel,
+     ``FourColor.EdgeTurn.twenty_four]),
+    (``FourColor.EdgeTurn.total,
+    [``FourColor.EdgeTurn.coding,
+     ``FourColor.EdgeTurn.read_bits,
+     ``FourColor.EdgeTurn.determines,
+     ``FourColor.EdgeTurn.paint]),
+    (``FourColor.EdgeTurn.all_six,
+    [``FourColor.EdgeTurn.distinguish,
+     ``FourColor.EdgeTurn.represent,
+     ``FourColor.EdgeTurn.append]),
+    (``FourColor.EdgeTurn.passes,
+    [``FourColor.EdgeTurn.test,
+     ``FourColor.EdgeTurn.closes,
+     ``FourColor.EdgeTurn.tally,
+     ``FourColor.EdgeTurn.read_prefix]),
+    (``FourColor.EdgeTurn.stitch,
+    [``FourColor.EdgeTurn.compatible,
+     ``FourColor.EdgeTurn.passes,
+     ``FourColor.EdgeTurn.local_iff]),
+    (``FourColor.EdgeTurn.stitch_count,
+    [``FourColor.EdgeTurn.compatible,
+     ``FourColor.EdgeTurn.witnesses]),
+    (``FourColor.EdgeTurn.eliminate,
+    [``FourColor.EdgeTurn.stitch,
+     ``FourColor.EdgeTurn.denotes,
+     ``FourColor.EdgeTurn.paint]),
+    (``FourColor.EdgeTurn.criterion,
+    [``FourColor.EdgeTurn.legal_iff,
+     ``FourColor.EdgeTurn.passes]),
+    (``FourColor.EdgeTurn.count_visible,
+    [``FourColor.EdgeTurn.witnesses,
+     ``FourColor.EdgeTurn.passes]),
+    (``FourColor.EdgeTurn.island_colourable,
+    [``FourColor.EdgeTurn.criterion,
+     ``FourColor.EdgeTurn.island_supply,
+     ``FourColor.EdgeTurn.islands_local,
+     ``FourColor.EdgeTurn.boundary_local,
+     ``FourColor.EdgeTurn.corner_angle,
+     ``FourColor.EdgeTurn.corner_only]),
+    (``FourColor.EdgeTurn.locked_iff,
+    [``FourColor.EdgeTurn.blocked,
+     ``FourColor.EdgeTurn.vacancy,
+     ``FourColor.EdgeTurn.pentagon]),
+    (``FourColor.EdgeTurn.fill,
+    [``FourColor.EdgeTurn.vacancy,
+     ``FourColor.EdgeTurn.pentagon]),
+    (``Straight.Sphere.bit_gain,
+    [``Straight.Sphere.bit_tait,
+     ``Straight.Sphere.tiled_sphere,
+     ``FourColor.EdgeTurn.legal_iff,
+     ``gain_of_tait]),
+    (``Straight.Sphere.island_gain,
+    [``Straight.Sphere.island_tait,
+     ``Straight.Sphere.bit_tait,
+     ``FourColor.EdgeTurn.islands_local,
+     ``FourColor.EdgeTurn.corner_count,
+     ``gain_of_tait])]
+  let blocked := [`FourColor.fourColorTheorem, `FourColor.BasicFourColor,
+    `FourColor.CompositionalComplete, `FourColor.Bulk, `FourColor.Discharge,
+    `FourColor.Present, `FourColor.Configurations, `FourColor.Reduce,
+    `FourColor.ClassicalAssembly, `FourColor.TriangleChainComplete,
+    `FourColor.theConfigs, `FourColor.theDrules, `FourColor.reducible_all,
+    `FourColor.theRedpart, `FourColor.redpartSound_theRedpart, `FourColor.P2Replay62,
+    `FourColor.P2Conditional, `FourColor.WheelRepairData, `FourColor.ExceptionalRepairData]
+  for (root,required) in checks do
+    for ax in (← liftCoreM <| collectAxioms root) do
+      unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
+        throwError m!"Unexpected axiom in {root}: {ax}"
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if blocked.any (·.isPrefixOf (privateToUserName n)) then
+          throwError m!"Unexpected dependency in {root}: {n}"
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing fan dependency {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in

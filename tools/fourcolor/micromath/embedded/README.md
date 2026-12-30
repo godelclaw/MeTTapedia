@@ -7620,3 +7620,61 @@ SHA-256 digests
 challenge.umd  a7720f530be12e40d1ef5e2339d13d7046408e1bf31cbfb38f0399278178c7c2
 all.ump        dfa344820ce565a3c3332cf58765959149d60ba54abc463aa4dc6461b729c2bf
 ```
+
+## The six effects of a fan
+
+The [spherical argument](../../../../lean/fourcolor-classical/compositional#one-bit-at-a-seam-six-states-along-a-fan)
+reads the bits on a fan as steps on a triangle. A step moves one place
+and then reverses direction if its bit is one. The state records a
+sign and a residue modulo three. [Four proofs](edge_turns.py) establish
+associativity, reversal, distinction by an inverse suffix, and the
+equivalence between closure and the presence of a spare colour on a
+proper five-cycle.
+
+Each residue has a pair of indicators for positions one and two. Both
+zero means position zero. The first three assertions exclude simultaneous
+ones. A separate computation decodes every observation and guard for
+each of 1,024 binary inputs per assertion. Both proof checkers accept
+the linked result. Both reject the altered claim that a single repeated
+colour suffices on the five-cycle and reject a broken final join.
+
+| Linked result | Instructions | Bytes | Bytes with zstd at level 3 |
+|---|---:|---:|---:|
+| Four fan laws | 271,150 | 2,674,177 | 2,026,848 |
+
+These measurements concern the local laws. They are separate from
+the complete proof stream.
+
+```sh
+python3 edge_turns.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"
+python3 island_demo.py
+```
+
+[An unbounded example](island_demo.py) begins with a tetrahedron.
+Repeatedly put a vertex in every face and join it to the three corners.
+Old degrees double and new vertices have degree three. Now trisect each
+edge and use the triangular grid of nine small faces in each face.
+Finally remove all degree-three vertices and close their triangular holes.
+
+Old vertices are at distance at least three from one another in the
+grid. The three neighbours of any removed vertex drop from degree six
+to five. They form a triangle. Two such triples may have an edge
+between them, but the third corners on that edge are grid centres.
+Every other surviving vertex has degree divisible by three. Each small
+triangle before deletion is facial by the grid construction, and
+deletion adds no edges. This supplies the triangular islands.
+
+With no initial insertions the example has 16 vertices and six edges
+joining different triples. With four rounds it has 1,352 vertices,
+20 vertices of degree above six, 108 marked triples and 1,620 triangles
+far enough away to meet no mark. The example constructs the bits from
+degrees, then propagates all 24 initial frames and checks every edge.
+These are executable examples. The general theorem about the supplied
+graph conditions is in Lean.
+
+SHA-256 digests
+
+```text
+challenge.umd  88523d4fac59cd7bea4c2ae7997af1a4cf60f0ffeef1e6bfc466bfc49e764072
+all.ump        0f9f83a2b94c69e3871aa98ad17ced4f16b96689da5ed1e0e29099277fdb3c9f
+```
