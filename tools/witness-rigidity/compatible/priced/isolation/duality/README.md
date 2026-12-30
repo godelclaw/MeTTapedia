@@ -60,3 +60,56 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/duality/chec
 [Declaration audit](../../../../AnchorOrderFeasibilityAudit.lean) · [Independent check](check.py)
 
 The control tests all 531,441 ordered pairs of normalized three-letter tables with entries in $\{-1,0,1\}$ and all edges available. It compares edge potentials computed by relaxation with explicit enumeration of balanced arc multiplicities through length eight. There are 171,227 successful refinements and 1,068 pairs whose first failure is at length eight.
+
+## A quadratic test length
+
+Suppose $X$ has $n$ letters. On the allowed edges the source costs $c$ are integers of absolute value at most $H$, where $H$ is a positive integer. The target costs $p$ may be arbitrary reals. Both tables are normalized, and $T$ contains the diagonal. Then
+$$
+(R,c)\preceq(T,p)\quad\Longleftrightarrow\quad
+\text{the implication holds through length }\left\lfloor\frac{(n+1)^2}{2}\right\rfloor H.
+$$
+For $H=0$, length $n$ suffices. This bounds the length of a counterexample. Enumerating all words up to this length can still take exponential time.
+
+### Sharing edges
+
+Apply the previous criterion separately to the price and the indicator of a forbidden edge. A single bad cycle costs at most $n$. Otherwise there is a violating pair of cycles with opposing $c$-signs. To control length, simply bounding each cycle by $n$ and each magnitude by $nH$ gives $2n^2H$. The improvement comes from finding a pair with **at most one common vertex where the two successors differ**.
+
+For cycles $C,D$ with $v_C>0>v_D$ write $a,b$ for their lengths. Maximize the gain per letter at exact cancellation,
+$$
+z=\max_{C,D}\frac{-v_Dw_C+v_Cw_D}{-v_Da+v_Cb}>0.
+$$
+Subtract $z$ per non-loop edge from $p$. All pair tests now hold and the single-cycle tests still hold. Thus for some multiplier $t$ and potential $f$,
+$$
+p(i,j)-z \le t c(i,j)+f(j)-f(i)
+$$
+on non-loop edges. At a maximizing pair each of its cycles has equality in the sum, so every edge used is tight. Conversely, every cycle using only tight edges satisfies $w_C=tv_C+z|C|$. It cannot have $v_C=0$ since that would violate the single-cycle test.
+
+Among opposite-sign tight pairs minimize the size of the edge union. Suppose there are two different common vertices $x,y$ with different successors. Choose one outgoing edge at every vertex of the union, forcing $D$ at $x$ and $C$ at $y$. This finite successor map has a simple cycle $E$. The cycle is tight and misses a private edge of each of $C,D$. Replacing the cycle of its sign gives an opposite tight pair with smaller union, a contradiction.
+
+### Counting letters
+
+Let $l$ be the number of common edges and let $x,y$ be the private edge counts. The lengths are $a=l+x,b=l+y$. Since at most $l+1$ vertices are shared, $l+x+y\le n+1$. Divide the two absolute cycle totals by their greatest common divisor to give coprime $u,w$ in the same order. Cancel with $w$ copies of the first cycle and $u$ copies of the second. This still has strictly positive target price. Common edges cancel in the difference of the original totals, yielding
+$$
+u\le aH,\qquad w\le bH,\qquad u+w\le(x+y)H.
+$$
+Exchange names if needed so $x\ge y$. The length is
+$$
+aw+bu=b(u+w)+(x-y)w\le2xbH\le
+\left\lfloor\frac{(n+1)^2}{2}\right\rfloor H.
+$$
+The last step uses $x+b\le n+1$ and integrality of $2xb$.
+
+The supporting inequality is an instance of the Lagrangian approach to [network optimization with side constraints](https://web.mit.edu/dimitrib/www/netbook_Full_Book_NEW.pdf#page=373). The extra issue here is controlling the length of an integral balanced transition, including the contribution of shared edges.
+
+* [AnchorOrderFace](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderFace.lean) proves existence of a supporting line by finite maximization. [AnchorOrderExposed](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderExposed.lean) transfers equality to edges. [AnchorOrderBranch](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderBranch.lean) and [AnchorOrderSparse](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderSparse.lean) prove the successor argument.
+* [AnchorOrderUnion](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderUnion.lean), [AnchorOrderShape](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderShape.lean) and [AnchorOrderObstruction](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderObstruction.lean) give the primitive cancellation and the bound on its length. [AnchorOrderHorizon](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderHorizon.lean) proves `Dual.horizon`, `adequate` and `zero`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.AnchorOrderHorizon
+lake env python3 -B ../../tools/witness-rigidity/replay.py AnchorOrderHorizonAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/duality/horizon.py
+~~~
+
+[Declaration audit](../../../../AnchorOrderHorizonAudit.lean) · [Independent check](horizon.py)
+
+The finite control tests all 4,442 ordered pairs of simple cycles with at least two departures on five sites. On four sites it uses all directed supports and four cost assignments each. Among 16,384 instances it finds 2,151 single-cycle failures and 2,551 further failures by mixing, with 2,588 maximizing pairs of minimum support. Every one satisfies the departure and length bounds.

@@ -1,0 +1,36 @@
+import Mettapedia.Combinatorics.WitnessRigidity.AnchorOrderHorizon
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.charged
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.face
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.win
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.private_edge
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.private_miss
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.policy
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.size_pos
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.tilted
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.exposed
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.reduce
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.sparse
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.integral.whole
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.integral.positive
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.integral.negative
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.integral.sum
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.integral.bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.integral.difference
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.union_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Shape.swap
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.span_swap
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Shape.product
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Shape.cut
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.common
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.cancel
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.single_bad
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.double_bad
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.obstruction
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Checks.excludes
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.fails
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.enough
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.adequate
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.large
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.horizon
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.zero

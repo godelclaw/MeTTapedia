@@ -144,6 +144,7 @@ ADDITIONS = {
     "AnchorOrderOptimalBinsAudit.lean": 27,
     "AnchorOrderUnboundedAudit.lean": 14,
     "AnchorOrderFeasibilityAudit.lean": 31,
+    "AnchorOrderHorizonAudit.lean": 34,
 }
 
 
