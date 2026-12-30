@@ -98,6 +98,7 @@ ADDITIONS = {
     "EluderExactAudit.lean": 32,
     "WitnessCutOracleAudit.lean": 37,
     "ArcSampleLargeAudit.lean": 52,
+    "SelectiveBankUpperAudit.lean": 62,
 }
 
 

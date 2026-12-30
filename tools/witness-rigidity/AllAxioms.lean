@@ -1,3 +1,4 @@
+import Mettapedia.Combinatorics.WitnessRigidity.SelectiveBankUpper
 import Mettapedia.Combinatorics.WitnessRigidity.ArcSampleLarge
 import Mettapedia.Combinatorics.WitnessRigidity.WitnessCutOracle
 import Mettapedia.Combinatorics.WitnessRigidity.EluderExact
@@ -476,6 +477,6 @@ run_cmd do
         unless #[``propext, ``Classical.choice, ``Quot.sound].contains ax do
           throwError "Unexpected axiom {ax} in {c.name} from {mod.module}"
         used := used.insert ax
-  unless modules == 4076 do throwError "Expected 4076 modules, found {modules}"
+  unless modules == 4090 do throwError "Expected 4090 modules, found {modules}"
   logInfo m!"{modules} modules, {constants} constant entries, {theorems} theorem entries"
   logInfo m!"Axioms: {used.toArray.qsort Name.lt}"
