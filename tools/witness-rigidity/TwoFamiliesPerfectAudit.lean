@@ -1,0 +1,36 @@
+import Mettapedia.Combinatorics.WitnessRigidity.TwoFamiliesPerfect
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.pivot_back
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.peak_back
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.errors
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.fan_exists
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.Fan.out
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.Fan.distinct
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.Fan.back
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.Fan.shared
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.Fan.extra
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.Fan.width
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.Fan.budget
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.Fan.avoids
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.Fan.center_sub
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.Fan.neighbor_sub
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.Fan.sound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.Serves.agrees
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.Serves.trace
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.original
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.Fan.serves_center
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.Fan.adjacent
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.step
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.stop_cost
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.iterate
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.lift_disjoint
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.lift_dnf
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.unlift_dnf
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.ambient_aux
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.ambient
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.extend_test
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.ordered_rows
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.perfect
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.universal_of_count
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.scale_pos
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.perfect_bound

@@ -251,3 +251,53 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/families/arr
 [Declaration audit](../../../../TwoFamiliesLowerAudit.lean) · [Independent check](array.py)
 
 The control tests all 626,688 candidate terms across five instances, including every noncanonical term. It computes the minimum at each weight cap for strength two. For six columns at strength three, the cap of three ones requires 20 rows. Without the cap, 12 suffice by a twofold triple system with two constant rows, and splitting on one column forces at least six rows in each half.
+
+## A guaranteed saving at unchanged width
+
+Put $D=b+a$, $N=\binom Db$, $b\ge1$ and $D\ge4(b+1)$. Write $F_b=2+\operatorname{charge}(b)$ for the explicit constant in [PairGroundPenalty](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PairGroundPenalty.lean) plus two, and $P=F_b(a+1)$. **Every input admits a rewrite of the same width with at most**
+$$
+N-\frac{N}{2P}
+$$
+terms on the $b$-zero promise. For fixed $b\ge2$ the [covering array construction](#an-exact-translation-into-binary-covering-arrays) shows that the guaranteed worst-case saving has order $N/a$. The constant in this upper bound on the number of terms is conservative.
+
+### From the number of terms to a local replacement
+
+First delete redundant terms. Choose a private zero set $A$ of size exactly $b$ for each remaining term $C_A$. One can add fresh sites for padding and later fix them to one. Write $G$ for these tests. They form symmetric set pairs with the terms. For $x\in A$ write $h_x$ for the number of $y\in C_A$ with $A-x+y\notin G$. Charge the row
+$$
+f_A=a-|C_A|+\sum_{x\in A}h_x.
+$$
+The [ground-set analysis](../ground/README.md) implies
+$$
+\sum_{A\in G} f_A\le (\operatorname{charge}(b)+1)\lfloor D/b\rfloor(N-|G|).
+$$
+Indeed, the optimizer for the load problem at budget $D+\lfloor D/b\rfloor$ is exactly $D$. The unused load plus the sum of the width shortfalls is $\lfloor D/b\rfloor(N-|G|)$. The missing swaps are bounded by the unused load times the charge.
+
+Suppose $f_A<a$. Some $y\in C_A$ gives all $b$ neighbors $A_x=A-x+y$. Take the union of the terms of $A$ and the $A_x$ and remove the sites of $A\cup\{y\}$ from it. The resulting term $T$ has three properties.
+
+1. It introduces no false positive. If a promised zero set misses $T$, its trace on $A\cup\{y\}$ is contained in $A$ or one of the $A_x$. The corresponding original term succeeds.
+2. Its width is at most $a-1+bf_A$. Each neighbor's blocker contains $x$ by crossing $A$. It also contains each $z\in C_A\setminus\{y\}$ with $A-x+z\in G$, by crossing that row. Thus its contribution of new sites is at most $a-|C_A|+h_x$.
+3. If $f_A=0$ then $T=C_A\setminus\{y\}$ and $T$ is contained in **each** replaced term. Thus all their successes survive, including tests originally shared between rows.
+
+### Iteration
+
+Remove the center and any one neighbor and pay for one replacement. Recompute the charges on the remaining system. When no row of charge zero remains, the deficit inequality bounds the remainder. More generally, for an integer $1\le v\le a$ and $c\ge b(v-1)$, a row of charge below $v$ gives a replacement of width at most $a+c$. The number $m$ of output terms satisfies
+$$
+2Pm+vN\le P(|G|+N).
+$$
+This follows by induction since one replacement consumes two rows, and at termination $v|G|\le(P-v)(N-|G|)$. For $v=1$ all promised answers are preserved. For $v>1$ the proof guarantees soundness and coverage of the indexed tests. Extra work is needed to preserve other positive tests.
+
+### Verification of the saving
+
+* [TwoFamiliesSlack](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesSlack.lean), [TwoFamiliesNeighbors](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesNeighbors.lean) and [TwoFamiliesSurcharge](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesSurcharge.lean) give `errors`, `fan_exists`, `Fan.shared` and `Fan.width`.
+* [TwoFamiliesMerge](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesMerge.lean), [TwoFamiliesDemand](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesDemand.lean), [TwoFamiliesStep](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesStep.lean) and [TwoFamiliesIteration](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesIteration.lean) give `Fan.sound`, `Fan.neighbor_sub`, `step` and `iterate`.
+* [TwoFamiliesAmbient](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesAmbient.lean) and [TwoFamiliesPerfect](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesPerfect.lean) give `ambient`, `ordered_rows` and `perfect_bound`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.TwoFamiliesPerfect
+lake env python3 -B ../../tools/witness-rigidity/replay.py TwoFamiliesPerfectAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/families/merge.py
+~~~
+
+[Declaration audit](../../../../TwoFamiliesPerfectAudit.lean) · [Independent check](merge.py)
+
+Across 501,760 mergers in systems on five and six sites, all 10,510 zero-charge mergers preserved every answer. Of the full set of mergers, 111,740 lost positive tests when the entire group of neighboring rows was replaced. No merger introduced a false positive.
