@@ -123,7 +123,16 @@ theorem two_native (geo : WheelGeometricDomain.Data R)
 structure Tests : Prop where
   short : close (layout one).unfilled = ∅
   second : close (layout two).unfilled = ∅
-  period : PeriodFour
+  long : LongTest
+
+theorem Tests.ofPeriod (short : close (layout one).unfilled = ∅)
+    (second : close (layout two).unfilled = ∅) (period : PeriodFour) : Tests :=
+  ⟨short,second,.inl period⟩
+
+theorem Tests.ofWords (short : close (layout one).unfilled = ∅)
+    (second : close (layout two).unfilled = ∅)
+    {X : Set (Word 9)} (single : ribbon.ByWords X) : Tests :=
+  ⟨short,second,words_suffice single⟩
 
 theorem short_repair {H : SimpleGraph W} {P : Plate} {v : P.Cell → W} {p : W → Ink}
     (geo : WheelGeometricDomain.Data R) (plane : Plane R) (ready : Ready P)

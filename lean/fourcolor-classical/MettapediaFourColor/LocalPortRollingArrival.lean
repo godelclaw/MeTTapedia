@@ -79,7 +79,7 @@ theorem Tail.fill {a b c d : W} {p : W → Ink} (plane : Plane R) (pass : Tests)
     · exact sb
     · exact sc
     · exact sd
-  | long path => exact path.repair geo plane pass.period h deg sd ok
+  | long path => exact path.restore geo plane pass.long h deg sd ok
 
 /-- An opening on the final edge suffices. The input field may
 be prescribed arbitrarily, subject only to that single fault. -/

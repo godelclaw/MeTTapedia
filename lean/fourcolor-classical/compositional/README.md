@@ -18,6 +18,8 @@ lake build
 
 [A window of three hexagons](#a-window-of-three-hexagons) reduces a repair
 of arbitrary length to finite tests with a four-step repetition.
+[Counting the same colourings](#counting-the-same-exterior-colourings-at-every-step)
+gives a second test with a single invariant.
 
 [Three connectivity checks](#three-connectivity-checks-for-exchanging-a-string-of-pentagons)
 decide a palette exchange along a path of any length.
@@ -21339,3 +21341,102 @@ uses both the finite tests and a further open implication,
 `RibbonRemaining`. It remains to force an improvement even when
 all these corners are available. The program supplies no Lean
 axiom or Micromath certificate. The classical ledger is unchanged.
+
+## Counting the same exterior colourings at every step
+
+There is a second way to move the window. Keep a count for each
+boundary word. For example, two colours may each be possible on
+a restored vertex. Both restorations contribute, even when they
+give the same next word. All totals have to come from **one**
+collection of complete exterior colourings closed under exchanges.
+
+### A counting rule for gluing
+
+Temporarily deleted vertices are isolated and still have colours
+in a complete field. To restore `b` vertices, supply a register
+of `b` colours relative to the first rim site. Exchange its
+contents with the old colours at the isolated vertices. Doing
+this twice restores everything. Keeping only proper results gives
+the following identity for any integer score on the new window.
+
+```text
+sum over old fields and compatible restorations of the new score
+      = 4^b times the sum over new fields of the score
+```
+
+The factor counts the displaced colours. It is independent of
+the boundary. The [involution](../MettapediaFourColor/LocalPortRollingRegister.lean)
+and the [identity](../MettapediaFourColor/LocalPortRollingTransfer.lean)
+apply to a score that sees both colours and all three switch
+diagrams. [Join.population_law](../MettapediaFourColor/LocalPortRollingBlend.lean)
+specializes the result to scores on words. The two projections
+of a four-hexagon patch must use the same old counts.
+
+### A cancellation that can be checked by hand
+
+Split the palette into two pairs. Mark the starts of four consecutive
+runs on the two sides. In cyclic order the marks have sides A,B,A,B.
+Score +1 if the two A colours agree and the two B colours agree,
+or if both pairs disagree. Score −1 otherwise. Fix the sides of
+every rim site.
+
+The A marks cannot be joined through their side at the same time
+as the B marks through theirs. If the A marks are separated, switch
+the component of the first A mark. Otherwise switch the component
+of the first B mark. This keeps every side fixed, reverses the score
+and repeats the same choice on the way back. Thus the sum is zero
+within **each** exterior class. Sum this test over the three
+splits to remove dependence on the palette names.
+[The cancellation](../MettapediaFourColor/LocalPortMoment.lean)
+uses the disk separation property. [The population equations](../MettapediaFourColor/LocalPortRollingPopulation.lean)
+hold simultaneously for the actual counts.
+
+### One invariant for every length
+
+For the straight walk beginning with two pentagons, the same set of
+506 nine-site words suffices after every step. This is an upper
+bound on the words of a hypothetical failed class. It makes no
+assertion that each word occurs. Here words are identified up to
+permuting all four colours. The argument uses the support part of
+the gluing law and the cancellations inside each patch.
+
+1. Delete fillable words. On a move or at the end, also delete any
+   word with a restoration towards the preceding window outside its
+   bound. A single such restoration is enough.
+2. Require a whole attainable switch orbit for each split. Repeat
+   until no further word is lost.
+3. Use the cancellation equations on the remaining counts. Remove
+   every coordinate that vanishes throughout the rational solution
+   space. Repeat the orbit test.
+4. Send every surviving restoration forward. The start produces
+   506 words. The move returns exactly those 506 words. The terminal
+   patch is empty after step 2 alone.
+
+The [induction](../MettapediaFourColor/LocalPortRollingCriteria.lean)
+works for any such invariant. It reconstructs a proper colouring
+in the original exterior class. The same [geometric argument](../MettapediaFourColor/LocalPortRollingChain.lean)
+now accepts either this test or the four-step repetition above.
+
+### Computer checks for the counts
+
+Run the [second replay](../../../tools/fourcolor/micromath/embedded/hex_population.py)
+from the repository root with Python and NumPy.
+
+```sh
+python3 -I -B tools/fourcolor/micromath/embedded/hex_population.py
+```
+
+| Patch | After step 1 | After step 2 | Linear dimension | Coordinates left | After final orbit test |
+|---|---:|---:|---:|---:|---:|
+| 55666 | 611 | 444 | 2 | 394 | 394 |
+| 6666 | 1,664 | 1,490 | 22 | 1,471 | 1,449 |
+| 6665 | 444 | 0 | | | |
+
+The replay uses four consecutive runs on splits with four, six
+or eight changes of side. It checks the probe conditions, eliminates
+integer rows, and verifies the reconstructed rational forms against
+the original equations. Ignoring the equations on the move admits
+14 extra output words. The finite arithmetic and orbit tests are
+program checks. Lean proves the counting, cancellation, conditional
+induction and geometric use. The problem of enough distinct
+high-degree destinations remains open.

@@ -1,4 +1,5 @@
 import MettapediaFourColor.LocalPortRollingRead
+import MettapediaFourColor.LocalPortRollingCriteria
 
 /-!
 # Geometric repair at every length from one finite test
@@ -64,10 +65,17 @@ theorem Chain.trace (geo : WheelGeometricDomain.Data R) (plane : Plane R)
     · exact sc
     · exact sd
 
+/-- Either a repetition of joint views or one invariant on counts
+suffices. Both tests refer only to the same three finite charts. -/
+def LongTest : Prop := PeriodFour ∨ ∃ I, ribbon.ByCounts I
+
+theorem words_suffice {X : Set (Word 9)} (test : ribbon.ByWords X) :
+    LongTest := .inr ⟨_,test.counts⟩
+
 /-- Only the terminal four vertices have to be open in the input.
 All intermediate recolourings restrict to one Kempe class outside S. -/
-theorem Chain.repair (geo : WheelGeometricDomain.Data R) (plane : Plane R)
-    (pass : PeriodFour) (path : Chain G S n a b c)
+theorem Chain.restore (geo : WheelGeometricDomain.Data R) (plane : Plane R)
+    (pass : LongTest) (path : Chain G S n a b c)
     (step : Turn G a b c d) (dd : G.degree d = 5) (sd : S d)
     (ok : Vertex.Proper (remove G ![a, b, c, d]) p) :
     ∃ q, Vertex.Route (erase G S) p q ∧ Vertex.Proper G q := by
@@ -82,7 +90,16 @@ theorem Chain.repair (geo : WheelGeometricDomain.Data R) (plane : Plane R)
     · exact sd
   obtain ⟨Z, last, eq⟩ := read_stop geo plane (stop_native geo step da db dc dd) shared
   rw [← eq] at ok
-  exact (path.trace geo plane).repair last pass ok
+  rcases pass with loop | ⟨_,inv⟩
+  · exact (path.trace geo plane).repair last loop ok
+  exact (path.trace geo plane).repair_counts last inv ok
+
+theorem Chain.repair (geo : WheelGeometricDomain.Data R) (plane : Plane R)
+    (pass : PeriodFour) (path : Chain G S n a b c)
+    (step : Turn G a b c d) (dd : G.degree d = 5) (sd : S d)
+    (ok : Vertex.Proper (remove G ![a, b, c, d]) p) :
+    ∃ q, Vertex.Route (erase G S) p q ∧ Vertex.Proper G q :=
+  path.restore geo plane (.inl pass) step dd sd ok
 
 end
 end FourColor.Augment.Local.Port.Dual.Rolling
