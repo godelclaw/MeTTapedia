@@ -6554,3 +6554,53 @@ Challenge SHA-256
 `abfb8cb1f013610093b43eaa5c1423353768c02db104c40a62a7deba66f26d7e`.
 Shared proof SHA-256
 `347f512c7692d90a5c8258f88b2216ba15261f5cf270727965c1dd96314641fd`.
+
+## Twenty turns and a hidden switch
+
+One switch away from the rim can make a short repair possible where
+arbitrarily many turns on the rim fail. The
+[family and proof](../../../../lean/fourcolor-classical/compositional#twenty-turns-around-one-vacancy)
+use four pictures and five rotations. The replay builds the annuli
+independently, compares them with the Lean edge lists, checks the
+short cycles, and reconstructs every component that can move any
+rim site in the twenty pictures. It also checks the two singleton
+changes and the final full colouring.
+
+```sh
+python3 -B tools/fourcolor/micromath/embedded/spin.py
+python3 -B tools/fourcolor/micromath/embedded/spin.py --proofs "$MICROMATH" "$OUTPUT"
+```
+
+Use a fresh output directory for the second command. For each of
+the four original pictures, group edges by the three partitions
+of four colours into two pairs. A bit at a site indicates whether
+it switches. On each nontrivial connected part the following are
+equivalent for every assignment of these bits.
+
+* The endpoint bits of every active edge agree.
+* All sites in the part switch, or none do.
+
+The same site variable occurs in every claim concerning that site.
+Each edge occurs once per picture. The stream proves the conjunction
+of the equivalences. It does not impose one simultaneous switch on
+the four pictures. A one-site part needs no edge constraints.
+
+| Vertices | Parts | Independent instructions | Shared instructions | Shared bytes | Shared zstd bytes |
+|---:|---:|---:|---:|---:|---:|
+| 92 | 67 | 2,072,279 | 39,916 | 388,858 | 282,679 |
+| 212 | 227 | 10,424,805 | 77,293 | 764,237 | 545,927 |
+
+The two producers use exactly the same Boolean challenge at each
+size. The shared producer uses the [component joining law](loom.c).
+Readback compares the formula with the actual edges and sites.
+Replacing the first component's root by an outside variable breaks
+the claim. Both checkers accept both proofs against their intended
+challenge and reject the altered one. These counts concern the
+component laws alone. Lean handles the arbitrary-length orbit and
+the repair, and the geometric short-cycle checks use the Python
+replay and the repeated-layer argument.
+
+| Vertices | Challenge SHA-256 | Shared proof SHA-256 |
+|---:|---|---|
+| 92 | `8ed8230ce57e29b60b93fe16e0074053e3c48aa209f542bcfd3315e66cba8db1` | `475f3ac365e12519a13857d99d448babb77ff0ae8f67a99e7ce6eae532801305` |
+| 212 | `cd4e4a3df97c763905fbff57843f980781b8d2e6f850dc3bf8c0a4688925e390` | `44edc6fd840ad4c0e3dafe04bc55ee3bc3b94fd9929687163075f034b405eb3f` |

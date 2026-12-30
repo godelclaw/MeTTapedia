@@ -16631,6 +16631,124 @@ moving-vacancy scale k to 192. The proof leaves the larger classes
 open. With more fields per sign, an additional interior change can
 be compatible with the same boundary.
 
+### Twenty turns around one vacancy
+
+A switch changes both colours on **one whole connected component**
+of the graph they induce. Call a turn a switch that changes exactly
+one of the five neighbours of a vacancy. It may change arbitrarily
+many sites farther away.
+
+For every n ≥ 0 there is a triangulation on 92 + 30n vertices and a
+proper colouring away from vertex 0 with these properties.
+
+* After any number of turns in either direction, all four colours
+  still occur on the rim. Even one further switch, now without any
+  restriction, leaves all four colours there.
+* From the same start, two singleton switches suffice. Change site
+  9 from 1 to 3, then site 2 from 2 to 1. Put 2 at vertex 0.
+
+The first useful move can be invisible from the hole. In this example
+the two-move route is shortest. The statement concerns one initial
+colouring in each graph. It gives no permanently locked class.
+
+```text
+        0 2 0 1 3    start
+        0 2 0 1 3    after changing site 9 outside the rim
+        0 1 0 1 3    after changing site 2 on the rim
+            2        available at the centre
+```
+
+**Draw the graphs.** Surround 0 with the 5-cycle on 1 through 5.
+Draw a 10-cycle next and then 5 + 2n cycles of length 15. Number
+each ring consecutively in the same orientation. Join a final pole
+to every vertex of the last ring. The following instructions connect
+successive rings, one line per annulus. Repeat each line around all
+five sectors before moving to the next annulus.
+
+```text
+  2
+  2 1
+  2 0 1
+  1 1 1
+  2 1 0   ┐
+  1 1 1   ┘ use this pair n + 1 times
+```
+
+Start the outer pointer at the last site of the new ring. At each
+inner site join it to the current outer site and advance the indicated
+number of places, joining it to each new site in turn. Consecutive
+inner sites share the intervening outer site. Each advance gives one
+triangle and each inner edge gives another. The pointer makes exactly
+one circuit. Finally replace diagonal 1–6 by 7–15 in the quadrilateral
+with those diagonals. In particular 0 and 1 are adjacent fives.
+
+The numbers of vertices of degrees 5, 6, 7 and 15 are respectively
+38 + 10n, 36 + 10n, 17 + 10n and 1. Every triangle bounds a face, every
+4-cycle has a chord, and every induced 5-cycle surrounds a degree-five
+site on one side. No two adjacent sixes have two degree-five tips.
+These are short checks on the construction. A cycle of length at most
+five spans at most two layer steps, since it must return to its
+starting layer. The two triangles about an edge also fit in three
+consecutive layers. Include one more layer on each side to read all
+their degrees, including that of any centre inside the span. For a
+pentagon whose centre is in the next layer, all its vertices would
+have to lie on one ring. Only the initial 5-cycle can do this and
+it has centre 0. Every such window of at most five layers occurs
+already for n from 0 to 4. A window away from the two ends of the
+repeated part only depends on the parity of its first layer.
+[The replay](../../../tools/fourcolor/micromath/embedded/spin.py)
+performs those checks and compares the annuli with the edge lists
+in Lean. This geometric argument is separate from the Lean proof
+on the explicit graphs.
+
+**Why four pictures suffice.** Take the four
+[colour rows](../MettapediaFourColor/LocalPortSpinPaint.lean).
+Read one digit per site, append n copies of the corresponding band
+and put colour 1 at the pole. Ignore the stored colour at 0.
+The next picture after the fourth reads the first three sectors
+ahead. Repeating this rule gives twenty pictures before returning
+to the start. In forward order the changed rim site at step j is
+1 + (3j modulo 5), counting from step zero. The four component sizes
+are 11, 11, 25 + 10n and 25 + 10n.
+
+There is a subtlety here. Turning the picture would move the exceptional
+diagonal. The proof uses a lower graph omitting the five optional
+diagonals and an upper graph allowing both choices at each quadrilateral.
+Both bounds are rotation invariant. Properness holds on the upper
+graph. Paths are exhibited in the lower graph. No embedding is
+required for the upper graph, which contains crossing diagonals.
+
+To check a forward switch, compare two consecutive pictures.
+The changed sites swap one colour pair. They are connected by the
+[parent paths](../MettapediaFourColor/LocalPortSpinTravel.lean) in the
+core and in one repeated band. Each new part joins an older one
+at its seam. Properness after the swap forces every edge to an
+unchanged site to leave that colour pair. Thus this is a whole
+component. In the other direction the same switch undoes it.
+The other needed two-colour paths can use the far pole. At every
+third position of a 15-cycle the inserted pair of rings extends
+the path by two edges, preserving the colour at its end. This is
+[the induction through the bands](../MettapediaFourColor/LocalPortSpinLift.lean).
+
+Read a rim as A B A C D. The three singleton colours B, C and D
+are pairwise connected by paths in their respective colour pairs.
+An exchange between two of them would therefore change at least
+two rim sites. Any exchange between a singleton and A that hits
+the singleton also hits an adjacent A. If exactly one A moves,
+its only possible new colour is the one absent from its two
+neighbours and different from A. The component containing that
+site is unique. The two exhibited turns exhaust the possibilities.
+Nor can a single arbitrary switch eliminate A. It would have to
+change both copies while missing the singleton of the other colour,
+which is adjacent to at least one of them.
+
+Lean proves [closure under every sequence of turns](../MettapediaFourColor/LocalPortSpinClosed.lean),
+[the final unrestricted step](../MettapediaFourColor/LocalPortSpinLast.lean)
+and [the two-site repair](../MettapediaFourColor/LocalPortSpinTwo.lean)
+for all n. The finite colour, edge and path checks are computer-assisted.
+[Micromath](../../../tools/fourcolor/micromath/embedded#twenty-turns-and-a-hidden-switch)
+checks the component decision laws at two lengths.
+
 ### Changing the opening in a locked Kempe class
 
 Take the edge joining vertices 4 and 12 in the
