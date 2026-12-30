@@ -64,4 +64,5 @@ def test_cycle():
     print(len(odd), "differences,", len(triples), "maximum cliques through zero", sorted(set(eigen)))
 
 
-test_cycle()
+if __name__ == "__main__":
+    test_cycle()

@@ -101,3 +101,38 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/anchors/cycl
 [Declaration audit](../../../../AnchorGraphGridAudit.lean) · [Independent check](cycle.py)
 
 The control reconstructs the 21 allowed differences, all 12 maximum cliques through zero, the eight-coloring and the spectrum on all 256 frequencies. Deleting either family of double-edge terms leaves a negative coefficient. Deleting just the single-edge terms preserves positivity but weakens the ratio to $32/12$.
+
+## The exact semidefinite bound
+
+Let $R$ be one-plane compatibility on the eight-cycle including the diagonal. For **every** $r$, take all real symmetric positive semidefinite matrices $H$ indexed by $r$-tuples of planes, of positive trace and with $H_{yz}=0$ unless $R(y_i,z_i)$ holds for every $i$. Then
+
+$$
+\max_H \frac{\sum_{y,z}H_{yz}}{\operatorname{tr}H}=(14/3)^r.
+$$
+
+This is the Lovász theta formulation for the complement of the compatibility graph, with diagonal entries free. The earlier product weight attains the maximum. The converse allows arbitrary matrices, including those without translation symmetry or product structure. Improving the lower bound on filter count requires information beyond this optimization. The equality leaves the exact chromatic number open.
+
+### Two small certificates
+
+Use characters $\chi_m(w)=(-1)^{m\cdot w}$ on the eight bits, numbered from zero. The following masks specify the character weights. Integers stand for little-endian bit vectors, so 21 is supported on $0,2,4$.
+
+| Seed mask | Cyclic right rotations | Weight per rotation |
+|---:|---|---:|
+| 0 | 0 | 12 |
+| 21 | 0 through 7 | 3 |
+| 5 | 0 through 7 | 2 |
+| 51 | 0 and 1 | 2 |
+
+The weights sum to 56. The weighted character sum vanishes at every nonzero feasible difference. In $r$ planes take products of these character lists. Then the sum of weighted quadratic forms $\chi^\top H\chi$ over the resulting characters is precisely $56^r\operatorname{tr}H$. All contributions are nonnegative, and the term indexed by the constant characters is $12^r\sum_{y,z}H_{yz}$. This proves the upper bound. Combined with the preceding lower certificate, it verifies the optimum without an optimization solver or a duality assumption.
+
+[AnchorGraphQuadratic](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorGraphQuadratic.lean) expresses the pairing with a real quadratic form. [AnchorGraphDual](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorGraphDual.lean) proves both inequalities. [AnchorGraphSandwich](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorGraphSandwich.lean) proves a general criterion for sharpness in every power. [AnchorGraphFrequency](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorGraphFrequency.lean) verifies the 19 masks. [AnchorGraphOptimal](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorGraphOptimal.lean) instantiates the result in `Eight.optimum`. The upper inequality in Lean even allows nonsymmetric matrices whose quadratic forms are nonnegative. The attaining matrix is symmetric.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.AnchorGraphOptimal
+lake env python3 -B ../../tools/witness-rigidity/replay.py AnchorGraphOptimalAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/anchors/dual.py
+~~~
+
+[Declaration audit](../../../../AnchorGraphOptimalAudit.lean) · [Independent check](dual.py)
+
+The control contracts both certificates on all 65,536 ordered pairs. The unnormalized primal matrix has entry sum 14,336 and trace 3,072. The common weighted sum is 172,032. This is a concrete computation within the [Delsarte and Lovász framework](https://ir.cwi.nl/pub/9904/9904D.pdf).
