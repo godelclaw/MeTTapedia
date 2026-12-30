@@ -10,6 +10,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [One reread per ninety-five vertices](percent/README.md) proves the stronger branching-program bound for testing independent sets, including the one-percent case with arbitrary skipping. [Replication number](replication/README.md) strengthens this by allowing unlimited probes on each of the retested variables.
 
+[Residual functions and the cost of sharing a state](residuals/README.md) characterizes free branching program size by the number of distinct questions remaining in an unrestricted program.
+
 [Randomization and advice](advice/README.md) gives a single hard input distribution for all small sound graph programs and bounds the information needed to choose a successful one. It also gives [a law on uniquely satisfiable formulas](advice/README.md#isolation-on-a-visible-distribution-of-formulas) simultaneous over arbitrary lotteries on reliable components with different filter lists.
 
 [The exact price of an adaptive transcript](observations/README.md#the-exact-price-of-an-adaptive-transcript) connects the centered eluder dimension to priced representatives and variable-length codes.
