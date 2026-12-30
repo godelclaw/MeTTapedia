@@ -17233,6 +17233,124 @@ The fixed cap, one band, path and sign calculations are
 computer-assisted. The linear criterion and repeating step require
 no growing case list.
 
+### When all twenty turns fail together
+
+Can every blocked pentagon be repaired by adding enough of its
+[turns](#five-individually-blocked-turns-give-a-colouring)?
+Even *all* the turns can be insufficient. There is a short test
+which rules out every choice of coefficients at once.
+
+#### The square test
+
+Write A(t,i) for the orientation of triangle t in input i. Work
+modulo three. Find triangle weights w with nonzero total such that
+
+    sum over t of w(t) A(t,i) A(t,j) = 0       for every i,j.
+
+Now suppose the combination with coefficients c gives a colouring.
+Its orientation at t is the sum of c(i) A(t,i) over i. Every nonzero
+residue has square one. The weighted sum of the squares would be
+the total weight. Expanding the squares gives zero, a contradiction.
+[This proof](../MettapediaFourColor/LocalPortTriadGram.lean) works
+with any number of rows and columns, including repeated columns.
+
+#### A sphere where the test succeeds
+
+Start from a pole with ring 1 through 5, followed by fifteen annuli,
+and close the last ring with a second pole. Use the following words.
+
+    2 21 201 111 300 111 111 111 111 201 210 201 201 300 111
+
+Read each word five times. Each digit gives the number of steps
+around the *outer* ring to take at one inner vertex. Join the vertex
+to the current outer vertex and every outer vertex reached during
+these steps. Start the cursor at the last outer vertex. Label each
+successive ring in order, and flip the edge 1–6 to 7–15. This gives
+[227 vertices](../MettapediaFourColor/LocalPortSwirlEdges.lean).
+The pole 0 and its neighbour 1 both have degree five.
+
+Leave 0 uncoloured. Use the [first panel](../MettapediaFourColor/LocalPortSwirlPaint.lean)
+as the start and interchange colours along a whole connected
+two-colour component meeting the rim in exactly one vertex.
+[There are twenty reachable fields](../MettapediaFourColor/LocalPortSwirlReach.lean).
+At each position there are just two turns, forward and back.
+To check the paths it suffices to work on four fields, then shift
+each ring by three sectors. The flipped graph need not have this
+symmetry. The [paths](../MettapediaFourColor/LocalPortSwirlPaths.lean)
+use a common subgraph omitting all five optional diagonals, and
+properness is checked with both choices at all five locations.
+
+Take [twenty representative triangles](../MettapediaFourColor/LocalPortSwirlSpots.lean)
+and their five placements. The [weights](../MettapediaFourColor/LocalPortSwirlTable.lean)
+on the representatives, in order, are
+
+    + − + + − − + − + − − − + + + − − + − −
+
+The total is 5(9−11) = −10, or 2 modulo three. All 400 weighted
+column products vanish. The orbit and these entries are the
+computer-assisted part of the argument. [The replay](../../../tools/fourcolor/micromath/embedded/swirl.py)
+also checks the sphere and the short separating cycles.
+
+[The obstruction](../MettapediaFourColor/LocalPortSwirlBlock.lean)
+allows any symmetric conserving extension respecting equality of the
+exterior colour differences. One exterior triangle uses all three
+differences. Its three labels sum to zero, so they are obtained by
+an affine map of the residues. [The spokes are then forced](../MettapediaFourColor/LocalPortTriadUnique.lean).
+The differences between two extensions alternate in sign around
+a ring of odd length. Thus renaming colours, repeating turns or
+choosing new extension labels cannot defeat the test.
+
+Yet from that very first panel, change vertex 9 to 3, vertex 2 to 1,
+and fill the pole with 2. [Both changes are legal singleton switches](../MettapediaFourColor/LocalPortSwirlEscape.lean).
+The first misses the rim. [The separation](../MettapediaFourColor/LocalPortSwirlResult.lean)
+limits a method of producing inputs. It leaves unrestricted component
+switches available.
+
+### Two neighbouring pentagons escape every square test
+
+There is a geometric way past this particular obstruction.
+Suppose x and y are adjacent vertices of degree five. Start with
+a colouring faulty only on xy. Open at x and at y separately.
+If there is no gain, we have five reachable shifts at each end.
+We will use those ten fields and one more *direction*, which need
+not itself come from a colouring.
+
+Give xy value zero. At each end, on the four remaining spokes
+in order, alternate +1 and −1. Choose opposite values at the
+first common neighbour. They are then opposite at the other common
+neighbour as well. Give all other edges zero. [This direction](../MettapediaFourColor/LocalPortTriadStar.lean)
+has sum zero on every triangle. Its orientation d is nonzero
+precisely on triangles incident to x or y.
+
+At a triangle let X and Y be the sums of squared orientations of
+the five fields from the two ends respectively. For X there are
+three nonzero terms at x and five elsewhere. Let r be the orientation
+in the field from x whose two missing triangles are the two at xy.
+The following four cases suffice, with all entries taken modulo three.
+
+| Triangle meets | d² | X | Y | r² | d² − X − Y − r² |
+|---|---:|---:|---:|---:|---:|
+| Neither | 0 | 2 | 2 | 1 | 1 |
+| Only x | 1 | 0 | 2 | 1 | 1 |
+| Only y | 1 | 2 | 0 | 1 | 1 |
+| Both | 1 | 0 | 0 | 0 | 1 |
+
+Sum [this identity](../MettapediaFourColor/LocalPortTriadMoments.lean)
+with the proposed weights. If every column has weighted square zero,
+the weights sum to zero. Even the diagonal equations of the square
+test are therefore impossible for this family.
+[Micromath checks the finite incidence law](../../../tools/fourcolor/micromath/embedded#the-square-identity-for-a-pair-of-pentagons).
+
+The [native supply and gain theorems](../MettapediaFourColor/StraightCoupledSum.lean)
+use the one-defect flows, the sphere, the short-cycle hypotheses
+and a legal matching state. The same edge fault starts both sets
+of routes. A successful combination gives strict gain. In the
+absence of gain, every combination still vanishes at two or more
+distinct sites, despite the impossibility of the square test.
+The remaining issue is to find coefficients that work on all
+triangles at once, or to obtain a gain by changing the inputs.
+An identity among squares alone supplies no such coefficients.
+
 ### Changing the opening in a locked Kempe class
 
 Take the edge joining vertices 4 and 12 in the

@@ -6685,3 +6685,51 @@ is rejected. The 65.2% saving concerns this finite statement only.
 * Challenge SHA-256 `bc3b195bb04369788f128877b996cb00ca4a5f453f3f91766b1f78fa2bc5d6e1`
 * Direct proof SHA-256 `c181d17f7b3f9d2b44a95a6b0dd534e1f5ec08c48a3d18daf42309430701307b`
 * Shared proof SHA-256 `c2f16f5fedc31bff9730ddaf87cc3091268a38a42e13af0e23d84d30f227a33f`
+
+## The square identity for a pair of pentagons
+
+The [one-opening obstruction](../../../lean/fourcolor-classical/compositional#when-all-twenty-turns-fail-together)
+and the [two-opening identity](../../../lean/fourcolor-classical/compositional#two-neighbouring-pentagons-escape-every-square-test)
+have different verification costs. Run the following in this directory.
+
+```sh
+python3 -B swirl.py
+python3 -B coupled_square.py "$UM" "$B" "$DK" run-coupled-square
+```
+
+[The graph replay](swirl.py) reads the Lean graph, fields, sampling
+sites and weights. It checks the spherical construction, short-cycle
+conditions, entire twenty-position orbit, all 400 weighted products
+and a successful repair leaving the orbit. Changing one sampled
+orientation breaks the test. Lean proves the orbit and the obstruction
+to every linear combination, including arbitrary repetitions.
+
+[The Micromath challenge](coupled_square.py) uses ten Boolean inputs
+at a single triangle. Each input is the square of one orientation.
+Each block of five must have all ones or two cyclically consecutive
+zeros with three ones. Let x,y say the respective blocks have zeros.
+Write X,Y for the two block sums and D for the indicator of x or y.
+Distinguish positions r,s in the two blocks. The challenge proves
+
+    D − X − Y − r = D − X − Y − s = 1    modulo three
+
+if and only if both r and s equal the indicator that the triangle
+does not meet both centres. Indeed X = x−1, Y = y−1 and
+D = x+y−xy. Geometric supply of the blocks and the bridge D,
+and lifting the pointwise formula to arbitrary triangle weights,
+are in Lean. The finite Micromath statement contains the equivalence
+at all 25 placements. Readback tests the gates on every assignment.
+
+| Proof of the same challenge | Instructions | Bytes | zstd bytes |
+|---|---:|---:|---:|
+| Direct, 25 proofs | 1,394,467 | 13,956,985 | 4,807,808 |
+| One proof and 24 substitutions | 63,703 | 609,739 | 494,926 |
+
+Both streams pass both checkers. Requiring agreement at just one end
+in the premise, or breaking one projection, is rejected. The 95.4%
+instruction saving applies only to this finite statement. The two
+streams are separate from the complete Four Colour proof.
+
+* Challenge SHA-256 `daa107d2ea78ffd8f4c6c89bd41e46331fbbdc667afcb1c8602253c7e6d0045d`
+* Direct proof SHA-256 `698301a3a763f1494d0de14e8eb79d1247956c872e56876e08bcda64b3946510`
+* Shared proof SHA-256 `b5986ab00db9aafb7ffaa896221bf19beb726b9f5941495953129b008c990e54`
