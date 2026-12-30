@@ -82,3 +82,51 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/pairing/fiel
 [Declaration audit](../../../../AnchorOrderOptimalBinsAudit.lean) · [Independent check](field.py)
 
 The check recovers the two sides by graph traversal, using fields of sizes 2, 3, 4, 5 and 7. It checks fiber sizes, triangle injectivity and both choices of sign in both orders. At size seven the 58,653 point pairs give 7,203 stars and 51,450 matchings, including empty matchings.
+
+## Unbounded loss from keeping only the signs of simple cycles
+
+For **every** $d>0$ integral and $g\ge0$ real with
+$$
+6g(6d+1)<2^d,
+$$
+there are two normalized cost tables on $N=2^{4d}$ letters, with full feasibility, such that
+
+* every directed entry has the same sign in both tables,
+* every simple directed cycle has the same sign of its total in both tables,
+* $\rho_{\rm large}>g\rho_{\rm small}$ and $\gamma_{\rm small}>g\gamma_{\rm large}$.
+
+Here $\gamma$ is the exponential rate of the maximum number of words that can share one filter. Both ratios therefore grow at least on the scale $N^{1/4}/\log N$ along this family. The two tables can depend on $d$ and $g$. Take the word-length limits at fixed alphabet. The result concerns the combinatorial cost of preserving an answer under repetition. It does not imply a lower bound for general circuits.
+
+### Which systems of bins work?
+
+For any fixed bins, and any $A\ge 2$, a cost layout of the specified form with small penalty one exists **if and only if**
+
+1. a bin determines the ordered group pair for pairs of distinct groups, and
+2. for each two different points the graph on groups joining $i,j$ whenever those points have equal bins for $i,j$ in either order is bipartite.
+
+The necessity was proved above. For sufficiency, choose the same sides for each unordered point pair in either order. The opposite-skew construction works directly, with one free bit shared across the groups for each unordered point pair. The field construction is one source of such reports.
+
+### Choosing the bits
+
+Fix an admissible system with $k_{\rm bins}\le m$. Suppose
+$$
+h\binom{m}{l+1}<2^{\binom{l+1}{2}},\qquad l\ge1.
+$$
+For each group and each choice of $l+1$ points, a clique of good edges prescribes all $\binom{l+1}{2}$ bits on its internal unordered pairs. The fraction of tables ruled out by each such prescription is exactly $2^{-\binom{l+1}{2}}$. The union bound leaves a table with all cliques of size at most $l$. A clique cannot mix groups. This is the [Erdős counting argument](https://yufeizhao.com/pm/fa20/probmethod_notes.pdf#page=9) applied to shared bits with prescribed values that vary across groups. No independence across groups is used.
+
+Keep that bit table, the skews and the crossing costs fixed. Set $t=2N+1$, $A=2t^3$ and compare symmetric bad-edge contributions $-1$ and $-A$. The [cycle proof and tuple bound](../orders/README.md) give the sign agreements and $\gamma_{\rm large}\le2l$. The pairing cover gives $\rho_{\rm small}\le3m$. Since $\rho\gamma\ge N=hm$ for either table, both strict inequalities follow whenever $6gl<h$.
+
+Finally take $h=2^d$, $m=h^3$ and $l=6d+1$ over the field of size $h$. The exponent $\binom{l+1}2$ exceeds $d(1+3(l+1))$ by $2d+1$. This proves the claimed bound with room to spare. The argument proves existence of a suitable sign table. It supplies no efficient deterministic way to find one. The optimality theorem for the two-letter test leaves open other ways of partitioning words.
+
+* [AnchorOrderColorable](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderColorable.lean) proves `Pairing.realizable`. [AnchorOrderPrescribed](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderPrescribed.lean) and [AnchorOrderRamsey](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderRamsey.lean) prove the avoidance bound.
+* [AnchorOrderSimultaneous](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderSimultaneous.lean) proves `Bipartite.gap` for arbitrary admissible systems of bins. [AnchorOrderFieldGap](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderFieldGap.lean) and [AnchorOrderUnbounded](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderUnbounded.lean) prove `Pairing.fourth_power` and `unbounded`, including both limit assertions and the order of quantifiers.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.AnchorOrderUnbounded
+lake env python3 -B ../../tools/witness-rigidity/replay.py AnchorOrderUnboundedAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/pairing/coins.py
+~~~
+
+[Declaration audit](../../../../AnchorOrderUnboundedAudit.lean) · [Independent check](coins.py)
+
+Among all 1,024 graphs on five groups, 388 avoid triangles and 376 admit the side assignment. The twelve extra cases are five-cycles. A correlated three-group test excludes 194 of 1,024 bit tables against a union bound of 240. The exact counting inequality is checked for 35 field sizes.
