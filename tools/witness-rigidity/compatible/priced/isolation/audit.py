@@ -100,6 +100,7 @@ ADDITIONS = {
     "ArcSampleLargeAudit.lean": 52,
     "SelectiveBankUpperAudit.lean": 62,
     "PromiseDepthProductAudit.lean": 49,
+    "PromiseDepthRateAudit.lean": 52,
 }
 
 

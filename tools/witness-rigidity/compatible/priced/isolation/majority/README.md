@@ -43,3 +43,71 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/majority/tai
 ~~~
 
 The independent truth-table check considers all DNFs on two bits and up to four terms on three bits, under every partial assignment. This gives 567,666 pairs of DNFs and restrictions. Where a falsifying completion exists it checks five biases, for 1,138,320 comparisons. It also checks the first-one example on twelve bits and a disjoint example of widths 1, 2, 3 and 4.
+
+## A finite bound for circuits with sharing
+
+Write a depth-three circuit as an AND of $K$ DNFs on $n$ bits. The middle gates choose arbitrary subsets of a shared pool of $M$ signed conjunctions. The same conjunction may feed every DNF. Constants and single literals are allowed. The circuit must reject words with at most $\varepsilon n$ ones and accept words with at most $\eta n$ zeros. Here $0<\varepsilon,\eta$ and $\varepsilon+\eta<1$.
+
+Choose $\delta>0$ with $8\delta<\min(\varepsilon,\eta)$ and $\delta^2 n\ge4$. For any $U\ge\max(1,\log(K/\delta))$, put
+$$
+x=\varepsilon-8\delta,\qquad y=1-\eta+8\delta,\qquad
+g(x,y)=\frac{\log(1/y)}{\log(y/x)}.
+$$
+All logs are natural. [PromiseDepthRate](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PromiseDepthRate.lean) proves
+$$
+\log M\ \ge\ 2\log n + g(x,y)\big(\log n-\log(2U/\delta)\big)
+                   -\log(8U/\delta^3)-\log(1/y).
+$$
+The charge for a shared conjunction is paid once, irrespective of how many middle gates use it. If $K$ is polynomial, $U$ can be logarithmic. The unshifted exponent suggested by this bound is $2+g(\varepsilon,1-\eta)$.
+
+### Pricing a partial assignment
+
+Fix each input independently to zero with probability $\alpha=\eta-6\delta$, to one with probability $\beta=\delta$, and leave it free otherwise. Set $u=1-\alpha-\beta$, $a=1/y$, $c=1+\delta$. Price an incompatible term at zero. Price a live term at $a^w c^f$, where $w$ is its remaining positive width and $f$ its total number of free literals. On each positive site the expected factor is $\beta+uac\le1$. On each negative site it is $\alpha+uc\le1$. These inequalities are the entire requirement on the local prices.
+
+The expected sum of prices is at most $M$. Each of the two pin counts has variance at most $n$. There is a restriction $s$ with total price at most $2M$ and both counts within $\delta n$ of their means. Indeed, minimize the total price times $(\delta n)^2$ plus $2M$ times the sum of the two squared deviations. Its expectation is at most $2M(\delta n)^2$. See [PromiseDepthMoments](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PromiseDepthMoments.lean), [PromiseDepthRandom](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PromiseDepthRandom.lean), [PromiseDepthPrice](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PromiseDepthPrice.lean) and [PromiseDepthFreeze](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PromiseDepthFreeze.lean).
+
+### Why some large group of terms must remain
+
+Allow any further restriction $q$ of at most $R=\delta n$ free sites. Put $d=\ell=\lfloor\delta n\rfloor$ and $p=x/y$. A DNF is **viable at $q$** if it can still be false and currently has more than $\ell$ live terms of positive width greater than $w$. Choose $w$ so that
+$$
+K(1-p^w)^d \le \delta.
+$$
+The high-input promise guarantees every DNF on all completions with fewer than $d+\ell$ new zeros. If none is viable, each DNF fails with probability at most $(1-p^w)^d$ under the $p$-biased free completion. This uses the local theorem above and includes the case where the restriction has made the DNF identically true.
+
+For every word the number of ones plus $n$ times the number of failed DNFs is at least $\varepsilon n$, by the low-input promise. Under the assumed lack of viable DNFs its expectation is at most
+$$
+3\delta n+(1-\eta+7\delta)np+n\delta<\varepsilon n.
+$$
+Thus the viable set is nonempty for **every** allowed extension. It can only shrink under further restriction. It must be recomputed at the new restriction. For example, $(x_1\land x_2)\lor(x_3\land x_4)$ still has falsifying completions after setting $x_1=x_3=1$, but loses both terms of width two. See [PromiseDepthExtensions](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PromiseDepthExtensions.lean) and [PromiseDepthViable](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PromiseDepthViable.lean).
+
+### Charging shared gates
+
+Let $m(q)$ be the number of viable DNFs. Minimize
+$$
+R\log m(q)+2U\,|\text{additional sites fixed by }q|.
+$$
+Comparison with $s$ shows that the minimizer fixes at most $R/2$ additional sites. Suppose a term belongs to $h$ viable DNFs as a currently live long term. It had $f$ free literals at $s$. If $f\le R/2$, forcing the term true is affordable and removes at least $h$ viable DNFs. By minimality and $-\log(1-t)\ge t$,
+$$
+Rh\le 2Uf\,m(q).
+$$
+If $f>R/2$, this bound follows directly from $h\le m(q)$ and $U\ge1$.
+
+There are at least $\ell m(q)$ incidences. Each contributing term had initial price at least $a^w\delta f$, since $(1+\delta)^f\ge1+\delta f$. Sum the last inequality over the terms, use the initial price budget, then cancel the positive factor $m(q)$. The result is
+$$
+a^w\delta R\ell\le 4UM,\qquad a^w\delta^3 n^2\le 8UM.
+$$
+[PromiseDepthPotential](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PromiseDepthPotential.lean), [PromiseDepthSharing](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PromiseDepthSharing.lean) and [PromiseDepthIncidence](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PromiseDepthIncidence.lean) prove these steps. [PromiseDepthFinite](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PromiseDepthFinite.lean) allows general prices, thresholds and budgets. [PromiseDepthShift](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PromiseDepthShift.lean) specializes them. Finally [PromiseDepthCutoff](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PromiseDepthCutoff.lean) takes
+$$
+w=\max\left(0,\left\lfloor\frac{\log(\delta n/(2U))}{\log(y/x)}\right\rfloor\right)
+$$
+and accounts for rounding. This choice satisfies the error inequality even when $w=0$.
+
+For comparison, [Cook, Theorems 3 and 4](https://eccc.weizmann.ac.il/report/2020/122/download/#page=3) gives superquadratic lower bounds for monotone and general depth-three promise majority. In the symmetric case the reported exponents above two are $\log(1-\varepsilon)/\log\varepsilon$ and $\log(1-\varepsilon^2)/(2\log\varepsilon)$ respectively. The argument here prices the remaining positive width after restriction, tests terms at the upper completion, and recomputes the viable set before charging shared terms.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.PromiseDepthRate
+lake env python3 -B ../../tools/witness-rigidity/replay.py PromiseDepthRateAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/majority/restrictions.py
+~~~
+
+The independent control enumerates 177,147 term and restriction pairs with rational probabilities, checking 729 exact prices. It tests 5,292 term extensions, including 834 with a term shared by multiple viable DNFs. A separate floating-point check illustrates the loss from the finite parameters.
