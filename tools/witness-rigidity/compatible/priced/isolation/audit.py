@@ -101,6 +101,7 @@ ADDITIONS = {
     "SelectiveBankUpperAudit.lean": 62,
     "PromiseDepthProductAudit.lean": 49,
     "PromiseDepthRateAudit.lean": 52,
+    "PromiseDepthSharpAudit.lean": 30,
 }
 
 

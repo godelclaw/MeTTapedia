@@ -1,0 +1,32 @@
+import Mettapedia.Combinatorics.WitnessRigidity.PromiseDepthSharp
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PromiseDepth.log_cost
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PromiseDepth.limit
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PromiseDepth.perturb
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PromiseDepth.nonempty
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PromiseDepth.fixed_margin
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PromiseDepth.eventual_lower
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PromiseDepth.counts
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PromiseDepth.table_dnf
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PromiseDepth.positive_terms
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PromiseDepth.falseAlarm_le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PromiseDepth.dropOut_le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PromiseDepth.avoids
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PromiseDepth.error_le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PromiseDepth.exists_table
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PromiseDepth.enough
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PromiseDepth.width_choice
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PromiseDepth.size_le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PromiseDepth.build
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PromiseDepth.dual_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PromiseDepth.flip_counts
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PromiseDepth.duality
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PromiseDepth.swap
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PromiseDepth.optimum_dual
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PromiseDepth.present
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PromiseDepth.attained
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PromiseDepth.upper_size
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PromiseDepth.lower_size
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PromiseDepth.andTop_limit
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PromiseDepth.orTop_limit
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PromiseDepth.sharp

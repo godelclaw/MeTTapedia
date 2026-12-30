@@ -111,3 +111,47 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/majority/res
 ~~~
 
 The independent control enumerates 177,147 term and restriction pairs with rational probabilities, checking 729 exact prices. It tests 5,292 term extensions, including 834 with a term shared by multiple viable DNFs. A separate floating-point check illustrates the loss from the finite parameters.
+
+## The exact fixed-gap exponent
+
+Let $S_{\land}(n,\varepsilon,\eta)$ be the minimum number of gates in the preceding model, charging $1+K+M$. For $S_{\lor}$ use an OR of CNFs with shared signed clauses. For either sign policy, arbitrary signs or only positive literals, and **fixed** $\varepsilon,\eta>0$ with $\varepsilon+\eta<1$, the limits are
+$$
+\lim_{n\to\infty}\frac{\log S_{\land}}{\log n}=2+g(\varepsilon,1-\eta),\qquad
+\lim_{n\to\infty}\frac{\log S_{\lor}}{\log n}=2+g(\eta,1-\varepsilon).
+$$
+See [PromiseDepthSharp](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PromiseDepthSharp.lean), theorems `andTop_limit`, `orTop_limit` and `sharp`. At symmetric thresholds $\varepsilon=\eta=1/3$, the exponent is $\log_2 6$, approximately $2.585$. The lower bound allows arbitrary sharing. The upper construction even gives a monotone formula if repeated input reads are allowed. The gap here is a worst-case promise on every word on the two sides. There is no assumption of random input, no error allowance on those words, and no uniform generation requirement for the circuit family.
+
+### From the finite bound to a minimum
+
+Choose any $z<2+g(\varepsilon,1-\eta)$. By continuity there is a constant $\delta>0$ small enough to preserve this strict inequality with the shifted arguments. Either $\log K\ge z\log n$ or we can use $U=\max(1,z+1)\log n$ for large $n$. After division by $\log n$, both logarithmic losses involving $U$ tend to zero. This proves an eventual lower bound $n^z$ for **every** circuit in the model. [PromiseDepthLimit](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PromiseDepthLimit.lean) and [PromiseDepthLower](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PromiseDepthLower.lean) take these limits explicitly.
+
+The dual circuit keeps the same names, incidence sets and literal signs, and replaces every AND by OR and every OR by AND. On $x$ it computes the complement of the old answer at the bitwise complement of $x$. [PromiseDepthDual](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PromiseDepthDual.lean) proves equality of the entire sets of feasible sizes at swapped thresholds, including the monotone case. [PromiseDepthOptimum](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PromiseDepthOptimum.lean) proves the minima are attained for $n>0$. At unequal thresholds the swap matters even at $n=3$. For example, separating weight zero from weight at least two costs four gates with AND on top and three with OR on top under this convention.
+
+### A counting proof of the matching construction
+
+Write $x=\varepsilon$ and $y=1-\eta$. For $n\ge1$ put
+$$
+k=2n+2,\qquad
+w=\left\lceil\frac{\log(8k)}{\log(y/x)}\right\rceil,\qquad
+m=\lceil y^{-w}\rceil.
+$$
+Use $k$ DNFs, each with $mk$ conjunctions, each conjunction sampling $w$ independent uniform coordinates with replacement. All occurrences are positive. Repetitions within a term disappear when it is encoded as a partial assignment.
+
+* A high input hits a single term with probability at least $y^w\ge1/m$. A group of $m$ terms misses with probability at most $1/2$. Some DNF misses with probability at most $k2^{-k}$.
+* On a low input each DNF hits with probability at most $mkx^w\le1/2$. All DNFs hit with probability at most $2^{-k}$.
+
+Since $2^n(1+k)<2^k$, a single table works on all promised inputs. [PromiseDepthTable](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PromiseDepthTable.lean), [PromiseDepthErrors](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PromiseDepthErrors.lean) and [PromiseDepthExistence](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PromiseDepthExistence.lean) count the finite tables directly, using [SelectiveBankCount](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SelectiveBankCount.lean) and [SelectiveBankCluster](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SelectiveBankCluster.lean). The estimate in [PromiseDepthWidths](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PromiseDepthWidths.lean) and [PromiseDepthUpper](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PromiseDepthUpper.lean) is
+$$
+\log(1+k+mk^2)\le(2+g(x,y))\log n+\log 96+g(x,y)\log 32+\log(1/y).
+$$
+On symmetric promises the upper exponent agrees with the Ajtai bound given in [Cook, §1.1](https://eccc.weizmann.ac.il/report/2020/122/download/#page=2). The key issue is attaining the same exponent from below with signed terms and sharing. Exact majority has different thresholds depending on $n$. For comparison, [Lecomte and Ramakrishnan, Theorem 1](https://arxiv.org/abs/2609.34029) give depth-three size $\exp(O(\sqrt n))$ even for any symmetric function. The fixed-parameter limit here cannot be specialized by simply substituting a varying gap.
+
+The formal gate model counts one gate for a one-literal bottom term and one middle gate for a singleton DNF, and allows empty layers. Direct literal inputs to middle gates can be handled by sharing at most $2n$ singleton terms. Direct input literals at the AND output can pass through one extra conjunction and a singleton DNF. A direct conjunction at the output can use a singleton DNF. These changes have at most linear overhead in $n$ and the original gate count. Counting wires instead of gates also gives the same fixed exponent for these alternating circuits without unused gates, since each gate except the output feeds a wire and the upper construction uses at most $w=O(\log n)$ input wires per term. The Lean size theorems count gates.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.PromiseDepthSharp
+lake env python3 -B ../../tools/witness-rigidity/replay.py PromiseDepthSharpAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/majority/gates.py
+~~~
+
+The control enumerates the minima on one to three bits for all integral promise thresholds in range and both sign policies. It evaluates 72,353 ordered tables on all words, checks the exact acceptance counts, then checks the two rounding inequalities with integers on 9,880 threshold pairs.
