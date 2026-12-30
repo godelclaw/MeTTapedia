@@ -163,6 +163,7 @@ import MettapediaFourColor.StraightHexJoint
 import MettapediaFourColor.StraightTrinityHook
 import MettapediaFourColor.StraightSlope
 import MettapediaFourColor.StraightHalfResidual
+import MettapediaFourColor.StraightRibbonResidual
 import MettapediaFourColor.StraightBinaryGain
 import MettapediaFourColor.StraightIsolatedResidual
 import MettapediaFourColor.StraightLevyResidual
@@ -13260,6 +13261,227 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing frame argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
+run_cmd do
+  checkRepairRoots "Overlapping strips and distinct exits"
+    [``Port.Dual.Rolling.close_sub,
+     ``Port.Dual.Rolling.close_consistent,
+     ``Port.Dual.Rolling.goes,
+     ``Port.Dual.Rolling.shifted,
+     ``Port.Dual.Rolling.typed,
+     ``Port.Dual.Rolling.retain,
+     ``Port.Dual.Rolling.actual_consistent,
+     ``Port.Dual.Rolling.setFrom_off,
+     ``Port.Dual.Rolling.Real.smaller,
+     ``Port.Dual.Rolling.Real.newEdge,
+     ``Port.Dual.Rolling.Real.written,
+     ``Port.Dual.Rolling.vary,
+     ``Port.Dual.Rolling.Real.stays,
+     ``Port.Dual.Rolling.Real.atSite,
+     ``Port.Dual.Rolling.Real.proper,
+     ``Port.Dual.Rolling.Real.active,
+     ``Port.Dual.Rolling.Real.masks,
+     ``Port.Dual.Rolling.Real.project,
+     ``Port.Dual.Rolling.Real.restore_self,
+     ``Port.Dual.Rolling.image_le,
+     ``Port.Dual.Rolling.Real.exact_image,
+     ``Port.Dual.Rolling.Join.push_mono,
+     ``Port.Dual.Rolling.Join.pull_iff,
+     ``Port.Dual.Rolling.Join.exact,
+     ``Port.Dual.Rolling.Located.consistent,
+     ``Port.Dual.Rolling.Located.unfilled,
+     ``Port.Dual.Rolling.Failure.start,
+     ``Port.Dual.Rolling.Failure.limit,
+     ``Port.Dual.Rolling.Failure.step,
+     ``Port.Dual.Rolling.Scheme.Test.shift,
+     ``Port.Dual.Rolling.Scheme.Test.all,
+     ``Port.Dual.Rolling.Scheme.Trace.bound,
+     ``Port.Dual.Rolling.Scheme.Trace.fill,
+     ``Port.Dual.Rolling.Scheme.Trace.repair,
+     ``Port.Dual.Rolling.take_paste,
+     ``Port.Dual.Rolling.Real.take,
+     ``Port.Dual.Rolling.Real.take_range,
+     ``Port.Dual.Rolling.code_onto,
+     ``Port.Dual.Rolling.eval_code,
+     ``Port.Dual.Rolling.chart_real,
+     ``Port.Dual.Rolling.Ready.draw,
+     ``Port.Dual.Rolling.full_rows,
+     ``Port.Dual.Rolling.unique_other,
+     ``Port.Dual.Rolling.eq_other,
+     ``Port.Dual.Rolling.across,
+     ``Port.Dual.Rolling.aligned,
+     ``Port.Dual.Rolling.Frame.attached,
+     ``Port.Dual.Rolling.Frame.located,
+     ``Port.Dual.Rolling.seed_ready,
+     ``Port.Dual.Rolling.seed_grow,
+     ``Port.Dual.Rolling.move_ready,
+     ``Port.Dual.Rolling.move_grow,
+     ``Port.Dual.Rolling.stop_ready,
+     ``Port.Dual.Rolling.stop_grow,
+     ``Port.Dual.Rolling.start_checks,
+     ``Port.Dual.Rolling.before_checks,
+     ``Port.Dual.Rolling.after_checks,
+     ``Port.Dual.Rolling.finish_checks,
+     ``Port.Dual.Rolling.Turn.force,
+     ``Port.Dual.Rolling.Turn.rim,
+     ``Port.Dual.Rolling.Turn.extra,
+     ``Port.Dual.Rolling.orient,
+     ``Port.Dual.Rolling.seed_native,
+     ``Port.Dual.Rolling.move_native,
+     ``Port.Dual.Rolling.stop_native,
+     ``Port.Dual.Rolling.le_remove,
+     ``Port.Dual.Rolling.read_seed,
+     ``Port.Dual.Rolling.read_move,
+     ``Port.Dual.Rolling.read_stop,
+     ``Port.Dual.Rolling.Chain.tail,
+     ``Port.Dual.Rolling.Chain.trace,
+     ``Port.Dual.Rolling.Chain.repair,
+     ``Port.Dual.Rolling.one_ready,
+     ``Port.Dual.Rolling.one_grow,
+     ``Port.Dual.Rolling.two_ready,
+     ``Port.Dual.Rolling.two_grow,
+     ``Port.Dual.Rolling.one_native,
+     ``Port.Dual.Rolling.two_native,
+     ``Port.Dual.Rolling.short_repair,
+     ``Port.Dual.Rolling.Flag.extend_side,
+     ``Port.Dual.Rolling.Flag.extend,
+     ``Port.Dual.Rolling.Flag.turn,
+     ``Port.Dual.Rolling.Flag.back,
+     ``Port.Dual.Rolling.Flag.inj,
+     ``Port.Dual.Rolling.Flag.reaches,
+     ``Port.Dual.Rolling.Flag.Walk.last,
+     ``Port.Dual.Rolling.Flag.Walk.origin,
+     ``Port.Dual.Rolling.Flag.exit_injective,
+     ``Port.Dual.Rolling.Flag.Tail.extend,
+     ``Port.Dual.Rolling.Flag.Walk.tail,
+     ``Port.Dual.Rolling.Flag.Tail.fill,
+     ``Port.Dual.Rolling.Flag.Walk.repair,
+     ``Port.Dual.Rolling.Flag.Walk.incoming,
+     ``Port.Dual.Rolling.Flag.received,
+     ``Port.Dual.Rolling.Flag.shortfall,
+     ``Straight.Surround.launch_pair,
+     ``Straight.Surround.launches,
+     ``Straight.Sphere.ribbon_plane,
+     ``Straight.Sphere.ribbon_repair,
+     ``Straight.Sphere.rolling_gain,
+     ``Straight.Sphere.ends_high]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Port.Dual.Rolling.Real.exact_image,
+    [``Port.Dual.Rolling.Real.project,
+     ``Port.Dual.Rolling.Real.masks,
+     ``Port.Dual.Rolling.Real.proper,
+     ``Port.Dual.Rolling.Real.restore_self,
+     ``Port.Dual.Rolling.vary]),
+    (``Port.Dual.Rolling.Failure.step,
+    [``Port.Dual.Rolling.Failure.limit,
+     ``Port.Dual.Rolling.Join.exact,
+     ``Port.Dual.Rolling.Real.exact_image,
+     ``Port.Dual.Rolling.actual_consistent,
+     ``Port.Dual.Rolling.typed,
+     ``Port.Dual.Rolling.retain]),
+    (``Port.Dual.Rolling.Scheme.Trace.repair,
+    [``Port.Dual.Rolling.Scheme.Test.all,
+     ``Port.Dual.Rolling.Scheme.Trace.bound,
+     ``Port.Dual.Rolling.Failure.start,
+     ``Port.Dual.Rolling.Failure.step,
+     ``Port.Dual.Moment.Stable.orbit]),
+    (``Port.Dual.Rolling.Frame.attached,
+    [``Port.Dual.Rolling.aligned,
+     ``Port.Dual.Rolling.across,
+     ``Port.Dual.Rolling.Real.take_range,
+     ``Port.Dual.Rolling.eval_code]),
+    (``Port.Dual.Rolling.Chain.trace,
+    [``Port.Dual.Rolling.seed_native,
+     ``Port.Dual.Rolling.move_native,
+     ``Port.Dual.Rolling.full_rows,
+     ``Port.Dual.Rolling.read_seed,
+     ``Port.Dual.Rolling.read_move,
+     ``Port.Dual.Rolling.Ready.draw,
+     ``Port.Dual.Rolling.Frame.attached,
+     ``Port.Dual.Rolling.after_checks,
+     ``Port.Dual.Rolling.before_checks]),
+    (``Port.Dual.Rolling.Chain.repair,
+    [``Port.Dual.Rolling.Chain.trace,
+     ``Port.Dual.Rolling.Scheme.Trace.repair,
+     ``Port.Dual.Rolling.stop_native,
+     ``Port.Dual.Rolling.finish_checks,
+     ``Port.Dual.Rolling.read_stop]),
+    (``Port.Dual.Rolling.Flag.Walk.repair,
+    [``Port.Dual.Rolling.Chain.repair,
+     ``Port.Dual.Rolling.short_repair,
+     ``Port.Dual.Rolling.one_native,
+     ``Port.Dual.Rolling.two_native,
+     ``Port.Dual.Rolling.Flag.Walk.tail]),
+    (``Port.Dual.Rolling.Flag.shortfall,
+    [``Port.Dual.Rolling.Flag.received,
+     ``Port.Dual.Rolling.Flag.exit_injective,
+     ``Port.Dual.Rolling.Flag.Walk.origin,
+     ``Port.Dual.Rolling.Flag.reaches,
+     ``Port.Dual.Rolling.Flag.Walk.repair]),
+    (``Straight.Sphere.rolling_gain,
+    [``Straight.Sphere.ribbon_repair,
+     ``Straight.Sphere.ribbon_plane,
+     ``Straight.Sphere.plate_plane,
+     ``Straight.Sphere.open_edge,
+     ``Straight.Sphere.from_colour,
+     ``Port.Dual.Rolling.Flag.Walk.repair,
+     ``gain_of_tait]),
+    (``Straight.Sphere.ends_high,
+    [``Straight.Sphere.rolling_gain]),
+    (``Straight.Sphere.frontier_of_ribbon,
+    [``Straight.Sphere.ends_high,
+     ``Straight.Sphere.four_twins,
+     ``Straight.Surround.launches,
+     ``Port.Dual.Rolling.Flag.received]),
+    (``Straight.Sphere.persist_of_ribbon,
+    [``Straight.Sphere.frontier_of_ribbon,
+     ``Straight.Sphere.persist_of_frontier]),
+    (``Straight.Sphere.onePair_of_ribbon,
+    [``Straight.Sphere.frontier_of_ribbon,
+     ``Straight.Sphere.onePair_of_frontier]),
+    (``Straight.Sphere.fourColor_of_ribbon,
+    [``Straight.Sphere.frontier_of_ribbon,
+     ``Straight.Sphere.fourColor_of_frontier]),
+    (``Straight.Sphere.drawing_of_ribbon,
+    [``Straight.Sphere.fourColor_of_ribbon,
+     ``Straight.Sphere.ends_high,
+     ``Straight.Sphere.half_gain])]
+  let blocked := [`FourColor.fourColorTheorem, `FourColor.BasicFourColor,
+    `FourColor.CompositionalComplete, `FourColor.Bulk, `FourColor.Discharge,
+    `FourColor.Present, `FourColor.Configurations, `FourColor.Reduce,
+    `FourColor.ClassicalAssembly, `FourColor.TriangleChainComplete,
+    `FourColor.theConfigs, `FourColor.theDrules, `FourColor.reducible_all,
+    `FourColor.theRedpart, `FourColor.redpartSound_theRedpart, `FourColor.P2Replay62,
+    `FourColor.P2Conditional, `FourColor.WheelRepairData, `FourColor.ExceptionalRepairData]
+  for (root,required) in checks do
+    for ax in (← liftCoreM <| collectAxioms root) do
+      unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
+        throwError m!"Unexpected axiom in {root}: {ax}"
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if blocked.any (·.isPrefixOf (privateToUserName n)) then
+          throwError m!"Unexpected dependency in {root}: {n}"
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing ribbon dependency {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in

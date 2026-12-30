@@ -16,6 +16,9 @@ lake exe cache get
 lake build
 ```
 
+[A window of three hexagons](#a-window-of-three-hexagons) reduces a repair
+of arbitrary length to finite tests with a four-step repetition.
+
 [Three connectivity checks](#three-connectivity-checks-for-exchanging-a-string-of-pentagons)
 decide a palette exchange along a path of any length.
 
@@ -21209,3 +21212,130 @@ exterior component switch fail. Switching two components of sizes
 geometry, recomputes components and verifies the joint fill. These
 are program checks on the given examples. The general theorem
 gives no two-switch bound.
+
+## A window of three hexagons
+
+In the dual triangulation, start at an **ordered** triangle x,y,z
+with x and y pentagons and z a hexagon. Go across the edge yz
+to its other triangle y,z,w. Continue by crossing zw. Stop at
+the first new vertex whose degree differs from six.
+
+```text
+   x-----z-----v
+    \   / \   / \
+     \ /   \ /   \
+      y-----w-----...
+
+    (x,y,z)  ->  (y,z,w)  ->  (z,w,v)  ->  ...
+```
+
+The [walk stops](../MettapediaFourColor/LocalPortRollingWalk.lean).
+A forward step on ordered triangles has a unique inverse. If all
+reached triangles allowed another step, finiteness would make that
+step a permutation of the reached set. An incoming step at the start
+would then make y a hexagon.
+
+**Conditional repair law.** Suppose the walk ends at a pentagon.
+Open the edge into that last pentagon. From *any* field with its
+only fault on that edge we can reach a proper colouring of the
+whole graph in the same Kempe class outside the visited vertices,
+provided the [finite tests](../MettapediaFourColor/LocalPortRollingShort.lean)
+hold. The geometric setting is `WheelGeometricDomain.Data` with
+planar complementary disks. [StraightRibbon](../MettapediaFourColor/StraightRibbon.lean)
+supplies this geometry and uses the available single faults on
+the actual spherical dual. The finite tests have a successful
+program replay. They remain explicit hypotheses in Lean.
+
+The three moving hexagons expose nine boundary sites. Keep their
+relative colours and, for each of the three ways to split the four
+colours into pairs, exactly which subsets of sites can switch
+together. All three records must describe **one colouring**. A switch
+preserves the record for its own split. The other two records can
+change together. [Real.exact_image](../MettapediaFourColor/LocalPortRollingExtension.lean)
+proves that a partial filling gives precisely the projected switch
+possibilities. To compute them, extend a mask to the restored
+vertices and enforce equality on every new edge within one colour
+pair. Use one choice of restored colours for all three calculations.
+
+Assume that the prescribed exterior class never fills. A candidate
+boundary record is lost if it fills, or if one of its possible
+switches has no surviving result. Repeat the latter deletion until
+the remaining set is closed under the required switches. Read the
+following local degree lists along the ordered triangles.
+
+```text
+  5 5 6 6 6    restore the first two vertices to start
+      6 6 6    the shared triple
+      6 6 6 6  restore the last vertex to test the old bound
+               restore the first vertex to get the next bound
+        6 6 6
+        6 6 6 5  test the final pentagon
+```
+
+Every allowed restoration towards the old triple has to meet the
+old bound. Towards the new triple take the union of all restorations,
+then delete records missing a switch. The [rotation charts](../MettapediaFourColor/LocalPortRollingGrow.lean)
+follow from the degrees and consecutive faces. [Alignment](../MettapediaFourColor/LocalPortRollingAcross.lean)
+identifies all nine sites across each overlap, even when the reading
+orientation reverses. There is no global simplicity assumption on
+the walk. [Chain.repair](../MettapediaFourColor/LocalPortRollingChain.lean)
+keeps the same exterior class through every step.
+
+### Computer checks for the window
+
+Run the following from the repository root with Python and NumPy.
+
+```sh
+python3 -I -B tools/fourcolor/micromath/embedded/hex_ribbon.py
+```
+
+The [program](../../../tools/fourcolor/micromath/embedded/hex_ribbon.py)
+compares the literal chart edges and the four projection maps with
+the Lean sources. It generates noncrossing pairings of all changes
+of side on each binary boundary. Each subset of pairs toggles the
+intervals between the paired changes, using the representative
+with site zero fixed. It keeps all joint records left by the switch
+test and checks that every computed projection is represented.
+
+For one and two intervening hexagons the respective disks 5565
+and 55665 have no consistent words. For three or more the counts
+are as follows, identifying only simultaneous colour translations.
+
+```text
+  hexagons        3      4      5      6      7      8      9
+  triple      30870  54942  52890  58326  69834  65958  56190
+  terminal        0      0      0      0      0      0      0
+
+  hexagons       10     11     12     13     14
+  triple      61416  73158  68046  56226  61416
+  terminal        0      0      0      0      0
+```
+
+The **sets** at 14 and 10 coincide. [Deterministic iteration](../MettapediaFourColor/LocalPortRollingInduction.lean)
+then suffices for all lengths. The largest intermediate space has
+934,314 records. No list of these records is needed as input.
+Allowing independent combinations of the three diagrams at each
+shared triple leaves 2,016 terminal records at length eight.
+This identifies information lost by that relaxation. It supplies
+no actual blocked exterior.
+
+### A consequence for geometric supply
+
+Assume the tests and suppose no improvement exists. Each oriented
+edge between pentagons supplies at least one choice of third vertex
+of degree different from five. Two pentagons on opposite sides
+would already give the four-pentagon repair. A high third vertex
+receives the walk immediately. Otherwise the repair above rules
+out a pentagonal endpoint. The receiving triangle must have degrees
+55, 56 or 66 in its first two positions and at least seven in the
+last. Two different starting triangles cannot reach the same ordered
+exit, since tracing backwards stops at a uniquely determined start.
+This gives [an injection](../MettapediaFourColor/LocalPortRollingPort.lean)
+and at least 24 distinct directed receiving corners. Several may be
+at a single high vertex.
+
+[The residual theorem](../MettapediaFourColor/StraightRibbonResidual.lean)
+uses both the finite tests and a further open implication,
+`RibbonRemaining`. It remains to force an improvement even when
+all these corners are available. The program supplies no Lean
+axiom or Micromath certificate. The classical ledger is unchanged.
