@@ -134,6 +134,7 @@ ADDITIONS = {
     "AnchorGraphReducedAudit.lean": 20,
     "AnchorOrderAggregateAudit.lean": 26,
     "AnchorOrderPotentialAudit.lean": 44,
+    "AnchorOrderDichotomyAudit.lean": 27,
 }
 
 

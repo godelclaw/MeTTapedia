@@ -1,0 +1,29 @@
+import Mettapedia.Combinatorics.WitnessRigidity.AnchorOrderDichotomy
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Cycle.two
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Cycle.const
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.choose_cycle
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Balanced.rest
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Balanced.source
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Balanced.take
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Balanced.decompose
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Cycle.list_pos
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Cycle.list_nonpos
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Balanced.positive
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Balanced.nonpositive
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.positive_count
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.positive_rates
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.nonpositive_rates
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.delete_column
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.rank_pack
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.rank_size
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Cycle.only
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Cycle.transfer
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Cycle.rank_size
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.poly_upper
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Cycle.defect
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.restrict_cost
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Cycle.packing
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Cycle.filters
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Cycle.gap
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.dichotomy

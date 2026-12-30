@@ -86,3 +86,37 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/orders/poten
 [Declaration audit](../../../../AnchorOrderPotentialAudit.lean) · [Independent check](potentials.py)
 
 For each directed off-diagonal entry the control allows an absent edge or cost $-1,0,1$. It computes both optima exactly before and after the change $c\mapsto 2c+y^2-x^2$ through length four on two letters and length two on three letters. There are 12,368 table-length pairs and 502 distinct labelled conflict graphs. At least one finite optimum changes in 3,177 cases.
+
+## The exact cycle test
+
+Assume a finite nonempty alphabet of size $N$, reflexive feasibility $R$ and $c(x,x)=0$. Ignore loops when testing cycles. The following three conditions are equivalent.
+
+1. Every simple directed cycle in $R$ has strictly positive total cost.
+2. The filter rate $\rho$ is one.
+3. The packing capacity $\gamma$ is $N$.
+
+There is a finite bound on either side of the test. In the positive case $P_n\le (n+1)^N$. A single cycle of length $\ell\ge 2$ with total cost **at most zero** instead gives, at every length including one,
+
+$$
+P_n(\ell-1)^n\ \ge\ \ell^n,\qquad A_n\ \le\ (N-1)^n.
+$$
+
+The result also applies to a fully observed strategic sender. In that case the positive cycle condition is the full-alphabet feasibility criterion in [Vora and Kulkarni, Proposition 4.3](https://arxiv.org/pdf/2006.10641#page=16) after reversing utility signs. Their single-letter lower bound gives full capacity in the positive case. The converse here uses an explicit rank defect, including when a cycle ties at zero. For zero costs the cycle factor is the exponential of the directed cycle rate in [Simonyi and Tóth, Corollary 5](https://arxiv.org/pdf/1406.0767#page=12). The argument below permits different real costs on each edge and arbitrary additional edges.
+
+**Proof.** In an equal-count transition discard loops and decompose the remaining arcs into simple cycles. When all cycles are positive, a change within one type costs strictly more than zero. Symbol counts therefore give a proper coloring. At the opposite extreme, if all cycles have nonpositive cost, every feasible same-type change competes. The comparison rule then identifies both rates with their zero-price values.
+
+Now fix just one nonpositive cycle. Retain the loops and its forward edges. Each nontrivial simple cycle of this subrelation traverses the chosen cycle once. Within a type any feasible change using these edges therefore competes. Take the identity matrix and subtract one at each forward edge of the cycle. This matrix has exactly the retained support and kills the indicator vector of the cycle vertices. Factoring through $N-1$ columns and tensoring gives rank at most $(N-1)^n$. On any single class of a fixed type the tensor restricts to the identity, so $A_n\le (n+1)^N(N-1)^n$. Repeat a length-$n$ class independently an arbitrary number of times. Supermultiplicativity removes the polynomial loss **at the original length**. Finally restrict to the $\ell$ letters on the cycle, apply the same bound there and cover all $\ell^n$ words.
+
+* [AnchorOrderCycle](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderCycle.lean), [AnchorOrderExtract](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderExtract.lean) and [AnchorOrderCirculation](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderCirculation.lean) give a decomposition valid simultaneously for all normalized tables. [AnchorOrderExtremes](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderExtremes.lean) gives the positive and nonpositive cases.
+* [AnchorOrderRank](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderRank.lean) constructs a factorization from a null vector and invokes the [ordered representative rank argument](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SpokeFitPower.lean). [AnchorOrderTrack](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderTrack.lean) identifies the cycles of the smaller support. [AnchorOrderDefect](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderDefect.lean) removes the loss.
+* [AnchorOrderDichotomy](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderDichotomy.lean) proves `Cycle.packing`, `Cycle.filters`, `Cycle.gap` and `dichotomy`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.AnchorOrderDichotomy
+lake env python3 -B ../../tools/witness-rigidity/replay.py AnchorOrderDichotomyAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/orders/circulation.py
+~~~
+
+[Declaration audit](../../../../AnchorOrderDichotomyAudit.lean) · [Independent check](circulation.py)
+
+The independent check enumerates all simple cycles and computes both finite optima over the preceding two- and three-letter tables. Of 4,112 tables, 866 pass the strict test, 3,102 have a nonpositive two-cycle and 144 first fail on a three-cycle. It also checks all 81 cost assignments in $\{-1,0,1\}$ on a directed four-cycle at length two.

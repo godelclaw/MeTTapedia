@@ -6,6 +6,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Exact decompositions at fixed prices](layers/README.md) split integer and fractional demands into private families, preserving all weights and the price order.
 
+[The exact cycle test](orders/README.md#the-exact-cycle-test) decides when contextual prices allow polynomially many filters. One nonpositive cycle forces exponential cost and loses at least one full unit of packing capacity.
+
 [The cost of forgetting prices](orders/README.md) gives the sharp finite number of filters when local rankings are discarded, allowing different price ranges in every color and coordinate.
 
 [Eight-cycle separation](anchors/README.md#an-exponential-gap-on-disjoint-eight-cycles) gives an exponential gap between the largest clique and the required number of shared filters, already at degree two.
