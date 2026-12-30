@@ -1,0 +1,32 @@
+import Mettapedia.Combinatorics.WitnessRigidity.ArraySpreadLower
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.retained_mul
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.Joint.scale
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.Joint.normalized
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.row_trim
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.binomial
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.volume_exponential
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.overhead
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.cheap
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.constant_pos
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.rounds_enough
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.rounds_le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.log_rate
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.bound_limit
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.cost_limit
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.cost_mul
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.sufficient
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.demand
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.Demand.mono
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.Demand.baseline
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.curve_ge
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.below
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.strict_test
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.extend_test
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.eventual
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.sequence
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.array_demand
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.min_demand
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.term_demand
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.lower
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArraySpread.golden

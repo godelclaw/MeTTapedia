@@ -113,3 +113,62 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/spread/joint
 [Declaration audit](../../../../ArraySpreadMonotoneAudit.lean) · [Independent check](joint.py)
 
 The control exhausts all 1,375 nonempty intersecting families of nonempty sets on four sites. It checks the block charges, residual frequencies and exact intersection sums at three deliberately small values of $R$. These values are outside the theorem's hypotheses. In 1,375 runs the fraction of pairs avoiding both cores exceeded one half. The final control verifies the large-parameter separation without constructing the enormous families.
+
+## A quadratic lower bound in the transition region
+
+Consider $n$ distinct nonempty pairwise intersecting sets on $m$ points. Each point occurs in at most $w$ sets. Write
+
+$$
+q=n/w,\qquad A=\frac{\log n}{q\log q},\qquad f(\alpha)=\frac{1+\sqrt{1+4\alpha^2}}2.
+$$
+
+**Theorem.** For any $\alpha\ge 0$ and $C<f(\alpha)$, there is a threshold $B$ such that $q>B$ and $A\ge\alpha$ imply $m>Cq^2$. Along any sequence with $q\to\infty$ and $A\to\alpha$,
+
+$$
+\liminf m/q^2 \ \ge\ f(\alpha).
+$$
+
+No convergence of the row count is needed. When $\log n\sim q\log q$, the lower bound is the golden ratio times $q^2$, up to a lower order term. More generally, if $m/q^2\to c$ then $c^2\ge c+\alpha^2$. Pairwise intersection alone gives $c\ge1$ by double counting ordered pairs including the diagonal. The quadratic bound is strictly greater than both $1$ and $\alpha$ whenever $\alpha>0$.
+
+For a binary covering array, read the points as rows and the sets as column supports. The same lower bound applies to the **minimum** row count at strength two, and to the number of terms in every equivalent bounded-width rewrite under the encoding above. The latter follows from `term_demand`, including when several terms would produce the same row.
+
+### From finite counts to the curve
+
+Suppose $1\le C<f(\alpha)$ and put $y=m/q^2\le C$. Choose fixed $p\ge3$, $0\le\beta<\alpha$ such that
+$$
+C^2 < (1-1/p)(1-2/p)^2 C + (1-3/p)^2\beta^2.
+$$
+This is possible since $C^2<C+\alpha^2$. Use the finite joint inequality with
+$$
+t=\lceil 3\log_2 q\rceil,\quad d=\lceil p C q\rceil,\quad \ell=\lceil\beta q\rceil.
+$$
+Then $s\ge(1-2/p)n$. To bound $z$, weight the binomial sum by powers of $1/q$. This gives
+$$
+\log(pz)\le 2\log p + d\log R + \ell\log q + m/q \le (\beta+o(1))q\log q.
+$$
+Here $R=4p(2t+1)^4$, so $\log R=O_p(\log\log q)$. In particular $z\le n/p$ for sufficiently large $q$. Dividing the finite inequality by $q^2 n^2$ yields
+$$
+y^2\ge (1-1/p)(1-2/p)^2 y + (1-3/p)^2\beta^2.
+$$
+The inequality persists on replacing $y$ by $C$, since $C+y\ge1$. This contradicts the strict test. When $C<1$ the diagonal pair bound suffices. For a converging sequence of intensities, take any slightly smaller nonnegative intensity that still passes the strict test, or use the diagonal bound when $\alpha=0$.
+
+### Scope and comparison
+
+[Regular intersecting families](https://arxiv.org/abs/1709.10462) studies fixed set size with regularity or approximate regularity. [Maximum diversity](https://arxiv.org/abs/2612.08871) concerns the difference between family size and maximum degree at fixed uniformity. Here the supports may have different sizes and the degree cap is relative to the number of sets. The proof combines a spread argument with a sum of squares that separates core intersections from residual intersections. This section establishes a lower bound. Attainment requires a separate construction.
+
+### Verification of the limiting argument
+
+* [ArraySpreadScale](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArraySpreadScale.lean) and [ArraySpreadRatio](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArraySpreadRatio.lean) give `Joint.scale`, `Joint.normalized` and `row_trim`.
+* [ArraySpreadBinomial](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArraySpreadBinomial.lean), [ArraySpreadExponential](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArraySpreadExponential.lean), [ArraySpreadRounds](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArraySpreadRounds.lean) and [ArraySpreadError](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArraySpreadError.lean) give `volume_exponential`, `cheap`, `log_rate` and `cost_limit`.
+* [ArraySpreadReady](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArraySpreadReady.lean), [ArraySpreadDemand](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArraySpreadDemand.lean) and [ArraySpreadRoots](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArraySpreadRoots.lean) give `sufficient`, `demand`, `strict_test` and `extend_test`.
+* [ArraySpreadAsymptotic](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArraySpreadAsymptotic.lean) and [ArraySpreadLower](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArraySpreadLower.lean) give `eventual`, `sequence`, `array_demand`, `term_demand`, `lower` and `golden`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.ArraySpreadLower
+lake env python3 -B ../../tools/witness-rigidity/replay.py ArraySpreadLowerAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/spread/root.py
+~~~
+
+[Declaration audit](../../../../ArraySpreadLowerAudit.lean) · [Independent check](root.py)
+
+The control tests 640 dyadic thresholds using only rational arithmetic and integer square roots. For each, it finds explicit finite parameters giving a contradiction immediately below the curve on a fixed mesh. It also checks that the same obstruction disappears at the next mesh point. That last check cannot establish feasibility.

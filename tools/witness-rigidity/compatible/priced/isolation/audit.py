@@ -203,6 +203,7 @@ ADDITIONS = {
     "TwoFamiliesThresholdAudit.lean": 43,
     "ArraySpreadDisjointAudit.lean": 33,
     "ArraySpreadMonotoneAudit.lean": 44,
+    "ArraySpreadLowerAudit.lean": 30,
 }
 
 
