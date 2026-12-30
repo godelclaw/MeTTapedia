@@ -346,3 +346,40 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/families/spl
 [Declaration audit](../../../../TwoFamiliesRateAudit.lean) · [Independent check](split.py)
 
 The control exhausts 99,328 input families from four pools of terms. It tests every promised input at each distinct value of $v$, checks the skew order, and exercises 52,304 families with both retained terms and residual tests. All 46,298 replacements with positive charge occurred inside rewrites preserving the whole promised truth table. These small examples test the construction even below the numerical hypotheses for the rate bound.
+
+## Exact rewrite size with two zero sites
+
+Take the [array encoding](#an-exact-translation-into-binary-covering-arrays) of any binary covering array of strength two on $n\ge2$ columns. A rewrite using at most $m$ terms exists precisely when
+$$
+n\le\binom{m-1}{\lfloor m/2\rfloor-1}
+$$
+for $m\ge 4$. Fewer rows are impossible. Width $n+n(c+1)$ always suffices for the unrestricted optimum. For instance, take $n=35$, $c=0$ and all two-element rows. On 105 sites, width 37 requires all 595 terms. Width 70 allows eight and no width permits seven.
+
+The array bound is classical, due to Rényi, Katona, and Kleitman and Spencer. See [Choi, Kim and Oh](https://arxiv.org/abs/1111.0587). The proof below retains a weighted inequality of Bollobás, equation (3) in [Erdős, Frankl and Katona](https://www.renyi.hu/~elp/ConvexHull/EFrK1-CCA84.pdf#page=2), for use with limits on row weight.
+
+### Counting the shorter sides
+
+Represent a column by the set of rows where its bit is one. Complement any column heavier than $m/2$. This preserves the four patterns on every pair. The resulting supports are an intersecting antichain, with positive sizes $s_i\le m/2$. Then
+$$
+\sum_i\binom{m-1}{s_i-1}^{-1}\le1.
+$$
+Indeed, place all $m$ rows in circular order and look at the supports forming circular intervals. Starting at any one of these intervals, of length $\ell$, number the rows from zero. Mark each interval by its start if that start is below $\ell$, and otherwise by its end modulo $m$, using an exclusive end. The second kind must wrap around by intersection and end below $\ell$ by incomparability. Equal marks of the same kind force nesting. An interval ending where another begins cannot meet it, since their lengths sum to at most $m$. Hence there are at most $\ell$ intervals. Taking a shortest one gives a sum of reciprocal lengths at most one. For each of $m$ start positions a given size-$s$ set occurs in $s!(m-s)!$ numberings. Averaging proves the inequality.
+
+The largest denominator gives the claimed upper bound on the number of columns. For attainment take any $n$ distinct sets of size $\lfloor m/2\rfloor$ through one fixed row. Every two meet, their union omits a row and both directed differences are nonempty. Duplicate rows can be discarded. The DNF statement follows by normalization.
+
+### Verification of the column bound
+
+* [TwoFamiliesArc](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesArc.lean), [TwoFamiliesIntervals](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesIntervals.lean) and [TwoFamiliesCuts](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesCuts.lean) prove `cut_nested`, `Short.occurrences_le` and `Short.reciprocal`.
+* [TwoFamiliesAverage](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesAverage.lean) and [TwoFamiliesIntersecting](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesIntersecting.lean) prove `Short.column_total`, `Short.bollobas` and `Short.size_le`.
+* [TwoFamiliesColumns](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesColumns.lean) and [TwoFamiliesShorter](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesShorter.lean) give `ArrayCovers.short`, `ArrayCovers.prices` and `side_cap`.
+* [TwoFamiliesBinary](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesBinary.lean), [TwoFamiliesStar](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesStar.lean) and [TwoFamiliesCapacity](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesCapacity.lean) give `strength_two`, `rewrite_two_iff`, `wide_two_iff` and `sample35_counts`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.TwoFamiliesCapacity
+lake env python3 -B ../../tools/witness-rigidity/replay.py TwoFamiliesCapacityAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/families/circle.py
+~~~
+
+[Declaration audit](../../../../TwoFamiliesCapacityAudit.lean) · [Independent check](circle.py)
+
+The control exhausts the 71,965 intersecting antichains of nonempty short sets on two through six rows, checks 494,323 pairs of intervals with the same mark on circles up to 40 rows, and compares all 5,566 promised inputs in the 105-site example.
