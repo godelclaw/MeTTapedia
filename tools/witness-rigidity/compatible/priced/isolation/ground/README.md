@@ -221,3 +221,31 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/ground/equal
 [Declaration audit](../../../../PairGroundMaximumAudit.lean) · [Independent check](equality.py)
 
 The control constructs 580 complete families and compares them with variants that remove sites and identify sites in distinct tails. It checks the loss identity and the two possible core sizes in the singleton case.
+
+## Pricing the number of pairs
+
+For $t\ge2$ and $D\ge K_t$, give each pair a nonnegative integer reward $k$. The **same** threshold $K_t$ works for every reward. Put
+$$
+m=\min\left(D,\left\lfloor\frac{t(D+k+1)}{t+1}\right\rfloor\right).
+$$
+Then
+$$
+\max (|V|+k|G|)=m+\binom mt(D-m+k).
+$$
+The case $k=1$ gives an exact version in this range of the asymptotic sum bound in [Corollary 3 of Iarovikova et al.](https://arxiv.org/pdf/2611.36499#page=2).
+
+Giving each row $k$ new private sites raises the budget to $D+k$. In Lean this is an identity for the sum of available tail sizes. It gives the upper bound when the new optimizer is at most $D$. Once it reaches $D$, take the first reward for which this happens. The optimizer increases by at most one per step, so it equals $D$ there. Each additional unit of reward can increase the optimum by at most $\binom Dt$ by Bollobás. Taking all $t$-sets of the displayed $m$-site core with $D-m$ private sites per row meets both bounds.
+
+### Verification of the reward formula
+
+[PairGroundReward](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PairGroundReward.lean) and [PairGroundTrade](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PairGroundTrade.lean) give `Rows.reward_bound`, `crossing_reward`, `Rows.reward` and `trade`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.PairGroundTrade
+lake env python3 -B ../../tools/witness-rigidity/replay.py PairGroundTradeAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/ground/rewards.py
+~~~
+
+[Declaration audit](../../../../PairGroundTradeAudit.lean) · [Independent check](rewards.py)
+
+Directly maximizing over core sizes gives 14,165 interior and 22,070 saturated cases. Allowing the core to exceed $D$ would overestimate the construction in 20,694 cases.
