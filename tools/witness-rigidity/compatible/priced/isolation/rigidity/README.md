@@ -118,3 +118,59 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/rigidity/cla
 [Declaration audit](../../../../TriggerExactSizeAudit.lean) · [Independent check](classify.py)
 
 The control builds a conflict graph and enumerates every maximum independent set without imposing signs or closure. It exhausts the 139 forbidden families without the empty pattern on ground sets of zero through three sites. On four sites it checks all 167 antichains of nonempty patterns, finding 489 maximizers in total. For each maximizer it also checks the stronger avoidance condition. This brackets every family having the same minimal edges between the antichain and its upward closure.
+
+## All ties for missed labels
+
+The [stochastic upper bound](../triggers/README.md) says that using the full filter maximizes the probability of every increasing event on the missed labels under a uniform ternary setting. Which other columns attain the bound?
+
+For any nonconstant increasing event $P$ on subsets of a label set $L$, call a label $e$ required if $P(L\setminus\{e\})$ is false. **The filters tying the full filter are exactly the subcubes that fix any subset of the sites of required labels to zero and leave every other bit free** (`Filters.ties`).
+
+* For the event of missing at least $g$ labels, $0<g<|L|$, the full filter is the unique maximizer.
+* For the event of missing all labels, every subcube obtained by fixing a set of bits to zero ties it. There are no other maximizers.
+* With at least two sites, deleting just the all-ones assignment costs exactly one ternary setting for every nonconstant increasing event. In particular for every intermediate threshold the best proper filter loses exactly one setting.
+
+Deleting the all-ones assignment leaves every singleton witness available. The only change is the loss of the all-ones center, which requires the all-negative setting. The identity therefore holds even for events where the best proper filter ties the full one.
+
+### Hereditary form
+
+On a finite set $S$, write $F\subseteq 2^S$ for the filter and put
+$$
+B_F(A)=\{i:\exists y\in F,\ A\cap y=\{i\}\}.
+$$
+Here $B_F$ records sites **hit**, whereas the label event is on labels **missed**. Let $H$ be any hereditary family containing the empty set. Count disjoint pairs $(A,d)$ with $d\in F$ and $B_F(A)\in H$. Then
+$$
+s(F,H)\le\sum_{A\in H}2^{|S|-|A|}.
+$$
+Equality holds if and only if $F=2^R$ for some $R\subseteq S$ containing every $i$ with $\{i\}\in H$. In this case $B_F(A)=A\cap R$. Flipping the two signs on the omitted sites carries the accepted words bijectively to the full-filter ones.
+
+For missed labels take $H$ to test whether the labels untouched by the given set of hits satisfy $P$. The restriction $d\in F$ is exact since off that event the missed-label set is empty and $P$ rejects the empty set.
+
+### Why these are all the ties
+
+At a site $i$ split the filter into the sections $F_0,F_1$ without and with the site. On the remaining sites put $U=F_0\cup F_1$, $V=F_0\cap F_1$ and $H_1(T)=H(T\cup\{i\})$. The exact comparison used in the induction is
+$$
+s(F,H)\ \le\ s(U,H)+s(F_0,H)+s(V,H_1).
+$$
+The right side uses suffix scores, with $H$ restricted to the remaining sites. Equality holds for the full filter.
+
+Fix the suffix $(A,d)$. The neutral and negative lifts test $U$. The positive lift sees the singleton hits of $F_0$ plus $i$ if some member of $F_1$ is disjoint from $A$. When $d$ occurs in both sections this last condition is automatic. Both copies testing $U$ then cost at most one test of $U$ and one of $F_0$, and the positive lift costs at most the test of $V$ against $H_1$. With just one copy the same bound follows directly. Thus a tie forces equality in every suffix comparison and at each of the three upper bounds.
+
+By induction $F_0$ and $U$ are subcubes. If $i$ is prohibited as a singleton and $F_1$ is nonempty, use $A=\varnothing$ and each $d\in F_0$. The positive lift fails, so the negative lift must be available. Hence $F_0\subseteq F_1$. When $i$ is allowed, $V$ is a subcube by induction. In both cases with $F_1$ nonempty, both sections contain the empty set.
+
+Now use $d=\varnothing$. A singleton contained in $U$ but absent from $F_0$ would be prohibited by $H$. On that singleton the two copies testing $U$ would strictly lose against the comparison. So $U=F_0$. When $i$ is allowed, any singleton in $F_0$ absent from $V$ would be prohibited by $H_1$. On that singleton the positive lift fails while the contracted test passes, again impossible. Thus either the sections coincide or $F_1$ is empty and $i$ is prohibited. This proves the characterization.
+
+### Verification
+
+* [TriggerSeeds](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerSeeds.lean) and [TriggerSubcube](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerSubcube.lean) give `Supports.equality`. [TriggerSections](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerSections.lean), [TriggerRow](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerRow.lean), [TriggerSlack](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerSlack.lean) and [TriggerSum](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerSum.lean) prove `split_total` and `total_le`.
+* [TriggerForced](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerForced.lean), [TriggerSaturation](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerSaturation.lean) and [TriggerEquality](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerEquality.lean) prove `Exact.saturate` and `equality`.
+* [TriggerReadout](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerReadout.lean) and [TriggerTies](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerTies.lean) translate the result to Boolean columns. [TriggerTail](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerTail.lean) and [TriggerRunnerUp](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerRunnerUp.lean) give `upper_tail`, `final_tail`, `one_less` and `runner_up`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.TriggerRunnerUp
+lake env python3 -B ../../tools/witness-rigidity/replay.py TriggerRunnerUpAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/rigidity/filters.py
+~~~
+
+[Declaration audit](../../../../TriggerRunnerUpAudit.lean) · [Independent check](filters.py)
+
+The control exhausts all filters and all hereditary tests containing the empty set through four sites. Four sites yield 10,944,512 combinations and 282 equality cases. With one site per label, each of the three intermediate thresholds had just one maximizer and one filter a single setting below it. The proof of the second-best value does not require uniqueness in second place.

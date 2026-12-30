@@ -52,6 +52,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Residual functions and the cost of sharing a state](residuals/README.md) characterizes free branching program size by the number of distinct questions remaining in an unrestricted program.
 
+[All ties for missed labels](rigidity/README.md#all-ties-for-missed-labels) gives the exact equality conditions for every increasing event. At each intermediate threshold the full filter wins uniquely, and the best proper filter falls short by one setting.
+
 [Classification for arbitrary forbidden intersections](rigidity/README.md#classification-for-arbitrary-forbidden-intersections) determines every maximum ternary family. One sign per connected component of minimal patterns suffices, even with no product structure and an empty-reverse condition.
 
 [A sharp loss from inconsistent signs](rigidity/README.md) quantifies the deficit of two decreasing tests from their common pivotal supports, with a matching example for every overlap.
