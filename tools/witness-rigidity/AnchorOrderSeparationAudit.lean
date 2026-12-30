@@ -1,0 +1,34 @@
+import Mettapedia.Combinatorics.WitnessRigidity.AnchorOrderSeparation
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pentagon.symmetry
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pentagon.complement
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pentagon.normal_small
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pentagon.normal_large
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pentagon.edge_signs
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pentagon.cycle_signs
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pentagon.diagonal
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pentagon.small_code
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pentagon.walk
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pentagon.box_card
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pentagon.fit
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pentagon.start_inj
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pentagon.pick_inj
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pentagon.four
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pentagon.contained
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pentagon.different
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pentagon.positive
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pentagon.back
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pentagon.local_eq
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pentagon.strict
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pentagon.cover
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pentagon.test
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pentagon.triangle
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pentagon.together
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pentagon.cliques
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pentagon.letters
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pentagon.large_columns
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pentagon.small_colors
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pentagon.numerical
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pentagon.upper_square
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pentagon.gaps
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pentagon.separation

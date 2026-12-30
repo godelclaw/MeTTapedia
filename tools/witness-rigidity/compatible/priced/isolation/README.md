@@ -6,6 +6,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Exact decompositions at fixed prices](layers/README.md) split integer and fractional demands into private families, preserving all weights and the price order.
 
+[Two pentagons](orders/README.md#two-pentagons-separate-the-rates) have identical signs for all directed price entries and all simple cycle sums, yet different filter rates and different packing capacities.
+
 [The exact cycle test](orders/README.md#the-exact-cycle-test) decides when contextual prices allow polynomially many filters. One nonpositive cycle forces exponential cost and loses at least one full unit of packing capacity.
 
 [The cost of forgetting prices](orders/README.md) gives the sharp finite number of filters when local rankings are discarded, allowing different price ranges in every color and coordinate.

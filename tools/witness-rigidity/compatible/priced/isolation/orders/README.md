@@ -218,3 +218,38 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/orders/signs
 [Declaration audit](../../../../AnchorOrderPairedAudit.lean) · [Independent check](signs.py)
 
 The control checks all 125,673 directed simple cycles up to rotation, including loops, on three groups of three points. It also checks a failure when the powers are reused within a group. Skew terms $L,L,-2L$ can cancel on a triangle, exposing a sign change in $4-d$.
+
+## Two pentagons separate the rates
+
+**Simple cycle signs determine whether the rates are extremal. They do not determine their values.** The following example changes both rates and preserves even the sign of each individual price. All replacements are feasible.
+
+Use the preceding construction with $X_i,Y_i$ indexed modulo five. Good nonloop pairs in $X$ have difference $\pm1$ and those in $Y$ have difference $\pm2$. On $i<j$ use $w(X_i,X_j)=2^{5i+j}$ and the opposite value on $Y$. Set $t=600$ and $A=2t^3$. For the two tables we have
+
+| Price parameter | Filter rate | Packing capacity |
+| --- | --- | --- |
+| $1$ | $\rho_1^2\le 49/2$ | $\gamma_1^2\ge 5$ |
+| $A$ | $\rho_A^2>49/2$ | $\gamma_A^2<200/49$ |
+
+For the first packing bound take the five diagonal pairs $(X_i,Y_i)$. For the large penalty, every good column lies on one of ten edges. The tuple bound gives $\gamma_A^t\le 200\cdot 2^t$. The strict square estimate uses the integer inequality $40000\cdot 49^{600}<50^{600}$. The product bound $\rho_A\gamma_A\ge10$ now gives the second filter estimate.
+
+**How to cover the first table.** On $X\times X$ and $Y\times Y$ use all $25$ products of edges on the corresponding pentagon. Each letter pair belongs to four such products. For $X\times Y$ take four copies of the following partition into six sets.
+
+* The five diagonal pairs $(X_i,Y_i)$ form one set.
+* For each $i$ take $\{X_i,X_{i+1}\}\times\{Y_{i+2},Y_{i+4}\}$. The four differences in this rectangle occur once each.
+
+Reverse the two coordinates for $Y\times X$. This gives $50+2\cdot4\cdot6=98$ sets. On an edge from $x$ to $y$ assign potentials $0,c_1(x,y)-2$. The round-trip cost is four, so both directions have slack two. Potentials add on rectangles. The diagonal needs only a constant potential. The fractional cover on pairs gives $4\rho_1^2\le98$.
+
+A non-simple closed walk detects exactly the information lost by recording only cycle signs. The walk $X_0,X_1,X_0,X_2,X_0$ costs $4-2d$. Also, translating the second index in the diagonal construction can destroy skew cancellation. The partition uses the unshifted diagonal only.
+
+* [AnchorOrderPentagons](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderPentagons.lean) proves the edge and cycle comparison, diagonal code and walk calculation. [AnchorOrderBoxes](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderBoxes.lean) checks the four memberships for every letter pair. [AnchorOrderRectangle](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderRectangle.lean) proves the potential inequalities symbolically.
+* [AnchorOrderEdges](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderEdges.lean) supplies the two rate certificates. [AnchorOrderSeparation](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderSeparation.lean) proves the simultaneous strict inequalities and `Pentagon.separation`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.AnchorOrderSeparation
+lake env python3 -B ../../tools/witness-rigidity/replay.py AnchorOrderSeparationAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/orders/pentagons.py
+~~~
+
+[Declaration audit](../../../../AnchorOrderSeparationAudit.lean) · [Independent check](pentagons.py)
+
+The control checks 100 directed entries and every directed simple cycle up to rotation. There are 84 positive, 1,111,989 negative and ten zero cycles in both tables. It checks all four memberships for each word, the strict potential inequalities in all 98 sets, the numerical bound and the failure of a shifted diagonal.
