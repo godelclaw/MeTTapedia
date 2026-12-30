@@ -1,0 +1,29 @@
+import Mettapedia.Combinatorics.WitnessRigidity.AnchorOrderPaired
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.signed_sum
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.signed_cost
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Frame.base_abs
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Frame.base_sym
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Frame.diagonal
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Frame.norm
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Frame.scale_pos
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Frame.ceiling_pos
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Frame.outside_ge
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Frame.upper
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Frame.round_trip
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Frame.penalty
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Frame.single
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Frame.crossing
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Frame.internal
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Frame.weight_split
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Frame.weight_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Frame.double
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Frame.signs
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Layout.exchange
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Layout.unique
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Layout.raw_flip
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Layout.offset_flip
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Layout.offset_abs
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Layout.internal
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Layout.paired
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Layout.code

@@ -187,3 +187,34 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/orders/tuple
 [Declaration audit](../../../../AnchorOrderContrastAudit.lean) · [Independent check](tuples.py)
 
 The control encodes 9,352 tuples, including 22 with an exceptional column. Removing one compensating site from the latter construction creates a tie. A five-cycle control adds a large skew, checks cancellation on equal-composition words and counts compatible columns directly.
+
+## Keeping all simple cycle signs fixed
+
+Partition the alphabet into groups. Choose a symmetric relation of good pairs, including the loops. Within a group set the symmetric base charge $b_d$ to zero on loops, $2$ on other good pairs and $-d$ otherwise. We will compare $d=1$ with $d=A$ for a fixed $A\ge 2$.
+
+Assign each unordered pair of distinct letters within a group its own exponent $e$. Exponents may be reused across groups. Choose either orientation and put $w(x,y)=2^e$ in that direction, $-2^e$ in the reverse direction, zero on loops. Write $L=NA+1$ and define the internal cost to be
+
+$$
+c_d(x,y)=b_d(x,y)+Lw(x,y).
+$$
+
+On crossing edges set $c_d=-B$, where $B=N(2+L\sum_{x,y}|w(x,y)|)+A$. Both tables have the same sign on every individual directed edge and the same sign of the sum on **every simple directed cycle**.
+
+* Any crossing dominates every other term on a simple cycle.
+* An internal two-cycle cancels its skew exactly and the signs of its two base terms agree.
+* In a longer internal simple cycle each unordered edge occurs once. The smallest power of two in the skew sum occurs only once, so the sum is a nonzero integer. The skew contribution has magnitude at least $L$, greater than the total possible magnitude $NA$ of the base terms.
+
+The same exponent may have opposite orientations in different groups. Suppose two groups share a set of point labels and have complementary good pairs there, with opposite skews. Pairing each label with itself across the groups gives a set of two-letter words. Between any two distinct such words, the total directed cost is $2-d$ in each direction. This exact cancellation is possible even though every simple cycle sign is stable. At $d=1$ one filter can serve the entire set. At $d=A$ no two of its members can still share a filter.
+
+* [AnchorOrderSigns](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderSigns.lean), [AnchorOrderFrame](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderFrame.lean), [AnchorOrderCompare](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderCompare.lean) and [AnchorOrderInternal](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderInternal.lean) prove the sign invariance and verify the penalty hypothesis for $A=2t^3$.
+* [AnchorOrderLayout](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderLayout.lean) and [AnchorOrderPaired](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderPaired.lean) allow a common key for point pairs, arbitrary symmetric sign choices within each group and the cancellation above.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.AnchorOrderPaired
+lake env python3 -B ../../tools/witness-rigidity/replay.py AnchorOrderPairedAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/orders/signs.py
+~~~
+
+[Declaration audit](../../../../AnchorOrderPairedAudit.lean) · [Independent check](signs.py)
+
+The control checks all 125,673 directed simple cycles up to rotation, including loops, on three groups of three points. It also checks a failure when the powers are reused within a group. Skew terms $L,L,-2L$ can cancel on a triangle, exposing a sign change in $4-d$.
