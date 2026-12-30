@@ -1,0 +1,33 @@
+import Mettapedia.Combinatorics.WitnessRigidity.AnchorOrderFeasibility
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.integer_between
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Mixtures.single
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Mixtures.certified
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Certified.bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.cycles_finite
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.reindex
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.concatenate
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.test
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.moved
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.dominated
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.scalar
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.Certificate.refines
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.certificate
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.criterion
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.duality
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.two_cycles
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.injective
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.length
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.supported
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.allowed
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.over_edges
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.adjusted
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.tight
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.quotient
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.rigid
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.OnCycles.weights
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.rigidity
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.standard
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.power_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.split
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Dual.complete
