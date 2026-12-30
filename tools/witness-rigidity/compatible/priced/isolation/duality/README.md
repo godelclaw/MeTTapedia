@@ -292,3 +292,27 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/duality/spec
 [Declaration audit](../../../../AnchorOrderSpectrumAudit.lean) · [Independent check](spectrum.py)
 
 The control uses multiples of the least common multiple instead of the factorial in the proof. It checks every factorization of products up to the requested value, for 480 examples covering $1\le k\le40$.
+
+## Smaller examples with a prescribed correction
+
+For every $k\ge128$ there exist $t>k$ and $H\ge2$ with
+$$
+d(t,H)=k,\qquad 2tH\le k^{8k}.
+$$
+Thus the combined bit length needed in this construction is $O(k\log k)$.
+
+Use $k-1$ distinct prime labels $p_l\in(k,k^2]$, one per $1\le l<k$. The count follows from the elementary Chebyshev estimate $2^n\le(n+1)\operatorname{lcm}(1,\ldots,n)$. Indeed for $n\le2^m$ the right side is at most $2^{m+1+m\pi(n)}$, since each prime power in the least common multiple is at most $n$. With $n=k^2$ and $m=2\lfloor k/8\rfloor$ this gives more than $2k+1$ primes up to $k^2$.
+
+Let $M$ be the product of the labels. By the Chinese remainder theorem choose $k<t\le2M$ with $2t\equiv l\pmod{p_l}$. No label divides $t$ or $2t-k$, since $0<l<k<p_l$. Thus $tB$ is coprime to $M$ for $B=k!(2t-k)$. Choose $1\le a\le M$ with $tBa\equiv1\pmod M$ and set $H=Ba$. As before, labels exclude all $l<k$ at $z=1$, the factorial excludes $1<z<k$, and $l=k,z=1$ succeeds. Use $M\le k^{2k}$ and $k!\le k^k$ for the size bound.
+
+[AnchorOrderLabels](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderLabels.lean) and [AnchorOrderMarked](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderMarked.lean) give the congruence construction. [AnchorOrderPrimes](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderPrimes.lean) and [AnchorOrderSmallExample](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderSmallExample.lean) prove `Arithmetic.Spectrum.Bound.small_example` using Mathlib's `Chebyshev.two_pow_le_mul_lcmUpto`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.AnchorOrderSmallExample
+lake env python3 -B ../../tools/witness-rigidity/replay.py AnchorOrderSmallExampleAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/duality/size.py
+~~~
+
+[Declaration audit](../../../../AnchorOrderSmallExampleAudit.lean) · [Independent check](size.py)
+
+The control solves the congruences successively, then tests all products through $k$ for $3\le k\le256$. At $k=256$ its $2tH$ has 9,273 bits. The cases below 128 are additional finite checks.
