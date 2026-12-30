@@ -155,6 +155,7 @@ ADDITIONS = {
     "AnchorOrderAsymptoticAudit.lean": 29,
     "AnchorOrderCycleSignsAudit.lean": 23,
     "FiberMonitorBoundAudit.lean": 21,
+    "FiberMonitorIntersectionAudit.lean": 29,
 }
 
 

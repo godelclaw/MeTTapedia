@@ -1,0 +1,31 @@
+import Mettapedia.Combinatorics.WitnessRigidity.FiberMonitorIntersection
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberMonitor.Fits.rare
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberMonitor.Fits.check
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberMonitor.mass
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberMonitor.cover
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberMonitor.Covers.cost
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberMonitor.Covers.bank
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberMonitor.Covers.free
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberMonitor.tally_congr
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberMonitor.tally_add
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberMonitor.tally_total
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberMonitor.section_test
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberMonitor.prefix_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberMonitor.test_width
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberMonitor.cell_width
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberMonitor.mem_forms
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberMonitor.mem_feasible
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberMonitor.live_questions
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberMonitor.count
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberMonitor.dead
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberMonitor.exact_card
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberMonitor.Binary.sum
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberMonitor.zero_mem
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberMonitor.Binary.add
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberMonitor.Binary.twice
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberMonitor.solution
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberMonitor.solvable
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberMonitor.Binary.translate
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberMonitor.Binary.exact
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.FiberMonitor.Binary.width

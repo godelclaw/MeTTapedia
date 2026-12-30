@@ -166,3 +166,46 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/advice/monit
 [Declaration audit](../../../../FiberMonitorBoundAudit.lean) · [Independent check](monitor.py)
 
 The truth-table control checks 131,624 products using AND and XOR on every pair of functions through three sites. It finds 34,396 instances of an essential probe for the first predicate becoming inessential for a nonconstant product.
+
+## Programs that may lie on other cells
+
+Take the [hard graph and distribution](../residuals/README.md#a-state-with-exponentially-many-continuations) with $n$ vertices and $l=\lfloor n/D\rfloor$. For each label $a$ let $f_a$ be the positive answer of a program and $g_a$ the region where we trust this answer. Assume only
+
+* every independent set satisfies $f_a\land g_a$ for **some** $a$,
+* every input satisfying $f_a\land g_a$ has at most $3n/8$ marked undirected edges.
+
+Cells can overlap. A given label can change the bank of filters, program, output interpretation and access order. Outside $g_a$ the program may answer either way. If the number of labels is less than $2^l$, some label satisfies
+$$
+\big(n+1+(2n+1)q_a\big)W_{g_a}>2^{3l+1},
+$$
+where $q_a$ counts residuals at all histories. It can count physical states for globally read-once programs. The read restriction in this last statement applies even to inputs outside $g_a$.
+
+Indeed, compile each conjunction separately. Any one with cost at most $2^{3l+1}$ covers at most $2^{-l}$ of the independent-set distribution by `ResidualMemory.Hard.rare`. A union bound suffices. No joint implementation of the OR is required. A free input-dependent bit with unrestricted semantics can already supply the desired graph answer. The inequality charges what it costs to verify that bit on a fresh input.
+
+### Exact width of an additive cell
+
+Assign a weight $v_i$ in a finite commutative monoid to each site. A test of any predicate of the sum of the weights at sites set to one has width at most the size of the monoid. For an equality test against $a$ with cancellation, write $P$ and $F$ for attainable sums outside and inside the remaining set $U$. The number of residual predicates is exactly
+$$
+|P'|+\mathbf{1}[P'\ne P],\qquad P'=\{b\in P:\ \exists c\in F,\ b+c=a\}.
+$$
+Each completable partial sum has a distinguishing suffix. All the others give the same false predicate.
+
+If $v_i+v_i=0$ for every site and the cell is nonempty, $P'$ is a translate of $P\cap F$. This specializes to the familiar state count in the [binary trellis state space theorem](https://pages.jh.edu/bcooper8/sigma_files/6-451-spring-2005/contents/lecture-notes/chap10.pdf#page=5), plus the false predicate when needed. Modulo three with one unit weight on each side and target zero, the intersection has size two and only one partial sum is completable. The exact count via $P'$ still applies.
+
+In particular, $h$ parity observations give at most $2^h$ labels and at most $2^h$ residuals per cut of a label. For $h<l$, some globally read-once program requires more than $(2^{3l+1-h}-n-1)/(2n+1)$ states.
+
+### Proof map and controls
+
+* [FiberMonitorUnion](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiberMonitorUnion.lean) gives the distributional inequality. [FiberMonitorLabels](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiberMonitorLabels.lean) proves `Covers.cost`, `Covers.bank` and `Covers.free`.
+* [FiberMonitorSummary](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiberMonitorSummary.lean), [FiberMonitorCompatible](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiberMonitorCompatible.lean) and [FiberMonitorDead](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiberMonitorDead.lean) count all residuals including the false predicate.
+* [FiberMonitorBinary](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiberMonitorBinary.lean) and [FiberMonitorIntersection](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiberMonitorIntersection.lean) prove `Binary.translate` and `Binary.exact`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.FiberMonitorIntersection
+lake env python3 -B ../../tools/witness-rigidity/replay.py FiberMonitorIntersectionAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/advice/sections.py
+~~~
+
+[Declaration audit](../../../../FiberMonitorIntersectionAudit.lean) · [Independent check](sections.py)
+
+The control tests 69,424 choices of weights, target and cut over binary vector spaces and cyclic groups. This includes 14,632 empty cells. It compares truth tables for the remaining sites directly and tests the modulo-three counterexample.
