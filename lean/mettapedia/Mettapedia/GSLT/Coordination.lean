@@ -34,6 +34,7 @@ public import Mettapedia.GSLT.Coordination.Notification
 public import Mettapedia.GSLT.Coordination.InteractionLaws
 public import Mettapedia.GSLT.Coordination.StandingAnswers
 public import Mettapedia.GSLT.Coordination.WhoDecides
+public import Mettapedia.GSLT.Coordination.Deeds
 
 /-!
 # Coordination across locations
@@ -81,6 +82,10 @@ and how a region declares the coordination it needs.
   first, a deadline or a quorum silences whoever is late, and no fixed rule treats all participants
   and all proposals alike. What a draw and a turn can and cannot do about it, why claims that stand
   need no waiting, and why evidence should count without regard to who brings it.
+* `Deeds`: a deed names what its planner had read and is done only while that still holds. Of the
+  deeds that rest on and write to the same, at most one is ever done; one that falls falls to
+  another that got on; names do not matter. What a deed does not name is not protected, and a slow
+  planner can fall every time.
 
 ## Mechanisms, each a refinement
 
