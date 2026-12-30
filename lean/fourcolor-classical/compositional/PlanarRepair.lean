@@ -142,6 +142,7 @@ import MettapediaFourColor.StraightDuplexGain
 import MettapediaFourColor.LocalPortSpinTwo
 import MettapediaFourColor.StraightBlinkGain
 import MettapediaFourColor.StraightStripeGain
+import MettapediaFourColor.StraightTriadGain
 import MettapediaFourColor.StraightBinaryGain
 import MettapediaFourColor.StraightIsolatedResidual
 import MettapediaFourColor.StraightLevyResidual
@@ -13239,6 +13240,119 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing frame argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Three complete fields and a cyclic obstruction at every pentagon"
+    [``Port.Vertex.Tally.Triad.bright,
+     ``Port.Vertex.Tally.Triad.hue_comm,
+     ``Port.Vertex.Tally.Triad.same_three,
+     ``Port.Vertex.Tally.Triad.tri_eq,
+     ``Port.Vertex.Tally.Triad.trace,
+     ``Port.Vertex.Tally.Triad.balanced,
+     ``Port.Vertex.Tally.Triad.symmetric,
+     ``Port.Vertex.Tally.Triad.basic,
+     ``Port.Vertex.Tally.Triad.rim_balance,
+     ``Port.Vertex.Tally.Triad.hub,
+     ``Port.Vertex.Tally.Triad.clear,
+     ``Port.Vertex.Tally.Triad.off,
+     ``Port.Vertex.Tally.Triad.exact_test,
+     ``Port.Vertex.Tally.Triad.along,
+     ``Port.Vertex.Tally.Triad.meeting,
+     ``Port.Vertex.Tally.Triad.borders,
+     ``Port.Vertex.Tally.Triad.carry,
+     ``Port.Vertex.Tally.Triad.closed,
+     ``Port.Vertex.Tally.Triad.assemble,
+     ``Port.Vertex.Tally.Triad.prepare,
+     ``Port.Vertex.Tally.Triad.move,
+     ``Port.Vertex.Tally.Triad.cover,
+     ``Port.Vertex.Tally.Triad.choices,
+     ``Port.Vertex.Tally.Triad.unanimous,
+     ``Port.Vertex.Tally.Triad.restore,
+     ``Port.Vertex.Tally.Triad.pair,
+     ``Port.Vertex.Tally.Triad.steady_move,
+     ``Port.Vertex.Tally.Triad.signed,
+     ``Port.Vertex.Tally.Triad.cyclic,
+     ``Port.Vertex.Tally.Triad.crossing,
+     ``Port.Vertex.Tally.Triad.request,
+     ``Port.Vertex.Tally.Triad.steady,
+     ``Port.Vertex.Tally.Triad.fix,
+     ``Port.Vertex.Tally.Triad.corrected,
+     ``Port.Vertex.Tally.Triad.decide_repair,
+     ``Port.Vertex.Tally.Triad.update,
+     ``Port.Vertex.Tally.Triad.limit,
+     ``Port.Vertex.Tally.Triad.blocked,
+     ``Port.Vertex.Tally.Triad.repair,
+     ``Straight.Sphere.triad_disk,
+     ``Straight.Sphere.triad_repair,
+     ``Straight.Sphere.triad_gain,
+     ``Straight.Sphere.triad_pair,
+     ``Straight.Sphere.triad_supply]
+    [``single_of_minimal,
+     ``Port.Dual.Moment.Triangle.Frame.class_identity,
+     ``Port.Dual.Moment.Triangle.tests,
+     ``Port.Dual.Moment.Triangle.reflected,
+     ``Port.Dual.Moment.Triangle.flanks,
+     ``Port.Dual.Moment.Triangle.pointwise,
+     ``Port.Dual.Moment.Triangle.doubles,
+     ``Port.Dual.Moment.Triangle.escape,
+     ``Port.Dual.Moment.Triangle.opposite,
+     ``Port.Dual.Moment.Triangle.Disks,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Straight.Sphere.triad_gain,
+    [``Port.Vertex.Tally.Triad.repair,
+     ``Port.Vertex.Tally.Triad.assemble,
+     ``Port.Vertex.Tally.Triad.exact_test,
+     ``Port.Vertex.Tally.Triad.balanced,
+     ``Port.Vertex.Tally.Triad.basic,
+     ``Port.Vertex.Tally.Triad.update,
+     ``Port.Vertex.Tally.Triad.decide_repair,
+     ``Port.Vertex.Tally.Triad.crossing,
+     ``Port.Vertex.Tally.Triad.steady_move,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.solve,
+     ``FaceCut.integrate,
+     ``gain_of_tait,
+     ``Straight.Sphere.at_hub]),
+    (``Straight.Sphere.triad_pair,
+    [``Port.Vertex.Tally.Triad.pair,
+     ``Port.Vertex.Tally.Triad.unanimous,
+     ``Port.Vertex.Tally.Triad.restore,
+     ``Port.Dual.second_source,
+     ``gain_of_tait]),
+    (``Straight.Sphere.triad_supply,
+    [``Port.Vertex.Tally.Triad.blocked,
+     ``Port.Vertex.Tally.Triad.limit,
+     ``Port.Vertex.Tally.Triad.cover,
+     ``Port.Vertex.Tally.Triad.prepare,
+     ``Port.Vertex.Tally.Triad.move,
+     ``Port.Vertex.Tally.Blink.forward,
+     ``gain_of_tait,
+     ``Straight.Sphere.at_hub,
+     ``Port.Vertex.Tally.Triad.pair,
+     ``Port.Vertex.Tally.Triad.unanimous,
+     ``Port.Vertex.Tally.Triad.update,
+     ``Port.Vertex.Tally.Triad.decide_repair])]
+  for (root,required) in checks do
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing three-field argument {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 run_cmd do

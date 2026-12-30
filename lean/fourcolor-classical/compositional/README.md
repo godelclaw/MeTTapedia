@@ -16,6 +16,9 @@ lake exe cache get
 lake build
 ```
 
+[Three colourings of one exterior](#adding-three-exterior-colourings) combine
+by ternary addition. A signed walk tests whether one input can be corrected.
+
 [Alternating circuits](#alternating-five-turns-at-two-pentagons) force
 a repair when two adjacent outer tips both avoid the conflict colour.
 
@@ -16858,6 +16861,154 @@ seven-site list of 24 tests and its reflection, as well as the
 seven-site disk premise, from these new proofs. The earlier theorem
 is still available for its other callers. No configuration is
 removed from the complete classical proof by this change.
+
+### Adding three exterior colourings
+
+Delete a degree-five vertex x, leaving the colour at the isolated site
+unused. Give the four colours the two-bit names 0,1,2,3. We can combine
+**three** proper colourings of the same exterior into a fourth one by
+adding edge labels. There is a local test on each exterior triangle
+and a global test for correcting one input.
+
+Here are the three required rows, in the same cyclic order around x.
+
+    site             0 1 2 3 4
+    p                0 2 0 1 3
+    q                1 3 0 2 0
+    r                0 1 3 0 2
+    sum on next edge 2 1 0 0 0
+    spokes at x      1 0 2 1 2
+
+The last two rows are edge labels modulo three. If a class cannot
+finish, it [supplies the first three rows](../MettapediaFourColor/LocalPortTriadSupply.lean)
+from any one start. Each turn advances the repeated position by three
+modulo five, visiting every position. Rename colours after reaching
+the desired position. A global transposition is a sequence of switches
+on whole components. The three inputs need not be successive turns.
+
+**Addition.** Label an edge by the bitwise exclusive-or of its two
+colours. Read the nonzero names 1,2,3 as residues 1,2,0. A proper
+triangle has all three labels, so their sum is zero modulo three.
+Its *sign* is the first label minus the second in cyclic order.
+This is +1 or −1, independent of the starting corner.
+Reversing the orientation reverses the sign.
+
+Add the three labels edge by edge modulo three. On each triangle the
+new labels still sum to zero. They are either all equal or all
+different. They are all equal exactly when the three signs sum to
+zero, which happens [exactly when all three signs agree](../MettapediaFourColor/LocalPortTriadInk.lean).
+Call such a triangle unanimous.
+
+If there are no unanimous triangles, insert the five spokes as shown.
+At each site the two consecutive spokes and the intervening edge
+have all three labels. Decode 0 back to 3. The bitwise sum around
+each triangle is now zero. Hence the same holds around every closed
+walk on the sphere. Start with colour 0 at x and sum along paths.
+This [reconstructs the complete colouring](../MettapediaFourColor/LocalPortTriadFlow.lean)
+with exactly the specified differences. This output need not be a
+Kempe exchange of an input. An isolated unanimous triangle would also
+be impossible. Each edge occurs twice in the sum of all triangle
+defects, and [one nonzero term cannot cancel](../MettapediaFourColor/LocalPortTriadCollision.lean).
+
+**Correcting p.** Choose any nonzero two-bit name d. At each vertex
+write a bit telling whether to add d to p. Impose these equations.
+
+* All five rim bits agree. A common complement sets them all to zero.
+* Across every exterior edge of difference d in p, the bits agree.
+  Thus each selected component is switched in its entirety.
+* On every exterior triangle where q and r have the same sign, use
+  either of the other two edges, of difference unequal to d. Its
+  endpoints must have different bits if the triangle was unanimous,
+  and equal bits otherwise.
+
+Indeed two vertices on the triangle are tied by the d edge. Changing
+one side of the remaining comparison interchanges two labels and
+reverses the sign. Changing both sides preserves it.
+These conditions are [necessary and sufficient](../MettapediaFourColor/LocalPortTriadCircuit.lean)
+for a correction of this kind. Mark agreement edges 0 and disagreement
+edges 1. Sum along paths from one root in each connected part. This
+works if and only if every closed walk has even sum.
+
+The [spherical theorem](../MettapediaFourColor/StraightTriadGain.lean)
+turns a successful correction into strict matching gain. Under the
+one-zero flow supply and no gain, at **every** pentagon every triple
+with those rows must have at least two unanimous triangles, and each
+of the three directions must give a closed walk of odd sum.
+Ruling out these simultaneous obstructions is open.
+
+#### Two switches that have to work together
+
+Run the [eighteen-vertex example](../../../tools/fourcolor/micromath/embedded/triad.py)
+with Python 3.10 or later. These are the cyclic neighbour orders from
+Brinkmann and McKay's plantri, with letters a through r standing for
+0 through 17. Site 0 is missing, and we read its rim from site 5.
+
+    bcdef,afghc,abhid,acijke,adklmnf,aengb,bfnoh,bgopic,chpjd,
+    dipqk,djqle,ekqrm,elron,emogf,gnmrph,horqji,jprlk,lqpom
+
+    p  020130313202012031
+    q  030201021031321320
+    r  013020202313013102
+
+In p only d=2 offers components missing the rim. They are
+A={9,10,11,12,14,15} and B={16,17}. Holding q and r fixed gives
+
+    components changed       none    A    B   both
+    unanimous triangles         4    4    8      0
+
+The sum in the last column gives 032121210230130312. The restriction
+to p, a fixed rim and one direction matters here.
+
+#### Why the largest signed sum can get stuck
+
+Another natural rule would maximize the absolute sum of signs on
+the 27 exterior triangles and allow switches that never decrease
+this score. On this same sphere, even choosing the best pentagon
+to delete leaves the rule stuck. Here is a short check.
+
+A score of at least 19 allows at most four minority triangles.
+At an interior vertex the signs sum to zero modulo three by
+telescoping around the link. The minority count there is therefore
+minus the degree modulo three. Call the interior vertices of degree
+five or seven the sites. Each needs a minority triangle. Every
+interior six has at least four sites outside its closed neighbourhood,
+so three minority triangles at it would leave too few to cover those
+sites. Every interior five has at least one such site, so cannot
+meet four minority triangles. Thus the exact counts at interior
+vertices of degrees 5,6,7 are 1,0,2 respectively.
+
+Give the sites the weights below, zero elsewhere. The cap is the
+greatest sum on a triangle missing the vacancy and all interior
+sixes. The demand is the sum of weights times the exact counts.
+Parentheses give weights other than one.
+
+    vacancy   sites and weights                             cap   demand
+    0         6(4) 8(5) 9(-1) 10(4) 11(-2) 12(3) 13 16(2) 17(4)  5   20
+    1         4 8 9 17                                        1     5
+    2         4 6 9 17                                        1     5
+    5         8                                               0     1
+    6         4 8 9 17                                        1     5
+    8         0(2) 1 4 6(2) 10(2) 12 13 16 17(2)              3    14
+    12        8                                               0     1
+
+The symmetry (0 10)(1 16)(2 9)(5 11)(6 17)(7 15)(12 13)
+accounts for every other vacancy. Only the first row can meet
+demand with at most four triangles. Exactly four attain its cap,
+with corners (2,3,8), (5,6,13), (9,10,16) and (11,12,17).
+They are precisely the minority triangles of 020130313020120213.
+The signs determine the colouring up to renaming. Fix one triangle
+and propagate across shared edges, where the sign fixes the next
+colour. Thus this is the unique maximum up to symmetry and renaming.
+
+Every pair of colours occurring just once on the rim has its two
+sites joined in those colours. The paths are 1–7–15–16–10–3, 3–4
+and 1–6–13–4. Each singleton also touches a repeated colour.
+No one switch frees the centre, and keeping the maximum only gives
+renamings at that vacancy. Yet switching {5} by 1, then {2,8,9}
+by 3, drops the scores through 19,17,7 and frees colour 0.
+The extremal rule fails even with arbitrary tie choices.
+The example and its seven inequalities are direct finite checks,
+separate from the Lean proof of the general addition law.
 
 ### Twenty turns around one vacancy
 
