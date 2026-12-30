@@ -211,6 +211,7 @@ ADDITIONS = {
     "ArrayPlaneAssignmentAudit.lean": 17,
     "ArrayDesignEmbeddingAudit.lean": 16,
     "ArrayDesignDecompositionAudit.lean": 25,
+    "ArrayDesignScheduleAudit.lean": 5,
 }
 
 

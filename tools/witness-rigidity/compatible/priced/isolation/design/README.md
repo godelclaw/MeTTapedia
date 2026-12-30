@@ -72,3 +72,27 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/design/block
 [Declaration audit](../../../../ArrayDesignDecompositionAudit.lean) · [Independent check](blocks.py)
 
 A direct search realizes all 63 nonempty labelled edge sets on four vertices with prescribed coset order, up to prime 181. It checks 3,812 blocks, 20,520 pairs and all role counts. Doubling the step in the exponent breaks the partition in exactly the 21 trials with even $L$.
+
+## A schedule of two roles
+
+Take $b,r\ge1$. Each block of groups consists of $b$ core groups and $r$ outer groups. A pair is covered by a block if the block contains both groups and at least one of them is in its core. Two outer groups have no obligation to intersect in that block.
+
+For arbitrarily large primes
+$$
+P=\bigl(b(b-1)+2br\bigr)L+1
+$$
+there is a schedule on $P$ groups with $PL$ blocks. Every pair of different groups is covered. Every group occurs $bL$ times as a core group and $rL$ times as an outer group. Apply the decomposition to the graph on $b+r$ roles with all edges except those between two outer roles. It gives exact pair multiplicities, although the schedule interface only asks for coverage.
+
+The intended use is to give each core group its own line direction and each outer group a [tuple of point sets meeting the lines](../plane/README.md#balancing-every-coordinate-at-once). The number $rL$ then gives every group the same supply of coordinates for distinguishing its columns.
+
+[ArrayDesignSplit](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayDesignSplit.lean) and [ArrayDesignSchedule](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayDesignSchedule.lean) prove `edges_card`, `edges_simple`, `twice_eq` and `schedules`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.ArrayDesignSchedule
+lake env python3 -B ../../tools/witness-rigidity/replay.py ArrayDesignScheduleAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/design/schedule.py
+~~~
+
+[Declaration audit](../../../../ArrayDesignScheduleAudit.lean) · [Independent check](schedule.py)
+
+The control tests all 22 nontrivial role assignments on two to four vertices. It checks 11,242 blocks and 11,625 outer incidences.
