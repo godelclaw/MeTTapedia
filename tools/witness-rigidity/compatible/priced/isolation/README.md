@@ -52,6 +52,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Residual functions and the cost of sharing a state](residuals/README.md) characterizes free branching program size by the number of distinct questions remaining in an unrestricted program.
 
+[Uniform pair-cover asymptotics](scale/README.md) include all fixed, growing and oscillating caps in a single estimate.
+
 [Capped binary arrays](assembly/README.md) combine line intersections and balanced point sets. Distinct slopes across groups allow the same rows to cover pairs and distinguish columns.
 
 [Prescribed differences](design/README.md) realize finite patterns by controlling the number of translations that leave too few candidates for another vertex.

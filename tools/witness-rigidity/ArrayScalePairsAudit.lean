@@ -1,0 +1,36 @@
+import Mettapedia.Combinatorics.WitnessRigidity.ArrayScalePairs
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.good
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.side_ge
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.side_le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.side_rate
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.side_large
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.group_ge
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.group_small
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.ratio_eq
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.group_large
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.chunks_large
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.slots
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.overestimate
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.price_rate
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.affordable
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.clique
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.supply
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.eventually_linear
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.cheap
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.productive
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.replication
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.packed
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.pair_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.eventual_pair
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.one_le_factor
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.factor_two
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.twice_clique
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.fixed
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.flexible
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.width_ok
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.pair_upper
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.pair_count
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.normalize_pairs
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.pair_lower
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.pair_limit
