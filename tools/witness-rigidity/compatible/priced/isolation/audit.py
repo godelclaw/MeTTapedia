@@ -148,6 +148,7 @@ ADDITIONS = {
     "AnchorOrderBoundedRealAudit.lean": 41,
     "AnchorOrderCompleteAudit.lean": 31,
     "AnchorOrderEvenAudit.lean": 22,
+    "AnchorOrderSearchAudit.lean": 25,
 }
 
 

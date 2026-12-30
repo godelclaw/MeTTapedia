@@ -224,3 +224,39 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/duality/stri
 [Declaration audit](../../../../AnchorOrderEvenAudit.lean) · [Independent check](strict.py)
 
 The exact rational control checks 552 even examples through 48 letters and height 25, including 486 where the orientation is reversed. It also recomputes the first failure by enumerating cycle combinations on eight of those examples and on the five-vertex control.
+
+## Odd alphabets have a correction
+
+Let $n=2t-1\ge3$, $H\ge2$. The exact worst first failure is
+$$
+L=2t^2H-d(t,H),\qquad
+d(t,H)=\min\left(\{t\}\cup
+\{lz:1\le l<t,\ 1\le z<H,\ \gcd((t-l)H+z,tH-z)=1\}\right).
+$$
+The minimum is positive. For example $L=14$ on three letters at height two. The quadratic bound gives 16. At seven letters and height 16 the exact value is 509, a loss of three. Both the common complete relation and strict agreement of the signs of individual entries are possible in the extremizers.
+
+### Why the search suffices
+
+First $d\le\min(t,H)$. At $H=2$, use $l=2,z=1$ when $t>2$. At $H\ge3$ in fact $2d<H$. Take $l=1$. For odd $H$ use $z=(H-1)/2$, giving consecutive numbers. For even $H$ choose the largest odd $z<H/2$. The two odd numbers differ by two or four.
+
+Consider a shape from the upper bound with $x\ge y$ and $b=l+y$. Since $x+b\le2t$, either $x=b=t$ or $xb\le t^2-1$. The latter costs at least $2H$ in length. In the former case the exact loss for the primitive pair is
+$$
+2t^2H-[(l+t)w+tu]=t[(t+y)H-u-w]+l[tH-w].
+$$
+The brackets are nonnegative integers. For a loss below $t$ the first must vanish. Writing $z=tH-w$ gives $u=yH+z$. If $z=0$, both totals would have a factor $H$. If $l=0$, the bound on $u$ forces $z=0$. Thus $l,z>0$. When $l\ge t$ or $z\ge H$ we have already lost at least $d$. Otherwise the term $lz$ is in the search. This proves the upper bound, including changes in the relation and arbitrary normalized real target prices.
+
+Conversely, for the candidate $t$ use $l=0,x=y=t$ and magnitudes $tH-1,tH$. For a minimizing product $lz$, use $x=t,y=t-l$ and shared contribution $lH-z$. The private paths have charges $-H,+H$ respectively. In either construction every original edge has magnitude $H$ apart from at most one with strictly positive magnitude. The sign-preserving completion applies since $L>4t$.
+
+* [AnchorOrderCorrection](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderCorrection.lean) defines `Arithmetic.defect` and proves the two bounds on the correction.
+* [AnchorOrderBalancedCase](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderBalancedCase.lean) and [AnchorOrderOddUpper](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderOddUpper.lean) give `odd_sufficient` and `odd_gap`. [AnchorOrderOddLower](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderOddLower.lean) proves `odd_strict` and `odd`.
+* [AnchorOrderSearch](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderSearch.lean) proves the explicit finite minimum `compute` agrees with `defect` and gives `Arithmetic.exact`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.AnchorOrderSearch
+lake env python3 -B ../../tools/witness-rigidity/replay.py AnchorOrderSearchAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/duality/odd.py
+~~~
+
+[Declaration audit](../../../../AnchorOrderSearchAudit.lean) · [Independent check](odd.py)
+
+For $2\le t\le17$ and $2\le H\le30$ the checker compares the formula with a separate maximum over triples of path lengths and feasible coprime totals. It prunes only by the product bound and by taking the largest admissible $w$ at fixed $u$. All 464 values agree. It constructs each complete pair of tables with strict entry signs and checks ten of them directly by cycle combinations.
