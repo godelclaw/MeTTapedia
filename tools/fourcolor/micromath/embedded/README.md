@@ -7223,3 +7223,78 @@ The sphere and arbitrary-size reconciliation are proved in Lean.
 challenge.umd  315b924c02ddc5ffdc35a721c89af9b292a24e2cab64a8110fcce6f4ae9fe70f
 all.ump        25361aaf00336d49b78f4957eac1bd0ba74b24e6889dd02c141f15c2f386cb98
 ```
+
+## Two paths of pentagons
+
+[The Lean argument](../../../lean/fourcolor-classical/compositional#two-triangle-transversals-through-all-the-pentagons)
+uses two separate assignments. Each gives a palette bit at every
+vertex and a shade on just one palette. Neither palette can fill
+a triangle. The assignments need agree on the palette only outside
+the degree-five vertices. On triangle-free disagreements the result
+preserves **every** agreed palette bit.
+
+[An example with two independent lengths](pentagon_paths.py)
+shows why choosing just one input can fail. Let a,b be positive.
+Take two cycles X,Y of length n = 2a + 2b + 8. Join each Yᵢ to Xᵢ
+and Xᵢ₊₁, cap X with the north pole N and Y with the south pole S.
+Subscripts begin at zero and wrap around. In the following words
+parentheses with an exponent mean repetition.
+
+```text
+             X                       Y                     N S
+zeros     (01)^a 1011 (01)^b 1011   (10)^a 0100 (10)^b 1000  0 1
+ones      (10)^a 1011 (10)^b 1011   (10)^a 0100 (10)^b 1000  0 1
+merged    (01)^a 1011 (10)^b 1011   (10)^a 0100 (10)^b 1000  0 1
+```
+
+The script gives the two input shadings and both output shadings
+as repeated words and checks all edges. The **palette** of the
+output is forced if the agreements are fixed.
+
+* Inside either variable run of X two consecutive zeros would give
+  a zero triangle with N. Two consecutive ones at i,i+1 would give
+  a one triangle with Yᵢ if it is one. If Yᵢ is zero, the detour
+  from Xᵢ through Yᵢ₋₁,S,Yᵢ₊₁ to Xᵢ₊₁ instead closes a one
+  five-cycle. Neither odd cycle admits two shades.
+* At the last site u of the first run, the path Yᵤ,Yᵤ₊₁,Xᵤ₊₂,N
+  consists of zeros and closes with Xᵤ. Therefore Xᵤ is one.
+  At the last site v of the second, the path Yᵥ₋₁,S,Yᵥ₊₁,Xᵥ₊₁
+  consists of ones and closes with Xᵥ. Therefore Xᵥ is zero.
+
+Alternation forces the whole first run from the first input and
+the whole second run from the second. The output differs on 2b
+sites from the first proposal and 2a sites from the second. This
+is a distance bound with fixed agreements. It gives no lower bound
+on the size of one step in a long sequence. The script checks
+26, 38 and 102 vertex examples, including the two forcing paths.
+
+```sh
+python3 -B pentagon_paths.py
+python3 -B pentagon_path_laws.py "$UM" "$B" "$DK" run-paths
+```
+
+[Micromath](pentagon_path_laws.py) checks the shade choice and
+orientation at a middle and the two possible comparisons at a tip.
+At a middle the marked neighbours occupy positions 0 and 2 before
+rotation. At a tip a cut enters between positions 1 and 2 and changes
+side at most once elsewhere. All ten input bits, the tests and
+the selected signals are read back on all assignments. The two
+proofs below answer the very same challenge. The second proves the
+two laws once, uses eight rotations and includes 1,510 linking
+instructions. Both checkers accept both streams and reject a
+missing edge constraint and a wrong final projection.
+
+| Check | Instructions | Bytes | Zstandard bytes |
+|---|---:|---:|---:|
+| Ten proofs | 188,694 | 1,825,502 | 698,965 |
+| Two proofs and eight substitutions | 39,346 | 372,945 | 268,475 |
+
+```text
+challenge.umd   ad758f823cd35c0a09533a438cf74fc9eebb1a8f7f1134adf4c4ab4bffc9e6c1
+direct/all.ump  e7053859356417045e45df2e47574ebc792fee0d4010c9d9960eae447c2be2b6
+shared/all.ump  aa539de448f332de1e3afe75dbd22b97fe530cd5f6e756a0cf441ee0c53c253f
+```
+
+The arbitrary-length assembly, existence of the separating cut
+and transfer to signed matchings remain in Lean. These finite
+proofs are separate from the complete classical proof.

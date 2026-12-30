@@ -16,6 +16,9 @@ lake exe cache get
 lake build
 ```
 
+[Two triangle transversals](#two-triangle-transversals-through-all-the-pentagons)
+can overlap or leave gaps at arbitrarily many connected degree-five vertices.
+
 [Opposite comparisons](#colouring-many-triangular-holes-by-opposite-comparisons)
 coordinate arbitrary collections of triangular holes from their incidence.
 
@@ -20504,3 +20507,113 @@ keeps the palettes even when holes share contacts.
 [Worked examples and Micromath laws](../../../tools/fourcolor/micromath/embedded#two-independent-palette-tests)
 include a fixed palette obstruction and a sphere where the two
 independent tests succeed beyond this count.
+
+## Two triangle transversals through all the pentagons
+
+Write the four colours as two palettes, each with two shades.
+A **transversal** here means a set that meets every triangle and
+whose induced graph can be coloured with two shades.
+In the remaining triangulations it suffices to find two such sets
+S and T with the following rule.
+
+* A vertex of degree six or more must belong to exactly one set.
+* At every vertex of degree five **all four membership choices are
+  allowed**. There is no bound on how many such choices interact.
+
+The two shade assignments are independent. In particular S and T
+need not agree on the shade at any vertex in both. The
+[precise equivalence](../MettapediaFourColor/StraightHexHits.lean)
+uses the spherical geometry and the availability of a colouring
+with one prescribed bad edge, as supplied by minimality. The
+sufficiency argument below explains where these assumptions enter.
+Necessity follows just by separating a proper colouring into two
+palettes. Every triangle uses three colours, hence both palettes.
+
+### How to merge the two assignments
+
+Give each vertex two proposed bits. Set l to zero precisely on S,
+and r to one precisely on T. Every triangle contains both values of l,
+and both values of r. Indeed neither S nor its complement contains
+a triangle, and the same holds for T. We have shades for the zeros
+of l and the ones of r.
+
+Mark the vertices where l and r disagree. If a whole triangle is
+marked, two of its vertices have equal r. On their edge both adjacent
+triangles must have a marked third vertex, since the two equal bits
+both change in l. This gives
+[four degree-five vertices in two adjacent triangles](../MettapediaFourColor/HexTurnTriple.lean).
+The [native proof](../MettapediaFourColor/StraightHexPaths.lean)
+uses the separately checked six-port repair for this case. This is
+a **computer-assisted branch**. It uses the single-edge hypothesis
+and may change the proposed bits outside the four vertices.
+
+In the absence of a marked triangle there is a stronger result.
+[The path theorem](../MettapediaFourColor/HexTurnFinish.lean)
+keeps **every** original agreement. It uses only the local rotations
+and planar cuts, with no single-edge hypothesis or repair table.
+
+1. Keep l fixed. Among right proposals that still have both bits in
+   each triangle, have shades for their ones and keep the original
+   agreements, choose r with the fewest disagreements. Mark this
+   possibly smaller set. At a marked vertex, consecutive unmarked
+   neighbours must have opposite bits, since the central bit changes.
+   Its odd rim therefore contains a marked neighbour. There can be
+   at most two, since no two can be consecutive. And the ends of
+   any marked edge have opposite bits, by looking at either flanking
+   triangle. The marks form alternating paths and cycles.
+2. To add a vertex to a palette, all its neighbours of that palette
+   must have the same shade. Then give it the other shade. At a
+   [middle vertex](../MettapediaFourColor/HexTurnMiddle.lean) write
+   the cyclic list as `* a * b c`, with stars for marked neighbours.
+   The bits at b and c differ. The only possible comparison is
+   between a and the one of b,c with its bit. They flank a star,
+   which already forced this equality in the old shading when the
+   centre was in the opposite palette. Thus a change can be passed
+   along the whole middle for free.
+3. At a tip the four unmarked neighbours alternate. Point a marked
+   edge towards its r-zero end if its two flanks have equal bits,
+   towards its r-one end otherwise. At a middle exactly one edge
+   has equal flanks, by the list above. At a tip the flanks are
+   opposite. Hence each [path](../MettapediaFourColor/HexTurnPath.lean)
+   beginning with a zero tip ends with a one tip. Cycles have no
+   outstanding comparisons.
+4. At a zero tip x with rim `* a b c d`, remove x. Start a planar
+   cut in the gap between a and b. Its other end is in one of the
+   four remaining gaps. Such a cut is constant on every component
+   of either r-palette off x. It separates a from c or b from d,
+   possibly both. A shade comparison on a separated pair can be
+   made true by interchanging shades on one side of the cut.
+5. If that works on the one side, change r to l along the entire
+   marked path. The other tip leaves the one side. The middle
+   comparisons are inherited, and the new bits still vary in every
+   triangle. This [contradicts minimal disagreement](../MettapediaFourColor/HexTurnClosest.lean).
+   The zero comparison can therefore be made true. When correcting
+   it, every **other** zero comparison already made stays true.
+   Its two sites are joined through their own zero centre in r,
+   so the cut treats both alike. [Repeat at all zero tips](../MettapediaFourColor/HexTurnProcess.lean),
+   in any order. Fill the marked zeros simultaneously. They are
+   pairwise nonadjacent. Together with the already shaded ones of r
+   this gives one complete proper colouring.
+
+[Two arbitrarily long paths](../../../tools/fourcolor/micromath/embedded#two-paths-of-pentagons)
+can require opposite choices. The two local rules at a middle and
+a tip are also checked in Micromath.
+
+### What is supplied and what is missing
+
+Every prescribed edge can be missed by one transversal. Take a
+colouring with just this edge bad. Discard its repeated colour and
+one other colour absent from the two common neighbours of the edge.
+[The remaining two colours](../MettapediaFourColor/HexTurnInitial.lean)
+meet every ordinary triangle as well as both triangles on the bad
+edge. Different edges may use different witnesses.
+
+[TransversalSupply](../MettapediaFourColor/StraightHexSupply.lean)
+is **open**. It asks for two transversals complementary on all
+vertices of degree at least six in the residual geometry. The
+ability to miss any one edge supplies no such compatibility by
+itself in the present argument. If there is no strict gain,
+every pair of transversals has an error at some vertex of degree
+at least six. A proof of supply would give the signed matching
+gain, the Four Colour Theorem and the plane drawing result through
+the existing minimal-counterexample reduction.
