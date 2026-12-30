@@ -175,6 +175,7 @@ ADDITIONS = {
     "TriggerPeelRankAudit.lean": 64,
     "VertexCurveIsoperimetryAudit.lean": 63,
     "VertexCurveUpperAudit.lean": 34,
+    "VertexCurveTiesAudit.lean": 24,
 }
 
 

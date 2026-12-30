@@ -141,3 +141,42 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/peeling/stab
 [Declaration audit](../../../../VertexCurveUpperAudit.lean) · [Independent check](stability.py)
 
 The direct search through four sites compares the two candidates with every other cube. On four sites, another cube is strictly closer in 41,874 of the 65,520 noncube cases. The maximum over noncubes of the true minimum distance divided by the excess is $3/2$ in both dimensions three and four. The test also checks rational bounds on the radius through dimension 1,000.
+
+## When the two losses coincide
+
+The full-rank excess $s$ equals $D_0(F)$ precisely when every **proper** closed $J\subsetneq S$ has
+$$
+F[J]=2^A,\qquad A=\{i\in S:\{i\}\in F\}.
+$$
+Indeed, the remaining summands of the closure decomposition must all vanish. Each induced family must therefore be a cube. Its support is determined by its singleton members, and every closed set contains all members of $A$.
+
+Here is a class where the geometry and both losses are exact. Start with **any** nonempty proper downset $L\subset 2^S$ and put $F=\{\varnothing\}\cup(2^S\setminus L)$. Then
+$$
+s=D_0(F)=|\partial L|-1,\qquad
+\min_{R\subseteq S}|F\triangle 2^R|=\min(|L|,|F|)-1.
+$$
+
+**Boundary formula.** The proper closed sets are exactly the interior of $L$. If $J$ is proper closed, adding any missing site $i$ gives a set in $L$, since membership in $F$ would force $i$ into $J$. Downward closure gives all other neighbors. Conversely a missing-site implication would produce an outside word contained in such a neighbor of $J$, which is impossible. Each proper closed set induces only the empty word. Thus the zero-hit score is $|F|+|\operatorname{int}L|$, and the criterion above applies.
+
+**Nearest cubes.** Set $b_R=2|L\cap 2^R|-2^{|R|}$. The cost of the $R$-cube is $|F|-2+b_R$. If $b_R>0$ the empty-support cube does at least as well. If $b_R\le0$, downward closure yields
+$$
+L\subseteq\{d\subseteq S:d\cap R\in L\},\qquad
+b_S\le 2^{|S\setminus R|}b_R\le b_R.
+$$
+Hence the full cube does at least as well. For $\varnothing\ne R\subsetneq S$, a tie for optimality occurs exactly when $L$ has density one half and membership in $L$ depends only on the sites in $R$. To see necessity, $b_R$ is even, so it cannot tie the value $1$ at the empty support. Equality in the density comparison then forces $b_R=b_S=0$ and equality of the two families in the inclusion. These conditions also suffice.
+
+### Verification
+
+* [VertexCurveEquality](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveEquality.lean) gives `local_zero`, `remaining_defect` and `exact_at_top` for arbitrary families.
+* [VertexCurveDown](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveDown.lean) and [VertexCurveLoss](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveLoss.lean) prove `Down.stable`, `Down.loss`, `Down.attains` and `Down.excess_boundary`.
+* [VertexCurveNearest](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveNearest.lean), [VertexCurveEndpoints](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveEndpoints.lean) and [VertexCurveTies](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveTies.lean) give `Down.cost`, `Down.closest`, `Down.exact_distance` and `Down.proper_tie`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.VertexCurveTies
+lake env python3 -B ../../tools/witness-rigidity/replay.py VertexCurveTiesAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/peeling/downsets.py
+~~~
+
+[Declaration audit](../../../../VertexCurveTiesAudit.lean) · [Independent check](downsets.py)
+
+The direct test checks the equality criterion on all families through four sites. It finds 60,918 of 65,536 equalities in dimension four. Among the 166 nonempty proper downsets there, the search gives 32 pairs of a downset and an optimal nonempty proper support.
