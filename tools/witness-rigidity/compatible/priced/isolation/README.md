@@ -4,6 +4,8 @@ Given a satisfiable Boolean formula on $N$ assignment bits, return any index in 
 
 See also [CNF filters and shared indices](cnf/README.md) for a limitation when all auxiliary coordinates are visible.
 
+[One witness bit per directed edge](binary/README.md) bounds the total fraction of words that filters can isolate across all large conflict sets.
+
 [Allowing a gap between the two decisions](gap/README.md) proves an exponential deterministic state bound even with a small linear allowance for conflicting edges.
 
 [Adaptive observation masks](masks/README.md) characterizes when a change of observed coordinates preserves normalized products and applies the result to [reread bias](percent/README.md).
