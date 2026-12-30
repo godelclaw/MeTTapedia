@@ -1,0 +1,98 @@
+--- a/prover/four-color/triangle-instance.inc
++++ b/prover/four-color/triangle-instance.inc
+@@ -57,1 +57,12 @@
+-static Theorem sn_neq(DefinitionState*s,Symbol a,Symbol b){
++/* Use one ordering for each concrete inequality. */
++static Theorem sn_contrapose(void){
++  Symbol wanted=eq_value(Y,X);
++  Symbol g=both(both(boolean.True,neg(eq_value(X,Y))),wanted);
++  Theorem reversed=logic_eq_symmetry(sc_right(logic_assume(g)));
++  Theorem miss=logic_extract(g,neg(eq_value(X,Y)));
++  Theorem result=logic_curry(contradict(reversed,miss,boolean.False));
++  result=logic_rewrite(result,boolean_equation(
++      term(boolean.Impl,wanted,boolean.False),neg(wanted),1,&wanted));
++  return logic_close(logic_curry(result));
++}
++static Theorem sn_neq(DefinitionState*s,Symbol a,Symbol b){
+@@ -58,1 +69,5 @@
+-  theory_require(a!=b,"distinct disk labels");
++  if(a>b){
++    Theorem fact=sn_solved(sn_neq(s,b,a));
++    return sn_discharge(sn_contrapose(),b,a,1,&fact);
++  }
++  theory_require(a!=b,"distinct disk labels");
+@@ -122,1 +137,1 @@
+-  Theorem value=function_list_entry(c->s,fn,a,c->typed[d][i]);
++  Theorem value=stock_eq(function_list_entry(c->s,fn,a,c->typed[d][i]));
+@@ -131,1 +146,1 @@
+-    value=chain(value,choose);
++    value=proof_trans(value,stock_eq(choose));
+@@ -133,1 +148,1 @@
+-  return value;
++  return exact(boolean.True,value);
+@@ -215,1 +230,10 @@
+-static Theorem sn_leaf(SnElimination*d,Theorem eq){
++/* Prove transport of the fixed predicate once for all entries. */
++static Theorem sn_hyp(SnElimination*d,Symbol w){
++  Symbol target=get_thm(fol_evaluate(X,d->predicate))->f;
++  Symbol g=both(both(boolean.True,target),eq_value(w,X));
++  Theorem point=logic_extract(g,target),eq=sc_right(logic_assume(g));
++  Theorem same=fol_predicate_congruence(logic_eq_symmetry(eq),d->predicate);
++  Theorem v=fol_align_conclusion(rewrite(point,same),d->target);
++  return logic_close(logic_curry(logic_curry(v)));
++}
++static Theorem sn_leaf(SnElimination*d,Theorem eq){
+@@ -218,2 +242,2 @@
+-  Theorem same=fol_predicate_congruence(logic_eq_symmetry(eq),d->predicate);
+-  return fol_align_conclusion(rewrite(logic_weaken(get_thm(eq)->x,point),same),d->target);
++  Theorem fact=sn_solved(point);
++  return apply(logic_weaken(get_thm(eq)->x,sn_discharge(d->lift,actual,Y,1,&fact)),eq);
+@@ -285,1 +309,2 @@
+-  Theorem in=sc_right(logic_assume(both(boolean.True,row.x)));
++  else d.lift=sn_hyp(&d,w);
++  Theorem in=sc_right(logic_assume(both(boolean.True,row.x)));
+@@ -327,1 +352,6 @@
+-  Theorem proof=sn_mark_rule(c,X,Y,r==b);
++  if(r==b){
++    Theorem eq=exact(boolean.True,set_upair_commutative(b,a));
++    Theorem same=logic_eq_argument(sets.In,eq,c->mark,false);
++    return rewrite(sn_neither(c,b,a),tc_binary(boolean.Not,same,same));
++  }
++  Theorem proof=sn_mark_rule(c,X,Y,false);
+@@ -415,1 +445,20 @@
+-static Theorem sn_induce(SnElimination*d){
++static Theorem sn_reverse(SnElimination*d,Symbol g,bool old){
++  StockChart*c=d->c;
++  Theorem p=logic_extract(g,sn_available(c,X,Y,old));
++  Theorem typed=sc_join(sc_right(sc_left(p)),sc_left(sc_left(p)));
++  Symbol at=c->at,fn=old?c->h:c->inv;
++  Theorem flip=exact(g,set_upair_commutative(term(at,fn,X),term(at,fn,Y)));
++  Theorem leg=sc_right(p);
++  if(old){
++    Theorem carry=move_point(c->F,leg,flip);
++    return sc_join(typed,logic_or_intro(carry,sn_split(c,Y,X),false));
++  }
++  Theorem away=sc_left(leg),prior=sc_right(leg);
++  Theorem carry=move_point(c->E,sc_left(prior),flip);
++  Theorem other=exact(g,set_upair_commutative(X,Y));
++  Theorem same=chain(logic_eq_symmetry(logic_eq_argument(sets.In,flip,c->mark,false)),
++      chain(sc_right(prior),logic_eq_argument(sets.In,other,c->mark,false)));
++  Theorem back=sc_join(sc_join(sc_right(away),sc_left(away)),sc_join(carry,same));
++  return sc_join(typed,logic_or_intro(back,sn_incident(c,Y,X),false));
++}
++static Theorem sn_induce(SnElimination*d){
+@@ -417,1 +466,1 @@
+-  Symbol tests=both(sn_available(d->c,X,Y,old),sn_available(d->c,Y,X,old));
++  Symbol tests=sn_available(d->c,X,Y,old);
+@@ -420,1 +469,1 @@
+-  Theorem pair=sc_join(sn_expand(d,g,X,Y,old),sn_expand(d,g,Y,X,old));
++  Theorem pair=sc_join(sn_expand(d,g,X,Y,old),sn_reverse(d,g,old));
+@@ -437,1 +486,3 @@
+-  Theorem facts[13]={sn_eval(c,a,i),sn_eval(c,b,i)};
++  /* sn_reverse now supplies the second edge membership and mark
++   * comparison. Only the forward tests need concrete facts. */
++  Theorem facts[11]={sn_eval(c,a,i),sn_eval(c,b,i)};
+@@ -447,1 +498,0 @@
+-  facts[k++]=sn_solved(sn_edge(v,u,other));
+@@ -452,1 +502,0 @@
+-    facts[k++]=sn_solved(sn_marks(c,v,u,b,a));

@@ -6,12 +6,12 @@ meeting only at common endpoints has chromatic number at most four.
 The starting dump is the published one-universe challenge. The final
 equation is still `true = challenge(X,Y)`.
 
-[Using one coordinate of an equation](#using-one-coordinate-of-an-equation)
-brings the complete proof with one repair for two exclusions to
-565,323,234 instructions. Applying the same general optimizations
-with the original repairs gives 564,872,238 instructions.
-[Using one triangle theorem twice](#using-one-triangle-theorem-twice)
-reduces four repair obligations to two in 565,348,860 instructions.
+[One direction per unordered edge](#one-direction-per-unordered-edge)
+gives a complete proof in **565,292,929 instructions**.
+It uses [one triangle theorem twice](#using-one-triangle-theorem-twice)
+to obtain four exclusions from two repairs. Keeping the original
+repairs and the same general proof optimizations gives 564,872,238
+instructions. All the replays here check the original challenge.
 
 ## Sharing equations across the entire proof
 
@@ -646,6 +646,106 @@ python3 -B check_marks.py "$UM" "$work/theory" "$review" "$parent" \
 
 The two checkers accept the complete stream and reject the altered
 challenge. No linked module or external lemma is an additional axiom.
+
+## One direction per unordered edge
+
+If a map respects an undirected edge in one direction, the reversed
+edge follows by symmetry of unordered pairs. Its status in the
+contraction set also follows by symmetry. A single proof with two
+free endpoints suffices to do this for every edge of both disks.
+The [producer](reverse.patch) also proves once how a fixed predicate
+moves across an equality. Each concrete vertex now uses a substitution.
+The two inputs to the earlier triangle theorem are unchanged.
+
+The first child module falls from 26,324,071 to 26,292,221 instructions
+and the second from 38,398,644 to 38,316,592. Some work in the
+separate modules was already shared in the combined proof, so these
+differences cannot simply be added.
+
+| Complete one-universe proof | Instructions | Raw bytes | Zstandard bytes |
+|---|---:|---:|---:|
+| Original repairs after coordinate sharing | 564,872,238 | 6,562,146,432 | 3,440,110,544 |
+| [Only cf027 via cf035](single.json) | 565,295,344 | 6,567,994,948 | 3,440,788,293 |
+| [Also cf269 via cf293](reverse.json) | 565,292,929 | 6,563,746,367 | 3,449,881,688 |
+
+Adding the second application now saves **2,415 instructions** and
+4,248,581 raw bytes compared with the first application alone.
+Compression with the same single-thread level-three settings costs
+9,093,395 more bytes in this comparison. Against the optimized
+original repairs the two applications together still cost 420,691
+instructions. Most of the saving of 33,862,658 instructions from
+[Urban's 599,155,587](https://github.com/JUrban/Micromath/blob/6ee24dcc66d56c195cfbcc19f0dcd5ae007fc340/prover/four-color/README.md)
+comes from general transformations of the Olšák and Urban proof.
+The mathematical change is the removal of two independent repairs.
+The original coverage argument is still used.
+
+### Replay the two measurements
+
+Repeat [the first producer build](#replay-the-reused-edge-laws)
+in a fresh tree. Immediately after applying `chart.patch`, run the
+following from the triangle directory before rebuilding.
+
+```sh
+(cd "$work/theory" && git apply --unidiff-zero --whitespace=error "$here/../full/reverse.patch")
+```
+
+Generate the disks with controls and the output option as there.
+In `full` follow [the second build](#replay-both-transfers) in
+another fresh tree. Add the same patch after `marks.patch` and
+before the `terms` invocation, with
+
+```sh
+(cd "$second" && git apply --unidiff-zero --whitespace=error "$full/reverse.patch")
+```
+
+Replace the parent generation and the final marked generation by
+the two commands below. The checker tree stays unchanged. Use the
+original `small.ump`, compiled binaries, absolute path variables
+and [schedule function](#replay-the-two-passes) as before.
+
+```sh
+set -euo pipefail
+review="$work/review"
+module="$review/module2"
+parent="$work/parent"
+python3 -B check_chart.py --reverse "$UM" "$review" "$parent" generate
+python3 -B marks.py "$UM" generate "$second" "$marked" small.ump --reverse
+d="$marked/module2"
+first=(
+  --join "$module/challenge.umd" "$module/proof.ump" 472897855 25187367 25585933 25922591 25938411 26291706
+  --join "$parent/challenge.umd" "$parent/proof.ump" 472931817 25175274
+)
+last_pass () {
+  local previous=$1 final=$2
+  local -a rows
+  mapfile -t rows < <(awk '/^input row/{print $6}' "$previous.compose")
+  zstd -qdc "$previous.ump.zst" |
+    ./compose "$challenge" 28 --axis "${rows[@]}" 2>"$final.compose" |
+    zstd -q --single-thread -3 -o "$final.ump.zst"
+}
+./compose "$challenge" 28 "${first[@]}" \
+  --host 34508380 36309166 <small.ump 2>chart.join |
+  zstd -q --single-thread -3 -o joined.ump.zst
+schedule_pass joined joint1 15884260 16305845 16318999 16503600 16503959 16504001
+schedule_pass joint1 joint2 14628618 15014369 15025985 15199701 15199978 15200008
+last_pass joint2 joint3
+python3 -B check_chart.py --reverse "$UM" "$review" "$parent" verify "$work/theory" joint3.ump.zst .
+./compose "$challenge" 28 "${first[@]}" \
+  --join "$marked/p293.umd" "$marked/p293.ump" 190453201 20179868 \
+  --join "$d/challenge.umd" "$d/proof.ump" 163562151 36350393 37284356 37620602 37636451 38316058 \
+  --host 34508380 36309166 163561975 190453041 474058392 <small.ump 2>combined.join |
+  zstd -q --single-thread -3 -o combined.ump.zst
+schedule_pass combined comb1 15884304 16305889 16319043 16503644 16504003 16504045 20518284 20518444 23202324 23202543
+schedule_pass comb1 comb2 14628005 15014048 15025664 15199380 15199657 15199687 19157431 19157559 21654214 21654384
+last_pass comb2 comb3
+python3 -B check_marks.py --reverse "$UM" "$work/theory" "$review" "$parent" \
+  "$second" "$marked" . comb3.ump.zst
+```
+
+Both replays check the row dependencies at the original equations and
+in the final stream. Both checkers accept the unchanged challenge and
+reject the changed goal. The intermediate files can be regenerated
+from the indicated inputs.
 
 ## Direct application of the triangle theorem
 

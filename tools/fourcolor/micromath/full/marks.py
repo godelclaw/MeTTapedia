@@ -29,6 +29,12 @@ CHILD = "18656edaa91055278f824422219c9802f7683959de65af7324a3a815dcb618ca"
 PARENT = "52b1077e3cb2d2404989ca7e0ab99b7da4712322b92af04104fb8ef9ec6c6ab5"
 
 
+def child_proof(reverse):
+    if reverse:
+        return "4d07c26b0922a675e787a0a3344bdff1f704acc3584af2cd46c2702d7961ae78"
+    return "7b475dcb25488a5978cf3d375fff69fc03b93c09649b0cd46405500262c3cb63"
+
+
 def drawings(stock):
     catalog = stock / "build/four-color/reference/configurations.v"
     require(digest(catalog)[0] ==
@@ -92,7 +98,7 @@ def inputs(stock, work):
     return out
 
 
-def make_module(stock, producer, work):
+def make_module(stock, producer, work, reverse=False):
     disks = drawings(stock)
     align(disks, CHART)
     facts = runpy.run_path(str(stock / "prover/four-color/experiment/structure-input.py"))
@@ -106,9 +112,7 @@ def make_module(stock, producer, work):
     require(digest(work / "parent.umd")[0] == PARENT, "parent checksum")
     record = batch(stock, producer, work / "inputs", work, work / "child",
                    ["cf293", "cf269"], "module", parent="cf293", module_sha=CHILD)
-    require(record["proof_sha256"] ==
-            "7b475dcb25488a5978cf3d375fff69fc03b93c09649b0cd46405500262c3cb63",
-            "three-mark producer")
+    require(record["proof_sha256"] == child_proof(reverse), "three-mark producer")
     # Obtain the expanded formula directly from the stock definition writer.
     # This file serves only as a syntax dictionary for urban_scan.
     control = work / "dictionary"
@@ -187,6 +191,7 @@ def main():
         child = sub.add_parser(name)
         child.add_argument("producer", type=Path)
         if name == "generate":
+            child.add_argument("--reverse", action="store_true")
             child.add_argument("work", type=Path)
             child.add_argument("host", type=Path, help="uncompressed upstream stream")
     args = parser.parse_args()
@@ -194,7 +199,7 @@ def main():
     if args.step == "terms":
         prepare(stock, args.producer.resolve())
     else:
-        make_module(stock, args.producer.resolve(), args.work.resolve())
+        make_module(stock, args.producer.resolve(), args.work.resolve(), args.reverse)
         extract(stock, args.work.resolve(), args.host.resolve())
 
 

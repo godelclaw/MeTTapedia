@@ -7,19 +7,19 @@ import struct
 import subprocess as sp
 import tempfile
 
-from check_chart import trace_join, trace_passes
+from check_chart import CHART, one_direction, trace_join, trace_passes
 from check_intern import HERE, TRIANGLE, check, digest, opened, require
 from check_join import EXPECTED, module
-from marks import CHILD, PARENT, in_host
+from marks import CHILD, PARENT, child_proof, in_host
 
 
-def second(tmp, stock, producer, work, rows, host):
+def second(tmp, stock, producer, work, rows, host, reverse):
     """Match both occurrences of the three-mark predicate using a stock dictionary."""
     parent = work / "parent.umd"
     child = work / "module2"
     module(child, "cf269", {
         "challenge_sha256": CHILD,
-        "proof_sha256": "7b475dcb25488a5978cf3d375fff69fc03b93c09649b0cd46405500262c3cb63",
+        "proof_sha256": child_proof(reverse),
     })
     proof = work / "p293.ump"
     require(digest(parent)[0] == PARENT, "original three-mark goal")
@@ -57,11 +57,13 @@ def second(tmp, stock, producer, work, rows, host):
     ):
         known[law] = {"challenge_sha256": checksum}
     laws = locate(tmp, stock, producer, child, known)
+    last = 38316058 if reverse else 38398112
+    host_row = 466459846 if reverse else 466513075
     require(laws == {
         "triangle-stock-graphs": 37284356,
         "diagram-triangle-repair": 37620602,
         "diagram-triangle-guard": 37636451,
-        "triangle-stock-guard": 38398112,
+        "triangle-stock-guard": last,
     }, "three-mark transfer")
     _, transfer, guard, _, _, _, shared, large, chart, small = rows
     return [
@@ -73,9 +75,9 @@ def second(tmp, stock, producer, work, rows, host):
         f"cut 163562151 row 36350393 becomes row {shared}",
         f"input row 190453041 becomes row {shared}",
         f"cut 190453201 becomes row {large}",
-        f"cut 163562151 row 38398112 becomes row {chart}",
+        f"cut 163562151 row {last} becomes row {chart}",
         f"cut 163562151 becomes row {small}",
-        "input row 474058392 becomes row 466513075",
+        f"input row 474058392 becomes row {host_row}",
     ]
 
 
@@ -108,6 +110,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("stock", "first", "review", "parent", "second", "work", "logs", "proof"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--reverse", action="store_true",
+                        help="Check shared orientation proofs for both pairs")
     args = parser.parse_args()
     stock = args.stock.resolve()
     rev = sp.check_output(["git", "-C", stock, "rev-parse", "HEAD"], text=True).strip()
@@ -116,17 +120,19 @@ def main():
     spec = stock / "definitions/four-color/www/challenge.umd"
     require(digest(spec)[0] == EXPECTED["challenge_sha256"], "challenge")
     challenge = spec.read_bytes()
-    receipt = json.loads((HERE / "marks.json").read_text())
+    name = "reverse.json" if args.reverse else "marks.json"
+    receipt = json.loads((HERE / name).read_text())
     require(digest(args.proof) == (receipt["sha256"],
                                    receipt["passes"][-1]["stats"]["output_bytes"]), "proof")
     join = (args.logs / "combined.join").read_text().splitlines()
     initial = receipt["passes"][0]["trace"]
     with tempfile.TemporaryDirectory() as d:
-        other = second(Path(d), stock, args.second.resolve(), args.work, initial, challenge)
+        other = second(Path(d), stock, args.second.resolve(), args.work, initial,
+                       challenge, args.reverse)
     with tempfile.TemporaryDirectory() as d:
         tmp = Path(d)
         trace_join(tmp, stock, args.first.resolve(), args.review, args.parent, join,
-                   rows=initial[:6], other=other)
+                   rows=initial[:6], other=other, chart=one_direction() if args.reverse else CHART)
         axis = {"attempts": receipt["attempts"], "pass": receipt["passes"][-1]}
         rows = trace_passes(join, args.logs, axis, receipt=receipt, prefix="comb")
         reaches = tmp / "reaches"

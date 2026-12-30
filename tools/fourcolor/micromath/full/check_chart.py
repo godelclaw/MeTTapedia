@@ -14,6 +14,14 @@ from check_join import EXPECTED, check_uses, module, parent
 CHART = json.loads((HERE / "chart.json").read_text())
 
 
+def one_direction():
+    """Only the derivation of the final geometric guard changes."""
+    return dict(CHART, module=dict(CHART["module"],
+        exported=26292221, bytes=362867190,
+        proof_sha256="f87ae2595c89dda647aaafca505c422ffb53bca721b5e3f1f57d61667ffa0f00"),
+        laws={**CHART["laws"], "triangle-stock-guard": 26291706})
+
+
 def totals(log, record, count):
     stats = record["stats"]
     require([json.loads(s) for s in log if s.startswith('{"input_steps"')] == [stats], "pass")
@@ -22,13 +30,13 @@ def totals(log, record, count):
     return stats["output_steps"]
 
 
-def trace_join(tmp, stock, producer, review, base, log, *, rows=None, other=()):
+def trace_join(tmp, stock, producer, review, base, log, *, rows=None, other=(), chart=CHART):
     """Locate the original equations in the two modules, before row relocation."""
     scan = tmp / "scan"
     sp.run(["c++", "-std=c++17", "-O3", HERE.parent / "embedded/urban_scan.cpp",
             "-o", scan], check=True)
     child = review / "module2"
-    module(child, "cf027", CHART["module"])
+    module(child, "cf027", chart["module"])
     module(base, "cf035")
     co = TRIANGLE / "stock"
     known = {}
@@ -36,10 +44,10 @@ def trace_join(tmp, stock, producer, review, base, log, *, rows=None, other=()):
         known.update(json.loads((folder / "receipt.json").read_text())["fresh"])
     locate = runpy.run_path(str(co / "check_use.py"))["locate"]
     laws = locate(tmp, stock, producer, child, known)
-    require(laws == CHART["laws"], "triangle laws")
+    require(laws == chart["laws"], "triangle laws")
     six = review / "control6/proof.umd"
     require(digest(six)[0] == EXPECTED["six_challenge_sha256"], "scan definitions")
-    shared, a, b, c, first, second = rows or CHART["passes"][0]["trace"]
+    shared, a, b, c, first, second = rows or chart["passes"][0]["trace"]
     trace = [f"input row {r} pruned" for r in EXPECTED["pruned_host_guard_rows"]]
     for name, folder, end in (("cf027", child, first), ("cf035", base, second)):
         key = EXPECTED["modules"][name]
@@ -95,6 +103,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("stock", "review", "parent"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--reverse", action="store_true",
+                        help="Derive the second orientation of each retained edge")
     cmd = parser.add_subparsers(dest="cmd", required=True)
     cmd.add_parser("generate")
     verify = cmd.add_parser("verify")
@@ -103,26 +113,30 @@ def main():
     verify.add_argument("--axis", action="store_true",
                         help="Check the pass using a single projection")
     args = parser.parse_args()
+    chart = one_direction() if args.reverse else CHART
     stock = args.stock.resolve()
     rev = sp.check_output(["git", "-C", stock, "rev-parse", "HEAD"], text=True).strip()
     require(rev == EXPECTED["stock_revision"], "stock revision")
     sp.run(["git", "-C", stock, "diff", "--exit-code", "HEAD", "--"], check=True)
-    require(CHART["module"]["challenge_sha256"] ==
+    require(chart["module"]["challenge_sha256"] ==
             EXPECTED["modules"]["cf027"]["challenge_sha256"], "unchanged child challenge")
     if args.cmd == "generate":
-        parent(stock, args.review / "module2", args.parent, CHART["module"])
+        parent(stock, args.review / "module2", args.parent, chart["module"])
         return
     spec = stock / "definitions/four-color/www/challenge.umd"
     require(digest(spec)[0] == EXPECTED["challenge_sha256"], "challenge")
     axis = json.loads((HERE / "axis.json").read_text()) if args.axis else None
-    final = axis["pass"] if axis else CHART["passes"][-1]
-    require(digest(args.proof) == ((axis or CHART)["sha256"], final["stats"]["output_bytes"]),
+    if args.reverse:
+        chart = {**chart, **json.loads((HERE / "single.json").read_text())}
+        axis = {"attempts": chart["attempts"], "pass": chart["passes"][-1]}
+    final = axis["pass"] if axis else chart["passes"][-1]
+    require(digest(args.proof) == ((chart if args.reverse else axis or chart)["sha256"], final["stats"]["output_bytes"]),
             "proof")
     join = (args.logs / "chart.join").read_text().splitlines()
     with tempfile.TemporaryDirectory() as d:
         tmp = Path(d)
-        trace_join(tmp, stock, args.producer.resolve(), args.review, args.parent, join)
-        rows = trace_passes(join, args.logs, axis)
+        trace_join(tmp, stock, args.producer.resolve(), args.review, args.parent, join, chart=chart)
+        rows = trace_passes(join, args.logs, axis, receipt=chart)
         reaches = tmp / "reaches"
         sp.run(["c++", "-std=c++17", "-O3", HERE / "reaches.cpp", "-o", reaches], check=True)
         check_uses(reaches, args.proof, *rows)
