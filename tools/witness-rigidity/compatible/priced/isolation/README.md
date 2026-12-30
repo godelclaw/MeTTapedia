@@ -52,6 +52,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Residual functions and the cost of sharing a state](residuals/README.md) characterizes free branching program size by the number of distinct questions remaining in an unrestricted program.
 
+[Many small supports](plane/README.md) encode information while preserving intersection with every line of a fixed set of directions on a modular grid.
+
 [Counting almost perfect matchings](nibble/README.md#counting-almost-perfect-matchings) derives an explicit counting bound from the survival tests for regular uniform multihypergraphs.
 
 [The exact observation order](nibble/README.md#the-test-order-is-sharp) is $2k-2$ for arbitrary starting laws and $k\ge2$. One fewer vertex leaves a constant error on a singleton after one round.

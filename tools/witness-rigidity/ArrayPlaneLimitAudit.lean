@@ -1,0 +1,31 @@
+import Mettapedia.Combinatorics.WitnessRigidity.ArrayPlaneLimit
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayPlane.covers_mem
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayPlane.complete
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayPlane.cover_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayPlane.trace_mem
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayPlane.trace_card
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayPlane.positive_diff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayPlane.factorial_good
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayPlane.along_inj
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayPlane.along_mem
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayPlane.along_eq
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayPlane.height_add
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayPlane.Good.meet
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayPlane.Good.unique
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayPlane.pt_card
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayPlane.line_card
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayPlane.full_star
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayPlane.line_length
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayPlane.pair_small
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayPlane.Good.regular
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayPlane.selected_le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayPlane.selected_lower
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayPlane.selected_cap
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayPlane.budget_cap
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayPlane.budget_le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayPlane.Good.count
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayPlane.Good.log_count
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayPlane.rough_budget
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayPlane.Good.entropy
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayPlane.large_palettes
