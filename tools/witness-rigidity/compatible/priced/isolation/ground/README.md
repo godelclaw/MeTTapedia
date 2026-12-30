@@ -184,3 +184,40 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/ground/stabi
 [Declaration audit](../../../../PairGroundStabilityAudit.lean) · [Independent check](stability.py)
 
 The control tests 1,632 numerical envelopes with 246 ties. It minimizes each row's internal blocker independently and fills the remaining slots with private sites for 61,915 labelled families on up to six core sites, omitting rank three on six sites. Of 473,476 family and budget combinations tested, noncomplete families reach the candidate bound only at $t=2,D=5$. One example is the five-cycle. For each of its edges, take the two neighbors just outside it on the cycle and one fresh site. The resulting ground set has ten sites, matching $H+p$ with $p=4$. Thus the classification would fail without a size restriction.
+
+## Construction, equality and exact losses
+
+For $t\ge2$ and $D\ge K_t$, the greatest possible size of the ground set is
+$$
+\boxed{p+\binom pt(D-p)} .
+$$
+Here $p=\lfloor t(D+1)/(t+1)\rfloor$. Equality holds precisely for the following construction, up to relabelling. Take the family of all $t$-sets of a $p$-set $U$. For each $A$ take
+$$
+C_A=(U\setminus A)\cup F_A,
+$$
+where the $F_A$ are pairwise disjoint sets outside $U$ of size $D-p$. This is [Construction 2 in Iarovikova et al.](https://arxiv.org/pdf/2611.36499#page=2) with the sides exchanged to put the smaller one first. The maximum is the same whether the second entries have size exactly $D-t$ or at most $D-t$.
+
+The proof also accounts for every unit of loss throughout the stability window. Write $V$ for the ground set, $U=\bigcup G$ and $F_A=C_A\setminus U$. Then
+$$
+H+p-|V|
+=(p-|U|)+\sum_{A\in G}(D-t-|C_A|)
++\left(\sum_{A\in G}|F_A|-\left|\bigcup_{A\in G}F_A\right|\right).
+$$
+The three terms measure the shift to a tied smaller core, unused sites in second entries, and repetitions among external sites. Each vanishes at equality. Conversely the formal construction allocates the private sites using the row itself as part of their label.
+
+For $t=1$ the same numerical maximum holds for every $D\ge1$. Every first family is complete on its union, and a core of size $m$ gives at most $m(D+1-m)$ sites. When $D$ is even, $p$ and $p+1$ both attain the maximum. This explains the different hypothesis in the equality theorem.
+
+### Verification of the maximum
+
+* [PairGroundDisjoint](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PairGroundDisjoint.lean) and [PairGroundEquality](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PairGroundEquality.lean) give `Rows.decompose`, `Rows.account` and `Rows.equality`.
+* [PairGroundBlocks](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PairGroundBlocks.lean), [PairGroundConstruct](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PairGroundConstruct.lean) and [PairGroundMaximum](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PairGroundMaximum.lean) give `blocks`, `construct`, `maximum_one` and `maximum`. The maximum statements use `IsGreatest` over all finite families in an arbitrary type.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.PairGroundMaximum
+lake env python3 -B ../../tools/witness-rigidity/replay.py PairGroundMaximumAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/ground/equality.py
+~~~
+
+[Declaration audit](../../../../PairGroundMaximumAudit.lean) · [Independent check](equality.py)
+
+The control constructs 580 complete families and compares them with variants that remove sites and identify sites in distinct tails. It checks the loss identity and the two possible core sizes in the singleton case.

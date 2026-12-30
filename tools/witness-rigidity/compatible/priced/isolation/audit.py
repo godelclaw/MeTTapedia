@@ -188,6 +188,7 @@ ADDITIONS = {
     "PairGroundAmbientAudit.lean": 26,
     "PairGroundOutsideAudit.lean": 34,
     "PairGroundStabilityAudit.lean": 30,
+    "PairGroundMaximumAudit.lean": 22,
 }
 
 
