@@ -267,3 +267,46 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/triggers/cap
 [Declaration audit](../../../../TriggerToleranceAudit.lean) · [Independent check](capacity.py)
 
 The control exhausts the 168 hereditary tests on four points, comparing 13,440 cover and escape cases. It checks 15,625 thresholds for fixed images and 400 for freely chosen reports. On a three-vertex path it tests 7,077,888 combinations of settings, tails, caps and filters. Among the selected conflict inputs there are 1,708,096 cases meeting the local cap while exceeding the global cap. Applying the confinement conclusion without requiring a heavy center fails in 4,644,424 cases.
+
+## Every sufficiently large record length
+
+There are absolute positive integers $D,r$ such that for every sufficiently large physical bit length $B$, set
+$$
+a=\left\lfloor\frac{B}{D(\lceil\log_2 B\rceil+2)}\right\rfloor.
+$$
+One even parameter $v=v(B)$ works for **every** naming, fixed signed layout and fixed filter list below. The logical input is the ordinary prefix formula of the [arbitrary-output theorem](#arbitrary-terminal-outputs-on-ordinary-formulas), with $100vr$ assignment bits. Its full binary encoding fits in $B$ positions. Each position of a physical record can hold a constant or one logical input bit with optional negation. There is an injective layout with no copies and a valid list of at most $B^2$ affine columns.
+
+**Single program.** Any deterministic program that always selects an isolating index on these satisfiable inputs requires **more than $2^a$ states** if at most $a$ logical input positions have multiple physical copies and at most $a$ distinct physical positions are retested per input. The number of copies of each copied site and probes of each retested site are unrestricted within the record and machine. There is no bound on the size of the fixed filter list.
+
+**Several programs.** Allow up to $2^a$ deterministic programs. Each can have its own layout, output table and entry condition of $a$ affine parity equations on its record. Assume the same copy bound on each layout.
+
+* For each satisfiable well-formed formula, at least one eligible program must halt with at most $a$ distinct physical positions retested.
+* Every eligible program that halts must return a filter isolating exactly one satisfying assignment of the **original formula**, including on runs over budget.
+
+Some program still needs more than $2^a$ states. No efficient routing is assumed. The branch choice can convey up to $a$ bits. The layouts and tables can be large, but are fixed before the input arrives. Noisy or incomplete layouts need not be injective. If two formulas produce the same record for a branch, any eligible halting answer of that branch must work on both. This does not guarantee that any given fault leaves an answer accessible.
+
+### How the transfer works
+
+If a branch enters a cycle of fixed probes, treating that as a dummy output would create an extra halting branch with a correctness obligation. Instead make it query one designated logical bit forever in a self-loop. Chase fixed transitions everywhere else. This preserves states, halting, projected histories and the original terminal label. The eligibility tests pull back by adding copy coefficients and absorbing the fixed offset.
+
+The exact cost in `Many` is the size of a union on the fast run. Take the images of retested nonconstant addresses and all logical sites reached through two different addresses. Unvisited copies cost nothing, and a site common to the two sets is charged once. A union of size at most $\lfloor v/95\rfloor$ suffices. The two separate allowances follow since $2a\le\lfloor v/95\rfloor$. More general additive observations are allowed under [the reserve bounds](../corners/README.md).
+
+For the lengths, write $L(v)$ for the logical bit length with replication parameter $r$. Above the threshold for the earlier proof take an even $v$ with $L(v)\le B<L(v+2)$. The lower estimate $16(100vr+2)\le L(v)$ implies $100(v+2)r\le B$. Hence
+$$
+B<800r(v+2)(\lceil\log_2 B\rceil+2).
+$$
+For the earlier state divisor $C$, take $k=\max(\lceil C/2\rceil,95)$ and $D=1600rk$. Then $2ak<v+2$, so evenness gives $2ak\le v$. This buys both the state exponent and the retest bounds. The choice of logical dimensions depends on $B$. The conclusion does not quantify over every smaller prefix capacity.
+
+### Verification
+
+* [ProbeDivergence](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ProbeDivergence.lean) gives `faithful_iff`. [FiberLiftEncoded](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiberLiftEncoded.lean) transports the coverage and soundness requirements separately.
+* [TriggerRecords](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerRecords.lean) gives the single-program version. [TriggerLayouts](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerLayouts.lean) proves `Lower.many` and `Many.copies`. [TriggerLengths](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerLengths.lean) and [TriggerEnvelope](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerEnvelope.lean) give `Trigger.every_length`.
+* [Independent tests](records.py) compare 3,981,312 runs over signed three-site layouts of two logical bits. These include 423,936 runs entering a fixed cycle from the start and 73,728 halts where distinct physical addresses cause a logical retest. They also check the parity substitution and 36,722 length and divisor combinations.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.TriggerEnvelope
+lake env python3 -B ../../tools/witness-rigidity/replay.py TriggerEnvelopeAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/triggers/records.py
+~~~
+
+[Declaration audit](../../../../TriggerEnvelopeAudit.lean)

@@ -2,6 +2,8 @@
 
 Given a satisfiable Boolean formula on $N$ assignment bits, return any index in a fixed list of filters such that exactly one satisfying assignment belongs to the chosen filter. A filter may be an arbitrary subset of the Boolean cube, with no bound on description size. The list, the deterministic branching program and its terminal labels may be designed jointly. The same list must work for all satisfiable inputs at the specified dimensions.
 
+[Every sufficiently large record length](triggers/README.md#every-sufficiently-large-record-length) admits a choice of logical dimensions forcing more than $2^{\lfloor B/(D(\lceil\log_2 B\rceil+2))\rfloor}$ states. The proof allows distinct signed layouts for different branches, copies, partiality and free parity observations.
+
 See also [CNF filters and shared indices](cnf/README.md) for a limitation when all auxiliary coordinates are visible.
 
 [Exact decompositions at fixed prices](layers/README.md) split integer and fractional demands into private families, preserving all weights and the price order.
