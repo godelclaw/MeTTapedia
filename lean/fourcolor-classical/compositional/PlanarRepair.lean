@@ -150,6 +150,8 @@ import MettapediaFourColor.LocalPortSwirlResult
 import MettapediaFourColor.StraightStrandEscape
 import MettapediaFourColor.LocalPortSpinFork
 import MettapediaFourColor.StraightPulseEscape
+import MettapediaFourColor.StraightRibbonEscape
+import MettapediaFourColor.StraightRibbonSignal
 import MettapediaFourColor.StraightBinaryGain
 import MettapediaFourColor.StraightIsolatedResidual
 import MettapediaFourColor.StraightLevyResidual
@@ -13247,6 +13249,178 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing frame argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
+run_cmd do
+  checkRepairRoots "Arbitrary triangle weights and compatible component selection"
+    [``Port.Vertex.Tally.Ribbon.TriangleSums.add,
+     ``Port.Vertex.Tally.Ribbon.TriangleSums.sub,
+     ``Port.Vertex.Tally.Ribbon.once,
+     ``Port.Vertex.Tally.Ribbon.balance,
+     ``Port.Vertex.Tally.Ribbon.Three.lift,
+     ``Port.Vertex.Tally.Ribbon.short,
+     ``Port.Vertex.Tally.Ribbon.evaluate,
+     ``Port.Vertex.Tally.Ribbon.cancel,
+     ``Port.Vertex.Tally.Ribbon.annihilate,
+     ``Port.Vertex.Tally.Ribbon.signal_finish,
+     ``Port.Vertex.Tally.Ribbon.clear_iff,
+     ``Port.Vertex.Tally.Ribbon.prepare,
+     ``Port.Vertex.Tally.Ribbon.routes,
+     ``Straight.Sphere.unique_colour,
+     ``Straight.Sphere.signal_gain,
+     ``Straight.Sphere.signal_supply]
+    [``single_of_minimal,
+     ``Port.Dual.Moment.Triangle.Frame.class_identity,
+     ``Port.Dual.Moment.Triangle.tests,
+     ``Port.Dual.Moment.Triangle.reflected,
+     ``Port.Dual.Moment.Triangle.flanks,
+     ``Port.Dual.Moment.Triangle.pointwise,
+     ``Port.Dual.Moment.Triangle.doubles,
+     ``Port.Dual.Moment.Triangle.escape,
+     ``Port.Dual.Moment.Triangle.opposite,
+     ``Port.Dual.Moment.Triangle.Disks,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Port.Vertex.Tally.Ribbon.Three.lift,
+    [``Port.Vertex.Tally.Ribbon.balance,
+     ``Port.Vertex.Tally.Ribbon.once]),
+    (``Port.Vertex.Tally.Ribbon.short,
+    [``Port.Vertex.Tally.Ribbon.Three.lift,
+     ``Port.Vertex.Tally.Ribbon.supply]),
+    (``Port.Vertex.Tally.Ribbon.annihilate,
+    [``Port.Vertex.Tally.Ribbon.cancel,
+     ``Port.Vertex.Tally.Ribbon.evaluate]),
+    (``Port.Vertex.Tally.Ribbon.signal_finish,
+    [``Port.Vertex.Tally.Ribbon.annihilate,
+     ``Port.Vertex.Tally.Ribbon.short]),
+    (``Port.Vertex.Tally.Ribbon.prepare,
+    [``Port.Vertex.Tally.Ribbon.clear_iff,
+     ``Port.Vertex.Tally.Ribbon.signal_finish,
+     ``Port.Vertex.Cube.Phase.constant]),
+    (``Port.Vertex.Tally.Ribbon.routes,
+    [``Port.Vertex.Tally.Ribbon.prepare,
+     ``Port.Vertex.Cube.Phase.route,
+     ``Port.Vertex.Tally.Blink.Finish.place]),
+    (``Straight.Sphere.signal_gain,
+    [``Port.Vertex.Tally.Ribbon.routes,
+     ``Straight.Sphere.triad_disk,
+     ``gain_of_tait]),
+    (``Straight.Sphere.signal_supply,
+    [``Straight.Sphere.ribbon_supply,
+     ``Straight.Sphere.signal_gain,
+     ``Port.Vertex.Tally.Ribbon.Three.lift,
+     ``Port.Vertex.Tally.Ribbon.clear_iff])]
+  for (root,required) in checks do
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing component exchange argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
+run_cmd do
+  checkRepairRoots "Two switches from an unfrozen neighbour or a three-colour link"
+    [``Port.Vertex.Tally.Ribbon.Holding.fixed,
+     ``Port.Vertex.Tally.Ribbon.Holding.route,
+     ``Port.Vertex.Tally.Ribbon.Holding.wait,
+     ``Port.Vertex.Tally.Ribbon.Holding.ok,
+     ``Port.Vertex.Tally.Ribbon.backwards,
+     ``Port.Vertex.Tally.Ribbon.cuts_back,
+     ``Port.Vertex.Tally.Ribbon.option,
+     ``Port.Vertex.Tally.Ribbon.extra,
+     ``Port.Vertex.Tally.Ribbon.to_middle,
+     ``Port.Vertex.Tally.Ribbon.supply,
+     ``Port.Vertex.Tally.Ribbon.Fixed.determine,
+     ``Port.Vertex.Tally.Ribbon.Three.split,
+     ``Port.Vertex.Tally.Ribbon.finish,
+     ``Port.Vertex.Tally.Ribbon.fan,
+     ``Port.Vertex.Tally.Ribbon.need,
+     ``Port.Vertex.Tally.Ribbon.shift,
+     ``Port.Vertex.Tally.Ribbon.required,
+     ``Port.Vertex.Tally.Ribbon.recolour,
+     ``Straight.Sphere.ribbon_gain,
+     ``Straight.Sphere.free_gain,
+     ``Straight.Sphere.ribbon_supply]
+    [``single_of_minimal,
+     ``Port.Dual.Moment.Triangle.Frame.class_identity,
+     ``Port.Dual.Moment.Triangle.tests,
+     ``Port.Dual.Moment.Triangle.reflected,
+     ``Port.Dual.Moment.Triangle.flanks,
+     ``Port.Dual.Moment.Triangle.pointwise,
+     ``Port.Dual.Moment.Triangle.doubles,
+     ``Port.Dual.Moment.Triangle.escape,
+     ``Port.Dual.Moment.Triangle.opposite,
+     ``Port.Dual.Moment.Triangle.Disks,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Port.Vertex.Tally.Ribbon.supply,
+    [``Port.Vertex.Tally.Ribbon.to_middle,
+     ``Port.Vertex.Tally.Blink.forward]),
+    (``Port.Vertex.Tally.Ribbon.Three.split,
+    [``Port.Vertex.Tally.Ribbon.Fixed.determine,
+     ``Port.Vertex.Tally.Ribbon.Holding.fixed]),
+    (``Port.Vertex.Tally.Ribbon.finish,
+    [``Port.Vertex.Tally.Ribbon.supply,
+     ``Port.Vertex.Tally.Ribbon.Three.split]),
+    (``Port.Vertex.Tally.Ribbon.required,
+    [``Port.Vertex.Tally.Ribbon.need,
+     ``Port.Vertex.Tally.Ribbon.fan,
+     ``Port.Vertex.Tally.Ribbon.finish]),
+    (``Port.Vertex.Tally.Ribbon.recolour,
+    [``Port.Vertex.Tally.Ribbon.required]),
+    (``Straight.Sphere.ribbon_gain,
+    [``Port.Vertex.Tally.Ribbon.finish,
+     ``Straight.Sphere.triad_disk,
+     ``Port.Vertex.Tally.Blink.Finish.place,
+     ``gain_of_tait]),
+    (``Straight.Sphere.free_gain,
+    [``Port.Vertex.Tally.Ribbon.recolour,
+     ``Straight.Sphere.triad_disk,
+     ``Port.Vertex.Tally.Blink.Finish.place,
+     ``gain_of_tait]),
+    (``Straight.Sphere.ribbon_supply,
+    [``Port.Vertex.Tally.Ribbon.required,
+     ``Straight.Sphere.triad_disk,
+     ``Port.Vertex.Tally.Ribbon.supply,
+     ``Port.Vertex.Tally.Ribbon.Three.split,
+     ``gain_of_tait,
+     ``Port.Dual.integrate])]
+  for (root,required) in checks do
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing component exchange argument {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in

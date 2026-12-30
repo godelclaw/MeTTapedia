@@ -6734,6 +6734,90 @@ streams are separate from the complete Four Colour proof.
 * Direct proof SHA-256 `698301a3a763f1494d0de14e8eb79d1247956c872e56876e08bcda64b3946510`
 * Shared proof SHA-256 `b5986ab00db9aafb7ffaa896221bf19beb726b9f5941495953129b008c990e54`
 
+## Parity on triangles
+
+The [hand argument](../../../lean/fourcolor-classical/compositional#when-counting-triangles-gives-a-repair)
+gives an odd-count test on any number of triangles. Their order
+is immaterial. A single shared switch decision can also prepare
+several triangles at once.
+
+```sh
+python3 -B ribbon_signal.py
+python3 -B signal_laws.py "$UM" "$B" "$DK" run-signal
+```
+
+[The graph replay](ribbon_signal.py) checks complete exterior fields,
+actual connected components and the restored colourings.
+
+* On 92, 122 and 227 vertices, nine triangles leave odd counts at
+  sites 3, 4 and 5. No rim neighbour can change alone. Ordinary
+  propagation from an edge fails and no single switch finishes.
+  The latter two spheres use the same nine triples. The word
+  02103 goes through 12103 to 10103 on both, but the components
+  contain 28 and 15 sites on one, 27 and 67 on the other.
+* On two openings reading 02013, no parity test initially works.
+  To clear four triangles of colour one, switch the component
+  through site nine in colours one and three. Its size is two
+  on 72 vertices and eighteen on 92 vertices. The same four
+  triangles now leave odd counts at sites one and three.
+* On 30120, even allowing a preparation that fixes the rim misses
+  a two-switch repair. The program eliminates all non-rim columns
+  over the two-element field. Across all three singleton colours,
+  all three partner colours and all relevant component choices
+  it finds no nonzero boundary sum in 30 tests, including identity
+  choices. The two switches 30120 → 10320 → 20320 do work. The
+  first changes the rim. This tests the limits of a particular
+  sufficient condition.
+
+[Micromath](signal_laws.py) checks the finite laws for one triangle,
+the two boundary corrections over the two-element field and the
+conflict test for two sets of requests on a common component. The
+script reads the serialized gates on all ten-bit inputs. Dedukti
+checks the joins. Both checkers accept **78,695 instructions**,
+749,906 bytes raw and 544,044 bytes at zstd level 3. Both reject
+a target allowing independent decisions on a shared component
+and a broken join. The arbitrary group argument, geometric supply
+of the three fields under failed repair and reconstruction use
+Lean. The complete proof stream is measured separately.
+
+* Challenge SHA-256 `015319ee65c240a5b26720eb6746eecb1e65930e67390f6125330eb20a8a28a2`
+* Proof SHA-256 `e4a6414a5c02902bcccf8f492509f739354233a059b5ad0611d9a82607a68fa0`
+
+## Two switches at an open pentagon
+
+[The Lean argument](../../../lean/fourcolor-classical/compositional#when-a-free-neighbour-suffices)
+uses a triangle whose three corners all avoid one designated colour.
+Two agreed colours force agreement at the third corner.
+
+```sh
+python3 -B ribbon.py
+python3 -B ribbon_laws.py "$UM" "$B" "$DK" run-ribbon
+```
+
+[The graph replay](ribbon.py) uses two colourings of the same
+92-vertex sphere with its centre removed. Both are program checks.
+
+* On 02013 no single component switch frees a colour. Changing site
+  one alone gives 12013. A switch on 25 sites then gives 12313,
+  freeing zero. Three triangles around site one certify the test.
+* On 21310 no rim site can change alone. Fourteen triangles avoiding
+  zero link the first edge to the last. A three-site switch gives
+  21010 and the centre takes three.
+
+[The Micromath proof](ribbon_laws.py) checks propagation across one
+triangle, disagreement at the two changed ends, and uniqueness of
+the available colour on a full rim. The script reads the serialized
+constraints back on all ten-bit inputs. Dedukti checks the joins.
+The combined proof has **54,441 instructions**, 516,593 bytes raw
+and 363,287 bytes at zstd level 3. Both checkers accept it and
+reject allowing the fourth colour at one tip or duplicating a
+join operand. The induction, geometry and actual component moves
+are in Lean. These finite laws are separate from the complete
+Four Colour proof.
+
+* Challenge SHA-256 `9d815a002e9b698f5e73d23d95f9b8ac77a4a3e17c443897334b80d720c11c9d`
+* Proof SHA-256 `8653d3320fb554bbab5683fbac09ce0d77e65e8033b7fa2fe5db2191c8c38fa1`
+
 ## Two parities and a choice of correction
 
 The [period argument](../../../lean/fourcolor-classical/compositional#why-a-corrected-turn-needs-twenty-positions)

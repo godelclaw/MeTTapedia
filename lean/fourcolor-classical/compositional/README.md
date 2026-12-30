@@ -17460,6 +17460,175 @@ and the four-input construction are program checks. The
 checks the finite algebraic obstructions and the four local rules.
 The Lean proofs above are independent of this finite example.
 
+### When counting triangles gives a repair
+
+Delete a degree-five vertex. Properly colour the rest. Pick a colour
+K used just once on the pentagon. Read the other four neighbours in
+order as u,a,b,v.
+
+**Circle any collection of triangles avoiding K. Count how often
+each vertex occurs. If all odd counts lie among u,a,b,v and at
+least one count is odd, at most two Kempe switches suffice to put
+the centre back.** No ordering of the circled triangles is needed.
+
+For example, the following nine triples have odd counts only at
+3,4,5. They supply a repair if these three vertices lie on the
+path and all the triangles avoid K.
+
+```
+  (3,4,11)     (5,14,15)    (11,12,24)
+  (12,24,25)   (14,15,29)   (14,27,28)
+  (14,28,29)   (25,26,41)   (26,27,41)
+```
+
+This works on [two different spheres](../../../tools/fourcolor/micromath/embedded#parity-on-triangles)
+where marking the third corner whenever two are known gets stuck.
+
+#### Why arbitrary boundary numbers matter
+
+Suppose no two switches suffice. Then the [three actual colourings](#when-a-free-neighbour-suffices)
+below exist. Every one has **exactly the same K sites**.
+
+```
+          u a b v
+    q     A B C A
+    l     C B C A
+    r     A B C B
+```
+
+We can now prescribe **any** four integers U,X,Y,V at the four
+sites and extend them to numbers summing to zero on every triangle
+that avoids K. In q give the A,B,C sites the numbers −X−Y,X,Y,
+respectively. Add the following corrections at each site. A bracket
+means one if true, zero otherwise.
+
+```
+    (U+X+Y) ([l=C] − [q=C])
+  + (V+X+Y) ([r=B] − [q=B])
+```
+
+Every allowed triangle has one of each colour in each row. Each
+correction sums to zero there. On the four sites the first changes
+only u, and the second only v. This proves the
+[extension](../MettapediaFourColor/LocalPortRibbonSpace.lean).
+Choose one site of odd count and prescribe one there and zero at
+the other three. Adding the triangle sums gives zero on one side
+and an odd number on the other.
+
+More generally, give triangles weights in **any abelian group**
+and deposit each weight at all three corners. If the total at
+every site outside the four is zero and at least one of the four
+has nonzero total, the [same test](../MettapediaFourColor/LocalPortRibbonSum.lean)
+works. Multiply each triangle weight by the sum of its integer
+labels and add. Grouping by site isolates the chosen nonzero total.
+
+#### Preparing several triangles together
+
+Suppose the counts work but some corners still have colour K.
+Choose a second colour T. We may interchange K and T on any
+collection of their whole connected components. A component that
+touches a required K corner must switch. One touching a required
+T corner or a pinned rim site must stay. These requests are
+compatible **exactly when no component receives both orders**.
+Switching all the required components then clears every chosen
+triangle of K, with the rim fixed. The [proof](../MettapediaFourColor/LocalPortRibbonPrepare.lean)
+also permits the complementary pair in the same phase.
+
+In the [native geometry](../MettapediaFourColor/StraightRibbonSignal.lean),
+single defects on every edge and failure of strict gain imply that
+every such weighted collection at every pentagonal opening has a
+conflict for each choice of T. Thus one compatible collection
+anywhere suffices. A preparatory phase may require many simultaneous
+switches. The bound of two counts only the switches after preparation.
+
+A residual question is whether every contact can resist every
+choice. The parity test alone can miss a repair even after allowing
+one preparatory phase with the entire rim fixed.
+
+### When a free neighbour suffices
+
+Remove a vertex of degree five from a simple spherical triangulation
+in the geometric domain, and properly colour the remainder. A Kempe
+switch interchanges two colours throughout one connected component
+of the graph they induce.
+
+**If any one of the five neighbours can legally change its colour
+on its own, at most two switches suffice to put the vertex back.**
+The second switch may be large. We count the final insertion
+separately. This works even if the free neighbour is one of two
+sites carrying the same colour, so that changing it leaves all four
+colours on the rim.
+
+Here is a more general test. Choose a colour K occurring once on
+the five-cycle. Drop that site from the cycle to leave a path of
+three edges. Ignore every vertex coloured K, wherever it occurs.
+
+```
+                   K
+                 /   \
+                u     v
+                 \   /
+                  a-b
+```
+
+Starting at one path edge, mark its endpoints. Any triangle with
+two marked corners lets us mark the third. If the marks reach both
+ends of another path edge, two switches suffice. For example, from
+ab it is enough to reach u or v.
+
+#### Why the test works
+
+Suppose no such repair exists. The four sites u,a,b,v use all three
+remaining names. The repetition is on uv, ub or av. We can reach
+a repetition at uv in at most one switch preserving the **entire**
+set of sites coloured K. For example, if u and b agree, try switching
+u with the colour of v. If this component meets b, its path from
+u to b separates a from the site K. Switching the complementary
+pair at a would finish. Otherwise v, adjacent to b, stays put and
+the switch at u produces the desired repetition. The case av is
+the reflection.
+
+Now write the four colours on the path as A B C A. The same
+separation argument in each direction shows that all three rows
+below can be realized by [actual switches](../MettapediaFourColor/LocalPortRibbonMove.lean)
+from the input. Each branch has length at most two.
+
+```
+                   u a b v
+        centre     A B C A
+        left       C B C A
+        right      A B C B
+```
+
+Within the unignored part there are only three colours. If two
+rows agree on a marked edge, agreement propagates at every triangle.
+But the centre and left agree on ab and bv and disagree at u.
+The centre and right agree on ua and ab and disagree at v.
+This [prevents a link](../MettapediaFourColor/LocalPortRibbonLink.lean)
+between any two path edges. The three fields need not agree away
+from the marked region.
+
+For the free-neighbour test, take K to be the available replacement
+colour. If K is absent from the rim we can finish directly.
+Otherwise it can occur only at the two sites at distance two
+from the free neighbour. Those sites are adjacent, so exactly one
+has K. The free neighbour is therefore a or b. All the triangles
+in its [open fan](../MettapediaFourColor/LocalPortRibbonFan.lean)
+avoid K and propagate marks from ab to the next edge.
+This proves the [claim for every degree](../MettapediaFourColor/LocalPortRibbonAll.lean).
+
+The [native implication](../MettapediaFourColor/StraightRibbonEscape.lean)
+supplies an opening at every incident edge under the single-defect
+hypothesis unless there is strict gain. Without gain every neighbour
+of every pentagonal opening must see all three other colours in
+**every** proper exterior field. This leaves a geometric question.
+Can every opening remain frozen in this way under every choice of
+switches?
+
+[Two replays](../../../tools/fourcolor/micromath/embedded#two-switches-at-an-open-pentagon)
+show that the bound of two is sharp and that the triangle test
+can work even when every neighbour is frozen.
+
 ### Why a corrected turn needs twenty positions
 
 Around a permanently locked pentagon, a turn takes us three places
