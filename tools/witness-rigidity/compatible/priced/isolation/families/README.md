@@ -137,3 +137,38 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/families/kra
 [Declaration audit](../../../../TwoFamiliesEqualityAudit.lean) · [Independent check](kraft.py)
 
 Exhaustion of all 65,536 hypergraphs on four sites finds 30 cases of Kraft equality at the least positive rank bound and 54 tight penalties for overlapping distinct edges. It checks all 524,288 one-edge deletions. The script also checks products with up to five disjoint edges of size up to five.
+
+## Allowing arbitrary new terms
+
+Let $R(a,b)$ be the worst minimum number of terms in a monotone DNF agreeing on all inputs with at most $b$ zeros with a given width-$a$ monotone DNF. Take the worst case over every finite number of variables. Replacement terms can have **any width**. The first three values are
+$$
+R(a,0)=R(a,1)=1,\qquad
+R(a,2)=\left\lfloor\frac{(a+2)^2}{4}\right\rfloor .
+$$
+For zero budget, there is only one input. For any positive budget and a nonempty family, the only possible one-term answer is the intersection of the terms. It works precisely when every promised zero set whose singletons are positive is itself positive. For budget one this is automatic.
+
+### Why the bound for two zeros holds on arbitrary ground sets
+
+A positive zero pair is an edge of a graph. A new term whose complement is a clique accepts all those pairs in the clique. Include the singleton requirement for each site of the clique. Take any original term $A$, $r=|A|\le a$, and let $K$ be its complement inside the support. All tests contained in $K$ are positive. Use one term for $K$ and, for each positive singleton $i\in A$, one for the clique consisting of $i$ and its positive neighbors in $K$. This takes care of all singletons and all pairs meeting $K$.
+
+Cover the remaining graph on $A$ by at most $\lfloor r^2/4\rfloor$ cliques using the [Erdős–Goodman–Pósa bound](https://old.renyi.hu/~p_erdos/1966-21.pdf). Pick any edge $uv$, use one clique for it, and one for each other vertex and its neighbors among $u,v$ if that vertex is positive. Recurse on $r-2$ vertices. This costs at most $r-1$ plus $\lfloor(r-2)^2/4\rfloor$. With the initial $1+r$ terms the result follows. The proof uses only sites of the original support and allows the ambient type to be infinite.
+
+For equality, take the complements of all edges in a balanced complete bipartite graph on $a+2$ sites. No clique contains two edges. Each edge must still be covered, so all $\lfloor(a+2)^2/4\rfloor$ terms are necessary.
+
+**General lower bound.** Take any $b$-uniform hypergraph on $a+b$ sites containing no complete $b$-graph on $b+1$ sites. Use the complements of its edges as terms. If a replacement term left $b+1$ sites free, all their $b$-subsets would have to be edges. Thus every original edge still needs a separate term. In particular $R(a,b)\ge\operatorname{ex}(a+b,K_{b+1}^{(b)})$.
+
+### Verification of rewriting
+
+* [TwoFamiliesClique](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesClique.lean), [TwoFamiliesTiles](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesTiles.lean) and [TwoFamiliesCompile](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesCompile.lean) give `tiles`, `compile` and `two_upper`.
+* [TwoFamiliesFree](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesFree.lean) and [TwoFamiliesBipartite](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesBipartite.lean) give `Free.required`, `Free.lower`, `colored` and `two_optimal`.
+* [TwoFamiliesCommon](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesCommon.lean) gives `single_iff` and `one_upper`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.TwoFamiliesCommon
+lake env python3 -B ../../tools/witness-rigidity/replay.py TwoFamiliesCommonAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/families/rewrite.py
+~~~
+
+[Declaration audit](../../../../TwoFamiliesCommonAudit.lean) · [Independent check](rewrite.py)
+
+The control computes exact minima by closure under truth-table unions, with and without a width restriction on rewrites. It checks 4,716 combinations of table, input width bound and positive budget up to two, on at most five sites.

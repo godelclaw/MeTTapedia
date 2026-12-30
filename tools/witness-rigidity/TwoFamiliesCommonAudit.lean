@@ -1,0 +1,33 @@
+import Mettapedia.Combinatorics.WitnessRigidity.TwoFamiliesCommon
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.DNF.sub
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.DNF.restrict
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.DNF.left
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.DNF.swap
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.DNF.clique
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.Clique.star
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.DNF.star
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.extend_size
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.Tiles.extend
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.extended
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.tiles
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.terms_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.compile
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.pair_or_empty
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.two_compile
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.two_upper
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.terms_card
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.terms_width
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.Free.limit
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.Free.required
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.Free.lower
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.colored
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.bipartite_card
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.bipartite_size
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.bipartite_free
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.balanced
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.two_optimal
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.mem_common
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.common_subset
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.single_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.TwoFamilies.one_upper
