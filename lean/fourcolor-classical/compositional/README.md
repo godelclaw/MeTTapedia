@@ -16416,6 +16416,97 @@ a larger trapped class, or that there is a uniform upper bound on the
 size of a class. A small support for the rim words can coexist with
 many interiors.
 
+### Counting the ways a vacancy can stay locked
+
+Delete the five edges at a vertex x of degree five. Call a field
+*locked* if no sequence of whole two-colour component exchanges
+on this graph can produce a colouring of the original sphere.
+Include the isolated vertex x in the exchanges. Let S be any set
+of locked fields closed under the exchanges. The argument works
+with the spherical triangulation hypotheses in
+[the counting law](../MettapediaFourColor/LocalPortTallyBudget.lean).
+
+Here is a test that uses **all possible lengths** of a sequence.
+Fix a colour at x and a named cyclic word A B A C D at its five
+neighbours. The number of fields in S with these data is a multiple
+of four, the same for every such word and starting position.
+There are five positions, 24 ways to name A,B,C,D and four choices
+at x. Consequently 1,920 divides the size of S.
+
+**Why should a factor of four appear?** Count what the boundary
+cannot see. For each unordered pair AB of colours take the graph
+on just those colours, omitting x. Write v, e for its vertex and
+edge counts, m for its components meeting the rim and h for the
+remaining, hidden components. A useful inequality is
+
+    h(CD) ≤ e(AB) − v(AB) + m(AB) + h(AB).
+
+On the right is the dimension of the binary cycle space of AB.
+Give each hidden CD component an independent bit. Give zero to
+x and to the CD components meeting the rim. Mark an AB edge if
+the opposite tips of its two triangles have different bits.
+The marks have even degree at every vertex. Walking around its
+link, the changes are exactly the marks, because consecutive
+CD neighbours have the same bit. Neighbours next to x on the
+link carry zero whenever they belong to CD.
+
+This [linear map is injective](../MettapediaFourColor/LocalPortTallyCycle.lean).
+With no marks the bits around each AB vertex all agree where
+defined. Extend that bit to the vertex. Adjacent AB vertices
+agree through a common triangle tip. The bits then agree throughout
+the sphere, and x has bit zero.
+
+Sum the inequality over all six pairs. The hidden counts cancel.
+For n vertices besides x there are 3n vertex appearances and
+3n − 8 edges. Thus the six exposed counts m sum to at least eight.
+Every locked rim uses all four colours, hence reads A B A C D
+after naming and rotating. Any two singleton colours must be
+connected in their two-colour graph, since otherwise switching
+one away frees the missing colour. Adjacency now gives the bounds
+
+    pair    AB  AC  AD  BC  BD  CD
+    m ≤      1   2   2   1   1   1.
+
+The sum is eight. [All bounds are equalities](../MettapediaFourColor/LocalPortTallyBudget.lean).
+
+**A sign that rotates.** For each colour sum its vertex degrees
+in the punctured graph, add n+1 and take parity. Let H be the
+total number of hidden components over all pairs. The sign of
+A and B is H modulo two, and C and D have the opposite sign.
+For example, summing the three equalities involving A gives
+its degree sum as n + 2|A| − 5 + H − 2(h(AB)+h(AC)+h(AD)).
+The corresponding constants for B,C,D are −3,−4,−4.
+
+The two A sites lie in different AC components. Switching the
+one through the first A changes A B A C D to C B A C D.
+Read the latter as C D C B A from its fourth site. B keeps
+its degree sum but moves from the middle to the side. The sign
+of the repeated colour therefore flips. [Five such turns](../MettapediaFourColor/LocalPortTallyEqual.lean)
+return to the original starting position with opposite sign.
+The switches are reversible. Relabelling the colours and resetting
+the isolated site let us compare any two names for the same row.
+There are equally many fields of each sign.
+
+For odd H the number of fields in a fixed row is even. To see it,
+count pairs of a field and one of its hidden components. Switching
+on that component gives a fixed-point-free involution on the pairs.
+It preserves the component, rim and sign, since the two untouched
+colours keep their degree sums. Each odd field contributes an odd
+number of pairs. This gives the second factor of two and proves
+[the divisibility statement](../MettapediaFourColor/LocalPortTallyMultiple.lean).
+
+**Two neighbouring vacancies.** The contact count below now has
+scale k divisible by 96, since 20k must be divisible by 1,920.
+For a fixed two-hole exterior, 144k counts all named assignments.
+Each edge record has exactly 64 of these, from four translations
+of the connected exterior and two independent unused labels.
+So 216 must divide the number of edge records in a trapped class.
+[The spherical consumer](../MettapediaFourColor/StraightTallyGain.lean)
+applies this test at five disjoint contacts or gives strict gain.
+The one-hole argument uses no enumeration of possible connections.
+The two-hole scale still uses the six-site frequency calculation.
+Divisibility alone leaves open a class satisfying all the tests.
+
 ### Changing the opening in a locked Kempe class
 
 Take the edge joining vertices 4 and 12 in the
