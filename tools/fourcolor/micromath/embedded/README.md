@@ -6604,3 +6604,84 @@ replay and the repeated-layer argument.
 |---:|---|---|
 | 92 | `8ed8230ce57e29b60b93fe16e0074053e3c48aa209f542bcfd3315e66cba8db1` | `475f3ac365e12519a13857d99d448babb77ff0ae8f67a99e7ce6eae532801305` |
 | 212 | `cd4e4a3df97c763905fbff57843f980781b8d2e6f850dc3bf8c0a4688925e390` | `44edc6fd840ad4c0e3dafe04bc55ee3bc3b94fd9929687163075f034b405eb3f` |
+
+## How many turns must be combined?
+
+The [five-field construction](../../../lean/fourcolor-classical/compositional#five-individually-blocked-turns-give-a-colouring)
+succeeds on the preceding tubes at every length. Here is why **no
+linear combination of four or fewer of the twenty fields** can do
+the same job. Arbitrary coefficients modulo three and arbitrary
+support are allowed. A colouring by some other operation is outside
+this lower bound.
+
+Write c(s) for the total coefficient at repeated position s after
+normalizing all the fields. There are four visits to each position.
+The five central orientations are
+
+    y(i) = c(i−2) + c(i−3) + c(i−4)    modulo three.
+
+If all five values are nonzero, their sum is zero, so one differs
+from the other four. Up to rotation, c is constant on {0,2} and
+constant with a different value on {1,3,4}. To see this, the
+indicator of {0,2} gives four equal values and one opposite.
+Every position of the opposite value is attained by rotation.
+The kernel consists of constant vectors, by subtracting consecutive
+equations and stepping round the five-cycle by three.
+
+* If both constants are nonzero, five fields are necessary.
+* If only the pair has nonzero coefficients, the other three
+  positions contain at most one cancelling pair of visits. Look at
+  the two triangles below. Columns give the four signs at each
+  position in visit order t = 12s + 5k modulo 20, for k = 0,1,2,3.
+  Signs may be reversed throughout one row.
+
+        triangle      0      1      2      3      4
+        5,13,14      ++++   ++++   ----   -+-+   ----
+        1,7,15       ++++   ----   ----   ++++   +-+-
+
+  One row is constant at every position used. Its contributions
+  from positions 0 and 2 cancel. Every other contribution is zero.
+* If only the triple has nonzero coefficients, choose the overall
+  sign so its coefficients are +1. One position may be represented
+  by two visits with coefficients −1,−1. This also handles just
+  three visits by taking the same visit twice. Call the four
+  signs at a triangle a,b,c,d, with a,b at the doubled position.
+  A cancellation occurs exactly when a+b=c+d as integers.
+  For each of the three choices of doubled position the program
+  finds 7,6,6 triangles respectively that force such an equality
+  for every choice of visits. Each choice is fixed across all the
+  triangles. This last finite step currently uses a computer.
+
+The [generator](five_sum.py) reads the Lean graph and fields, checks
+the normalized signs and verifies closure of the 25 cap rows under
+the time shifts representing rotations. All the witnessing triangles
+use vertices 1 through 90 on the fixed cap. Their edges and colours
+are unchanged by adding bands. This input interpretation and the
+two constant rows are checked in Python. Micromath proves the
+central coefficient restriction, the four-to-one criterion, and
+the three sets of equalities at all five placements. The Boolean
+readback compares every projected test with direct integer arithmetic
+on all 1,024 bit assignments. Lean proves the positive construction
+for arbitrary length. The Micromath statement contains the finite
+sign tests and does not include that induction.
+
+```sh
+python3 -B five_sum.py "$UM" "$B" "$DK" run-five-sum
+```
+
+The two proofs answer one identical challenge. The second uses
+the three proofs at a single placement and derives the other twelve
+by substitution. The window and vote laws are identical in both.
+
+| Proof | Instructions | Bytes | zstd bytes |
+|---|---:|---:|---:|
+| Direct | 653,142 | 6,494,481 | 4,589,446 |
+| Shared | 227,138 | 2,214,614 | 1,663,081 |
+
+Both checkers accept both proofs. Removing an essential triangle
+from the target or using the wrong projection in a substitution
+is rejected. The 65.2% saving concerns this finite statement only.
+
+* Challenge SHA-256 `bc3b195bb04369788f128877b996cb00ca4a5f453f3f91766b1f78fa2bc5d6e1`
+* Direct proof SHA-256 `c181d17f7b3f9d2b44a95a6b0dd534e1f5ec08c48a3d18daf42309430701307b`
+* Shared proof SHA-256 `c2f16f5fedc31bff9730ddaf87cc3091268a38a42e13af0e23d84d30f227a33f`

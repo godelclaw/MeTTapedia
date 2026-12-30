@@ -143,6 +143,8 @@ import MettapediaFourColor.LocalPortSpinTwo
 import MettapediaFourColor.StraightBlinkGain
 import MettapediaFourColor.StraightStripeGain
 import MettapediaFourColor.StraightTriadGain
+import MettapediaFourColor.StraightTernaryGain
+import MettapediaFourColor.LocalPortSpinObserve
 import MettapediaFourColor.StraightBinaryGain
 import MettapediaFourColor.StraightIsolatedResidual
 import MettapediaFourColor.StraightLevyResidual
@@ -13240,6 +13242,176 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing frame argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Ternary sums on a sphere and five actual turns at every length"
+    [``Port.Vertex.Tally.Triad.weighted,
+     ``Port.Vertex.Tally.Triad.weighted_spin,
+     ``Port.Vertex.Tally.Triad.reflect,
+     ``Port.Vertex.Tally.Triad.reads,
+     ``Port.Vertex.Tally.Triad.necessary,
+     ``Port.Vertex.Tally.Triad.decoded_symm,
+     ``Port.Vertex.Tally.Triad.realises,
+     ``Port.Vertex.Tally.Triad.dichotomy,
+     ``Port.Vertex.Tally.Triad.zero_pair,
+     ``Port.Vertex.Tally.Triad.mirrored,
+     ``Port.Vertex.Tally.Triad.signature,
+     ``Port.Vertex.Tally.Triad.window_at,
+     ``Port.Vertex.Tally.Triad.join_at,
+     ``Port.Vertex.Tally.Triad.Input.sums,
+     ``Port.Vertex.Tally.Triad.preserves,
+     ``Port.Vertex.Tally.Triad.field_symm,
+     ``Port.Vertex.Tally.Triad.rim_read,
+     ``Port.Vertex.Tally.Triad.outer_read,
+     ``Port.Vertex.Tally.Triad.rim_pass,
+     ``Port.Vertex.Tally.Triad.core_pass,
+     ``Port.Vertex.Tally.Triad.factors,
+     ``Port.Vertex.Tally.Triad.realise_sum,
+     ``Port.Vertex.Tally.Triad.spectrum,
+     ``Port.Vertex.Tally.Triad.signs_five,
+     ``Port.Vertex.Tally.Triad.five_rim,
+     ``Port.Vertex.Tally.Triad.nonzero,
+     ``Port.Vertex.Tally.Triad.signs_at,
+     ``Port.Vertex.Tally.Triad.full_margin,
+     ``Port.Vertex.Tally.Triad.select_five,
+     ``Port.Vertex.Tally.Triad.split,
+     ``Port.Vertex.Tally.Triad.five_sum,
+     ``Port.Vertex.Tally.Triad.cannot_five,
+     ``Port.Vertex.Tally.Triad.across,
+     ``Straight.Sphere.sum_gain,
+     ``Straight.Sphere.five_exact,
+     ``Straight.Sphere.five_field_gain,
+     ``Straight.Sphere.sum_supply,
+     ``Port.Vertex.Spin.Mix.turn_back,
+     ``Port.Vertex.Spin.Mix.initial,
+     ``Port.Vertex.Spin.Mix.advance,
+     ``Port.Vertex.Spin.Mix.as_route,
+     ``Port.Vertex.Spin.Mix.index,
+     ``Port.Vertex.Spin.Mix.history,
+     ``Port.Vertex.Spin.Mix.extract,
+     ``Port.Vertex.Spin.Mix.extractCell,
+     ``Port.Vertex.Spin.Mix.extractPole,
+     ``Port.Vertex.Spin.Mix.selected_eq,
+     ``Port.Vertex.Spin.Mix.pattern,
+     ``Port.Vertex.Spin.Mix.route,
+     ``Port.Vertex.Spin.Mix.compatible,
+     ``Port.Vertex.Spin.Mix.form,
+     ``Port.Vertex.Spin.Mix.linked_inputs,
+     ``Port.Vertex.Spin.Mix.linked_output,
+     ``Port.Vertex.Spin.Mix.listed,
+     ``Port.Vertex.Spin.Mix.first_edges,
+     ``Port.Vertex.Spin.Mix.strip_edges,
+     ``Port.Vertex.Spin.Mix.final_edges,
+     ``Port.Vertex.Spin.Mix.rim_edges,
+     ``Port.Vertex.Spin.Mix.seam_off,
+     ``Port.Vertex.Spin.Mix.band_off,
+     ``Port.Vertex.Spin.Mix.link_off,
+     ``Port.Vertex.Spin.Mix.hole_eq,
+     ``Port.Vertex.Spin.Mix.input,
+     ``Port.Vertex.Spin.Mix.swap_route,
+     ``Port.Vertex.Spin.Mix.read_band,
+     ``Port.Vertex.Spin.Mix.input_band,
+     ``Port.Vertex.Spin.Mix.read_seam,
+     ``Port.Vertex.Spin.Mix.input_seam,
+     ``Port.Vertex.Spin.Mix.read_first,
+     ``Port.Vertex.Spin.Mix.read_pole,
+     ``Port.Vertex.Spin.Mix.actual,
+     ``Port.Vertex.Spin.Mix.to_rim,
+     ``Port.Vertex.Spin.Mix.readout,
+     ``Port.Vertex.Spin.Mix.coloured,
+     ``Port.Vertex.Spin.Mix.margin,
+     ``Port.Vertex.Spin.Mix.distinguish,
+     ``Port.Vertex.Spin.Mix.no_omission,
+     ``Port.Vertex.Spin.Mix.combine_turns]
+    [``single_of_minimal,
+     ``Port.Dual.Moment.Triangle.Frame.class_identity,
+     ``Port.Dual.Moment.Triangle.tests,
+     ``Port.Dual.Moment.Triangle.reflected,
+     ``Port.Dual.Moment.Triangle.flanks,
+     ``Port.Dual.Moment.Triangle.pointwise,
+     ``Port.Dual.Moment.Triangle.doubles,
+     ``Port.Dual.Moment.Triangle.escape,
+     ``Port.Dual.Moment.Triangle.opposite,
+     ``Port.Dual.Moment.Triangle.Disks,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Straight.Sphere.sum_gain,
+    [``Port.Vertex.Tally.Triad.weighted,
+     ``Port.Vertex.Tally.Triad.weighted_spin,
+     ``Port.Vertex.Tally.Triad.realises,
+     ``Port.Vertex.Tally.Triad.reads,
+     ``Port.Vertex.Tally.Triad.closed,
+     ``FaceCut.integrate,
+     ``gain_of_tait]),
+    (``Straight.Sphere.five_field_gain,
+    [``Port.Vertex.Tally.Triad.five_sum,
+     ``Port.Vertex.Tally.Triad.full_margin,
+     ``Port.Vertex.Tally.Triad.signs_at,
+     ``Port.Vertex.Tally.Triad.signs_five,
+     ``Port.Vertex.Tally.Triad.five_rim,
+     ``Port.Vertex.Tally.Triad.realise_sum,
+     ``Port.Vertex.Tally.Triad.factors,
+     ``Port.Vertex.Tally.Triad.window_at,
+     ``gain_of_tait]),
+    (``Straight.Sphere.sum_supply,
+    [``Port.Vertex.Tally.Triad.across,
+     ``Port.Vertex.Tally.Triad.zero_pair,
+     ``Port.Vertex.Tally.Triad.dichotomy,
+     ``Port.Dual.second_source,
+     ``Port.Vertex.Tally.Triad.select_five,
+     ``Port.Vertex.Tally.Triad.cover,
+     ``Port.Vertex.Tally.Triad.cannot_five,
+     ``Port.Vertex.Tally.Triad.spectrum,
+     ``Port.Vertex.Tally.Triad.split,
+     ``Port.Vertex.Tally.Triad.signs_at,
+     ``gain_of_tait,
+     ``Straight.Sphere.at_hub]),
+    (``Port.Vertex.Spin.Mix.combine_turns,
+    [``Port.Vertex.Spin.Mix.readout,
+     ``Port.Vertex.Spin.Mix.actual,
+     ``Port.Vertex.Spin.Mix.to_rim,
+     ``Port.Vertex.Spin.Mix.input,
+     ``Port.Vertex.Spin.Mix.swap_route,
+     ``Port.Vertex.Spin.Mix.history,
+     ``Port.Vertex.Spin.Mix.advance,
+     ``Port.Vertex.Spin.Mix.margin,
+     ``Port.Vertex.Spin.Mix.form,
+     ``Port.Vertex.Spin.Mix.initial,
+     ``Port.Vertex.Spin.Mix.input_band,
+     ``Port.Vertex.Spin.Mix.input_seam,
+     ``Port.Vertex.Spin.Mix.strip_edges,
+     ``Port.Vertex.Spin.Mix.first_edges,
+     ``Port.Vertex.Spin.Mix.final_edges,
+     ``Port.Vertex.Spin.Mix.rim_edges,
+     ``Port.Vertex.Spin.Mix.linked_inputs,
+     ``Port.Vertex.Spin.Mix.linked_output,
+     ``Port.Vertex.Spin.last_blocked,
+     ``Port.Vertex.Spin.circuit,
+     ``Port.Vertex.Spin.single]),
+    (``Port.Vertex.Spin.Mix.no_omission,
+    [``Port.Vertex.Spin.Mix.distinguish,
+     ``Port.Vertex.Spin.Mix.read_first])]
+  for (root,required) in checks do
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing ternary combination argument {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 run_cmd do

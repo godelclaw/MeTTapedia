@@ -16,6 +16,9 @@ lake exe cache get
 lake build
 ```
 
+[Five blocked turns](#five-individually-blocked-turns-give-a-colouring) give a complete
+colouring by adding their edge labels, for every length of the tube.
+
 [Three colourings of one exterior](#adding-three-exterior-colourings) combine
 by ternary addition. A signed walk tests whether one input can be corrected.
 
@@ -17127,6 +17130,108 @@ and [the two-site repair](../MettapediaFourColor/LocalPortSpinTwo.lean)
 for all n. The finite colour, edge and path checks are computer-assisted.
 [Micromath](../../../tools/fourcolor/micromath/embedded#twenty-turns-and-a-hidden-switch)
 checks the component decision laws at two lengths.
+
+### Five individually blocked turns give a colouring
+
+On the [same tubes](#twenty-turns-around-one-vacancy) there is a second
+way to repair the opening. Use **only states from the blocked walk**.
+Take turns 1,4,7,10,13, counting the original field as turn 0.
+The fields are individually stuck. Their edge labels admit a single
+alternating sum which colours the entire graph, at every length.
+
+#### The addition law
+
+Let an edge carry a residue modulo three. On each triangle require
+that the three residues sum to zero. This condition permits both
+three different values and three equal values. Subtract the second
+edge value from the first in cyclic order to distinguish them.
+Call this difference the orientation. A zero is precisely a failure.
+
+[Both the triangle condition and the orientations are linear](../MettapediaFourColor/LocalPortTriadLinear.lean).
+Thus any finite linear combination preserves the condition, and
+its orientation is the same linear combination of the input orientations.
+If all orientations are nonzero, convert 0,1,2 to the two-bit
+differences 3,1,2 respectively. Their bitwise sum around each triangle
+is zero. [Integration on the sphere](../MettapediaFourColor/LocalPortTriadGlobal.lean)
+gives a complete proper colouring with these differences. Conversely
+such a colouring forces all orientations to be nonzero. A failed
+combination has at least two distinct zero sites by parity.
+
+Here is how to obtain inputs with two zeros apiece. At any pentagonal
+vacancy, rename the colours to read 02013 from the first occurrence
+of the repeated colour, using the direction in which it repeats two
+steps later. Take the exterior edge labels as in the
+[three-field law](#adding-three-exterior-colourings). Extend them across
+the vacancy by writing these five residues on the spokes.
+
+    rim colours            0 2 0 1 3
+    rim edges              2 2 1 2 0
+    spokes                 2 2 2 0 1
+    triangle orientations  0 0 1 1 1
+
+The zeros are now adjacent on the ring. The extension puts each
+input on [the whole graph](../MettapediaFourColor/LocalPortTriadExtend.lean).
+In particular, we can add fields obtained from different vacancies
+without choosing a common exterior.
+
+For one fixed vacancy, choose one input per cyclic shift of 02013.
+When a class cannot finish, [all five are available](../MettapediaFourColor/LocalPortTriadFive.lean)
+in that class. In order of increasing shift use coefficients
++1,−1,+1,−1,+1. The five central orientations become −1,+1,+1,+1,+1.
+On each exterior triangle apply the same signs to the five individual
+orientations. Their sum vanishes exactly for a **four-to-one split**.
+The possible integer sums are ±5, ±3 and ±1. Only ±3 vanish modulo three.
+
+The [gain theorem](../MettapediaFourColor/StraightTernaryGain.lean)
+therefore succeeds if there is no four-to-one split. With the
+one-zero flows and no gain, every such selection at every pentagon
+must have at least two splits. More generally, every weighted
+selection across any finite collection of openings must have
+at least two cancellations. Proving that some selection avoids
+cancellation on every remaining sphere is open.
+
+#### The construction at every length
+
+Read the rim in the order 5,1,2,3,4. The shifts 0 through 4 now
+correspond to turns 13,10,7,4,1 respectively. At turn t, subtract t
+from each colour modulo four to normalize the names. This is just
+a permutation, performed before converting differences to edge labels.
+
+The [joint theorem](../MettapediaFourColor/LocalPortSpinObserve.lean)
+proves that these are reached from one common start. It uses
+[successive component switches](../MettapediaFourColor/LocalPortSpinHistory.lean)
+and [global renamings](../MettapediaFourColor/LocalPortSpinNormal.lean).
+The proof checks the integrated potential on the cap and on one
+band. The last fifteen sites of the band and the cap have identical
+boundary data. [Reading the edges](../MettapediaFourColor/LocalPortSpinSum.lean)
+therefore works for zero or more copies of the band, including
+the far pole. The graph statement is about the explicit edge sets
+of the family. It uses neither the two-site repair nor the classical
+colouring theorem.
+
+**Which information matters?** For each omitted field there are two
+vertices with equal readings in the other four, yet distinct output
+colours. These five pairs lie on the fixed cap.
+
+    omitted turn     sites       two readings in order 13,10,7,4,1   outputs
+             13      1,31              20310   00310                  3   1
+             10      4,40              31020   30020                  3   0
+              7      3,8               10203   10303                  2   0
+              4      2,34              02031   02001                  1   0
+              1      4,62              31020   31022                  3   0
+
+Consequently a pointwise function of any four of these inputs
+cannot recover this output. Lean proves this for all lengths.
+A different question allows any four of the twenty turns and
+any coefficients, and asks for *any* successful sum.
+[The finite argument in Micromath](../../../tools/fourcolor/micromath/embedded#how-many-turns-must-be-combined)
+and the cap calculation exclude that possibility. The bound is
+specific to the operation. Two ordinary switches outside the
+restricted walk already suffice.
+
+The fixed cap, one band, path and sign calculations are
+computer-assisted. The linear criterion and repeating step require
+no growing case list.
 
 ### Changing the opening in a locked Kempe class
 
