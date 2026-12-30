@@ -98,3 +98,43 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/residuals/lo
 ~~~
 
 Independent closure optimization checks all 256 three-bit predicates under all signed substitutions of two source bits and constants. This gives 26,624 substitutions with no duplicated source site and 28,672 with one, counting each predicate separately.
+
+## A matching size ratio
+
+For every integer $b\ge 1$ there is a projection $p$ consisting entirely of positive copies, with exactly $b$ duplicated source variables, and a predicate $g$ on $400b^2$ physical bits such that $f=g\circ p$ on $b+200b^2$ source bits satisfies
+
+$$
+\frac{2^b}{40}F(g)\ \le\ F(f)\ \le\ (F(g)-1)2^b +1.
+$$
+
+Here $F(g)\le 800b^2+2$. Both inequalities allow independent optimization of the two adaptive query orders. There is no polynomial loss in the ratio. The construction permits $200b$ occurrences of each duplicated bit. It leaves the optimal constant open. See [AliasGrowthSharp](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AliasGrowthSharp.lean) for the lower bound with an explicit physical program size budget. The upper bound above applies to every wiring with these parameters.
+
+### A code with two distance bounds
+
+Set $m=200b$. Pick $m$ affine parity tests on $b$ input bits. Write $c(x)$ for the string of test outputs, with each output repeated $b$ times. The source predicate checks that the other $mb$ input bits are exactly $c(x)$. These output coordinates are **independent input sites**. Every one of them must be checked on acceptance, including all $b$ repetitions of an output.
+
+Choose the rows so that every two different words $x,x'$ give output strings with Hamming distance strictly between $2mb/5$ and $3mb/5$. For a fixed pair, equality of a random row's outputs is a fair bit by the [affine count](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LabelAffine.lean). Test either agreement or disagreement. Give a row weight 6 on success and 4 otherwise. Its mean is 5, so the mean product is $5^m$. At least $120b$ successes force product at least $(6^{120}4^{80})^b$. The total over both tests on all ordered distinct pairs has smaller mean, since $8\cdot 5^{200}<6^{120}4^{80}$. Thus one matrix avoids all bad events. Repeating each row output preserves the fractions. See [AliasGrowthRows](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AliasGrowthRows.lean), [AliasGrowthPrice](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AliasGrowthPrice.lean) and [AliasGrowthChoice](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AliasGrowthChoice.lean).
+
+### Why the lower bound counts many layers
+
+Put $k=40b^2$, so there are $5k$ output coordinates. On each accepted word record a residual after exactly $h$ distinct output sites have been probed, for every $2k\le h\le3k$. The record is possible for any deterministic program, even with rereads. A single residual function determines the set of output sites already inspected. These are precisely its inessential output coordinates, because flipping any untouched output bit by itself destroys acceptance. This separates all $k+1$ layers. See [AliasGrowthGraph](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AliasGrowthGraph.lean) and [AliasGrowthLayer](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AliasGrowthLayer.lean).
+
+At one residual, take any two recorded words. Restore the first history on the second word. The result is accepted because the residuals agree, so the output of this splice must itself be a codeword. Its distances to the two originals add to their distance. If it differed from both, the two lower bounds would sum to more than $4k$ while the upper bound is $3k$. Hence each pair of recorded outputs agrees throughout the inspected part or throughout its complement.
+
+If there were three words, at least two of the three pairs would agree on the same part. All three would then agree on that part. The other part has at most $3k$ coordinates, each contributing at most two to the sum of the three pairwise distances. That contradicts the strict lower bound of $2k$ per pair. See [AliasGrowthTriangle](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AliasGrowthTriangle.lean) and [AliasGrowthHalves](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AliasGrowthHalves.lean). This proves at least $(k+1)2^b/2$ residuals, and by [AliasGrowthLower](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AliasGrowthLower.lean) the same state lower bound for every globally read-once program.
+
+### Why the physical scan is small
+
+Give each row its own $b$ input addresses. Read them once, keeping a single parity bit. Check its $b$ output bits one at a time and reject on any mismatch. Continue with the next row. This program works on arbitrary physical words, even if the various copies disagree. Identification of the input addresses now gives exactly the desired graph predicate. See [AliasGrowthWiring](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AliasGrowthWiring.lean), [AliasGrowthBlock](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AliasGrowthBlock.lean) and [AliasGrowthUpper](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AliasGrowthUpper.lean).
+
+The shared construction [AliasGrowthStages](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AliasGrowthStages.lean) charges at most one new function per state per layer and absorbs irrelevant queries into existing children. [AliasGrowthSum](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AliasGrowthSum.lean) applies it to accumulation in any finite commutative additive monoid. [AliasGrowthCheck](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AliasGrowthCheck.lean) uses it to check a fresh block against a required bit.
+
+The lower bound uses the classical idea of [codewords separated in Hamming distance](https://www.numdam.org/article/ITA_1995__29_1_75_0.pdf#page=5). [Bollig and Wegener, Theorem 7](https://eccc.weizmann.ac.il/report/1995/042/download/) obtain their separation with an odd-triangle predicate and an exponential lower bound. Here the two distance inequalities, the number of layers and the extra independent output sites give an explicit constant fraction of the full $2^b$ factor. The rate measures the number of duplicated variables. No multiplicity-two lower bound of this strength is claimed here.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.AliasGrowthSharp
+lake env python3 -B ../../tools/witness-rigidity/replay.py AliasGrowthSharpAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/residuals/sharp.py
+~~~
+
+The control checks 444 scans with intact and corrupted outputs. On the full set of linear forms on three bits, all 3,920 triples with a central cut fail closure under splicing. Dropping the upper distance condition allows a four-word rectangle.

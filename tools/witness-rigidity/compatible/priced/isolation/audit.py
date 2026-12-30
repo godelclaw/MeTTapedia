@@ -108,6 +108,7 @@ ADDITIONS = {
     "ResidualMemoryExactAudit.lean": 47,
     "ResidualMemoryLocalAudit.lean": 19,
     "ResidualMemoryPullAudit.lean": 18,
+    "AliasGrowthSharpAudit.lean": 49,
 }
 
 
