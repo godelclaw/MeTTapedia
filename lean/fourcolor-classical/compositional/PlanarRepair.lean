@@ -141,6 +141,7 @@ import MettapediaFourColor.StraightTallyGain
 import MettapediaFourColor.StraightDuplexGain
 import MettapediaFourColor.LocalPortSpinTwo
 import MettapediaFourColor.StraightBlinkGain
+import MettapediaFourColor.StraightStripeGain
 import MettapediaFourColor.StraightBinaryGain
 import MettapediaFourColor.StraightIsolatedResidual
 import MettapediaFourColor.StraightLevyResidual
@@ -13238,6 +13239,116 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing frame argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Hexagon exchanges using single-centre disks"
+    [``Port.Vertex.Tally.Blink.turn_rows,
+     ``Port.Vertex.Tally.Blink.distinct_four,
+     ``Port.Vertex.Tally.Blink.lone,
+     ``Port.Vertex.Tally.Blink.smaller,
+     ``Port.Vertex.Tally.Blink.alt_pair,
+     ``Port.Vertex.Tally.Blink.stalled,
+     ``Port.Vertex.Tally.Blink.alternating,
+     ``Port.Vertex.Tally.Blink.stripe,
+     ``Port.Vertex.Tally.Blink.populations,
+     ``Port.Vertex.Tally.Blink.twice_flanks,
+     ``Port.Vertex.Tally.Blink.flank_total,
+     ``Port.Vertex.Tally.Blink.fill_one,
+     ``Port.Vertex.Tally.Blink.first_two,
+     ``Port.Vertex.Tally.Blink.PortAt.between,
+     ``Port.Vertex.Tally.Blink.options,
+     ``Port.Vertex.Tally.Blink.route_to_side,
+     ``Port.Vertex.Tally.Blink.finish_third,
+     ``Straight.Sphere.stripe_rows,
+     ``Straight.Sphere.stripe_repair,
+     ``Straight.Sphere.stripe_gain,
+     ``Straight.Sphere.stripe_exits,
+     ``Straight.Sphere.stripe_three_gain]
+    [``single_of_minimal,
+     ``Port.Dual.Moment.Triangle.Frame.class_identity,
+     ``Port.Dual.Moment.Triangle.tests,
+     ``Port.Dual.Moment.Triangle.reflected,
+     ``Port.Dual.Moment.Triangle.flanks,
+     ``Port.Dual.Moment.Triangle.pointwise,
+     ``Port.Dual.Moment.Triangle.doubles,
+     ``Port.Dual.Moment.Triangle.escape,
+     ``Port.Dual.Moment.Triangle.opposite,
+     ``Port.Dual.Moment.Triangle.Disks,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Straight.Sphere.stripe_gain,
+    [``Port.Vertex.Tally.Blink.alt_pair,
+     ``Port.Vertex.Tally.Blink.lone,
+     ``Port.Vertex.Tally.Blink.distinct_four,
+     ``Port.Vertex.Tally.Blink.stalled,
+     ``Port.Vertex.Tally.Blink.escape,
+     ``Port.Vertex.Tally.Blink.schedule,
+     ``Port.Vertex.Tally.Blink.turn_rows,
+     ``Port.Vertex.Tally.Blink.Lap.backwards,
+     ``Port.Vertex.Tally.Blink.alternating,
+     ``Straight.Sphere.stripe_repair,
+     ``gain_of_tait,
+     ``Straight.Sphere.at_hub]),
+    (``Straight.Sphere.stripe_exits,
+    [``Port.Vertex.Tally.Blink.alt_pair,
+     ``Port.Vertex.Tally.Blink.lone,
+     ``Port.Vertex.Tally.Blink.distinct_four,
+     ``Port.Vertex.Tally.Blink.stalled,
+     ``Port.Vertex.Tally.Blink.escape,
+     ``Port.Vertex.Tally.Blink.schedule,
+     ``Port.Vertex.Tally.Blink.turn_rows,
+     ``Port.Vertex.Tally.Blink.Lap.backwards,
+     ``Port.Vertex.Tally.Blink.populations,
+     ``Port.Vertex.Tally.Blink.stripe,
+     ``Port.Dual.Moment.Six.distribution,
+     ``Port.Dual.Moment.Six.read_openings,
+     ``Port.Dual.Moment.RimAt.five_counts,
+     ``Port.Dual.Moment.RimAt.opening_count,
+     ``Port.Vertex.Tally.Blink.first_two,
+     ``Port.Vertex.Tally.Blink.fill_one,
+     ``Port.Vertex.Tally.Blink.options,
+     ``Straight.Sphere.stripe_rows,
+     ``Straight.Sphere.at_hub]),
+    (``Straight.Sphere.stripe_three_gain,
+    [``Port.Vertex.Tally.Blink.alt_pair,
+     ``Port.Vertex.Tally.Blink.lone,
+     ``Port.Vertex.Tally.Blink.distinct_four,
+     ``Port.Vertex.Tally.Blink.stalled,
+     ``Port.Vertex.Tally.Blink.escape,
+     ``Port.Vertex.Tally.Blink.schedule,
+     ``Port.Vertex.Tally.Blink.turn_rows,
+     ``Port.Vertex.Tally.Blink.Lap.backwards,
+     ``Port.Vertex.Tally.Blink.populations,
+     ``Port.Vertex.Tally.Blink.stripe,
+     ``Port.Dual.Moment.Six.distribution,
+     ``Port.Dual.Moment.Six.read_openings,
+     ``Port.Dual.Moment.RimAt.five_counts,
+     ``Port.Dual.Moment.RimAt.opening_count,
+     ``Port.Vertex.Tally.Blink.finish_third,
+     ``Straight.Sphere.stripe_rows,
+     ``gain_of_tait,
+     ``Straight.Sphere.at_hub])]
+  for (root,required) in checks do
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing single-centre disk argument {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 run_cmd do

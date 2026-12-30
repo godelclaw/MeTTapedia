@@ -16772,6 +16772,93 @@ In phase 2 the component missed at site 9 is a singleton. These
 are program checks. Run `python3 -B tools/fourcolor/micromath/embedded/blink.py`
 from the repository root.
 
+### Six spokes from any exterior colouring
+
+Let h have six neighbours x,y,j,k,l,m in that cyclic order.
+The first two, x and y, have degree five. Assume the three
+individual links bound disks in a simple spherical triangulation
+with facial triangles. Isolate x,y,h and give the rest **any**
+proper colouring. Keep the names at isolated vertices too.
+
+[Within this one class of exchanges](../MettapediaFourColor/LocalPortBlinkOptions.lean),
+either a complete colouring is reachable, or we can choose to put
+the only conflict on any of the five edges
+
+    xy   hx   hy   hj   hm
+
+and on at least one of hk,hl. The two far edges need not both
+be available from the argument. Each choice gives its own whole
+colouring. We can return to the start by reversibility.
+
+#### The pattern that starts the repair
+
+Consider a proper colouring with only h missing. Suppose the last
+four sites alternate in colour.
+
+    site     x y j k l m
+    colour   X Y A B A B
+
+If there are fewer than four colours, put the spare one at h.
+Otherwise the tip of xy opposite h has colour A or B.
+
+* If the tip is B, temporarily put X at h and uncolour x.
+  The neighbours of x now have colours Y,X,B,?,B. If A is absent
+  it fits at x. Otherwise Y occurs only at y. Put Y at x.
+* If the tip is A, put Y at h and uncolour y. Its neighbours
+  have colours Y,X,A,?,A. Either B fits or we can put X at y.
+
+Either temporary removal is on the common exterior. The result
+in the unfinished case has a single fault xy. Neither k nor l
+has the conflict colour. The [alternating five-turn
+repair](#alternating-five-turns-at-two-pentagons) finishes.
+This [part of the argument](../MettapediaFourColor/LocalPortBlinkStart.lean)
+only needs the two pentagonal disk hypotheses.
+
+#### What happens when the pattern never occurs
+
+Work in a class with no finish. First
+[restore x and y](../MettapediaFourColor/LocalPortBlinkRefill.lean)
+while leaving h out. At each restoration at most four neighbours
+are present. If they use four colours, paths joining both pairs of
+opposite sites in their respective colours would cross. Switching
+one component therefore frees a colour.
+
+Let X(e) count the fields in this class with a single fault on e.
+Let O(i) count fields proper off h with the colour at site i unique
+on its rim. Then O(i) = 4 X(hi), since the isolated h has four
+choices before being assigned that unique colour. Switching in
+any smaller opening still acts within the same exterior class.
+
+The [six-site distribution](../MettapediaFourColor/LocalPortSixProfile.lean)
+uses five nonnegative populations a,b,c,d,e with a+b+c=d+e. Its
+entry 5 counts exactly the alternating pattern above, so b=0.
+The [six opening counts](../MettapediaFourColor/LocalPortSixSlack.lean)
+at x,y are now 3(c+e) and 3(a+d). The pentagon equation gives
+X(hx)=X(xy)=X(hy). Solving gives e=a and d=c. The entire result
+[depends on just a and c](../MettapediaFourColor/LocalPortBlinkSlack.lean).
+
+    site       x        y        j         k    l     m
+    O          3(a+c)   3(a+c)   3(2a+c)   6c   6a    3(a+2c)
+
+The number of fields proper off h is 10(a+c). We just produced
+one, so a+c is positive. This proves the claimed choices. It also
+gives X(hj)+X(hm)=3 X(xy). If j is a third five, we may include
+it among the isolated vertices. The same equations hold in a class
+stable under all the required moves. The pentagon equations at
+j and y force X(hj)=X(hy), so a=0. Thus any start with a single
+conflict on hl [forces a finish](../MettapediaFourColor/LocalPortBlinkThird.lean).
+The [spherical application](../MettapediaFourColor/StraightStripeGain.lean)
+takes that opening from a one-zero flow and gives strict gain.
+
+The proof of these exits uses the three pentagon tests and sixteen
+six-site tests, together with the single five-site separation used
+in a turn. The six-site calculation still checks the twenty possible
+full rim words up to relabelling. The audit excludes the earlier
+seven-site list of 24 tests and its reflection, as well as the
+seven-site disk premise, from these new proofs. The earlier theorem
+is still available for its other callers. No configuration is
+removed from the complete classical proof by this change.
+
 ### Twenty turns around one vacancy
 
 A switch changes both colours on **one whole connected component**
