@@ -1,0 +1,31 @@
+import Mettapedia.Combinatorics.WitnessRigidity.ArrayBandWindow
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayBand.opposite
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayBand.arrange
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayBand.balance
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayBand.assemble
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayBand.internal_merge
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayBand.glue
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayBand.work_union
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayBand.purify
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayBand.partitioned
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayBand.pad
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayBand.single
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayBand.double
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayBand.Proper.restrict
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayBand.Proper.tagged
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayBand.mixed
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayBand.regroup
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayBand.regroup_chosen
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayBand.capacity
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayBand.frequent
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayBand.heaviest
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayBand.priced
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayBand.price_mono
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayBand.price_upper
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayBand.effective
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayBand.overhead
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayBand.packed
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayBand.Window.mono
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayBand.Window.labels
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayBand.band

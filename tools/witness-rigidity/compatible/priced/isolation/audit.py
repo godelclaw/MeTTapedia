@@ -220,6 +220,7 @@ ADDITIONS = {
     "ArrayUpgradeObstructionAudit.lean": 27,
     "ArrayUpgradeCoefficientAudit.lean": 22,
     "ArrayBandPartitionAudit.lean": 19,
+    "ArrayBandWindowAudit.lean": 29,
 }
 
 
