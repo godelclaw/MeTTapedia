@@ -1,0 +1,30 @@
+import Mettapedia.Combinatorics.WitnessRigidity.ArrayScaleThreshold
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.binomial_layer
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.information
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.layers
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.enough_digits
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.separator
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.entropy
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.pair_le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.split_count
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.split
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.joint_one
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.joint_first
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.joint_second
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.joint_upper
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.intensity_ge
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.forecast_ge
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.sandwich_forecast
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.sparse
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.sparse_relative
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.growing_cap
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.factor_limit
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.middle_relative
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.upper_dense
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.dense
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.dense_relative
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.uniform
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.relative_of_sequences
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.array_uniform
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayScale.terms_uniform

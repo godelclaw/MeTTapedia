@@ -104,3 +104,53 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/scale/joint.
 [Declaration audit](../../../../ArrayScaleCrossoverAudit.lean) · [Independent check](joint.py)
 
 The arithmetic control brackets the root and realizes strict upper margins at 640 choices of intensity and mesh size. It uses integer square roots and rational arithmetic, checking also the exact finite deficit $b v^2/D^2$ in the relation between $v^2/D$ and $rv/D$. The trial replications test inequalities only. Their orders need not be prime.
+
+## A single law over the entire range
+
+Set
+$$
+q=n/u,\qquad z=\frac{u}{u-1},\qquad A=\frac{\log n}{q\log q}.
+$$
+For **all** integer caps $u\ge2$ and $q\to\infty$ the minimum number of rows realizing all four patterns on every pair is
+$$
+\boxed{M(n,u)=(1+o(1))q^2\,\frac{z+\sqrt{z^2+4A^2}}2.}
+$$
+
+The relative error is uniform. Given any positive tolerance, one threshold on $q$ works for all $n,u\ge2$. The same threshold works for the equivalent term minima above, uniformly in the padding parameter and the initial covering array. The assertion concerns the leading asymptotic term. For small $q$ use the finite bounds.
+
+Here are the three limiting regimes, where $q$ always tends to infinity.
+
+| Intensity | Asymptotic conclusion |
+|---|---|
+| $A\to0$ | $M/q^2-u/(u-1)\to0$, including caps that oscillate |
+| $A\to\alpha$ with $0<\alpha<\infty$ | $M/q^2\to f(\alpha)$ |
+| $A\to\infty$ | $M\sim q\log n/\log q$ |
+
+### Proof at the two ends
+
+Write $Y=M/q^2$ and $Z=C(n,u)/q^2$ for the pair-cover price. For $q>1$,
+$$
+Z\le Y\le Z+(1+2/q)(A+1/q)+1/q^2,\qquad
+A\le Y(1+1/\log q).
+$$
+For the upper estimate append a completely separating system to a pair cover, and then one empty row. With $k=\lceil\log n/\log q\rceil$ and $h=\lceil q\rceil$, there are at least $h^k$ supports of size $k$ on $(h+1)k$ points. The [balanced uniform construction](../families/README.md) chooses $n$ such supports with point loads at most $u$. This is a finite application of the dual antichain method for [completely separating systems](https://ris.cdu.edu.au/ws/portalfiles/portal/27237104/Thesis_CDU_22697788_Phanalasy_O.pdf#page=18).
+
+For the lower estimate the antichain bound gives some $k\le M/q$ with $n\le\binom Mk$. The single $k$-term of $(1+1/q)^M$ implies $\log n\le k\log q+M/q$. This also explains why the intensity uses $\log q$.
+
+The pair theorem and these estimates settle both ends. In the middle $u\to\infty$ and the crossover theorem applies. Given any subsequence, either its intensity tends to infinity or it visits a bounded interval infinitely often. In the latter case pass to a subsequence with a finite intensity limit. Every such case gives relative limit one. If a single threshold failed for some tolerance, taking counterexamples with $q>i$ for successive $i$ would contradict this sequence result.
+
+### Verification of the uniform law
+
+* [ArrayScaleInformation](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayScaleInformation.lean), [ArrayScaleDigits](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayScaleDigits.lean) and [ArrayScaleSandwich](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayScaleSandwich.lean) prove `information`, `separator`, `entropy` and `split`.
+* [ArrayScaleForecast](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayScaleForecast.lean), [ArrayScaleSparse](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayScaleSparse.lean), [ArrayScaleMiddle](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayScaleMiddle.lean) and [ArrayScaleDense](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayScaleDense.lean) give the common expression and the limits `sparse`, `middle_relative` and `dense`.
+* [ArrayScaleAll](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayScaleAll.lean) and [ArrayScaleThreshold](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayScaleThreshold.lean) prove `uniform`, `array_uniform` and `terms_uniform`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.ArrayScaleThreshold
+lake env python3 -B ../../tools/witness-rigidity/replay.py ArrayScaleThresholdAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/scale/envelope.py
+~~~
+
+[Declaration audit](../../../../ArrayScaleThresholdAudit.lean) · [Independent check](envelope.py)
+
+The control checks six exact minima on three to five columns and 252 integer separation budgets. At $u=2$ and $n\ge4$ every pair must appear as a row, and all pair rows suffice. Here $M/q^2=2-1/q$, exposing the error from replacing $z$ by one throughout.
