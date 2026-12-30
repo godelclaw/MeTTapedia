@@ -44,3 +44,51 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/anchor/offse
 [Declaration audit](../../../../ArrayAnchorAlignAudit.lean) · [Exhaustive control](offsets.py)
 
 The control exhausts 1,497 assignments in three examples with 4, 9 and 8 cells. All 23 disjoint pairs have zero cross sum. Sixteen overlapping pairs have nonzero cross sum. The example with nine cells has maximum excess, scaled by nine, ranging from 28 through 109 as the shifts vary.
+
+## Assigning the shared digits
+
+Here is a class of tables for which the shared-digit requirement can be met exactly. Take $b$ a positive multiple of six, $\ell\ge b^2+b$, and $t$ slots in each cell of $C=(\mathbb Z/\ell)^r$. Let $w$ be any integer with
+$$
+w\ell^h\le t\ell^r b^{2(h-1)}\qquad (h=1,2,3).
+$$
+
+A support uses a set $D$ of $h$ distinct types with $1\le h\le b$. Levels are indexed by $0\le i<b$. A required separation across different supports goes from $D$ at level $i$ to a strict superset $E$ at level $j\le i$. Set
+$$
+a_h=(h-1)b/3,\quad Q_h(i)=(i-a_h)_+^2,\quad M_i=b(i-b/2)_+.
+$$
+One can reserve $w(Q_h(i)-Q_h(i-1))$ distinct positions per level, disjoint across levels of a support, and a further whole cell for each support. The cells used at either end of every required separation differ on a type in $D$.
+
+### Construction
+
+Let $B_D(s)$ consist of the cells whose digits on $D$ are all strictly below $s$, using representatives from $0$ through $\ell-1$. Its size is $\ell^{r-h}s^h$ for $0\le s\le\ell$. Use the following cells for level $i$.
+
+| Active types | Permitted cells |
+|---|---|
+| 1 | $B_D((i+1)^2)\setminus B_D(i^2)$ |
+| 2 | $B_D(i^2)\setminus B_D(M_i)$ |
+| 3 | $B_D(M_i)$ |
+| More than 3 | None required |
+
+The further cell has every digit equal to $b^2+h-1$. All ordinary positions use digits below $b^2$ on the active types. The difference of two nested sets of active types changes the further cell on every shared type. For ordinary positions, one active type requires a digit at least $i^2$, two require all active digits below $i^2$ with at least one at least $M_i$, and three require all below $M_i$. Both thresholds increase weakly with $i$ and $M_i\le i^2$. These conditions prove the separation.
+
+For one type the levels are already disjoint and their sizes suffice by direct subtraction. For two or three types allocate in increasing order of $i$, avoiding all previously used positions. At most $wQ_h(i)$ are needed cumulatively. Enough are eligible at this step alone by
+$$
+i^4-M_i^2\ge b^2Q_2(i),\qquad M_i^3\ge b^4Q_3(i).
+$$
+For the first inequality put $v=(i-b/3)_+$. Then $4(i-b/2)_+\le3v$ and $5bv\le4i^2$. For the second write $b=6p$ and, when $i\ge4p$, put $z=i-4p$. It suffices that $(z+p)^3-6pz^2=(z-p)^3+2p^3\ge0$. This proof uses only integer inequalities.
+
+### Checking the digit sets
+
+* [ArrayAnchorSquares](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayAnchorSquares.lean), [ArrayAnchorBox](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayAnchorBox.lean) and [ArrayAnchorAllowed](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayAnchorAllowed.lean) prove both capacity inequalities and count the cells.
+* [ArrayAnchorSeparate](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayAnchorSeparate.lean) proves the distinction on a shared digit.
+* [ArrayAnchorReserve](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayAnchorReserve.lean), [ArrayAnchorPack](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayAnchorPack.lean) and [ArrayAnchorEscape](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayAnchorEscape.lean) give simultaneous allocation `masks` and separation `permits_apart`, including the further cell.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.ArrayAnchorEscape
+lake env python3 -B ../../tools/witness-rigidity/replay.py ArrayAnchorEscapeAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/anchor/digits.py
+~~~
+
+[Declaration audit](../../../../ArrayAnchorEscapeAudit.lean) · [Enumeration](digits.py)
+
+The control tests 30,300 thresholds and allocates 133,488 positions across seven supports on 74,088 cells. It checks all 252 ordered level and support comparisons on the entire permitted sets. Removing the inner exclusion for two active types admits a collision at $b=6,i=j=5$ on the all-zero cell.
