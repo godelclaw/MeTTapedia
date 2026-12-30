@@ -222,6 +222,7 @@ ADDITIONS = {
     "ArrayBandPartitionAudit.lean": 19,
     "ArrayBandWindowAudit.lean": 29,
     "ArrayBandUniformAudit.lean": 38,
+    "ArrayAnchorAlignAudit.lean": 15,
 }
 
 

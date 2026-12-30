@@ -52,6 +52,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Residual functions and the cost of sharing a state](residuals/README.md) characterizes free branching program size by the number of distinct questions remaining in an unrestricted program.
 
+[Balancing observations with shared coordinates](anchor/README.md) permits groups to share some of their choices and still enforces a cap on each test.
+
 [A uniform extension bound](bands/README.md#a-uniform-coefficient-below-11) gives a coefficient of $1.0996085664\ldots$ on the square root of the number of original tests, with the cap enforced on every test.
 
 [Grouping comparable supports](bands/README.md) localizes inclusions of bounded weight difference after deleting a controlled fraction of the columns.
