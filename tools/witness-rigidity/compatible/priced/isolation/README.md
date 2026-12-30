@@ -52,6 +52,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Residual functions and the cost of sharing a state](residuals/README.md) characterizes free branching program size by the number of distinct questions remaining in an unrestricted program.
 
+[Capped binary arrays](assembly/README.md) combine line intersections and balanced point sets. Distinct slopes across groups allow the same rows to cover pairs and distinguish columns.
+
 [Prescribed differences](design/README.md) realize finite patterns by controlling the number of translations that leave too few candidates for another vertex.
 
 [Simultaneous balancing](plane/README.md#balancing-every-coordinate-at-once) selects any prescribed number of distinct tuples of line covers with a uniform bound on every coordinate load.

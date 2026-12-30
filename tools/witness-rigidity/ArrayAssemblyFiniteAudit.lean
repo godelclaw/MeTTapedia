@@ -1,0 +1,33 @@
+import Mettapedia.Combinatorics.WitnessRigidity.ArrayAssemblyFinite
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayAssembly.layer_mem
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayAssembly.layer_cap
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayAssembly.intercepts
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayAssembly.Data.core_cap
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayAssembly.Data.outer_cap
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayAssembly.Data.row_cap
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayAssembly.Data.core_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayAssembly.Data.outer_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayAssembly.Data.intersection
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayAssembly.Data.plane_mem
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayAssembly.Data.count
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayAssembly.Data.bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayAssembly.Data.cross
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayAssembly.Data.diff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayAssembly.lift_card
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayAssembly.lift_cap
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayAssembly.lift_mem
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayAssembly.lift_tag
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayAssembly.Data.pairs
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayAssembly.Data.separates
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayAssembly.Data.combine
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayAssembly.keep_mem
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayAssembly.keep_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayAssembly.trim
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayAssembly.complete
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayAssembly.trimmed
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayAssembly.coords_card
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayAssembly.prepare
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayAssembly.core_only
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayAssembly.finite_array
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ArrayAssembly.finite_pairs
