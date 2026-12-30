@@ -10,6 +10,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [One reread per ninety-five vertices](percent/README.md) proves the stronger branching-program bound for testing independent sets, including the one-percent case with arbitrary skipping. [Replication number](replication/README.md) strengthens this by allowing unlimited probes on each of the retested variables.
 
+[Approaching the full size ratio](walks/README.md#an-arbitrarily-close-approach) gives an explicit family reaching $(1-1/s)2^b$ for any positive integer accuracy parameter $s$.
+
 [Nearly uniform sums after erasures](walks/README.md) develops pointwise estimates for address distributions.
 
 [Addresses after erasures](addresses/README.md) gives simultaneous counting and completion guarantees for arbitrary sets of inspected positions.

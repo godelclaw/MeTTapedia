@@ -115,3 +115,33 @@ Thus increasing $p$ reduces the fraction of layers lost at the ends. It also mak
 Run `python3 -B program.py` for a direct implementation on 35,072 physical inputs using one column of each type. It compares with materializing the table, checks mismatched copies and reaches all possible final positions on consistent inputs. The shortened list exercises the computation, without relying on the large-list erasure hypothesis.
 
 [Lean declaration audit](../../../../PrimeTableFamilyAudit.lean)
+
+## An arbitrarily close approach
+
+For **every** $b\ge 1$ and integer $s\ge 1$, there is a double wiring with $b$ paired positions and a physical read-once program of size $Q$ such that every logical read-once program needs at least
+
+$$
+(1-1/s)2^b Q
+$$
+
+states. On a given run the physical program visits at most one pair in full. Every choice of the logical bits is allowed and the program also gives a well-defined answer on every physical input.
+
+Choose $q$ as the smallest power of two greater than $b$. By Bertrand's postulate choose a prime
+
+$$
+s(2q+6) < p \le 2s(2q+6)\le C=s(8b+12).
+$$
+
+The first scan and final lookup together cost little enough that $Q\le(p+1)w q p^2$. The protected length is $(p-2(q+2))w$. In the ratio, $w q p^2$ cancels and the needed inequality is
+
+$$
+(s-1)(p+1)p \le s(p-1)(p-2(q+2)).
+$$
+
+The physical input length is at most $8C^{10}$ and the physical program has at most $8C^{13}$ states. For fixed $s$ these are polynomial in $b$. The constants and powers are very large. For example $b=8$, $s=100$ and $p=3803$ give a lower bound of $0.99027\cdot256$ on the ratio, using over $10^{36}$ sites. The [binary construction](../addresses/README.md#two-copies-attain-the-exponential-factor) uses far fewer sites for its constant fraction guarantee.
+
+See [PrimeTableLoss](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrimeTableLoss.lean), [PrimeTableRatio](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrimeTableRatio.lean), [PrimeTableChoice](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrimeTableChoice.lean) and [PrimeTableSharp](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrimeTableSharp.lean). The last file gives `sharp`, including a lower bound for the residual count with arbitrary reuse, and `Separation.factor` for globally read-once programs. The construction provides finite machines for each pair of parameters. It makes no uniformity claim.
+
+Run `python3 -B sizes.py` for 1,536 parameter choices with exact integer counts. Two smaller primes illustrate the effect of losing the margins.
+
+[Lean declaration audit](../../../../PrimeTableSharpAudit.lean)
