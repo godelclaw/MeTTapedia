@@ -14,6 +14,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [The exact price of an adaptive transcript](observations/README.md#the-exact-price-of-an-adaptive-transcript) connects the centered eluder dimension to priced representatives and variable-length codes.
 
+[The exact fixed-gap exponent](majority/README.md#the-exact-fixed-gap-exponent) for depth-three promise majority yields [a superquadratic witness requirement](banks/README.md#lower-bounds-with-a-fixed-filter-list) for signed subcube predicates. [Three labels and the cost of ambiguity](alphabet/README.md) determines the exact minimum when witness predicates are arbitrary.
+
 [Positive width in signed DNFs](majority/README.md) bounds failure on independent completions by a product over distinct live terms.
 
 [Many possible answers at zero](banks/README.md) gives logarithmic witness length and a constant probe bound with a fixed list valid on every nonempty assignment set.

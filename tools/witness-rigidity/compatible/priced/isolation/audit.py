@@ -104,6 +104,7 @@ ADDITIONS = {
     "PromiseDepthSharpAudit.lean": 30,
     "PromiseDepthShrinkingAudit.lean": 20,
     "SelectiveBankBridgeAudit.lean": 32,
+    "AlphabetMinimumAudit.lean": 45,
 }
 
 
