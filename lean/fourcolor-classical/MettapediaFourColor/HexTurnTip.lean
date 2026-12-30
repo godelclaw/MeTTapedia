@@ -72,15 +72,17 @@ theorem freedom_of_pair {f : V → F2} (flip : Quiet G (· = x) r f) (n : f u �
   intro a d xa xd fa fd ca cd
   rcases pair a xa fa ca with rfl|rfl <;> rcases pair d xd fd cd with rfl|rfl <;> grind
 
-variable [G.LocallyFinite] [Finite V] (geo : WheelGeometricDomain.Data R) (h : Wires G l r)
+section
+variable [G.LocallyFinite] [Finite V] (geo : WheelGeometricDomain.Data R) (h : Web G l r)
 include geo h
 
 /-- At every tip, one side can always make its comparison by
 rephasing whole components in the complement of the tip. -/
-theorem Wires.tip_freedom (disks : DiskCuts R) (dx : Mark l r x) (t : Tip G l r x) :
+theorem Web.tip_freedom (five : G.degree x = 5) (disks : DiskCuts R)
+    (dx : Mark l r x) (t : Tip G l r x) :
     Freedom G l r 0 x ∨ Freedom G l r 1 x := by
-  obtain ⟨y,e,dy⟩ := follow geo h.s h.t dx (h.deg dx)
-  obtain ⟨z,a,rfl⟩ := RimAt.around geo (h.deg dx) e
+  obtain ⟨y,e,dy⟩ := follow geo h.s h.t dx five
+  obtain ⟨z,a,rfl⟩ := RimAt.around geo five e
   obtain ⟨_,u,v,d⟩ := h.tip_rim geo dx a dy t
   obtain ⟨f,q,cut⟩ := tip_cut (disks a) d
   have w : Freedom G l r (r (z 1)) x ∨ Freedom G l r (r (z 2)) x := by
@@ -109,6 +111,15 @@ theorem Wires.tip_freedom (disks : DiskCuts R) (dx : Mark l r x) (t : Tip G l r 
   rcases one_of_two zero_ne_one (r (z 2)) with c|c
   · exact .inl (c ▸ w)
   exact .inr (c ▸ w)
+
+end
+
+variable [G.LocallyFinite] [Finite V] (geo : WheelGeometricDomain.Data R) (h : Wires G l r)
+include geo h
+
+theorem Wires.tip_freedom (disks : DiskCuts R) (dx : Mark l r x) (t : Tip G l r x) :
+    Freedom G l r 0 x ∨ Freedom G l r 1 x :=
+  h.web.tip_freedom geo (h.deg dx) disks dx t
 
 end
 end FourColor.HexTurn

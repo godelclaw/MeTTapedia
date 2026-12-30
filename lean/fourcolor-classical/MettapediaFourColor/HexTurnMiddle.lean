@@ -39,10 +39,11 @@ private theorem leftover :
     ∀ k j : Fin 5, j ≠ k + 4 → j ≠ k → j ≠ k + 1 → j = k + 2 ∨ j = k + 3 := by
   decide +kernel
 
-variable [G.LocallyFinite] (geo : WheelGeometricDomain.Data R) (h : Wires G l r)
+section
+variable [G.LocallyFinite] (geo : WheelGeometricDomain.Data R) (h : Web G l r)
 include geo h
 
-theorem Wires.between (dx : Mark l r x) (t : ¬ Tip G l r x)
+theorem Web.between (dx : Mark l r x) (t : ¬ Tip G l r x)
     (a : RimAt R x z) (k : Fin 5)
     (u : l (z (k + 4)) = r (z (k + 4))) (v : l (z (k + 1)) = r (z (k + 1))) :
     Mark l r (z k) := by
@@ -67,11 +68,11 @@ theorem Wires.between (dx : Mark l r x) (t : ¬ Tip G l r x)
 
 /-- At an internal vertex, two outside neighbours of the same
 palette always share another marked neighbour. -/
-theorem Wires.across [Finite V] (dx : Mark l r x) (t : ¬ Tip G l r x)
+theorem Web.across [Finite V] (five : G.degree x = 5) (dx : Mark l r x) (t : ¬ Tip G l r x)
     (xu : G.Adj x u) (xv : G.Adj x v) (fu : l u = r u) (fv : l v = r v)
     (eq : r u = r v) (n : u ≠ v) :
     ∃ y, G.Adj x y ∧ Mark l r y ∧ G.Adj y u ∧ G.Adj y v := by
-  obtain ⟨z,a,rfl⟩ := RimAt.around geo (h.deg dx) xu
+  obtain ⟨z,a,rfl⟩ := RimAt.around geo five xu
   obtain ⟨j,rfl⟩ := a.covers xv
   have no (e : G.Adj (z 0) (z j)) : False := h.edge dx xu e xv fu fv eq
   have one : 0 + 1 ≠ j := by rintro rfl; exact no (a.edge geo.triangular 0)
@@ -88,6 +89,23 @@ theorem Wires.across [Finite V] (dx : Mark l r x) (t : ¬ Tip G l r x)
   rcases gap with ⟨e,f⟩|⟨e,f⟩ <;> (rw [e] at fu; rw [f] at fv; rw [e,f])
   · exact ⟨h.between geo dx t a k fu fv,left,right⟩
   exact ⟨h.between geo dx t a k fv fu,right,left⟩
+
+end
+
+variable [G.LocallyFinite] (geo : WheelGeometricDomain.Data R) (h : Wires G l r)
+include geo h
+
+theorem Wires.between (dx : Mark l r x) (t : ¬ Tip G l r x)
+    (a : RimAt R x z) (k : Fin 5)
+    (u : l (z (k + 4)) = r (z (k + 4))) (v : l (z (k + 1)) = r (z (k + 1))) :
+    Mark l r (z k) :=
+  h.web.between geo dx t a k u v
+
+theorem Wires.across [Finite V] (dx : Mark l r x) (t : ¬ Tip G l r x)
+    (xu : G.Adj x u) (xv : G.Adj x v) (fu : l u = r u) (fv : l v = r v)
+    (eq : r u = r v) (n : u ≠ v) :
+    ∃ y, G.Adj x y ∧ Mark l r y ∧ G.Adj y u ∧ G.Adj y v :=
+  h.web.across geo (h.deg dx) dx t xu xv fu fv eq n
 
 end
 end FourColor.HexTurn

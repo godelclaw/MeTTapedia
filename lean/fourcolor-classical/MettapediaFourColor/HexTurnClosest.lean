@@ -49,10 +49,11 @@ theorem nearest [Finite V] (l : V → F2) (good : HalfField G r 1) :
   obtain ⟨x,dx,eq⟩ := f.2
   exact (Finset.mem_filter.mp (rev (Finset.mem_filter.mpr ⟨Finset.mem_univ _,dx⟩))).2 eq
 
-variable [G.LocallyFinite] [Finite V] (geo : WheelGeometricDomain.Data R) (h : Wires G l r)
+section
+variable [G.LocallyFinite] [Finite V] (geo : WheelGeometricDomain.Data R) (h : Web G l r)
 include geo h
 
-theorem Wires.swap_stripe {S : V → Prop} (seg : SectionOf G l r x S) :
+theorem Web.swap_stripe {S : V → Prop} (seg : SectionOf G l r x S) :
     AlternatingOn G l r (swapAlong l r S) := by
   intro u v du dv e
   by_cases a : S u
@@ -63,27 +64,41 @@ theorem Wires.swap_stripe {S : V → Prop} (seg : SectionOf G l r x S) :
   simpa only [swapAlong,ite_eq_right a,ite_eq_right b] using h.stripe geo du dv e
 
 /-- A new comparison for the right side at a zero tip lets us
-switch a whole path. Every other site in that path either leaves
+switch a whole component. Every other site in that component either leaves
 the right side or inherits its comparison from a neighbour. -/
-theorem Wires.improve_along (dx : Mark l r x) (is0 : r x = 0) (t : Tip G l r x)
+theorem Web.improve_along {S : V → Prop} (seg : SectionOf G l r x S)
+    (middle : ∀ ⦃y⦄, Mark l r y → r y = 0 → ¬ Tip G l r y → CoverAt G l r 1 q y)
     (q1 : Shading G r 1 q) (hit : CoverAt G l r 1 q x) :
     ∃ w, HalfField G w 1 ∧ Closer l r w ∧ AlternatingOn G l r w := by
-  have seg := h.path geo dx is0 t
-  let w := swapAlong l r (Downstream R l r x)
+  let w := swapAlong l r S
   have old (y) (eq : l y = r y) : w y = r y := by simp [w,swapAlong,eq]
   have ok (y) (dy : Mark l r y) (a : w y = 1) : CoverAt G l r 1 q y := by
-    by_cases inPath : Downstream R l r x y
+    by_cases inPath : S y
     · have ly : l y = 1 := by simpa only [w,swapAlong,ite_eq_left inPath] using a
       have ry : r y = 0 :=
         common_bit dy (fun v => one_ne_zero (ly.symm.trans v))
       by_cases endpt : Tip G l r y
       · rw [seg.unique inPath ry endpt]
         exact hit
-      exact h.right_middle geo q1 dy ry endpt
+      exact middle dy ry endpt
     exact q1.cover (by simpa only [w,swapAlong,ite_eq_right inPath] using a)
   obtain ⟨p,hp,_⟩ := fill_shades q1.outside old (h.swap_stripe geo seg) ok
-  exact ⟨w,⟨seg.weak h.s h.t,p,hp⟩,⟨fun _ m => (mark_after m).1,x,dx,
+  exact ⟨w,⟨seg.weak h.s h.t,p,hp⟩,⟨fun _ m => (mark_after m).1,x,seg.mark seg.start,
     by simp [w,swapAlong,seg.start]⟩,h.swap_stripe geo seg⟩
+
+end
+
+variable [G.LocallyFinite] [Finite V] (geo : WheelGeometricDomain.Data R) (h : Wires G l r)
+include geo h
+
+theorem Wires.swap_stripe {S : V → Prop} (seg : SectionOf G l r x S) :
+    AlternatingOn G l r (swapAlong l r S) :=
+  h.web.swap_stripe geo seg
+
+theorem Wires.improve_along (dx : Mark l r x) (is0 : r x = 0) (t : Tip G l r x)
+    (q1 : Shading G r 1 q) (hit : CoverAt G l r 1 q x) :
+    ∃ w, HalfField G w 1 ∧ Closer l r w ∧ AlternatingOn G l r w :=
+  h.web.improve_along geo (h.path geo dx is0 t) (fun _ => h.right_middle geo q1) q1 hit
 
 theorem Wires.improve (dx : Mark l r x) (is0 : r x = 0) (t : Tip G l r x)
     (q1 : Shading G r 1 q) (hit : CoverAt G l r 1 q x) :

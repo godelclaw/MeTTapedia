@@ -30,14 +30,15 @@ theorem opp_entries {a b d : F2} (n : b ≠ d) : ¬ (b = a ↔ a = d) := by
   · exact n (e.trans (t.mp e))
   exact n (common_bit (Ne.symm e) (fun u => e (t.mpr u)))
 
-variable [G.LocallyFinite] (geo : WheelGeometricDomain.Data R) (h : Wires G l r)
+section
+variable [G.LocallyFinite] (geo : WheelGeometricDomain.Data R) (h : Web G l r)
 include geo h
 
-theorem Wires.distinct_sides [Finite V] (dx : Mark l r x)
+theorem Web.distinct_sides [Finite V] (five : G.degree x = 5) (dx : Mark l r x)
     (dy : Mark l r y) (du : Mark l r u)
     (a : G.Adj x y) (b : G.Adj x u) (n : y ≠ u) :
     ¬ (EqualSides R r x y ↔ EqualSides R r x u) := by
-  obtain ⟨z,t,rfl⟩ := RimAt.around geo (h.deg dx) a
+  obtain ⟨z,t,rfl⟩ := RimAt.around geo five a
   obtain ⟨p,q,m⟩ := h.far geo dx t dy
   obtain ⟨i,rfl⟩ := t.covers b
   rw [sides_at t,sides_at t]
@@ -50,12 +51,7 @@ theorem Wires.distinct_sides [Finite V] (dx : Mark l r x)
     exact fun e => opp_entries d.symm e.symm
   exact (du q).elim
 
-theorem Wires.incoming [Finite V] (a : Arrow R l r y x) (b : Arrow R l r u x) : y = u := by
-  by_contra n
-  exact h.distinct_sides geo a.2.1 a.1 b.1 a.2.2.1.symm b.2.2.1.symm n
-    (a.2.2.2.symm.trans b.2.2.2)
-
-theorem Wires.oriented [Finite V] (dx : Mark l r x) (dy : Mark l r y)
+theorem Web.oriented [Finite V] (dx : Mark l r x) (dy : Mark l r y)
     (e : G.Adj x y) : Arrow R l r x y ∨ Arrow R l r y x := by
   by_cases ok : r y = 0 ↔ EqualSides R r y x
   · exact .inl ⟨dx,dy,e,ok⟩
@@ -69,7 +65,7 @@ theorem Wires.oriented [Finite V] (dx : Mark l r x) (dy : Mark l r y)
   exact (one_of_two neq 0).elim Eq.symm fun b =>
     (ok ⟨fun _ => a.swap geo.triangular,fun _ => b.symm⟩).elim
 
-theorem Wires.tip_rim (dx : Mark l r x) (o : RimAt R x z)
+theorem Web.tip_rim (dx : Mark l r x) (o : RimAt R x z)
     (d : Mark l r (z 0)) (tip : Tip G l r x) :
     (∀ i, i ≠ (0 : Fin 5) → l (z i) = r (z i)) ∧
     r (z 1) = r (z 3) ∧ r (z 2) = r (z 4) ∧ r (z 1) ≠ r (z 2) := by
@@ -81,12 +77,42 @@ theorem Wires.tip_rim (dx : Mark l r x) (o : RimAt R x z)
   have c := h.edges geo dx o 3 (fixed 3 (by decide)) (fixed 4 (by decide))
   exact ⟨fixed,common_bit a.symm b,common_bit b.symm c,a⟩
 
-theorem Wires.source [Finite V] (is0 : r x = 0) (t : Tip G l r x)
+theorem Web.source [Finite V] (five : G.degree x = 5) (is0 : r x = 0) (t : Tip G l r x)
     (a : Arrow R l r y x) : False := by
-  obtain ⟨z,o,rfl⟩ := RimAt.around geo (h.deg a.2.1) a.2.2.1.symm
+  obtain ⟨z,o,rfl⟩ := RimAt.around geo five a.2.2.1.symm
   have e := (sides_at o 0).mp (a.2.2.2.mp is0)
   obtain ⟨_,_,p,d⟩ := h.tip_rim geo a.2.1 o a.1 t
   exact d (p.trans e).symm
+
+end
+
+variable [G.LocallyFinite] (geo : WheelGeometricDomain.Data R) (h : Wires G l r)
+include geo h
+
+theorem Wires.distinct_sides [Finite V] (dx : Mark l r x)
+    (dy : Mark l r y) (du : Mark l r u)
+    (a : G.Adj x y) (b : G.Adj x u) (n : y ≠ u) :
+    ¬ (EqualSides R r x y ↔ EqualSides R r x u) :=
+  h.web.distinct_sides geo (h.deg dx) dx dy du a b n
+
+theorem Wires.incoming [Finite V] (a : Arrow R l r y x) (b : Arrow R l r u x) : y = u := by
+  by_contra n
+  exact h.distinct_sides geo a.2.1 a.1 b.1 a.2.2.1.symm b.2.2.1.symm n
+    (a.2.2.2.symm.trans b.2.2.2)
+
+theorem Wires.oriented [Finite V] (dx : Mark l r x) (dy : Mark l r y)
+    (e : G.Adj x y) : Arrow R l r x y ∨ Arrow R l r y x :=
+  h.web.oriented geo dx dy e
+
+theorem Wires.tip_rim (dx : Mark l r x) (o : RimAt R x z)
+    (d : Mark l r (z 0)) (tip : Tip G l r x) :
+    (∀ i, i ≠ (0 : Fin 5) → l (z i) = r (z i)) ∧
+    r (z 1) = r (z 3) ∧ r (z 2) = r (z 4) ∧ r (z 1) ≠ r (z 2) :=
+  h.web.tip_rim geo dx o d tip
+
+theorem Wires.source [Finite V] (is0 : r x = 0) (t : Tip G l r x)
+    (a : Arrow R l r y x) : False :=
+  h.web.source geo (h.deg a.2.1) is0 t a
 
 end
 end FourColor.HexTurn

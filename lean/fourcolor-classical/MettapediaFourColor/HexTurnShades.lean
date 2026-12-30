@@ -75,27 +75,47 @@ theorem fill_shades {w : V → F2}
     exact hv x fx a y e fy ((fix y fy).symm.trans b)
   exact (stripe fx fy e (a.trans b.symm)).elim
 
+/-- The two outside posts already see a common place where their
+shades have to agree. -/
+def Bridged (G : SimpleGraph V) (l r : V → F2) (x : V) :=
+  ∀ ⦃u v⦄, G.Adj x u → G.Adj x v → l u = r u → l v = r v → r u = r v → u ≠ v →
+    ∃ y, G.Adj x y ∧ Mark l r y ∧ G.Adj y u ∧ G.Adj y v
+
+section
+variable [G.LocallyFinite] [Finite V] (geo : WheelGeometricDomain.Data R) (h : Web G l r)
+include geo h
+
+theorem Web.left_middle (hp : Shading G l 0 p) (dx : Mark l r x) (z : r x = 0)
+    (reach : Bridged G l r x) : CoverAt G l r 0 p x := by
+  intro u v a b fu fv j k
+  by_cases n : u = v
+  · rw [n]
+  obtain ⟨y,e,dy,yu,yv⟩ := reach a b fu fv (j.trans k.symm) n
+  have zero : l y = 0 := (common_bit (h.stripe geo dx dy e).symm (Ne.symm dy)).symm.trans z
+  exact common_bit (hp yu zero (fu.trans j)) (hp yv zero (fv.trans k))
+
+theorem Web.right_middle (hp : Shading G r 1 p) (dx : Mark l r x) (z : r x = 0)
+    (reach : Bridged G l r x) : CoverAt G l r 1 p x := by
+  intro u v a b fu fv j k
+  by_cases n : u = v
+  · rw [n]
+  obtain ⟨y,e,dy,yu,yv⟩ := reach a b fu fv (j.trans k.symm) n
+  have one : r y = 1 :=
+    common_bit (h.stripe geo dx dy e) (fun d => zero_ne_one (z.symm.trans d))
+  exact common_bit (hp yu one j) (hp yv one k)
+
+end
+
 variable [G.LocallyFinite] [Finite V] (geo : WheelGeometricDomain.Data R) (h : Wires G l r)
 include geo h
 
 theorem Wires.left_middle (hp : Shading G l 0 p) (dx : Mark l r x) (z : r x = 0)
-    (t : ¬ Tip G l r x) : CoverAt G l r 0 p x := by
-  intro u v a b fu fv j k
-  by_cases n : u = v
-  · rw [n]
-  obtain ⟨y,e,dy,yu,yv⟩ := h.across geo dx t a b fu fv (j.trans k.symm) n
-  have zero : l y = 0 := (common_bit (h.stripe geo dx dy e).symm (Ne.symm dy)).symm.trans z
-  exact common_bit (hp yu zero (fu.trans j)) (hp yv zero (fv.trans k))
+    (t : ¬ Tip G l r x) : CoverAt G l r 0 p x :=
+  h.web.left_middle geo hp dx z (fun _ _ => h.across geo dx t)
 
 theorem Wires.right_middle (hp : Shading G r 1 p) (dx : Mark l r x) (z : r x = 0)
-    (t : ¬ Tip G l r x) : CoverAt G l r 1 p x := by
-  intro u v a b fu fv j k
-  by_cases n : u = v
-  · rw [n]
-  obtain ⟨y,e,dy,yu,yv⟩ := h.across geo dx t a b fu fv (j.trans k.symm) n
-  have one : r y = 1 :=
-    common_bit (h.stripe geo dx dy e) (fun d => zero_ne_one (z.symm.trans d))
-  exact common_bit (hp yu one j) (hp yv one k)
+    (t : ¬ Tip G l r x) : CoverAt G l r 1 p x :=
+  h.web.right_middle geo hp dx z (fun _ _ => h.across geo dx t)
 
 end
 end FourColor.HexTurn

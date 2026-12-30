@@ -45,22 +45,10 @@ theorem CoverAt.rephase (s : CoverAt G l r 0 p y) (ny : y ≠ x) (ry : r y = 0)
   have m := t ny (by rintro rfl;exact dx fv) b (ry.trans k.symm)
   rw [Pi.add_apply,Pi.add_apply,s a b fu fv j k,← i,← m]
 
-variable [G.LocallyFinite] [Finite V] (geo : WheelGeometricDomain.Data R)
-  (h : Wires G l r) (disks : DiskCuts R) (best : Nearest G l r)
-include geo h disks best
-
-theorem Wires.free_left (dx : Mark l r x) (z : r x = 0)
-    (t : Tip G l r x) : Freedom G l r 0 x := by
-  refine (h.tip_freedom geo disks dx t).resolve_right ?_
-  intro f
-  obtain ⟨q,hq⟩ := best.1.shades
-  obtain ⟨g,b,c⟩ := f q
-  exact h.forbid geo best dx z t (hq.rephase z b) c
-
-omit disks best in
 /-- Each new zero comparison can be made in any order if a suitable
 component cut exists at every zero tip. -/
-theorem Wires.process_with
+theorem process_given
+    (middle : ∀ ⦃x⦄, Mark l r x → r x = 0 → ¬ Tip G l r x → CoverAt G l r 0 p x)
     (free : ∀ ⦃x⦄, Mark l r x → r x = 0 → Tip G l r x → Freedom G l r 0 x)
     (hp : Shading G l 0 p) (A : Finset V) :
     ∃ q, OutsideShade G l r 0 q ∧
@@ -70,7 +58,7 @@ theorem Wires.process_with
       ∀ x, Mark l r x → r x = 0 → (x ∈ T ∨ ¬ Tip G l r x) → CoverAt G l r 0 q x := by
     induction T using Finset.induction_on with
     | empty =>
-      exact ⟨p,hp.from_left,fun x d r b => h.left_middle geo hp d r
+      exact ⟨p,hp.from_left,fun x d r b => middle d r
         (b.resolve_left (Finset.notMem_empty _))⟩
     | @insert x T _ ih =>
       obtain ⟨q,b,u⟩ := ih
@@ -94,6 +82,26 @@ theorem Wires.process_with
       exact .inr tip
   obtain ⟨q,b,u⟩ := aux A
   exact ⟨q,b,fun x a d e => u x d e (.inl a)⟩
+
+variable [G.LocallyFinite] [Finite V] (geo : WheelGeometricDomain.Data R)
+  (h : Wires G l r) (disks : DiskCuts R) (best : Nearest G l r)
+include geo h disks best
+
+theorem Wires.free_left (dx : Mark l r x) (z : r x = 0)
+    (t : Tip G l r x) : Freedom G l r 0 x := by
+  refine (h.tip_freedom geo disks dx t).resolve_right ?_
+  intro f
+  obtain ⟨q,hq⟩ := best.1.shades
+  obtain ⟨g,b,c⟩ := f q
+  exact h.forbid geo best dx z t (hq.rephase z b) c
+
+omit disks best in
+theorem Wires.process_with
+    (free : ∀ ⦃x⦄, Mark l r x → r x = 0 → Tip G l r x → Freedom G l r 0 x)
+    (hp : Shading G l 0 p) (A : Finset V) :
+    ∃ q, OutsideShade G l r 0 q ∧
+      ∀ x ∈ A, Mark l r x → r x = 0 → CoverAt G l r 0 q x :=
+  process_given (fun _ => h.left_middle geo hp) free hp A
 
 theorem Wires.process (hp : Shading G l 0 p) (A : Finset V) :
     ∃ q, OutsideShade G l r 0 q ∧

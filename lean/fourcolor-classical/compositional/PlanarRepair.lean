@@ -159,6 +159,7 @@ import MettapediaFourColor.StraightHexTurn
 import MettapediaFourColor.StraightHexFactor
 import MettapediaFourColor.StraightHexSupply
 import MettapediaFourColor.StraightHexCuts
+import MettapediaFourColor.StraightHexJoint
 import MettapediaFourColor.StraightBinaryGain
 import MettapediaFourColor.StraightIsolatedResidual
 import MettapediaFourColor.StraightLevyResidual
@@ -13256,6 +13257,193 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing frame argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
+run_cmd do
+  checkRepairRoots "Branching overlaps and opposing odd circuits"
+    [``FourColor.HexTurn.Wires.web,
+     ``FourColor.HexTurn.Web.fixed,
+     ``FourColor.HexTurn.Web.opposite,
+     ``FourColor.HexTurn.Web.edge,
+     ``FourColor.HexTurn.Web.far,
+     ``FourColor.HexTurn.Web.edges,
+     ``FourColor.HexTurn.Web.stripe,
+     ``FourColor.HexTurn.Web.old_stripe,
+     ``FourColor.HexTurn.Web.distinct_sides,
+     ``FourColor.HexTurn.Web.oriented,
+     ``FourColor.HexTurn.Web.tip_rim,
+     ``FourColor.HexTurn.Web.source,
+     ``FourColor.HexTurn.downstream_section,
+     ``FourColor.HexTurn.Web.between,
+     ``FourColor.HexTurn.Web.across,
+     ``FourColor.HexTurn.Web.left_middle,
+     ``FourColor.HexTurn.Web.right_middle,
+     ``FourColor.HexTurn.Web.swap_stripe,
+     ``FourColor.HexTurn.Web.improve_along,
+     ``FourColor.HexTurn.Web.tip_freedom,
+     ``FourColor.HexTurn.process_given,
+     ``FourColor.HexTurn.PentagonalGaps.passages,
+     ``FourColor.HexTurn.SingleEnd.sectionAt,
+     ``FourColor.HexTurn.Aligned.residual_tip,
+     ``FourColor.HexTurn.Aligned.residual_gap,
+     ``FourColor.HexTurn.SingleEnd.residual,
+     ``FourColor.HexTurn.Passages.residual,
+     ``FourColor.HexTurn.Web.finish,
+     ``FourColor.HexTurn.Web.merge,
+     ``FourColor.HexTurn.flanks,
+     ``FourColor.HexTurn.turn_parity,
+     ``FourColor.HexTurn.Web.turns,
+     ``FourColor.HexTurn.third_turn,
+     ``FourColor.HexTurn.Web.enters,
+     ``FourColor.HexTurn.Web.third,
+     ``FourColor.HexTurn.Web.collision,
+     ``FourColor.HexTurn.Web.single,
+     ``FourColor.HexTurn.twins_from_edge,
+     ``FourColor.HexTurn.web_of_clear,
+     ``FourColor.HexTurn.gap_iff,
+     ``FourColor.HexTurn.overlap_iff,
+     ``FourColor.HexTurn.HighCovered.gaps,
+     ``FourColor.HexTurn.Interference.crowd,
+     ``FourColor.HexTurn.no_crowd,
+     ``FourColor.HexTurn.Complementary.covered,
+     ``FourColor.HexTurn.TwoHits.joint,
+     ``FourColor.HexTurn.merge_hits,
+     ``FourColor.HexTurn.JointHits.complete,
+     ``FourColor.HexTurn.Infer.sound,
+     ``FourColor.HexTurn.OddCircuit.mono,
+     ``FourColor.HexTurn.circuit_iff,
+     ``FourColor.HexTurn.unshaded,
+     ``FourColor.HexTurn.forbids,
+     ``FourColor.HexTurn.fork_blocks,
+     ``FourColor.HexTurn.Infer.beside,
+     ``FourColor.HexTurn.Web.propagation,
+     ``FourColor.HexTurn.Web.pivot_iff,
+     ``Straight.Sphere.restore_web,
+     ``Straight.Sphere.web_gain,
+     ``Straight.Sphere.joint_colour,
+     ``Straight.Sphere.joint_gain,
+     ``Straight.Sphere.obstruction_at_overlap]
+    [``single_of_minimal,
+     ``Port.Dual.Moment.Triangle.Frame.class_identity,
+     ``Port.Dual.Moment.Triangle.tests,
+     ``Port.Dual.Moment.Triangle.reflected,
+     ``Port.Dual.Moment.Triangle.flanks,
+     ``Port.Dual.Moment.Triangle.pointwise,
+     ``Port.Dual.Moment.Triangle.doubles,
+     ``Port.Dual.Moment.Triangle.escape,
+     ``Port.Dual.Moment.Triangle.opposite,
+     ``Port.Dual.Moment.Triangle.Disks,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``FourColor.HexTurn.Web.merge,
+    [``FourColor.HexTurn.Passages.residual,
+     ``FourColor.HexTurn.SingleEnd.residual,
+     ``FourColor.HexTurn.Aligned.propagate,
+     ``FourColor.HexTurn.best_aligned,
+     ``FourColor.HexTurn.Web.finish,
+     ``FourColor.HexTurn.Web.improve_along,
+     ``FourColor.HexTurn.Web.tip_freedom,
+     ``FourColor.HexTurn.Web.across,
+     ``FourColor.HexTurn.process_given,
+     ``FourColor.HexTurn.fill_shades,
+     ``FourColor.HexTurn.HalfField.complete]),
+    (``FourColor.HexTurn.Web.single,
+    [``FourColor.HexTurn.downstream_section,
+     ``FourColor.HexTurn.Web.source,
+     ``FourColor.HexTurn.Web.collision,
+     ``FourColor.HexTurn.Web.third,
+     ``FourColor.HexTurn.Web.turns,
+     ``FourColor.HexTurn.turn_parity,
+     ``FourColor.HexTurn.third_turn,
+     ``FourColor.HexTurn.Web.distinct_sides]),
+    (``FourColor.HexTurn.merge_hits,
+    [``FourColor.HexTurn.web_of_clear,
+     ``FourColor.HexTurn.twins_from_edge,
+     ``FourColor.HexTurn.third_marks,
+     ``FourColor.HexTurn.Transversal.field,
+     ``FourColor.HexTurn.HighCovered.gaps,
+     ``FourColor.HexTurn.Web.single,
+     ``FourColor.HexTurn.Web.merge]),
+    (``FourColor.HexTurn.Web.pivot_iff,
+    [``FourColor.HexTurn.Web.propagation,
+     ``FourColor.HexTurn.Infer.beside,
+     ``FourColor.HexTurn.fork_blocks,
+     ``FourColor.HexTurn.forbids,
+     ``FourColor.HexTurn.Infer.sound,
+     ``FourColor.HexTurn.unshaded,
+     ``FourColor.HexTurn.circuit_iff,
+     ``FourColor.HexTurn.HalfField.complete,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.solve]),
+    (``Straight.Sphere.web_gain,
+    [``Straight.Sphere.restore_web,
+     ``FourColor.HexTurn.Web.merge,
+     ``Straight.Sphere.pentagon_cuts,
+     ``Straight.Sphere.from_colour,
+     ``gain_of_tait]),
+    (``Straight.Sphere.obstruction_at_overlap,
+    [``Straight.Sphere.joint_gain,
+     ``Straight.Sphere.joint_colour,
+     ``FourColor.HexTurn.JointHits.complete,
+     ``FourColor.HexTurn.merge_hits,
+     ``Straight.Sphere.four_twins,
+     ``Port.Wheel.Parallel.Plate.Four.works,
+     ``gain_of_tait]),
+    (``Straight.Sphere.joint_iff,
+    [``FourColor.HexTurn.Proper.twoHits,
+     ``FourColor.HexTurn.TwoHits.joint,
+     ``FourColor.HexTurn.no_crowd,
+     ``FourColor.HexTurn.Interference.crowd,
+     ``FourColor.HexTurn.JointHits.complete,
+     ``FourColor.HexTurn.merge_hits]),
+    (``Straight.Sphere.touching_of_joint,
+    [``Straight.Sphere.obstruction_at_fives,
+     ``Straight.Sphere.joint_gain]),
+    (``Straight.Sphere.persist_of_joint,
+    [``Straight.Sphere.touching_of_joint,
+     ``Straight.Sphere.persist_of_touching]),
+    (``Straight.Sphere.onePair_of_joint,
+    [``Straight.Sphere.onePair_of_persistence,
+     ``Straight.Sphere.persist_of_joint]),
+    (``Straight.Sphere.fourColor_of_joint,
+    [``Straight.Sphere.touching_of_joint,
+     ``Straight.Sphere.fourColor_of_touching,
+     ``Straight.Sphere.joint_gain]),
+    (``Straight.Sphere.drawing_of_joint,
+    [``Straight.Sphere.touching_of_joint,
+     ``Straight.Sphere.drawing_of_touching])]
+  let blocked := [`FourColor.fourColorTheorem, `FourColor.BasicFourColor,
+    `FourColor.CompositionalComplete, `FourColor.Bulk, `FourColor.Discharge,
+    `FourColor.Present, `FourColor.Configurations, `FourColor.Reduce,
+    `FourColor.ClassicalAssembly, `FourColor.TriangleChainComplete,
+    `FourColor.theConfigs, `FourColor.theDrules, `FourColor.reducible_all,
+    `FourColor.theRedpart, `FourColor.redpartSound_theRedpart, `FourColor.P2Replay62,
+    `FourColor.P2Conditional, `FourColor.WheelRepairData, `FourColor.ExceptionalRepairData]
+  for (root,required) in checks do
+    for ax in (← liftCoreM <| collectAxioms root) do
+      unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
+        throwError m!"Unexpected axiom in {root}: {ax}"
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if blocked.any (·.isPrefixOf (privateToUserName n)) then
+          throwError m!"Unexpected dependency in {root}: {n}"
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing overlap dependency {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in

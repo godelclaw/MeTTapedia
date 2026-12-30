@@ -39,28 +39,38 @@ structure SectionOf (G : SimpleGraph V) (l r : V → F2) (x : V) (S : V → Prop
   stays : ∀ ⦃u v⦄, S u → G.Adj u v → Mark l r v → S v
   unique : ∀ ⦃u⦄, S u → r u = 0 → Tip G l r u → u = x
 
-section
-variable [G.LocallyFinite] [Finite V] (geo : WheelGeometricDomain.Data R) (h : Wires G l r)
-include geo h
-
 /-- A reached vertex has only the predecessor already traversed.
 The initial tip has no incoming edge at all. Thus following arrows
 visits the whole changed component. -/
-theorem Wires.path (dx : Mark l r x) (zero : r x = 0) (t : Tip G l r x) :
+theorem downstream_section
+    (oriented : ∀ ⦃x y⦄, Mark l r x → Mark l r y → G.Adj x y →
+      Arrow R l r x y ∨ Arrow R l r y x)
+    (source : ∀ ⦃x y⦄, r x = 0 → Tip G l r x → Arrow R l r y x → False)
+    (incoming : ∀ ⦃x y u⦄, Arrow R l r y x → Arrow R l r u x → y = u)
+    (dx : Mark l r x) (zero : r x = 0) (t : Tip G l r x) :
     SectionOf G l r x (Downstream R l r x) := by
   refine ⟨.refl,fun _ e => e.mark dx,?_,?_⟩
   · intro u v a e b
-    rcases h.oriented geo (a.mark dx) b e with ab|ba
+    rcases oriented (a.mark dx) b e with ab|ba
     · exact ReflTransGen.tail a ab
     cases a with
-    | refl => exact (h.source geo zero t ba).elim
+    | refl => exact (source zero t ba).elim
     | tail pre endEdge =>
-      rw [h.incoming geo ba endEdge]
+      rw [incoming ba endEdge]
       exact pre
   intro u a is0 tip
   cases a with
   | refl => rfl
-  | tail _ e => exact (h.source geo is0 tip e).elim
+  | tail _ e => exact (source is0 tip e).elim
+
+section
+variable [G.LocallyFinite] [Finite V] (geo : WheelGeometricDomain.Data R) (h : Wires G l r)
+include geo h
+
+theorem Wires.path (dx : Mark l r x) (zero : r x = 0) (t : Tip G l r x) :
+    SectionOf G l r x (Downstream R l r x) :=
+  downstream_section (fun _ _ => h.oriented geo) (fun _ _ => h.source geo)
+    (fun _ _ _ => h.incoming geo) dx zero t
 
 end
 

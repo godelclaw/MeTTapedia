@@ -7392,3 +7392,125 @@ challenge.umd   99bdc19f35f0491488b5286779ce90fe07d978e0c6926ed6b07a524a661caec7
 direct/all.ump  1c56f03e9eab47c2664fe2a0c5cf703ab4bc2cbfb51246f38dbfdefff1cc472f
 shared/all.ump  7507fa5a9e8a56f8cacc9b741d25e065b9654c3d4b28e30d07dbba05e3c8bf6d
 ```
+
+## Branching overlaps
+
+On a circle of neighbours mark some nonconsecutive sites. Require
+opposite bits at the ends of every unmarked edge. A turn is a mark
+whose immediate neighbours have different bits. The number of
+turns has the parity of the circle size. [Lean proves the general
+law](../../../../lean/fourcolor-classical/MettapediaFourColor/HexTurnFlanks.lean).
+This test detects collisions of paths at a common vertex.
+
+### How three Boolean rules prove six complete circuits
+
+Write b for the bit at the current position. Carry b unchanged
+except when the site is marked and its bit equals the preceding
+bit. In that case carry its complement. For each step set the
+increment to 1 unless this site is a turn.
+
+1. The carry changes exactly when the increment is 1. This uses
+   only three successive bits and two consecutive mark flags.
+2. Join arcs with a common carry. Their increments add modulo two.
+3. When the last arc returns to the initial carry, the total
+   increment is zero. This says the number of non-turns is even.
+
+The [circuit proof](flank_laws.py) instantiates the three rules 54
+times and makes 34 applications, sharing some initial intervals
+across lengths. [Deduce](deduce.py) takes proofs of A, B and
+`not (Z and (A and B))` and derives `not Z` by substitution.
+All intermediate uses are checked in the ordinary stream. The
+final challenge requests the six closed statements. Merely checking
+the individual step formulas would leave the joins unproved.
+
+| Same statements, lengths 5 to 10 | Instructions | Bytes | Zstandard bytes |
+|---|---:|---:|---:|
+| Direct | 442,721 | 4,408,989 | 3,304,685 |
+| Three rules and their applications | 47,694 | 450,000 | 322,488 |
+
+The second count includes 6,756 linking instructions. The readback
+checks every input word, each carry and the exact local guards.
+Both checkers reject a changed conclusion, a wrong projection and
+a duplicated premise substituted for the other. The instruction
+saving of 89.2% applies to these six theorems alone.
+
+```text
+challenge.umd   21a22f7f740e42d278def0ce317fac998bbb13423fcdc2f24e8305416569ed73
+direct/all.ump  7827cccdb069b942f7e172d9f264f7ed68c95098cda7faf00c3babab622eb575
+shared/all.ump  6285bc8416cbfd8b4943728b2f4456eaa289cb4a1843d03eadb87be89088675c
+```
+
+### The two choices can both fail
+
+[The geometric replay](branch_cases.py) uses a modified version
+of the distant chain. Flip edge 15–16 to 6–25. For each inserted
+pair of rows flip 31–41 to 32–40, shifted by 18 times the pair
+index. There are 61 + 18k vertices and 4 + 2k vertices above
+degree six. The program rebuilds and checks each requested
+sphere, the small cuts, five disjoint pairs of touching pentagons
+and the absence of four-pentagon diamonds and 5–6–6–5 diamonds
+with a shared 6–6 edge. These are selected geometric hypotheses.
+The examples make no assumption of minimal noncolourability.
+
+Use labels of the initial sphere, shifting the final vertices to
+their last occurrence. The only conflict in START is the edge
+59–60. Put colours 0 and 2 in palette 1. For the other proposal
+change bits at 4, 12 and 60. The two transversals overlap at 4
+and leave gaps at 12 and 60. Both proposals are valid for their
+respective sides. Release the bit at 4 and every bit at a
+pentagon. Keep just the remaining high-degree bits.
+
+| Bit at 4 | Forced odd circuit | Palette |
+|---|---|---:|
+| 0 | 2 9 19 28 27 17 7 6 5 60 59 | 1 |
+| 1 | 3 10 20 21 12 | 0 |
+
+In the first row the equal pairs 1–8, 3–4, 5–6, 8–18 and 0–1
+force 7, 60, 0, 9 and 59 in that order. In the second row just
+4–13 forces 12. Every other bit on these circuits is fixed.
+Thus even arbitrary recolouring within the prescribed palettes
+fails. This refutes the proposed unrestricted overlap at one six.
+
+### A successful change on the same map
+
+Open 59–60 and exchange colours 0 and 1 on their entire component
+through site 0. Both ends of the fault move together. Name the
+new faulty palette 1, now containing 1 and 3. Releasing all
+pentagons alone still fails. The pairs 1–6, 2–3, 5–0 and 24–25
+force 0, 59, 60 and 15, giving the first circuit below.
+
+A second proposal turns both edges 15–25 and 53–54. Their
+flanks have different bits, so with the common exterior fixed
+each pair must turn together. The two pairs need opposite choices.
+
+| Decision | Circuit which forbids it |
+|---|---|
+| Keep 15–25 | 1 59 60 4 14 15 6 in palette 1 |
+| Turn 53–54 | 45 54 58 56 46 in palette 0 |
+
+Turning just 15–25 succeeds. Vertex 25 has degree seven. FINAL
+gives all four colours on the base vertices, with the upper bit
+recording the palette. The assignments pull back along the row
+fold. The extra diagonal projects to 32–40, whose endpoint
+palettes differ in both experiments. All forced circuits stay
+in the fixed end regions.
+
+For another example the program caps an antiprism with two
+rings of length 2m. One pole belongs to both sets. On the first
+ring every even site is a gap and every odd site has bit 0. On
+the second ring every even site is shared and every odd site
+has bit 1. The opposite pole has bit 0. Each gap lies between
+the first pole and a shared site of the second ring. This gives
+m branches at one pole with no competing gap ends.
+
+Run from this directory using the same four arguments as the
+other Boolean replays.
+
+```sh
+python3 branch_cases.py 0 1 4 5 7
+python3 flank_laws.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"
+```
+
+The Python checks concern explicit graphs and colourings. The
+general reconciliation, forcing and parity proofs are in Lean.
+The Micromath measurement concerns the Boolean circuit laws.

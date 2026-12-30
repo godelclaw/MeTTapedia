@@ -20704,7 +20704,7 @@ of degree at least six. For necessity take as the chosen set exactly
 the sites whose bits differ from such a colouring. [On the native
 sphere](../MettapediaFourColor/StraightHexCuts.lean) every edge supplies
 a start and any passing joint test gives strict signed matching gain.
-The audit checks 69 roots and 25,474 declarations.
+The audit checks 69 roots and 25,495 declarations.
 
 The remaining selection problem is real. A specific start can fail
 for every choice of pentagons, while a different start on the same
@@ -20712,3 +20712,124 @@ map requires changes arbitrarily far away. The [tube example and
 Micromath calculation](../../../tools/fourcolor/micromath/embedded#the-distant-chain)
 show both effects and an alternative using changes to higher-degree
 sites. No universal existence of a successful start is assumed here.
+
+## When several paths share a vertex
+
+The two triangle transversals S and T can **overlap even at vertices
+of arbitrarily high degree**. The first question is where they leave
+gaps. S supplies two shades for palette 0, T supplies two for palette 1.
+Keep the palette fixed at vertices belonging to exactly one set.
+
+| Membership | First proposal l | Second proposal r |
+|---|---:|---:|
+| S alone | 0 | 0 |
+| T alone | 1 | 1 |
+| both, an overlap | 0 | 1 |
+| neither, a gap | 1 | 0 |
+
+Mark the last two rows. A marked triangle is handled separately
+below. In its absence, every marked edge goes between a gap and an
+overlap. There are two common neighbours of this edge, one on
+either side. Both are unmarked. Call them its flanks.
+
+### A repair rule with no bound on branching
+
+Suppose first that every gap has degree five. Each gap has at
+least one marked neighbour, since five unmarked neighbours could
+not alternate around it. It has at most two, by the absence of a
+marked triangle. With two, the comparison between same-palette
+neighbours already holds in each proposal. Both those neighbours
+are adjacent to one common overlap and receive the shade opposite
+to its shade in that proposal.
+
+A gap with only one marked neighbour is an **end**. The other
+four neighbours alternate. Each palette asks for equality of a
+pair of shades. The two pairs alternate around the hole, so the
+planar separation argument lets at least one of the two palettes
+make its comparison. The difficulty is that a whole component of
+marks has only one choice of orientation.
+
+[The repair theorem](../MettapediaFourColor/HexTurnBranch.lean)
+allows one gap end per connected component. To see why, minimize
+the disagreements with l among proposals for palette 1 which
+respect the original components. If an outstanding end can make
+the palette 1 comparison, turn its whole component. Every other
+gap of that component inherits the needed comparison. This
+contradicts minimality. Thus every outstanding end can make the
+palette 0 comparison. [Rephase each in turn](../MettapediaFourColor/HexTurnProcess.lean).
+A previous comparison stays true because its own centre connects
+the two posts on the same side of each subsequent cut. The result
+is one proper colouring, retaining all original agreements.
+
+The theorem also permits gaps above degree five if each such gap
+has at least two marked neighbours and every two unmarked
+neighbours of the same palette share another marked neighbour.
+These conditions are on the original bits and adjacencies.
+
+### A local test for competing ends
+
+For pentagonal gaps, direct every marked edge towards the gap if
+its flanks agree and towards the overlap if they differ. A gap
+end is a source. Every marked vertex of degree five has at most
+one incoming edge. When two marked neighbours are present, there
+is one flank comparison of each kind. If two gap ends occur in
+one component, follow a shortest path between them. The arrows
+point into the path at both ends, so two arrows must eventually
+point at the same vertex. It must be an overlap of degree at least six.
+
+At such an overlap of degree d, suppose m neighbours are marked.
+Delete these m positions from the circular word of neighbour bits.
+The d − 2m untouched edges alternate. Each skipped position
+contributes a change just when its flanks differ. A closed binary
+word changes an even number of times. Thus the number of
+incoming arrows is congruent to d modulo two. In particular at
+odd degree a collision needs at least **three** incoming arrows.
+[Parity proof](../MettapediaFourColor/HexTurnFlanks.lean) ·
+[Convergence proof](../MettapediaFourColor/HexTurnConvergence.lean)
+
+What if a triangle is marked? On an edge whose ends have equal
+bits, both common neighbours must be marked too. This gives
+[a diamond](../MettapediaFourColor/HexTurnDouble.lean) on two
+gaps and two overlaps. Either all four are pentagons, handled by
+the existing four-site repair, or a large overlap has two
+distinct gap neighbours in this diamond.
+
+Consequently [the local test](../MettapediaFourColor/HexTurnJointHits.lean)
+only needs to exclude the diamond and the incoming-arrow collision
+at large overlaps. A particularly simple sufficient test lets every
+large overlap have at most one gap neighbour. Arbitrarily many
+other neighbours are allowed. The one-end theorem can work even
+when this local test is inconclusive.
+
+### What can actually go wrong
+
+If the change consists of a single pivot and neighbours across
+edges with unequal flanks, the pivot determines every changed
+bit. In a triangle two equal bits force the third. For each of
+the two pivot bits, an odd circuit within one forced palette
+prevents two shades from sufficing. [Both such obstructions
+together are exact](../MettapediaFourColor/HexTurnPivot.lean)
+for a pivot with these two one-sided solutions and unchanged
+exterior bits. [A one-way certificate](../MettapediaFourColor/HexTurnSignals.lean)
+also works for a larger released region if the forcing steps only
+use pins that genuinely remain.
+
+The [examples and Micromath proof](../../../tools/fourcolor/micromath/embedded#branching-overlaps)
+show why both the obstruction and the extra freedom matter.
+Two odd circuits survive the release of every pentagon. Changing
+one actual component and sharing a degree-seven vertex allows a
+joint repair even though neither new proposal alone gives a
+colouring.
+
+### What remains
+
+[The native consequence](../MettapediaFourColor/StraightHexBranches.lean)
+turns a successful pair into strict matching progress. If there
+is no progress, every pair of transversals either misses a common
+vertex of degree at least six or exhibits one of the two local
+interferences at a large overlap. The audit checks 62 roots and
+26,109 declarations. [JointSupply](../MettapediaFourColor/StraightHexJoint.lean)
+asks for one pair avoiding both possibilities in the remaining
+geometry. Its implications for persistence, the Four Colour
+Theorem and plane drawings are checked. The supply assertion
+itself remains open.
