@@ -52,6 +52,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Residual functions and the cost of sharing a state](residuals/README.md) characterizes free branching program size by the number of distinct questions remaining in an unrestricted program.
 
+[Exponential ambiguity](triggers/README.md#exponentially-many-survivors) allows up to $2^{(1-\delta)N}$ satisfying assignments for any fixed $\delta>0$ on suitable layouts. The lower bound even allows a separate cap per block, with an exact covering criterion for the common witness.
+
 [Arbitrary terminal filters](triggers/README.md#arbitrary-terminal-outputs-on-ordinary-formulas) still require exponential states on satisfiable formulas with a linear number of prefix symbols. This allows different filter lists in each branch, free parity observations and unlimited retests at a bounded number of physical sites.
 
 [Free physical parity information](triggers/README.md#certifying-a-terminal-by-extra-zero-observations) still forces exponential state cost for ordinary formulas with a common polynomial pool. The general transfer permits a short certificate depending on the input and the returned index.

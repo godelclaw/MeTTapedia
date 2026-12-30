@@ -216,3 +216,54 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/triggers/ter
 [Declaration audit](../../../../TriggerPrefixAudit.lean) · [Independent check](terminal.py)
 
 On a three-vertex path with two sites per edge, the independent stack evaluator checks 648 formulas across all 81 settings. It tests 5,308,416 pairs of a setting and an arbitrary terminal filter. Grouping by setting, successful inputs and missed labels, the minimum number of zero observations over independent input cases is zero in 180 cases, one in 964 and two in 106. The selected middle vertex against the singleton filter needs two.
+
+## Exponentially many survivors
+
+How much can we weaken isolation? A terminal can now leave **any nonempty set of up to $K$ solutions**. The formula is still promised satisfiable, and the same model of retests, parity observations and arbitrary output columns applies.
+
+**Theorem** (`Trigger.exponential`). There are fixed positive integers $C,r$ such that for every sufficiently large even $v$ and every integer $t\ge0$, take
+$$
+N_0=100v(r+1),\qquad N=(t+1)N_0,\qquad K=2^{tN_0},\qquad b=\lfloor v/C\rfloor.
+$$
+Use the above layout with $N$ assignment bits, $5+7v+7N$ symbol positions and any injective header. With at most $2^b$ branches, $b$ free parity tests per branch and $\lfloor v/95\rfloor$ distinct retested physical bits, **some branch needs more than $2^b$ states**. Thus any fixed fractional saving $\delta>0$ in the exponent is enough. Choose $t$ with $1/(t+1)\le\delta$ to allow at least $2^{(1-\delta)N}$ survivors. For fixed $t$ the number of symbols is linear in $v$. The state exponent is measured in $v$, and its ratio to $N$ decreases with $t$. At $K=2^N$ the full column always works.
+
+In fact split the coordinates in advance into a core of $100vr$ bits and a tail of $p=N-100vr$ bits. The conclusion holds even when the cap $K$ applies **separately for every core word**, so the total number of survivors can exceed $K$. Every split of these sizes works. The split may be chosen to suit the programs, provided it stays fixed across inputs.
+
+### The covering argument
+
+Let $P$ be any hereditary property of subsets of a finite observation space. Success means that the surviving set is nonempty and satisfies $P$. The blocks $W_y$ below are sets of observations indexed by core words. Write $q=2^{2b}$, the maximum total state count under the small-program assumption.
+
+The exact criterion for escaping all small traces on $S$ is that $S$ cannot be covered by at most $q$ sets satisfying $P$. Equivalently, for every list of at most $q$ columns there exists $z\in S$ such that every column $F$ containing $z$ has $\neg P(S\cap F)$. Indeed, collect the traces satisfying $P$ and take an uncovered point. Conversely a cover gives a list with no such point. For a fixed observation map $\pi$, the test $|\pi(U)|\le k$ gives the exact threshold $|\pi(S)|>qk$, by partitioning image values. This criterion is sharp for the choice of a common point. It gives a sufficient condition for the program lower bound.
+
+Use one block $W_y$ per core word, consisting of all its tail extensions. Freeze the terminal outputs first, and replace each $F$ by its set of heavy core words
+$$
+H_F=\{y:\neg P(W_y\cap F)\}.
+$$
+Choose one core setting against all these sets by the [simultaneous bound](#simultaneous-choice). Only now, with its core center $d$ known, use the covering criterion on $W_d$ to choose $z$. For every terminal with $z\in F$ we have $d\in H_F$.
+
+Use $[w=z]$ as the equality disjunct and inspect only core bits in the other disjunct. Every independent input has exactly the solution $z$. Whenever an enabled label has a singleton hit $y\in H_F$, the solutions in $F$ include $W_y\cap F$. Heredity rules out success. Hence every conflict compatible with that successful terminal belongs to the fixed set of missed labels of $H_F$. The same extra zero observations apply. This proof uses neither disjointness of the abstract blocks nor a bound on the complexity of the filters.
+
+For the local cap the covering hypothesis follows from $qK<2^p$. In the displayed dimensions $p=tN_0+100v$, so there is room even after charging for all branches and states. The tail is free only in the second disjunct. Leaving it free in the equality disjunct would destroy the single solution on independent inputs.
+
+### What the observer can forget
+
+* For a fixed projection $\pi$ counting at most $k$ distinct reports globally, it suffices that $|\pi(W_y)|>qk$ for every core word. This takes account of the tail information the observer actually retains. A projection onto the core alone fails this test.
+* Within each block even a new report map picked **after seeing the survivors** can use $k$ reports with at most $D$ survivors per report exactly when the block has at most $kD$ survivors. Use `local_reports` and $qkD<2^p$. The proof pays for no enumeration of report maps.
+
+[Dell et al.](https://pages.cs.wisc.edu/~dieter/Papers/isolation-full.pdf#page=9) discuss list isolation, where the output may be a list of transformed circuits. [Kawachi, Rossman and Watanabe](https://www.math.utoronto.ca/rossman/witness.pdf) study nonadaptive randomized queries to a hidden witness set. Here an output is a single fixed column selected by an input-reading program. Ambiguity is counted inside that column. The result concerns deterministic restricted input access.
+
+### Proof map and controls
+
+* [TriggerCapacity](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerCapacity.lean) and [TriggerCovering](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerCovering.lean) prove `escape_iff`, `image_capacity_iff` and `count_capacity_iff`.
+* [TriggerAmbiguity](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerAmbiguity.lean), [TriggerRobust](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerRobust.lean) and [TriggerThreshold](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerThreshold.lean) prove the general transfer `robust`. The two conditions `fast` and `sound` are in `Bounded`.
+* [TriggerBlocks](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerBlocks.lean) and [TriggerPadding](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerPadding.lean) realize the split in prefix syntax. [TriggerWidth](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerWidth.lean) gives `broad`, the general hereditary version. [TriggerObservation](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerObservation.lean) and [TriggerTolerance](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerTolerance.lean) give `local_reports`, `Wide.observed`, `Wide.per_block` and `exponential`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.TriggerTolerance
+lake env python3 -B ../../tools/witness-rigidity/replay.py TriggerToleranceAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/triggers/capacity.py
+~~~
+
+[Declaration audit](../../../../TriggerToleranceAudit.lean) · [Independent check](capacity.py)
+
+The control exhausts the 168 hereditary tests on four points, comparing 13,440 cover and escape cases. It checks 15,625 thresholds for fixed images and 400 for freely chosen reports. On a three-vertex path it tests 7,077,888 combinations of settings, tails, caps and filters. Among the selected conflict inputs there are 1,708,096 cases meeting the local cap while exceeding the global cap. Applying the confinement conclusion without requiring a heavy center fails in 4,644,424 cases.

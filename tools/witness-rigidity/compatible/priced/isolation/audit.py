@@ -165,6 +165,7 @@ ADDITIONS = {
     "TriggerDominanceAudit.lean": 40,
     "FiberLiftPolynomialAudit.lean": 22,
     "TriggerPrefixAudit.lean": 26,
+    "TriggerToleranceAudit.lean": 34,
 }
 
 

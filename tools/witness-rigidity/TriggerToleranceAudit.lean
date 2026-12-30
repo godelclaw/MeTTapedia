@@ -1,0 +1,36 @@
+import Mettapedia.Combinatorics.WitnessRigidity.TriggerTolerance
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Trigger.ResistantSet.escape
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Trigger.escape_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Trigger.small_image
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Trigger.image_capacity
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Trigger.count_capacity
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Trigger.image_capacity_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Trigger.count_capacity_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Trigger.ResistantSet.weaken
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Trigger.ResistantSet.localize
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Trigger.Rich.forces
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Trigger.Rich.confined
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Trigger.Rich.certifies
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Trigger.Bounded.cover
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Trigger.robust
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Trigger.lift_inj
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Trigger.read_lift
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Trigger.blocks_size
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Trigger.expanded
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Trigger.call_core
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Trigger.padded
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Trigger.split_exists
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Trigger.extended_budget
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Trigger.wide_at
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Trigger.broad
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Trigger.local_anti
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Trigger.local_capacity
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Trigger.report_size
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Trigger.reports_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Trigger.local_reports
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Trigger.Wide.count
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Trigger.Wide.per_block
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Trigger.Wide.observed
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Trigger.tolerance
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Trigger.exponential
