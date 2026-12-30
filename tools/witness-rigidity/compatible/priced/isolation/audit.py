@@ -163,6 +163,7 @@ ADDITIONS = {
     "FiberCornerHostsAudit.lean": 11,
     "TriggerObstructionAudit.lean": 22,
     "TriggerDominanceAudit.lean": 40,
+    "FiberLiftPolynomialAudit.lean": 22,
 }
 
 

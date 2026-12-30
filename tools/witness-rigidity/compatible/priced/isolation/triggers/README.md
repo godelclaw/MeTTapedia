@@ -114,3 +114,53 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/triggers/pro
 [Declaration audit](../../../../TriggerDominanceAudit.lean) · [Independent check](profiles.py)
 
 On two sites the control tries every family of disjoint pairs in both orders. On three sites it tries every column in all six orders. It checks injectivity and both support inclusions, and finds all 40,278 required patterns by direct enumeration of the original pairs. Two additional families separate an exact power set from one large intersection, and a directed hit from a hit with empty reverse.
+
+## Certifying a terminal by extra zero observations
+
+Consider an encoding $z=p(x)$ in which every physical bit is fixed, copied from one source site, or negated from one source site. Let $G$ be one of the [resistant graphs](../corners/README.md#retesting-with-free-parity-observations) with $v$ vertices, divisor $D$ and observation limit $H=\lfloor v/(4\,000\,000+128D^2)\rfloor$.
+
+Each of $a$ deterministic programs may have its own additive promise on the physical input. The contributions $w_j$ at addresses $j$ lie in an abelian group. The promise prescribes the sum over addresses where the bit is one. Different programs may choose different groups, weights, targets and output interpretations. Programs have obligations only inside their own promises. Write $R(x,k)$ for the correctness of output $k$ on the encoding of $x$ for that particular program.
+
+A **zero certificate** on an independent input $x$ with correct answer $k$ is a set $S$ of zero sites of $x$ such that
+$$
+\forall y,\quad R(y,k)\ \land\ (\forall i\in S,\ y_i=0)
+\ \Longrightarrow\ y\text{ is independent}.
+$$
+Equivalently, $S$ hits the supports of all nonindependent words on which the same answer is correct. The certificate may depend on **both** $x$ and $k$. A decision determined by the output alone has certificates of size zero.
+
+### Transfer
+
+Suppose each correct answer on an independent input admits a certificate of size at most $g$. Suppose every promise has a reserve bound $h$ after substitution. Each independent input must have one terminating branch within its promise with at most $\lfloor v/95\rfloor$ distinct retested sites after substitution. Any branch that terminates within its promise must be correct there. If
+$$
+g+h\le H,\qquad
+a\sum_{j=0}^g\binom vj\le 2^H,
+$$
+some branch has more than $2^{\lfloor v/D\rfloor}$ states.
+
+On substitution the constant contribution is the sum at $p(0)$ and each new weight is the sum of the signed weights at all copies, with a minus for a negation. The range of attainable sums can only shrink up to translation. This preserves the sufficient conditions of at most $h+1$ sums or at most $2^h$ sums of exponent two. In particular arbitrary $h$ parity equations on the physical bits qualify.
+
+For each choice of $S$ append the number of active sites in $S$ to the sum and set its target to zero. This increases the reserve bound by at most $|S|$, by retaining all available sites of $S$ and taking a reserve on the rest. Relabel terminals by whether $S$ certifies that output. This costs no states and requires no separate program per possible output. Apply the graph theorem to all program and certificate pairs.
+
+The effective retest set on a physical history is the union of the sources of retested addresses and the sources probed through two different addresses. This uses the [exact projection law](../replication/README.md), including the treatment of fixed-query cycles. Only positive inputs need the cost bound.
+
+### Ordinary formulas with a common pool
+
+For the [prefix representation](../README.md), put $t=\lceil\log_2(100v)\rceil$ and take $n$ assignment bits with $(8d+3)t\le n\le t^2$. The physical length $B$ is at most $6000vt^6$. Fix any polynomial exponent $d$. For every sufficiently large even $v$, allow $2^H$ programs, each with its own $H$ free parity equations and its own index interpretation. Suppose that across the terminals there are at most $B^d$ different filters. No bound on repeated names is needed.
+
+On every well-formed satisfiable formula at least one branch within its promise must reach a terminal retesting at most $\lfloor v/95\rfloor$ distinct physical positions. Each terminating branch within its promise must name a filter containing exactly one satisfying assignment. The theorem forces more than $2^{\lfloor v/D\rfloor}$ states in some program. Use the joint affine construction on the common pool. Membership of the designated assignment in the output column is a decision test on every admissible output, so $g=0$. The hard formulas all have a satisfying assignment. The budget is relative to the number of varying positions.
+
+### Proof map and verification
+
+* [FiberLiftWiring](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiberLiftWiring.lean) proves `observation` and `light`. [FiberLiftPins](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiberLiftPins.lean) proves `extra` for arbitrary supplementary observations supported on $S$, and `pin_iff`.
+* [FiberLiftResult](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiberLiftResult.lean) and [FiberLiftCover](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiberLiftCover.lean) prove `transfer`. [FiberLiftSelector](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiberLiftSelector.lean) specializes to exact isolation.
+* [FiberLiftPool](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiberLiftPool.lean) and [FiberLiftPolynomial](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiberLiftPolynomial.lean) give `pool_lower` and `polynomial`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.FiberLiftPolynomial
+lake env python3 -B ../../tools/witness-rigidity/replay.py FiberLiftPolynomialAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/triggers/pull.py
+~~~
+
+[Declaration audit](../../../../FiberLiftPolynomialAudit.lean) · [Independent check](pull.py)
+
+The control exhausts 50,688 signed projections with three inputs, three physical addresses and weights modulo 2, 3 or 4. In 25,920 cases the attainable range strictly shrinks. Ignoring the offset fails on 31,360. There are 405,504 tests of the supplementary reserve bound. On a three-site path, allowing an output on any subset of the eight words gives 640 independent input and permission-set pairs. The minimum certificate needs zero, one or two sites in 80, 528 and 32 of them respectively.

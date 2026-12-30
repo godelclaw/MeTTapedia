@@ -52,6 +52,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Residual functions and the cost of sharing a state](residuals/README.md) characterizes free branching program size by the number of distinct questions remaining in an unrestricted program.
 
+[Free physical parity information](triggers/README.md#certifying-a-terminal-by-extra-zero-observations) still forces exponential state cost for ordinary formulas with a common polynomial pool. The general transfer permits a short certificate depending on the input and the returned index.
+
 [Exact directed intersections](triggers/README.md#exact-directed-intersections) give an injection with a witness for every surviving subpattern and sharp counts for arbitrary forbidden intersections.
 
 [Singleton intersections](triggers/README.md) control which edge tests can be lost to each of many arbitrary filters using one common choice of assignment and mask.
