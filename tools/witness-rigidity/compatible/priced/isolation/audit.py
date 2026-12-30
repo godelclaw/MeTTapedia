@@ -118,6 +118,7 @@ ADDITIONS = {
     "WalkMixPowersAudit.lean": 17,
     "PrimeTableMassAudit.lean": 17,
     "PrimeTableLowerAudit.lean": 17,
+    "PrimeTableFamilyAudit.lean": 13,
 }
 
 

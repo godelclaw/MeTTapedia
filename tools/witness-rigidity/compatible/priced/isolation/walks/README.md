@@ -89,3 +89,29 @@ The extra site in the second argument explains the strict inequality. An uninspe
 See [PrimeTableToggle](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrimeTableToggle.lean), [PrimeTableSupport](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrimeTableSupport.lean), [PrimeTableVisits](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrimeTableVisits.lean), [PrimeTableLayer](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrimeTableLayer.lean) and [PrimeTableLower](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrimeTableLower.lean). Run `python3 -B essential.py` to check 28 single-bit changes and 60 completion cases. A column changing only an unselected high coordinate can be invisible when the low-coordinate hypothesis is removed.
 
 [Lean declaration audit](../../../../PrimeTableLowerAudit.lean)
+
+## Explicit test and program
+
+Let $q=2^\ell>b$ and take $b$ distinct nonzero addresses in $X=\mathbb F_2^\ell$. Use the [binary checksum and data encoding](../addresses/README.md#a-scan-with-one-final-query) on $b+\ell$ bits. Embed the addresses into $\mathbb F_p$ for a prime $p>\max(q,3)$. Set $d=q+1$, $w=4p^9$ and $m=pw$. Use the Vandermonde list with the constant coefficient as the common low coordinate. This coordinate changes by one on every added column. The remaining $q$ coordinates supply the high residues. The required guarantees hold with $k=(q+2)w$.
+
+The physical scan stores a key and **two** residues, without materializing the full vector of $q+1$ sums. On finishing the original sites, it either returns a fixed answer or jumps to the second copy of the selected data bit. It uses
+
+$$
+Q=(m+b+\ell)\,q p^2+b+2
+$$
+
+states including both terminals. It reads no site twice on any physical input, even when copies disagree. Identifying the $b$ pairs gives a program on the same state set that halts with at most one repeated query on every input.
+
+The lower bound for any globally read-once program on the identified inputs, provided $2k\le m$, is
+
+$$
+R\ \ge\ \frac{p-1}{p}\,(m-2k)\,q p^2\,2^b .
+$$
+
+Thus increasing $p$ reduces the fraction of layers lost at the ends. It also makes the input longer. The bound applies to the residual count even in programs that can freely reuse earlier information.
+
+[PrimeTableColumns](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrimeTableColumns.lean) chooses the low coordinate. [PrimeTableRegisters](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrimeTableRegisters.lean), [PrimeTableProgram](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrimeTableProgram.lean) and [PrimeTableMachines](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrimeTableMachines.lean) verify the scan, including the final lookup and size. [PrimeTableFamily](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrimeTableFamily.lean) combines both sides.
+
+Run `python3 -B program.py` for a direct implementation on 35,072 physical inputs using one column of each type. It compares with materializing the table, checks mismatched copies and reaches all possible final positions on consistent inputs. The shortened list exercises the computation, without relying on the large-list erasure hypothesis.
+
+[Lean declaration audit](../../../../PrimeTableFamilyAudit.lean)
