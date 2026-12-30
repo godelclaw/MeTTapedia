@@ -73,3 +73,39 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/upgrade/rota
 [Declaration audit](../../../../ArrayUpgradeObstructionAudit.lean) · [Rotation control](rotate.py)
 
 The control checks 3,876,332 pairs before and after extending the systems of orders 3, 5, 7 and 11 for every eligible chain length. It finds 29,900 directed conflicts and uses 144 extra tests in total.
+
+## A smaller coefficient by pooling remainders
+
+The following finite bound improves the two-digit extension for large $m$. Whenever $2m\le b^2$ and $m\le t^3$ with $t>0$, one can extend by at most
+$$
+b+1+6t
+$$
+rows. In particular every $\varepsilon>0$ permits the upper bound $(\sqrt2+\varepsilon)\sqrt m$ for all sufficiently large $m$, uniformly over the cap and the number of columns.
+
+**Where the saving comes from.** Let $d=\lceil n/u\rceil$. For each column the union of the tests containing it covers every object, so $|C_i|\ge d$. Write $j_i=|C_i|-d$ and let $a_j$ count columns with $j_i=j$. A single test containing only columns of equal weight repairs all their outgoing conflicts. Form full rows of size $u$ from each level. If a remainder exceeds half the cap give it its own test. Pool the other remainders in $S$.
+
+With $D$ dedicated tests, $e_j=\min(\lfloor u/2\rfloor,a_j)$ and $E=\sum_j e_j$, this gives $Du+2|S|\le n+E$. The rounding cost is controlled by how many original incidences were available above the minimum. In fact
+$$
+2E^2 \le u\sum_j(2j+1)e_j
+\le u\sum_i(2j_i+1)\le 2mu^2-2n^2+nu.
+$$
+For the first inequality expand the square by largest index and use $2e_i\le u$ on the earlier entries and the diagonal. The last inequality uses $\sum_i|C_i|\le mu$ and $du\ge n$. Thus $(n+E)^2\le2mu^2+nu$, giving $n+E\le(b+1)u$.
+
+**Paying for the pool.** Use two base-$t$ digits on the columns of weight at most $t^2$ and three on heavier ones. Each class gets separate rows. At most $tu$ columns are heavy, since the total weight is at most $t^3u$. With the earlier rounding estimate, $r$ rows for the pool cost $ru\le2|S|+tu+5t(u-1)<2|S|+6tu$. Each dedicated row omits every higher-weight target, and each set of digit tests omits all targets outside its own group. We may therefore combine the three families and add one blank.
+
+### Verification of the improved coefficient
+
+* [ArrayUpgradeRemainder](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayUpgradeRemainder.lean), [ArrayUpgradeMoment](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayUpgradeMoment.lean) and [ArrayUpgradePooling](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayUpgradePooling.lean) give the choice at each level, `capped_moment` and `pool`.
+* [ArrayUpgradeCombine](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayUpgradeCombine.lean) and [ArrayUpgradeTwoDigits](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayUpgradeTwoDigits.lean) give the cost of combining partial repairs.
+* [ArrayUpgradeExcess](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayUpgradeExcess.lean) and [ArrayUpgradeAllowance](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayUpgradeAllowance.lean) prove the incidence budget.
+* [ArrayUpgradeRounding](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayUpgradeRounding.lean) and [ArrayUpgradeCoefficient](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayUpgradeCoefficient.lean) give `finite_extension` and `coefficient`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.ArrayUpgradeCoefficient
+lake env python3 -B ../../tools/witness-rigidity/replay.py ArrayUpgradeCoefficientAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/upgrade/histogram.py
+~~~
+
+[Declaration audit](../../../../ArrayUpgradeCoefficientAudit.lean) · [Histogram control](histogram.py)
+
+The control exhausts 511,737 four-level histograms and tests the actual construction on systems up to 31 columns. The examples include 4,425 missing directions and put 540 heavy columns through the three-digit case.
