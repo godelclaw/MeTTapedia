@@ -260,3 +260,35 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/duality/odd.
 [Declaration audit](../../../../AnchorOrderSearchAudit.lean) · [Independent check](odd.py)
 
 For $2\le t\le17$ and $2\le H\le30$ the checker compares the formula with a separate maximum over triples of path lengths and feasible coprime totals. It prunes only by the product bound and by taking the largest admissible $w$ at fixed $u$. All 464 values agree. It constructs each complete pair of tables with strict entry signs and checks ten of them directly by cycle combinations.
+
+## Every positive correction occurs
+
+The arithmetic loss has no absolute upper bound. In fact, for every positive $k$ there are arbitrarily large odd alphabet sizes $2t-1$ such that **arbitrarily large heights** have correction exactly $k$.
+
+For $z=1$ the coprimality test reduces to
+$$
+\gcd(2t-l,tH-1)=1.
+$$
+This follows by adding the two arguments and canceling $H$, which is coprime to $tH-1$. For any $z>1$ dividing $H$, both arguments of the original test have a common factor $z$.
+
+Choose $s>k$ divisible by all the integers $1,\ldots,k$ and set $t=s^2$. For $1\le l<k$ let $m_l=2t/l-1$. This integer divides $2t-l$, exceeds one and is congruent to $-1$ modulo $s$. It is coprime to $2t-k$, since any common factor divides $k-l$ and therefore $s$.
+
+Put $M=\prod_{l<k}m_l$ over these positive indices and $B=s(2t-k)$. As $\gcd(tB,M)=1$, choose arbitrarily large $a$ with $tBa\equiv1\pmod M$, and set $H=Ba$.
+
+* For $l<k$, the choice $z=1$ fails because $m_l$ divides both $2t-l$ and $tH-1$.
+* For $z>1$ with $lz<k$, we have $z\mid s$ and hence $z\mid H$.
+* At $l=k,z=1$ the test succeeds because $2t-k$ divides $H$.
+
+This construction does not require the factors $m_l$ to be pairwise coprime. The case $k=1$ uses the empty product.
+
+[AnchorOrderResidue](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderResidue.lean) proves the two exclusion tests. [AnchorOrderFactors](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderFactors.lean) proves the coprimality conditions on the product. [AnchorOrderSpectrum](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderSpectrum.lean) proves `Arithmetic.Spectrum.unbounded` with the two successive unbounded quantifiers.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.AnchorOrderSpectrum
+lake env python3 -B ../../tools/witness-rigidity/replay.py AnchorOrderSpectrumAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/duality/spectrum.py
+~~~
+
+[Declaration audit](../../../../AnchorOrderSpectrumAudit.lean) · [Independent check](spectrum.py)
+
+The control uses multiples of the least common multiple instead of the factorial in the proof. It checks every factorization of products up to the requested value, for 480 examples covering $1\le k\le40$.
