@@ -1,0 +1,62 @@
+# How many sets of questions can all be essential?
+
+Let $F\subseteq 2^S$ be a finite family of binary oracles, represented by their differences from a fixed reference answer. The reference gives zero on every site and need not belong to $F$. For a set $Y\subseteq S$ consider three tests.
+
+* **Ordered questions.** Can we order all of $Y$ so that at every step some oracle disagrees on the new question and agrees on every earlier one?
+* **Representative sets.** Can we set a natural price on each coordinate so that each coordinate in $Y$ has a private oracle, one that disagrees there and at no other equally priced or cheaper coordinate of $Y$?
+* **Peeling.** Does every nonempty $E\subseteq Y$ have a singleton intersection with some $d\in F$?
+
+The three tests are equivalent. Write $\mathcal G$ for the sets that pass. The first test says that $Y$ has full [centered eluder rank](../observations/README.md). Prices in the second test may be chosen separately for each $Y$. For the third test, delete a singleton hit, order the remaining sites recursively and put the deleted site **last**. Conversely take a highest-priced site of $E$ and use its private oracle.
+
+**Counting and equality.** We have $|\mathcal G|\ge |F|$, with equality exactly for $F=2^R$ for some $R\subseteq S$. The maximum size of a member of $\mathcal G$ is the eluder rank of $S$. The count includes the empty set.
+
+For context, [Pajor's form of the shattering bound](https://www.cs.ubc.ca/~will/516/notes/lec20.pdf#page=2) already implies the inequality. Every shattered set passes the peeling test. The equality questions differ. For example $F=\{\varnothing,\{1\},\{2\}\}$ shatters exactly three sets, but all four sets are peelable. The difference can be exponential. On $n$ sites the empty set and all singletons shatter $n+1$ sets and give an admissible order on each of the $2^n$ subsets. Related dimension comparisons include [Li, Kamath, Foster and Srebro](https://arxiv.org/abs/2104.06970) and [Hanneke](https://proceedings.mlr.press/v247/hanneke24a.html).
+
+The proof below controls the **excess** $|\mathcal G|-|F|$ by a vertex boundary. It also decomposes the [zero-hit shortfall](../rigidity/README.md#distance-to-an-optimal-filter) exactly. No sampling or computational assumption enters these results.
+
+## The closure calculation
+
+For any hypergraph $A$, use all implications $d\setminus\{i\}\Rightarrow i$ for $d\in A$ and $i\in d$. A set is closed if it respects all implications. A subset spans $J$ if every closed set containing it contains $J$. Closure classes partition the cube, since closed sets are closed under intersections. Two uses of this construction play different roles.
+
+1. For the hypergraph $F$, a closed $J$ has complement with zero hits. Inside $J$ take $F[J]=F\cap 2^J$. The complements in $J$ of generators of $J$ are precisely the sets peelable for $F[J]$. Indeed, an obstruction to generation leaves a nonempty set of ungenerated sites without a singleton hit. Conversely such a set cannot be entered by any implication. Closure within $J$ agrees with the global calculation because $J$ is closed.
+2. Let $\mathcal E$ consist of all nonempty sets with zero hits from $F$. The independent sets of $\mathcal E$ are exactly $\mathcal G$. Every $d\in F$ has complement closed for the implications of $\mathcal E$, since an edge missing just one site would have a singleton hit from $d$.
+
+For a hypergraph with no empty edge, split its closed sets into independent ones and dependent ones $W$. Write $\partial\mathcal G$ for the inner vertex boundary, the independent sets with a neighbor outside. No closed independent set can be on this boundary.
+
+If every edge has at least $k\ge1$ sites, each $J\in W$ supplies at least $k$ different boundary points. Choose a shortest edge $E\subseteq J$. For each $i\in E$, the set $E\setminus\{i\}$ is independent. While a complete edge remains in $J$, remove a member of that edge outside this protected set. The result $B$ is independent, contains $E\setminus\{i\}$ and omits $i$. Thus $B$ lies on the boundary and records the omitted site. Each deletion is reversible by one implication. Since $J$ is closed, $B$ generates exactly $J$. Distinct closed sets therefore contribute disjoint groups of points.
+
+Applying this to $\mathcal E$ gives
+$$
+k|W|\le|\partial\mathcal G|,\qquad
+|F|\le|\mathcal G|-|\partial\mathcal G|+|W|,\qquad
+(k-1)|\partial\mathcal G|\le k(|\mathcal G|-|F|).
+$$
+The first two inequalities give the counting bound even at $k=1$. Restrict to the support $\bigcup F$, which preserves the peelable family. No singleton is now an obstruction, so take $k=2$. Equality of the two counts forces empty boundary. Since the empty set belongs to $\mathcal G$, adding one site at a time gives the whole cube, forcing $F$ to be that cube. The factor two is sharp already for $F=\{\varnothing,\{1,2\}\}$.
+
+## Exact decomposition by closed sets
+
+Every closed $J$ contributes $|F[J]|$ settings to the zero-hit score. Counting generators gives the other term and yields
+$$
+D_0(F)=\sum_{J\ \mathrm{closed\ for}\ F}
+\bigl(|\mathcal G(F[J])|-|F[J]|\bigr).
+$$
+All summands are nonnegative by the boundary argument. In particular the top term alone bounds the inner boundary on the support. Each unused coordinate doubles $D_0$ and leaves the top term unchanged. The estimate applies directly to the individually prohibited coordinates in the [projection theorem](../rigidity/README.md#distance-to-an-optimal-filter).
+
+The observation interpretation is exact for sequential access to bits against a specified reference. A circuit can combine answers in parallel, and these counts alone do not measure its size.
+
+## Verification
+
+* [TriggerSpanning](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerSpanning.lean), [TriggerBoundary](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerBoundary.lean), [TriggerRimBasis](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerRimBasis.lean) and [TriggerExchange](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerExchange.lean) prove `extend_free`, `enough_bases`, `rim_pack` and `stable_count`.
+* [TriggerPeeling](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerPeeling.lean), [TriggerPeelSpan](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerPeelSpan.lean), [TriggerClasses](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerClasses.lean) and [TriggerSlackSum](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerSlackSum.lean) give `peel_bound`, `local_span`, `generator_card` and `closure_decomposition`.
+* [TriggerPeelRim](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerPeelRim.lean), [TriggerSupport](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerSupport.lean) and [TriggerSupportScale](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerSupportScale.lean) give `rim_weighted`, `boundary_defect`, `peel_on_support`, `defect_scale` and `peel_exact`.
+* [TriggerPeelPrice](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerPeelPrice.lean) and [TriggerPeelRank](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerPeelRank.lean) connect to [EluderRank](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/EluderRank.lean) and [EluderExact](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/EluderExact.lean) via `peel_prices`, `peel_rank`, `rank_maximum` and `full_rank_count`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.TriggerPeelRank
+lake env python3 -B ../../tools/witness-rigidity/replay.py TriggerPeelRankAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/peeling/peeling.py
+~~~
+
+[Declaration audit](../../../../TriggerPeelRankAudit.lean) · [Independent check](peeling.py)
+
+The control exhausts all families through four sites. It computes closures directly, enumerates reachable sets by appending questions, counts shattered sets, and checks the boundary witnesses. On four sites, 5,530 families attain equality in the shattered-set bound and just 16 in the full-rank count. There are 6,674 families with full support and a nonempty obstruction. Six attain equality in the factor-two boundary bound using the total shortfall. The closure decomposition and the boundary packing grew out of joint work with GödelClaw.
