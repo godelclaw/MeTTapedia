@@ -135,6 +135,7 @@ import MettapediaFourColor.LocalPortTrackWheel
 import MettapediaFourColor.StraightMixedFan
 import MettapediaFourColor.LocalPortBinaryGaps
 import MettapediaFourColor.StraightSectorGain
+import MettapediaFourColor.StraightRestoreGain
 import MettapediaFourColor.StraightBinaryGain
 import MettapediaFourColor.StraightIsolatedResidual
 import MettapediaFourColor.StraightLevyResidual
@@ -13232,6 +13233,126 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing frame argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Reversible pentagon transport and joint restoration counts"
+    [``Port.Vertex.Binary.Rounds.weaken,
+     ``Port.Vertex.Binary.Restore.along,
+     ``Port.Vertex.Binary.Restore.mem,
+     ``Port.Vertex.Binary.Restore.twice,
+     ``Port.Vertex.Binary.Restore.closed,
+     ``Port.Vertex.Binary.Restore.sum_keep,
+     ``Port.Vertex.Binary.Restore.at_site,
+     ``Port.Vertex.Binary.Restore.sum_site,
+     ``Port.Vertex.Binary.Restore.profile,
+     ``Port.Vertex.Binary.Restore.Profile.read,
+     ``Port.Vertex.Binary.Restore.marks,
+     ``Port.Vertex.Binary.Restore.room,
+     ``Port.Vertex.Binary.Restore.measure_arc,
+     ``Port.Vertex.Binary.Restore.Profile.slots,
+     ``Port.Vertex.Binary.Restore.Profile.equal_sides,
+     ``Port.Vertex.Binary.Restore.sub,
+     ``Port.Vertex.Binary.Restore.swap,
+     ``Port.Vertex.Binary.Restore.attach,
+     ``Port.Vertex.Binary.Restore.place,
+     ``Port.Vertex.Binary.Restore.integrate,
+     ``Port.Vertex.Binary.Restore.one,
+     ``Port.Vertex.Binary.Restore.Fork.cost,
+     ``Port.Vertex.Binary.Restore.Fork.total,
+     ``Port.Vertex.Binary.Restore.two_sides,
+     ``Port.Vertex.Binary.Restore.Fork.three,
+     ``Port.Vertex.Binary.Restore.PairPatch.write,
+     ``Port.Vertex.Binary.Restore.PairPatch.complete,
+     ``Port.Vertex.Binary.Restore.PairPatch.measure,
+     ``Port.Vertex.Binary.Restore.PairPatch.split,
+     ``Port.Vertex.Binary.Restore.fork_rim,
+     ``Port.Vertex.Binary.Restore.Fork.rev,
+     ``Port.Vertex.Binary.Restore.chart_outside,
+     ``Port.Vertex.Binary.Restore.chart_window,
+     ``Port.Vertex.Binary.Restore.tips,
+     ``Port.Vertex.Binary.Restore.chart_fork,
+     ``Port.Vertex.Binary.Restore.third,
+     ``Port.Vertex.Binary.Restore.integrate_mul,
+     ``Port.Vertex.Binary.Restore.invariant,
+     ``Port.Vertex.Binary.Restore.joint_iff,
+     ``Port.Vertex.Binary.Restore.joint_defect,
+     ``Port.Vertex.Binary.Restore.PairPatch.both,
+     ``Port.Vertex.Binary.Restore.joint_keep,
+     ``Port.Vertex.Binary.Restore.Balance.unique,
+     ``Port.Vertex.Binary.Restore.balance,
+     ``Port.Vertex.Binary.Restore.triangle,
+     ``Port.Vertex.Binary.Restore.match_fibres,
+     ``Port.Vertex.Binary.Restore.match_fix,
+     ``Port.Vertex.Binary.Restore.Passage.back,
+     ``Port.Vertex.Binary.Restore.Passage.flip,
+     ``Port.Vertex.Binary.Restore.orbit_eq,
+     ``Port.Vertex.Binary.Restore.PairPatch.move,
+     ``Port.Vertex.Binary.Restore.Coupled.smaller,
+     ``Port.Vertex.Binary.Restore.adapt,
+     ``Port.Vertex.Binary.Restore.trim,
+     ``Port.Vertex.Binary.Restore.through,
+     ``Port.Vertex.Binary.Restore.across,
+     ``Port.Vertex.Binary.Restore.triple_swap,
+     ``Port.Vertex.Binary.Restore.journey,
+     ``Port.Vertex.Binary.Restore.journey_family,
+     ``Port.Vertex.Binary.Restore.Sealed.transport,
+     ``Port.Vertex.Binary.Restore.Sealed.corner,
+     ``Port.Vertex.Binary.Restore.Sealed.chain,
+     ``Port.Vertex.Binary.Restore.Sealed.scale,
+     ``Port.Vertex.Binary.Restore.alternatives,
+     ``Straight.Sphere.pair_separation,
+     ``Straight.Sphere.journey_pair,
+     ``Straight.Sphere.journey_gain,
+     ``Straight.Sphere.journey_supply]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Straight.Sphere.journey_supply,
+    [``Straight.Sphere.forced_contacts,
+     ``Straight.Sphere.open_edge,
+     ``Straight.Sphere.journey_pair,
+     ``Straight.Sphere.pair_separation,
+     ``Port.Vertex.Binary.Restore.Sealed.scale,
+     ``Port.Vertex.Binary.Restore.Sealed.chain,
+     ``Port.Vertex.Binary.Restore.PairPatch.move,
+     ``Port.Vertex.Binary.Restore.match_fix,
+     ``Port.Vertex.Binary.Restore.PairPatch.both,
+     ``Port.Vertex.Binary.Restore.chart_fork,
+     ``Port.Vertex.Binary.Restore.Fork.total,
+     ``Port.Vertex.Binary.Restore.Fork.three,
+     ``Port.Vertex.Binary.Restore.sum_site,
+     ``Port.Vertex.Binary.Restore.Profile.slots,
+     ``Port.Vertex.Binary.Restore.Profile.equal_sides,
+     ``Port.Vertex.Binary.Rounds.weaken,
+     ``Port.Dual.Moment.Chamber.rigid,
+     ``gain_of_tait]),
+    (``Straight.Sphere.journey_gain,
+    [``Port.Vertex.Binary.Restore.journey_family,
+     ``Port.Vertex.Binary.Restore.journey,
+     ``Port.Vertex.Binary.Restore.balance,
+     ``Port.Vertex.Binary.Restore.triangle,
+     ``gain_of_tait])]
+  for (root,required) in checks do
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing joint restoration argument {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 run_cmd do

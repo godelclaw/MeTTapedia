@@ -16416,6 +16416,110 @@ a larger trapped class, or that there is a uniform upper bound on the
 size of a class. A small support for the rim words can coexist with
 many interiors.
 
+### Transporting every vacancy in both directions
+
+Take a triangle of degree-five vertices x, y, t in a simple spherical
+triangulation with the separation assumptions of
+[the sphere theorem](../MettapediaFourColor/StraightRestoreGain.lean).
+An opening erases the edges incident with either two adjacent fives
+or three mutually adjacent fives. Keep all the vertices. Even at an
+isolated vertex the field carries one of four colour names.
+
+Start with a field proper outside x,y. At each move choose any such
+opening on which the current field is proper. Interchange two colours
+on **one whole component** there. The next move can use a different
+opening, provided the same field works on it. Let S be all the named
+fields reachable this way. Suppose none is a complete colouring.
+
+Then an integer k > 0 works throughout the connected component
+of x in the graph of fives. For a contact uv in this component
+count the following subsets of S.
+
+| Requirement | Fields |
+|---|---:|
+| Proper off u | 20k |
+| Proper off v | 20k |
+| Proper off u and v together | 144k |
+| Proper off the edge uv alone | 3k |
+| Proper off u, v and a common five | 464k |
+
+The 3k fields are exactly the overlap of the two sets of size 20k.
+They have one bad edge, uv. The other 17k at u can be paired
+bijectively with the other 17k at v. **Each matched pair is joined
+by a route using just the opening u,v.** The 3k shared assignments
+stay fixed. This is stronger than the equality of two totals. It
+keeps the complete exterior and a legal path between both ends of
+each match. The [maps compose](../MettapediaFourColor/LocalPortBinaryItinerary.lean)
+along paths of any length. Different paths can induce different
+permutations.
+
+#### The count by hand
+
+A family closed under switches stays closed when edges are put back
+and one keeps all members proper on the new graph. A component can
+split when the edges are erased again. Switch all its parts to obtain
+the same result. This [restriction law](../MettapediaFourColor/LocalPortBinaryRestore.lean)
+lets us work in a *single* class of the two-hole graph.
+
+Use the six sites 0 through 5 in order. Vertex u sees 0123 and v sees
+3450. The earlier [frequency theorem](../MettapediaFourColor/LocalPortChamberCross.lean)
+counts 18d fields. To restore u, the number of spare colours is
+
+```text
+L = [0 = 2] + [0 = 3] + [1 = 3].
+```
+
+Brackets compare colours. Every repeat on a properly coloured path
+with four sites frees a colour. Similarly R counts spare colours on
+3450. The [six-site distribution](../MettapediaFourColor/LocalPortBinaryMeasure.lean)
+gives the following totals in units of d.
+
+| Test | Total |
+|---|---:|
+| L | 10 |
+| R | 10 |
+| L times R on the same field | 6 |
+| Equal colours at 1 and 5 | 7 |
+| Equal colours at 2 and 4 | 7 |
+
+An isolated site has four freely interchangeable names. Hence there
+are 10d/4 choices in either single vacancy and 6d/16 in their overlap.
+The latter counts all ways to put back both stars except uv. If the
+two names differ, we have a complete colouring. Thus they agree in
+every case. Integrality forces 8 to divide d, giving k = d/8.
+
+For the third vacancy, take a common five at site 0. Its surviving
+neighbours have the order 1, w, 5 along a path. There is one spare
+colour if the two ends differ, two if they agree. Undo the
+restoration by multiplying each field by four in the first case
+and two in the second. This counts every original field exactly
+once, including its isolated names. The result is
+
+```text
+4 × 18d − 2 × 7d = 58d = 464k.
+```
+
+The [same calculation](../MettapediaFourColor/LocalPortBinaryDoubleTip.lean)
+uses sites 2 and 4 at the other common corner. It applies to all three
+orders of restoring one of the triangle's vertices. Along a chain of
+contacts the common single vacancy identifies the scale k. This
+explains why unused labels matter when comparing different openings.
+
+Finally, split each of the two sets of size 20k by its actual class
+on the two-hole graph. The count works inside every part, so one
+can [fix the overlap and match the rest](../MettapediaFourColor/LocalPortBinaryReversible.lean)
+without crossing between classes. The finite bijection is an
+existence proof. It gives no efficient algorithm to find the paths.
+
+**Scope and remaining work.** [The native application](../MettapediaFourColor/StraightRestoreGain.lean)
+gives strict gain or supplies five disjoint contacts, starting fields
+and the transport law for every start at each contact. Different
+starts can have different sets S. The argument does not assume
+that the five repairs can run independently. The six-site frequency
+calculation and the finite geometric chart checks remain
+computer-assisted. Reversibility does not force a complete colouring.
+A vacancy could keep moving without disappearing.
+
 ### Choosing the paths for a repair
 
 Fix an exterior colouring p of a triangulated disk and a desired word
