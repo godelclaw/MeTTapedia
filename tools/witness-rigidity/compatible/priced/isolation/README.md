@@ -52,6 +52,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Residual functions and the cost of sharing a state](residuals/README.md) characterizes free branching program size by the number of distinct questions remaining in an unrestricted program.
 
+[Row budgets](families/README.md#row-budgets-between-the-two-extremes) connect the width of a rewrite to the costs of separating and covering pairs.
+
 [An exact minimum from the binary column bound](families/README.md#exact-rewrite-size-with-two-zero-sites) gives a family with 595 compulsory terms at width 37 and an eight-term optimum at width 70.
 
 [The tradeoff between width and term count](families/README.md#how-extra-width-changes-the-guarantee) gives matching bounds up to constants on the fraction saved for every width allowance.

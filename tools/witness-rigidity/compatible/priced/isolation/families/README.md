@@ -383,3 +383,47 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/families/cir
 [Declaration audit](../../../../TwoFamiliesCapacityAudit.lean) · [Independent check](circle.py)
 
 The control exhausts the 71,965 intersecting antichains of nonempty short sets on two through six rows, checks 494,323 pairs of intervals with the same mark on circles up to 40 rows, and compares all 5,566 promised inputs in the 105-site example.
+
+## Row budgets between the two extremes
+
+Consider strength two, $n\ge2$ columns, and at most $w\ge2$ ones in each row. Define
+
+* $M$ as the smallest number of rows realizing all four patterns on every pair,
+* $C$ as the smallest number realizing the pattern 11 on every pair, with the same cap,
+* $L$ as the least integer $m$ admitting an integer $k$ with $2k\le m$, $nk\le mw$ and $\binom mk\ge n$.
+
+Then
+$$
+\max(C,L)\le M\le C+L+1.
+$$
+For any integer $t\ge2$ with $t\lfloor w/2\rfloor\ge n$, also $C\le\binom t2$ by partitioning into $t$ groups and taking all pairwise unions. For the DNF encoding, $M$ is exactly the minimum allowed term count at any width from $n+w(c+1)$ through $n+w(c+1)+c$. The interval between the two bounds on $M$ matters when the costs of separation and pair coverage are comparable.
+
+### Why the lower bound rounds down
+
+Let $m$ be the row count. The shorter sides have total size at most $mw$, since complementing decreases or preserves size. Write $p(s)=1/\binom{m-1}{s-1}$. On $1\le s\le \lfloor m/2\rfloor$ the differences $d_k=p(k)-p(k+1)$ are nonnegative and decreasing by $p(k+1)/p(k)=k/(m-k)$. Summing the supporting line at $k$ and using [the weighted inequality](#counting-the-shorter-sides) gives
+$$
+n p(k)+(nk-mw)d_k\le1,\qquad 1\le k<\lfloor m/2\rfloor.
+$$
+If $k=\lfloor mw/n\rfloor$ is below the middle, it is at least one, and $n p(k+1)\le1$. Consequently $n\le\binom{m-1}k\le\binom mk$. At or above the middle use $k=\lfloor m/2\rfloor$ and the unrestricted column bound. This proves $L\le m$ with no extra rows to correct for rounding.
+
+### Construction
+
+Use $m=L$ and a corresponding $k$. Choose $n$ distinct $k$-sets on $m$ sites minimizing the sum of squared degrees. If the degrees at $x,y$ differ by at least two with the larger at $x$, some set through $x$ has its image under the transposition of $x,y$ missing. Otherwise this transposition injects the sets through $x$ into those through $y$. Exchanging that set decreases the sum of squares. Thus every degree is at most $\lceil nk/m\rceil\le w$. This proves the balanced degree assertion for every feasible family size, independently of covering arrays.
+
+Use the $k$-sets as column supports. Their directed differences give both 01 and 10. Append a pair cover and one blank row. This separates the construction into a completely separating system, a classical [dual antichain problem](https://ris.cdu.edu.au/ws/portalfiles/portal/27237104/Thesis_CDU_22697788_Phanalasy_O.pdf#page=18), and the additional two patterns. Ordinary [bounded separating systems](https://www.sciencedirect.com/science/article/pii/S0021980066800248) only require some disagreement on each pair.
+
+### Verification with a row cap
+
+* [TwoFamiliesConvex](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesConvex.lean), [TwoFamiliesTangent](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesTangent.lean) and [TwoFamiliesIncidence](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesIncidence.lean) prove `slope_anti`, `supporting`, `Short.linear` and `Short.threshold`.
+* [TwoFamiliesExchange](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesExchange.lean), [TwoFamiliesMove](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesMove.lean), [TwoFamiliesPotential](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesPotential.lean) and [TwoFamiliesUniform](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesUniform.lean) prove `exchange`, `fresh_improves` and `uniform_exists`.
+* [TwoFamiliesPairCover](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesPairCover.lean), [TwoFamiliesGroups](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesGroups.lean), [TwoFamiliesMinimum](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesMinimum.lean) and [TwoFamiliesThreshold](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesThreshold.lean) give `assemble`, `grouped`, `sandwich`, `weighted_two_iff` and `finite_bounds`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.TwoFamiliesThreshold
+lake env python3 -B ../../tools/witness-rigidity/replay.py TwoFamiliesThresholdAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/families/balance.py
+~~~
+
+[Declaration audit](../../../../TwoFamiliesThresholdAudit.lean) · [Independent check](balance.py)
+
+The control solves all 15 instances with $2\le w\le n\le6$ by direct pattern covering. For $(n,w)=(5,3)$ both $C$ and $L$ are four and $M=6$. It exercises 6,785 degree exchanges in 780 constructions through 40 columns and checks that the numerical lower bounds rule out $L-1$ rows through 100 columns.

@@ -200,6 +200,7 @@ ADDITIONS = {
     "TwoFamiliesPerfectAudit.lean": 34,
     "TwoFamiliesRateAudit.lean": 30,
     "TwoFamiliesCapacityAudit.lean": 43,
+    "TwoFamiliesThresholdAudit.lean": 43,
 }
 
 
