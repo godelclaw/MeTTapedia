@@ -74,3 +74,30 @@ See [BinaryLockAmbiguity](../../../../../../lean/mettapedia/Mettapedia/Combinato
 Run `python3 -B quota.py` for 38,880 partition checks. Omitting the multiplicity factor gives 1,488 violations. The script also checks 64 examples at equality.
 
 [Lean declaration audit](../../../../BinaryLockDecodeAudit.lean)
+
+## Cost at a state on actual inputs
+
+For all sufficiently large even $v$, [BinaryLockHosts](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/BinaryLockHosts.lean) supplies a simple bipartite graph of maximum degree 100 with the density hypothesis and the [residual lower bound](../residuals/README.md#a-state-with-exponentially-many-continuations). Write $\ell=\lfloor v/B\rfloor$ for the resulting absolute constant $B>0$. Fix any menu satisfying the ambiguity budget. There is a designated word $d$ for which the following results hold for every deterministic selector, even one specialized to $d$.
+
+The input marking is supplied through any wiring of constants, copies and signed literals. The machine returns any successful column on independent sets and on inputs with more than $3v/8$ marked edges. We impose no condition inside the gap. Relabel a terminal with the sign $\pi_j(d)\in F_j$ of its output. The resulting decision program $M$ accepts all independent sets and every acceptance on a represented input is inside the conflict allowance. See `Family.select` and `Family.isolation`. Neither the number of probes nor the order of the queries is bounded.
+
+Let $b$ count source bits with two or more physical addresses.
+
+* If the machine has at most $2^\ell$ states, **one physical state** has more than $2^{2\ell}$ distinct residual questions on represented, accepted inputs. At that very state more than $\ell-b$ distinct nonconstant physical addresses occur both in some such past and in some such future.
+* For the full physical input space, even with arbitrary behavior on inconsistent copies, its number $R$ of distinct residual functions satisfies $(R-1)2^b\ge 2^{3\ell+1}$. A globally read-once program therefore needs at least $1+2^{3\ell+1-b}$ states. All counts include terminals.
+
+The first assertion uses only consistent copies. At a cut take a fresh **source** word, restore the source bits already observed at least once, encode the resulting word and ask whether $M$ accepts it. This defines the residual question. All answers are obtained on the represented family. Accepted inputs may include some markings in the gap.
+
+To see why the state belongs to the physical program, the source simulation takes one step for a chain of fixed queries ending in an active query, or stays put upon termination or silent divergence. Every finite source prefix therefore has a physical representative with the **same end state** and the same set of source bits inspected. This is proved for arbitrary starting states in [BinaryLockSilent](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/BinaryLockSilent.lean) and [BinaryLockVisits](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/BinaryLockVisits.lean). It applies again to suffixes. A source bit in the intersection of past and future is seen either through a common physical address or through two different addresses, in which case the source bit is counted among the $b$ aliases. The two histories can come from different inputs.
+
+[BinaryLockPath](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/BinaryLockPath.lean) connects successful returns to acceptance. [BinaryLockImage](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/BinaryLockImage.lean) and [BinaryLockOverlap](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/BinaryLockOverlap.lean) prove the first assertion. [BinaryLockBanks](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/BinaryLockBanks.lean) proves the second by the [projection bound](../residuals/README.md#cost-of-identifying-repeated-input-sites), including variants for arbitrary history labels. The [exact supremum](../walks/README.md#exact-supremum-for-the-two-optima) concerns general Boolean functions. Sharpness of the loss for this particular selector family is open here.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.BinaryLockHosts
+lake env python3 -B ../../tools/witness-rigidity/replay.py BinaryLockHostsAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/binary/consistent.py
+~~~
+
+The control checks 497,664 combinations of machines and wirings, including cycles. It finds 8,928 comparisons of state supports where the physically shared sites alone miss at least one source site.
+
+[Lean declaration audit](../../../../BinaryLockHostsAudit.lean)

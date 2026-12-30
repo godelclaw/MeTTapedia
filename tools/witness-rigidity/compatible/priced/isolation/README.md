@@ -4,6 +4,8 @@ Given a satisfiable Boolean formula on $N$ assignment bits, return any index in 
 
 See also [CNF filters and shared indices](cnf/README.md) for a limitation when all auxiliary coordinates are visible.
 
+[The cost at a state on actual inputs](binary/README.md#cost-at-a-state-on-actual-inputs) forces exponentially many different continuations at one physical selector state, keeping all copies consistent.
+
 [Multiple observations and noninjective projections](binary/README.md#multiple-observations-and-noninjective-projections) trade the number of columns against ambiguity and the number of erased witness bits.
 
 [One witness bit per directed edge](binary/README.md) bounds the total fraction of words that filters can isolate across all large conflict sets.

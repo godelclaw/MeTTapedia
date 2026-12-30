@@ -123,6 +123,7 @@ ADDITIONS = {
     "PrimeTableSupremumAudit.lean": 11,
     "BinaryLockBudgetAudit.lean": 24,
     "BinaryLockDecodeAudit.lean": 11,
+    "BinaryLockHostsAudit.lean": 22,
 }
 
 
