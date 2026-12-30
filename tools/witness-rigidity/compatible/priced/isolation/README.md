@@ -4,6 +4,8 @@ Given a satisfiable Boolean formula on $N$ assignment bits, return any index in 
 
 See also [CNF filters and shared indices](cnf/README.md) for a limitation when all auxiliary coordinates are visible.
 
+[Exact decompositions at fixed prices](layers/README.md) split integer and fractional demands into private families, preserving all weights and the price order.
+
 [Overlapping coordinate systems](ports/README.md) use the ordered representative bound to count centers exposed by tests with several answers.
 
 [The cost at a state on actual inputs](binary/README.md#cost-at-a-state-on-actual-inputs) forces exponentially many different continuations at one physical selector state, keeping all copies consistent.
