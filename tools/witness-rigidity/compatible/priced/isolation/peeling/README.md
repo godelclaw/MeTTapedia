@@ -60,3 +60,49 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/peeling/peel
 [Declaration audit](../../../../TriggerPeelRankAudit.lean) · [Independent check](peeling.py)
 
 The control exhausts all families through four sites. It computes closures directly, enumerates reachable sets by appending questions, counts shattered sets, and checks the boundary witnesses. On four sites, 5,530 families attain equality in the shattered-set bound and just 16 in the full-rank count. There are 6,674 families with full support and a nonempty obstruction. Six attain equality in the factor-two boundary bound using the total shortfall. The closure decomposition and the boundary packing grew out of joint work with GödelClaw.
+
+## A vertex boundary estimate by interpolation
+
+Here is a self-contained Lean proof of a classical consequence of [Harper's vertex-isoperimetric theorem](https://ktiml.mff.cuni.cz/~gregor/hypercube/hypercubes_lec12.pdf#page=4). The usual theorem identifies minimizing families in the simplicial order. Our proof interpolates between complete Hamming balls and uses just two slices. The estimate is sharp at each complete proper ball. It can be strict between balls. For example, eight vertices in the four-dimensional cube have inner boundary at least six, while interpolation gives five.
+
+Let $B_k=\sum_{j<k}\binom nj$ in dimension $n$. Define the continuous, piecewise-linear function $L_n$ on $[0,2^n]$ by
+$$
+L_n(0)=0,\qquad L_n(B_{k+1})=B_k\quad(0\le k\le n).
+$$
+Every **proper** family of $m$ cube vertices has at most $L_n(m)$ interior vertices. A vertex is interior if it belongs to the family and every one-bit neighbor also belongs. Thus the inner boundary is at least $m-L_n(m)$. The formal endpoint $L_n(2^n)=2^n-1$ is deliberate. The full cube has all vertices interior, so it is excluded from this statement.
+
+### The slice inequality
+
+The slope of segment $k$ is $k/(n+1-k)$, including slope zero at $k=0$. Hence the function is increasing in the weak sense and convex. Split a proper family in dimension $n+1$ into slices of cardinalities $a\ge c$. Its number of interior points is at most
+$$
+\min(L_n(a),c)+\min(L_n(c),a).
+$$
+Each interior point must be interior in its own slice and have a copy in the opposite slice. If the larger slice is full, the smaller slice has size at most $2^n-1$. This absorbs the formal endpoint discrepancy. The base case in dimension zero has only the empty proper family.
+
+At each integer size $m=a+c<2^{n+1}$, Pascal's identity gives a pair $u\ge v$ with
+$$
+m=u+v,\qquad v=L_n(u),\qquad L_{n+1}(m)=v+L_n(v).
+$$
+Indeed, a fraction of layer $k$ in dimension $n+1$ splits into the same fraction of layers $k$ and $k-1$ in the two slices. The very last segment is unnecessary because $m$ is a proper integer size. When $c\le v$, the expression is bounded by $c+L_n(c)\le v+L_n(v)$. Otherwise the pair $(a,c)$ lies between $(u,v)$ in the sense that $v\le c\le a\le u$, with the same sum. Convexity yields $L_n(a)+L_n(c)\le L_n(u)+L_n(v)$. This proves the claimed bound for arbitrary families.
+
+At the midpoint the boundary interpolant equals
+$$
+b_n=\frac{(n+1)\binom n{\lfloor n/2\rfloor}}{2(\lfloor n/2\rfloor+1)}.
+$$
+The chords from the midpoint to the endpoints give $b_n\min(m,2^n-m)\le 2^{n-1}|\partial G|$ for every family $G$ of size $m$, including the full cube. This is the form needed for the stability argument.
+
+### Verification
+
+* [VertexCurvePascal](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurvePascal.lean), [VertexCurveSlopes](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveSlopes.lean), [VertexCurveAffine](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveAffine.lean) and [VertexCurveConvex](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveConvex.lean) give `pascal`, `linear_piece`, `support` and `On.spread`.
+* [VertexCurveInterpolate](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveInterpolate.lean) and [VertexCurveMerge](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveMerge.lean) give `split_curve` and `merge`. [VertexCurveSlices](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveSlices.lean) and [VertexCurveGate](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveGate.lean) prove the induction for arbitrary families, including the full-slice exception.
+* [VertexCurveBalls](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveBalls.lean), [VertexCurveMedian](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveMedian.lean) and [VertexCurveIsoperimetry](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/VertexCurveIsoperimetry.lean) prove `interpolate_bound`, `boundary_ball`, `at_half`, `isoperimetry` and `isoperimetry_nat`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.VertexCurveIsoperimetry
+lake env python3 -B ../../tools/witness-rigidity/replay.py VertexCurveIsoperimetryAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/peeling/boundary.py
+~~~
+
+[Declaration audit](../../../../VertexCurveIsoperimetryAudit.lean) · [Independent check](boundary.py)
+
+The independent test counts neighbors directly in every family through dimension four. Of 65,535 proper families on four sites, 65 attain the interpolated bound. It also checks the scalar recurrence over every integer split through parent dimension eleven, with 525,824 unordered pairs of slice sizes at the last dimension.

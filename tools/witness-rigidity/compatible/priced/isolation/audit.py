@@ -173,6 +173,7 @@ ADDITIONS = {
     "TriggerRadiusAudit.lean": 51,
     "TriggerNearAudit.lean": 38,
     "TriggerPeelRankAudit.lean": 64,
+    "VertexCurveIsoperimetryAudit.lean": 63,
 }
 
 
