@@ -1,0 +1,30 @@
+import Mettapedia.Combinatorics.WitnessRigidity.PersistentProbePrune
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentProbe.weight_pos
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentProbe.weight_eq
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentProbe.predecessor
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentProbe.total_reduced
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentProbe.Average.sum
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentProbe.Average.sub
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentProbe.average_mix
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentProbe.delayed
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentProbe.Uniform.step
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentProbe.uniform
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentProbe.Pairs.pointwise
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentProbe.Pairs.bollobas
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentProbe.Pairs.capacity
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentProbe.pivot_le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentProbe.pivot_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentProbe.gain_step
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentProbe.gain_left
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentProbe.gain_right
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentProbe.left_of_peak
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentProbe.right_of_peak
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentProbe.gain_le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentProbe.double_le_pivot
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentProbe.peak_one
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentProbe.Pairs.peak
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentProbe.repair_row
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentProbe.repaired_peak
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentProbe.prune
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentProbe.decompose
