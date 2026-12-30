@@ -12,14 +12,15 @@ from check_intern import HERE, TRIANGLE, check, digest, opened, require
 EXPECTED = json.loads((HERE / "join.json").read_text())
 
 
-def module(folder, name):
-    key = EXPECTED["modules"][name]
+def module(folder, name, key=None):
+    if key is None:
+        key = EXPECTED["modules"][name]
     for part, file in (("challenge", "challenge.umd"), ("proof", "proof.ump")):
         require(digest(folder / file)[0] == key[part + "_sha256"], f"{name} {part}")
 
 
-def parent(um, child, folder):
-    module(child, "cf027")
+def parent(um, child, folder, child_record=None):
+    module(child, "cf027", child_record)
     folder.mkdir()
     manifest = (child / "manifest").read_text()
     fields = manifest.split()

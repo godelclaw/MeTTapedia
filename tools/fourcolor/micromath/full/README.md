@@ -6,12 +6,10 @@ meeting only at common endpoints has chromatic number at most four.
 The starting dump is the published one-universe challenge. The final
 equation is still `true = challenge(X,Y)`.
 
-For the shortest streams here, see [Shorter substitutions](#shorter-substitutions-in-the-complete-proof).
-
-The [shared symmetry proof](#sharing-symmetries-across-all-applications)
-uses one repair for two exclusions and takes 567,596,656 instructions.
-Applying the same algebraic transformations with the original repairs
-takes 566,603,817 instructions.
+[Reusing the edge argument](#reusing-the-edge-argument) brings the
+complete proof with one repair for two exclusions to 567,045,272
+instructions. Applying the same general optimizations with the
+original repairs gives 566,603,817 instructions.
 
 ## Sharing equations across the entire proof
 
@@ -377,6 +375,90 @@ The two checkers accept both complete streams and reject a mutation
 of the target. For the joint proof, cutting the two exclusions removes
 the repair and the three corresponding transport equations from the
 final proof's dependencies.
+
+## Reusing the edge argument
+
+A small part of the proof was still doing the same mathematics once
+per edge. The [disk change](../triangle/stock/#the-geometry-by-hand)
+has 33 edges before the change and 35 after it. Only one old edge
+disappears. Exactly three new edges meet the inserted vertex.
+
+1. Map old names to themselves by default. Of the 15 names only ten
+   require a branch. A branch is justified by an equality or a
+   disequality, proved once for the form of the test.
+2. Each edge is an **unordered** pair. From equality of two such
+   pairs derive the two possible endpoint orders once per direction
+   of transport. Prove that the required predicate survives both orders.
+   Substitute an ordinary edge into that proof.
+3. Treat the lost edge and the three incident edges separately. Keep
+   the same paired choices at the split, including the requirement that
+   the two new differences be distinct. The single contraction used by
+   both disks is still the identification of 0 with 1.
+
+The [change to the proof generator](chart.patch) reduces the standalone
+module from 27,200,337 to 26,324,071 instructions. Both versions use
+the same input disk and prove the same exclusion. After sharing and
+discarding unused instructions in the complete proof, the saving is
+551,384. [The record](chart.json) follows the guard, three transport
+lemmas and both consumers through each transformation.
+
+| Complete proof | Instructions | Raw bytes | Zstandard bytes |
+|---|---:|---:|---:|
+| Original repairs with the same general optimizations | 566,603,817 | 6,572,643,694 | 3,446,959,769 |
+| Shared repair with reused edge laws | 567,045,272 | 6,592,825,832 | 3,456,025,568 |
+
+The shared repair costs 441,455 instructions relative to this control.
+It saves 32,110,315 instructions relative to
+[Urban's published stream](https://github.com/JUrban/Micromath/blob/6ee24dcc66d56c195cfbcc19f0dcd5ae007fc340/prover/four-color/README.md).
+The first comparison isolates the mathematical change. The second
+includes general proof optimizations. Both sizes in the last column
+use a single Zstandard 1.4.8 stream at level 3.
+
+### Replay the reused edge laws
+
+Start with fresh directories. Follow the [disk build](../triangle/stock/#reproduce-the-disk-proofs)
+through the copy of the `.inc` files. Immediately after that copy,
+while still in `triangle`, run
+
+```sh
+(cd "$work/theory" && git apply --unidiff-zero --whitespace=error "$here/../full/chart.patch")
+```
+
+Continue with `disk_terms.py`, the build and preparation of all six
+inputs. Replace the final `check_disks.py` invocation with
+
+```sh
+python3 -B stock/check_disks.py "$UM" "$work/theory" "$work/inputs" "$work/review" \
+  --controls --out "$work/chart-disks.json"
+```
+
+In `full`, use the original `small.ump` and `challenge` from the
+[joint build](#reproduce-the-joint-proof). Compile `compose` and
+`schedule` and define [the schedule_pass function](#replay-the-two-passes).
+Use the following row numbers for the new module. The final check
+scans both inputs for the common guard, checks the row translations
+and the dependencies of the conclusion, and runs both checkers on the
+original and changed goals.
+
+```sh
+set -euo pipefail
+review="$work/review"
+module="$review/module2"
+parent="$work/parent"
+python3 -B check_chart.py "$UM" "$review" "$parent" generate
+./compose "$challenge" 28 \
+  --join "$module/challenge.umd" "$module/proof.ump" 472897855 25187367 25585933 25922591 25938411 26323558 \
+  --join "$parent/challenge.umd" "$parent/proof.ump" 472931817 25175274 \
+  --host 34508380 36309166 <small.ump 2>chart.join |
+  zstd -q --single-thread -3 -o joined.ump.zst
+schedule_pass joined joint1 15884258 16305843 16318997 16524296 16524655 16524697
+schedule_pass joint1 joint2 14628614 15014365 15025981 15220792 15221069 15221099
+mapfile -t rows < <(awk '/^input row/{print $6}' joint2.compose)
+zstd -qdc joint2.ump.zst |
+  ./compose "$challenge" 28 --commute "${rows[@]}" 2>joint3.compose |
+  zstd -q --single-thread -3 -o joint3.ump.zst
+python3 -B check_chart.py "$UM" "$review" "$parent" verify "$work/theory" joint3.ump.zst .
+```
 
 ## Direct application of the triangle theorem
 

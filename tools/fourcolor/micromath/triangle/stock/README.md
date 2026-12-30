@@ -44,7 +44,10 @@ and meet Urban's proof at the common **exclusion** of cf027. The
 first version keeps his proof of cf035. The [joint version](../../full/#one-repair-with-two-actual-consumers)
 uses the same stock repair for both exclusions and the [symmetry
 pass](../../full/#sharing-symmetries-across-all-applications) preserves
-both uses. The other three [tested pairs](../../full/#how-to-check-the-transport-by-hand)
+both uses. The [shorter disk proof](../../full/#reusing-the-edge-argument)
+proves how to transport an ordinary edge once for each direction
+and substitutes the individual edges into those laws. The other three
+[tested pairs](../../full/#how-to-check-the-transport-by-hand)
 have pointwise proofs and projected choices. Their charts reverse a
 ring, so the direct turn theorem here does not yet cover them.
 

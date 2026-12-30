@@ -1,0 +1,286 @@
+--- a/prover/four-color/triangle-instance.inc
++++ b/prover/four-color/triangle-instance.inc
+@@ -20,0 +21,36 @@
++/* Close a proof whose context is truth. Each call to sn_discharge
++ * below substitutes concrete expressions into a two-variable law.
++ * The substituted side conditions must simplify to truth. */
++static Theorem sn_solved(Theorem q){
++  ThmBody step=*get_thm(theory_node(get_thm(q)->y).definition);
++  return proof_as_application(logic_close(q),step.f,step.x,step.y);
++}
++static Theorem sn_and_true(void){
++  return proof_as_application(proof_symm(bool_evaluate(both(boolean.True,boolean.True))),boolean.And,boolean.True,boolean.True);
++}
++static Theorem sn_discharge(Theorem law,Symbol x,Symbol y,int n,Theorem *facts){
++  Theorem body=proof_template_instantiate_facts(law,x,y,n,facts);
++  ThmBody test=view(get_thm(body)->f,boolean.Impl);
++  theory_require(test.x==boolean.True,"all chart conditions discharged");
++  return proof_as_application(body,boolean.Impl,boolean.True,test.y);
++}
++static Theorem sn_neq_law(DefinitionState*s,bool first,bool listp){
++  Symbol op=listp?require_list_cons(s):boolean.Pair,t=require_to_list(s);
++  Symbol a=term(op,p0(X),p1(X)),b=term(op,p0(Y),p1(Y));
++  Symbol difference=neg(eq_value(first?p0(X):p1(X),first?p0(Y):p1(Y)));
++  Symbol A=eq_value(unary(t,p1(X)),p1(X)),B=eq_value(unary(t,p1(Y)),p1(Y));
++  Symbol pre=listp&&!first?both(difference,both(A,B)):difference;
++  Symbol test=eq_value(a,b),g=both(both(boolean.True,pre),test);
++  Theorem same=sc_right(logic_assume(g)),split;
++  if(!listp)split=apply(truth(g,eq_pair_injective(p0(X),p1(X),p0(Y),p1(Y))),same);
++  else split=rewrite(same,list(s,"list-cons-equality",X,Y,g));
++  Theorem hit=first?sc_left(split):sc_right(split);
++  if(!first&&listp){
++    hit=chain(logic_eq_symmetry(logic_extract(g,A)),hit);
++    hit=chain(hit,logic_extract(g,B));
++  }
++  Theorem miss=logic_extract(g,difference);
++  Theorem notEqual=logic_curry(contradict(hit,miss,boolean.False));
++  Theorem result=logic_rewrite(notEqual,boolean_equation(term(boolean.Impl,test,boolean.False),neg(test),1,&test));
++  return logic_close(logic_curry(result));
++}
+@@ -25,2 +60,0 @@
+-  Symbol test=eq_value(a,b),g=both(boolean.True,test);
+-  Theorem same=sc_right(logic_assume(g)),split;
+@@ -29,10 +63,7 @@
+-  if(l.f==boolean.Pair)split=apply(truth(g,eq_pair_injective(l.x,l.y,r.x,r.y)),same);
+-  else{
+-    theory_require(l.f==require_list_cons(s),"binary label paths");
+-    split=rewrite(same,list(s,"list-cons-equality",pair(l.x,l.y),pair(r.x,r.y),g));
+-  }
+-  bool first=l.x!=r.x;
+-  Theorem hit=first?sc_left(split):sc_right(split);
+-  if(!first&&l.f!=boolean.Pair){
+-    hit=chain(logic_eq_symmetry(exact(g,stock_identity(s,l.y))),hit);
+-    hit=chain(hit,exact(g,stock_identity(s,r.y)));
++  bool first=l.x!=r.x,listp=l.f!=boolean.Pair;
++  Theorem facts[4]={sn_solved(sn_neq(s,first?l.x:l.y,first?r.x:r.y))};
++  int k=1;
++  if(!first&&listp){
++    facts[k++]=sn_and_true();
++    facts[k++]=sn_solved(exact(boolean.True,stock_identity(s,l.y)));
++    facts[k++]=sn_solved(exact(boolean.True,stock_identity(s,r.y)));
+@@ -40,2 +71,2 @@
+-  Theorem miss=sn_neq(s,first?l.x:l.y,first?r.x:r.y);
+-  return reject(test,contradict(hit,logic_weaken(g,miss),boolean.False));
++  Theorem law=sn_neq_law(s,first,listp);
++  return sn_discharge(law,pair(l.x,l.y),pair(r.x,r.y),k,facts);
+@@ -43,0 +75,6 @@
++static Theorem sn_larger(bool right){
++  Symbol a=p0(Y),b=p1(Y),hit=right?b:a;
++  Theorem part=sc_right(logic_assume(both(boolean.True,set_in(X,hit))));
++  Theorem disj=logic_or_intro(part,set_in(X,right?a:b),right);
++  return logic_close(logic_curry(fol_rewrite_reverse(disj,set_union2_membership(X,a,b))));
++}
+@@ -53,2 +90,2 @@
+-  if(hit)hit=logic_or_intro(hit,set_in(x,node.x),true);
+-  else{
++  bool right=hit!=0;
++  if(!right){
+@@ -57 +93,0 @@
+-    hit=logic_or_intro(hit,set_in(x,node.y),false);
+@@ -59 +95,2 @@
+-  return fol_rewrite_reverse(hit,set_union2_membership(x,node.x,node.y));
++  Theorem fact=sn_solved(hit);
++  return sn_discharge(sn_larger(right),x,pair(node.x,node.y),1,&fact);
+@@ -65,0 +103,2 @@
++/* The naming function is the identity by default. Only a moved
++ * name needs a branch. Both directions use the same test. */
+@@ -67 +106 @@
+-  Symbol v=boolean.False;
++  Symbol v=u;
+@@ -69,0 +109 @@
++    if(a==b)continue;
+@@ -73,0 +114,6 @@
++static Theorem sn_branch(bool first){
++  if(first)return logic_close(four_color_walkup_choose(eq_value(X,X),p0(Y),p1(Y),true,sn_refl(X)));
++  Symbol test=eq_value(p0(X),p1(X)),req=neg(test);
++  Theorem input=sc_right(logic_assume(both(boolean.True,req)));
++  return logic_close(logic_curry(four_color_walkup_choose(test,p0(Y),p1(Y),first,input)));
++}
+@@ -77,2 +123,3 @@
+-  for(int j=0;j<=i;j++){
+-    Symbol test=eq_value(a,c->name[d][j]);
++  int end=c->name[0][i]==c->name[1][i]?15:i+1;
++  for(int j=0;j<end;j++){
++    if(c->name[0][j]==c->name[1][j])continue;
+@@ -80 +127,4 @@
+-    Theorem choose=four_color_walkup_choose(test,c->name[1-d][j],sn_body(c,d,j+1,a,false),i==j,guard);
++    Theorem fact=sn_solved(guard);
++    Symbol branches=pair(c->name[1-d][j],sn_body(c,d,j+1,a,false));
++    Theorem choose=i==j?truth(boolean.True,proof_template_instantiate(sn_branch(true),a,branches)):
++      sn_discharge(sn_branch(false),pair(a,c->name[d][j]),branches,1,&fact);
+@@ -115 +165 @@
+-static Theorem sn_other(DefinitionState*s,Symbol u,Symbol v,Symbol a,Symbol b,Theorem same,Theorem first){
++static Theorem sn_other(Symbol u,Symbol v,Symbol a,Symbol b,Theorem same,Theorem first){
+@@ -121 +171 @@
+-  Theorem no=contradict(absurd,logic_weaken(l,sn_neq(s,b,a)),eq_value(v,b));
++  Theorem no=contradict(absurd,logic_extract(l,neg(eq_value(b,a))),eq_value(v,b));
+@@ -124 +174 @@
+-static Theorem sn_orient(DefinitionState*s,Theorem same){
++static Theorem sn_orient(Theorem same){
+@@ -133,2 +183,2 @@
+-  Theorem ab=tc_binary(boolean.Pair,left,sn_other(s,u,v,a,b,logic_weaken(l,same),left));
+-  Theorem ba=tc_binary(boolean.Pair,right,sn_other(s,u,v,b,a,reversed,right));
++  Theorem ab=tc_binary(boolean.Pair,left,sn_other(u,v,a,b,logic_weaken(l,same),left));
++  Theorem ba=tc_binary(boolean.Pair,right,sn_other(u,v,b,a,reversed,right));
+@@ -164 +214 @@
+-typedef struct {StockChart*c;SnCase mode;Symbol predicate,target;} SnElimination;
++typedef struct {StockChart*c;SnCase mode;Symbol predicate,target;Theorem lift,paired;} SnElimination;
+@@ -170,0 +221,24 @@
++static Symbol sn_schema(StockChart*c,Symbol u,Symbol v,bool old);
++static Theorem sn_take(SnElimination*d,Theorem eq,Symbol a,Symbol b){
++  Symbol g=get_thm(eq)->x;
++  Theorem point=logic_extract(g,sn_schema(d->c,a,b,d->mode==SN_OLD));
++  Theorem same=fol_predicate_congruence(logic_eq_symmetry(eq),d->predicate);
++  return fol_align_conclusion(rewrite(point,same),d->target);
++}
++/* Eliminate equality of unordered edges once per quantified statement.
++ * Supply distinct labels and the two directed conclusions as hypotheses. */
++static Theorem sn_both_rule(SnElimination*d,Symbol w){
++  Symbol tests=both(sn_schema(d->c,X,Y,d->mode==SN_OLD),sn_schema(d->c,Y,X,d->mode==SN_OLD));
++  Symbol neq=both(neg(eq_value(X,Y)),neg(eq_value(Y,X)));
++  Symbol found=eq_value(set_upair(p0(w),p1(w)),set_upair(X,Y));
++  Symbol g=both(both(boolean.True,both(neq,tests)),found);
++  Theorem eq=sc_right(logic_assume(g));
++  Theorem sides=sn_orient(eq);
++  ThmBody row=view(get_thm(sides)->y,boolean.Or);
++  Theorem bothways=logic_or_cases(sides,sn_take(d,sc_right(logic_assume(both(g,row.x))),X,Y),
++      sn_take(d,sc_right(logic_assume(both(g,row.y))),Y,X));
++  return logic_close(logic_curry(logic_curry(bothways)));
++}
++static Theorem sn_ordinary(SnElimination*d,Theorem eq,Symbol a,Symbol b);
++static bool sn_match(Symbol a,Symbol b,Symbol x,Symbol y);
++static Theorem sn_induce(SnElimination*d);
+@@ -180,4 +254,11 @@
+-    Theorem sides=sn_orient(d->c->s,eq);
+-    ThmBody row=view(get_thm(sides)->y,boolean.Or);
+-    return logic_or_cases(sides,sn_leaf(d,sc_right(logic_assume(both(g,row.x)))),
+-      sn_leaf(d,sc_right(logic_assume(both(g,row.y)))));
++    ThmBody ends=view(cell.x,sets.Upair);
++    Symbol a=ends.x,b=ends.y;
++    bool ordinary=d->mode==SN_OLD ? !sn_match(a,b,d->c->x,d->c->y)
++                                  : a!=d->c->z && b!=d->c->z;
++    if(ordinary)return sn_ordinary(d,eq,a,b);
++    Theorem neq=sc_join(sn_neq(d->c->s,a,b),sn_neq(d->c->s,b,a));
++    bool old=d->mode==SN_OLD;
++    Theorem points=sc_join(sn_incidence(d->c,a,b,old),sn_incidence(d->c,b,a,old));
++    Theorem r=proof_template_instantiate(d->lift,a,b);
++    Theorem rule=apply(truth(boolean.True,r),sc_join(neq,points));
++    return apply(logic_weaken(g,rule),eq);
+@@ -199 +280,5 @@
+-  SnElimination d={c,mode,predicate,row.y};
++  SnElimination d={c,mode,predicate,row.y,0,0};
++  if(mode==SN_OLD||mode==SN_NEW){
++    d.lift=sn_both_rule(&d,w);
++    d.paired=sn_induce(&d);
++  }
+@@ -219,3 +304,5 @@
+-static Theorem sn_neither(StockChart*c,Symbol a,Symbol b){
+-  Symbol test=set_in(set_upair(a,b),c->p.Marked),g=both(boolean.True,test);
+-  Symbol u=c->p.h0,v=c->p.h1,r=a!=u&&a!=v?a:b;
++static Theorem sn_mark_rule(StockChart*c,Symbol a,Symbol b,bool right){
++  Symbol test=set_in(set_upair(a,b),c->p.Marked),g;
++  Symbol u=c->p.h0,v=c->p.h1,r=right?b:a;
++  Symbol A=neg(eq_value(r,u)),B=neg(eq_value(r,v));
++  g=both(both(boolean.True,both(A,B)),test);
+@@ -231,3 +318,4 @@
+-  Theorem noU=contradict(sc_right(logic_assume(f)),logic_weaken(f,sn_neq(c->s,r,u)),boolean.False);
+-  Theorem noV=contradict(sc_right(logic_assume(k)),logic_weaken(k,sn_neq(c->s,r,v)),boolean.False);
+-  Theorem nope=reject(test,logic_or_cases(alternatives,left,logic_or_cases(possibilities,noU,noV)));
++  Theorem noU=contradict(sc_right(logic_assume(f)),logic_extract(f,A),boolean.False);
++  Theorem noV=contradict(sc_right(logic_assume(k)),logic_extract(k,B),boolean.False);
++  Theorem notEqual=logic_curry(logic_or_cases(alternatives,left,logic_or_cases(possibilities,noU,noV)));
++  Theorem nope=logic_rewrite(notEqual,boolean_equation(term(boolean.Impl,test,boolean.False),neg(test),1,&test));
+@@ -235 +323 @@
+-  return rewrite(nope,logic_eq_symmetry(change));
++  return logic_close(logic_curry(rewrite(nope,logic_weaken(get_thm(nope)->x,logic_eq_symmetry(change)))));
+@@ -237,5 +325,8 @@
+-static Theorem sn_marks(StockChart*c,Symbol a,Symbol b,Symbol u,Symbol v){
+-  Symbol g=boolean.True;
+-  Symbol l=set_in(set_upair(a,b),c->mark),r=set_in(set_upair(u,v),c->mark);
+-  if(l==r)return sn_refl(l);
+-  Theorem noL=sn_neither(c,a,b),noR=sn_neither(c,u,v);
++static Theorem sn_neither(StockChart*c,Symbol a,Symbol b){
++  Symbol u=c->p.h0,v=c->p.h1,r=a!=u&&a!=v?a:b;
++  Theorem proof=sn_mark_rule(c,X,Y,r==b);
++  Theorem facts[]={sn_and_true(),sn_solved(sn_neq(c->s,r,u)),sn_solved(sn_neq(c->s,r,v))};
++  return sn_discharge(proof,a,b,3,facts);
++}
++static Theorem sn_iff_rule(StockChart*c){
++  Symbol l=set_in(X,c->mark),r=set_in(Y,c->mark),g=both(boolean.True,both(neg(l),neg(r)));
+@@ -243,3 +334,9 @@
+-  Theorem f=contradict(sc_right(logic_assume(gl)),logic_weaken(gl,noL),r);
+-  Theorem t=contradict(sc_right(logic_assume(gr)),logic_weaken(gr,noR),l);
+-  return logic_equivalence(logic_curry(f),logic_curry(t));
++  Theorem f=contradict(sc_right(logic_assume(gl)),logic_extract(gl,neg(l)),r);
++  Theorem t=contradict(sc_right(logic_assume(gr)),logic_extract(gr,neg(r)),l);
++  return logic_close(logic_curry(logic_equivalence(logic_curry(f),logic_curry(t))));
++}
++static Theorem sn_marks(StockChart*c,Symbol a,Symbol b,Symbol u,Symbol v){
++  Symbol x=set_upair(a,b),y=set_upair(u,v);
++  if(x==y)return sn_refl(set_in(x,c->mark));
++  Theorem facts[]={sn_and_true(),sn_solved(sn_neither(c,a,b)),sn_solved(sn_neither(c,u,v))};
++  return sn_discharge(sn_iff_rule(c),x,y,3,facts);
+@@ -272,0 +370,5 @@
++static Symbol sn_schema(StockChart*c,Symbol u,Symbol v,bool old){
++  Symbol dom=old?c->D:c->S,typed=both(set_in(u,dom),set_in(v,dom));
++  if(old)return both(typed,sn_or(set_in(set_upair(sn_image(c,u),sn_image(c,v)),c->F),sn_split(c,u,v)));
++  return both(typed,sn_or(sn_old_image(c,u,v),sn_incident(c,u,v)));
++}
+@@ -297,0 +400,57 @@
++}
++static Symbol sn_available(StockChart*c,Symbol u,Symbol v,bool old){
++  Symbol dom=old?c->D:c->S,typed=both(set_in(u,dom),set_in(v,dom));
++  if(old)return both(typed,set_in(set_upair(sn_image(c,u),sn_image(c,v)),c->F));
++  return both(typed,sn_old_image(c,u,v));
++}
++static Theorem sn_expand(SnElimination*d,Symbol g,Symbol u,Symbol v,bool old){
++  StockChart*c=d->c;
++  Theorem p=logic_extract(g,sn_available(c,u,v,old));
++  Theorem q=logic_or_intro(sc_right(p),old?sn_split(c,u,v):sn_incident(c,u,v),false);
++  return sc_join(sc_left(p),q);
++}
++/* For every retained edge use the same disjunct in both directions.
++ * Only the removed edge and the three edges at the new vertex need
++ * the split or incidence alternatives. */
++static Theorem sn_induce(SnElimination*d){
++  bool old=d->mode==SN_OLD;
++  Symbol tests=both(sn_available(d->c,X,Y,old),sn_available(d->c,Y,X,old));
++  Symbol neq=both(neg(eq_value(X,Y)),neg(eq_value(Y,X)));
++  Symbol g=both(boolean.True,both(neq,tests));
++  Theorem pair=sc_join(sn_expand(d,g,X,Y,old),sn_expand(d,g,Y,X,old));
++  Theorem r=apply(truth(g,d->lift),sc_join(logic_extract(g,neq),pair));
++  return logic_close(logic_curry(r));
++}
++static Theorem sn_eval(StockChart*c,Symbol a,int dir){
++  int i=sn_index(c,dir,a); Symbol op=dir?c->inv:c->h;
++  Theorem actual=proof_equation(logic_close(c->values[dir][i]));
++  ThmBody e=view(get_thm(actual)->f,equality_axioms.Eq);
++  Theorem v=proof_symm(eq_eliminate(proof_as_application(actual,equality_axioms.Eq,e.x,e.y)));
++  return proof_as_application(v,c->at,op,a);
++}
++static Theorem sn_ordinary(SnElimination*d,Theorem eq,Symbol a,Symbol b){
++  StockChart*c=d->c;
++  bool old=d->mode==SN_OLD;int i=old?0:1;
++  /* Two function applications, joined guard, two inequalities,
++   * two vertex and two edge memberships. In the reverse direction
++   * add two inequalities at the new site and two mark comparisons. */
++  Theorem facts[13]={sn_eval(c,a,i),sn_eval(c,b,i)};
++  Symbol u=get_thm(facts[0])->out,v=get_thm(facts[1])->out;
++  Symbol dom=old?c->D:c->S,other=old?c->F:c->E;
++  int k=2;
++  facts[k++]=sn_and_true();
++  facts[k++]=sn_solved(sn_neq(c->s,a,b));
++  facts[k++]=sn_solved(sn_neq(c->s,b,a));
++  facts[k++]=sn_solved(sn_member(a,dom));
++  facts[k++]=sn_solved(sn_member(b,dom));
++  facts[k++]=sn_solved(sn_edge(u,v,other));
++  facts[k++]=sn_solved(sn_edge(v,u,other));
++  if(!old){
++    facts[k++]=sn_solved(sn_neq(c->s,a,c->z));
++    facts[k++]=sn_solved(sn_neq(c->s,b,c->z));
++    facts[k++]=sn_solved(sn_marks(c,u,v,a,b));
++    facts[k++]=sn_solved(sn_marks(c,v,u,b,a));
++  }
++  Theorem point=sn_discharge(d->paired,a,b,k,facts);
++  Theorem use=apply(logic_weaken(get_thm(eq)->x,point),eq);
++  return fol_align_conclusion(use,d->target);
