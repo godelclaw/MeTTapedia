@@ -160,6 +160,7 @@ ADDITIONS = {
     "FiberReserveHostsAudit.lean": 17,
     "PercentCornerCoverAudit.lean": 32,
     "FiberCornerSizeAudit.lean": 33,
+    "FiberCornerHostsAudit.lean": 11,
 }
 
 

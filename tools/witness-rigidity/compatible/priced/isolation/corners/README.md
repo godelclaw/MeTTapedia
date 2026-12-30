@@ -107,3 +107,44 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/corners/repa
 [Declaration audit](../../../../FiberCornerSizeAudit.lean) · [Independent check](repair.py)
 
 The control exhausts the allowed local bit patterns when all three histories must read the site, and when they need not. It combines these on three sites outside a reserve, testing seven tables modulo 2, 3, 4 and 6. Among 881,960 cases, 329,528 require changing the reserve after the prescribed outside replies are fixed. In 104,684 the shared-site exception changes the sum. The two boundary examples are checked separately.
+
+## Retesting with free parity observations
+
+For every sufficiently large even $n$ there is a simple bipartite graph on $n$ vertices of maximum degree 100 with the following property. Fix the positive constant $D$ from [FiberCornerHosts](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiberCornerHosts.lean), put
+$$
+h=\left\lfloor n/(4\,000\,000+128D^2)\right\rfloor,
+$$
+and allow up to $2^h$ deterministic programs. Each program can have **its own system of $h$ parity equations** on the input. Its cell consists of the words satisfying these equations. Cells may overlap.
+
+* Every independent set must have some program whose cell contains it and whose accepting run retests at most $\lfloor n/95\rfloor$ distinct sites. A retested site can be probed arbitrarily often.
+* Every acceptance within the accepting program's cell must be independent. No restriction is imposed on rejections, nontermination, or behavior outside that cell.
+
+Then **some program has more than $2^{\lfloor n/D\rfloor}$ states**. In particular a preliminary adaptive decision tree of depth $h$ with parity queries can select the program at no charge. More generally, each record can test its own additive promise as above provided every sublist admits a reserve of size at most $h$.
+
+### Finite inequality
+
+Assume a rich host with $b\ge 2$ windows, $n<bk$ and $n\ge L^2$, where $L$ is `PercentRead.divisor` at $b$ and the number of edge colors. Let $q_j$ be the number of states of program $j$. For any reserve bound $h$ and retest bound $r$ with
+$7\,500\,400(r+101h)\le 79\,200n$, `Solves.count` gives
+$$
+\left(2^{\lfloor n/L\rfloor}\right)^{b+1} <
+\left(\sum_{i=0}^h {n\choose i}\right)\sum_j q_j^{b+1}.
+$$
+
+Cut a successful run at first visits as in the [replication bound](../replication/README.md). Store the program, its $b+1$ boundary states and a single reserve for the skipped positions. The local conditions apply to enlarged windows. Adding observations can only shrink private pools, and at most $101h$ new sites can become shared because each reserve vertex has at most 100 neighbors. This proves the inequality by the record count. Set $D=2L$. The displayed choice of $h$ makes the charge fit even at $r=\lfloor n/95\rfloor$ and absorbs both the choice of program and reserve in a factor of $2^{\lfloor n/D\rfloor}$.
+
+[Jukna, Theorem 16.28](https://web.vu.lt/mif/s.jukna/boolean/bool-V7.pdf#page=473) uses a parity condition in the function being computed to prove a bounded replication lower bound. Here the equations are freely chosen observations. In the [linear query model of Gryaznov, Pudlák and Talebanfard](https://arxiv.org/abs/2201.10997) linear independence of queries plays a central role. Here the individual probes may depend linearly on those observations. As in the semantic restriction studied by [Xiao and Huang](https://arxiv.org/abs/2612.38952) for a different function, one efficient witness of acceptance suffices. Here the choice between programs is external, and each program is deterministic. The graph test itself has a linear size unrestricted circuit.
+
+### Verification
+
+* [FiberCornerCharge](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiberCornerCharge.lean) proves the enlarged windows fit. [FiberCornerCount](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiberCornerCount.lean) proves the finite inequality.
+* [FiberCornerRate](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiberCornerRate.lean) proves `Solves.large`. [FiberCornerHosts](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/FiberCornerHosts.lean) gives `all_large` and `Resistant.bits`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.FiberCornerHosts
+lake env python3 -B ../../tools/witness-rigidity/replay.py FiberCornerHostsAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/corners/windows.py
+~~~
+
+[Declaration audit](../../../../FiberCornerHostsAudit.lean) · [Independent check](windows.py)
+
+The control exhausts $75^3=421\,875$ programs with three query states and two terminals on a three-vertex path, including cycles. It tests all 14 nonconstant parity cells. Of 1,060,559 program and cell pairs having a nonempty, sound acceptance set inside the cell, 543,099 accept a forbidden word outside the cell, 672,664 loop on some word in the cell and 154,556 retest on some selected word. Grouping by boundary states and reserve gives 37,325,280 mixed completions for triples of distinct words. In 480, both substituted blocks change a reply.
