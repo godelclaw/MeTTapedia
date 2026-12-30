@@ -111,6 +111,7 @@ ADDITIONS = {
     "AliasGrowthSharpAudit.lean": 49,
     "AddressMixBitsAudit.lean": 25,
     "AddressMixMassAudit.lean": 29,
+    "AddressMixLowerAudit.lean": 16,
 }
 
 

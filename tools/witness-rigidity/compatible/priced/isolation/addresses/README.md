@@ -47,3 +47,22 @@ Suppose we know the values on $P\subseteq I$ and $U\subseteq Y$, with $175d\le |
 Run `python3 views.py` for direct truth tables. The marker distinguishes all data and offset pairs at $q=2,4,8$. Replacing it by a zero block produces collisions. For the full five-dimensional column list at $q=2$, observing twelve columns inside each linear hyperplane and varying the first-word mask gives 248 patterns. The largest class has 8 of 256 equal-mass inputs after grouping the second words by their partial sum and parity. The general upper bound here is 32.
 
 [Lean declaration audit](../../../../AddressMixMassAudit.lean)
+
+## Counting across adaptive layers
+
+For this test every deterministic program has at least
+
+$$
+\frac{(25d+1)\,2^{|I|}\,q}{2}
+$$
+
+distinct residual functions over its reachable histories. A residual fixes the observed bits and otherwise takes a fresh word. The count applies to **states** if the program never repeats a probe on any input. A program with unrestricted reuse may represent many distinct residuals by one state.
+
+* [AddressMixParity](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AddressMixParity.lean) and [AddressMixHistories](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AddressMixHistories.lean) show that until $200d$ second-word positions have been read, every prefix has an accepting extension. This follows by choosing the high constant-one block and the correct parity. Flipping any fresh bit of an accepting completion spoils parity. The essential positions of the residual therefore recover the complement of the full inspected set.
+* [AddressMixVisits](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AddressMixVisits.lean) shows that a read-once program passes each specified count on **every input**, including rejecting inputs. It cannot stop while an uninspected site is essential, and a fresh probe increases the count by at most one.
+* [AddressMixLayer](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AddressMixLayer.lean) tags each input at each of the $25d+1$ layers from $175d$ through $200d$ by the residual there. Equal tags force equal layers and inspected sets, including when the histories chose different orders. The preceding mass bound controls the number of inputs with that tag. Dividing the number of pairs by the bound cancels $2^{|Y|}$.
+* [AddressMixLower](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AddressMixLower.lean) applies the [exact characterization by residuals](../residuals/README.md) to transfer the result to the residual family of any program. The test only constrains eventual acceptance. The same lower bound applies to any family of predicates containing the test and closed under a choice of essential binary split at every nonconstant member.
+
+Run `python3 -B histories.py` for all $3^9$ partial assignments of a small instance using six independent columns with parity attached. It checks support recovery for all 15,904 extendible histories. The zero residual arises with 210 different masks, illustrating why extendibility matters. This instance checks the parity argument alone.
+
+[Lean declaration audit](../../../../AddressMixLowerAudit.lean)
