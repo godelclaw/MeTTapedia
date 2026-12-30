@@ -1,0 +1,29 @@
+import Mettapedia.Combinatorics.WitnessRigidity.AnchorOrderOptimalBins
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pairing.Safe.moves
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pairing.Safe.opposite
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pairing.Safe.triangle
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pairing.Safe.three
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pairing.three_terms
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pairing.rotate
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pairing.wedge
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pairing.triangles
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pairing.Identifies.total
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pairing.Safe.budget
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pairing.skew_rule
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pairing.crossing_rule
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pairing.compulsory
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pairing.Plane.commute
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pairing.Plane.branching
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pairing.Plane.unique
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pairing.Plane.swap
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pairing.Plane.at_edge
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pairing.Plane.opposite
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pairing.Plane.edges
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pairing.Plane.size
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pairing.Plane.points
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pairing.Plane.fit
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pairing.Plane.safe
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pairing.Plane.minimum
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pairing.Plane.optimal
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.AnchorOrder.Pairing.Plane.rate_bound

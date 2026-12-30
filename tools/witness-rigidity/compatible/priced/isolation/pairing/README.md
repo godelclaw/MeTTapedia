@@ -40,3 +40,45 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/pairing/cont
 [Declaration audit](../../../../AnchorOrderCoveringAudit.lean) · [Independent check](control.py)
 
 The check enumerates all words of lengths zero through six over three groups and two points. At length six it checks 73,536 admissible matchings of 46,656 words and 78,120 ordered pairs of different words sharing reports, counting each report separately. Erasing any one of the group lookup, the bijection, the bins or the leftover points gives a conflict already at length four. These are failures of those deletions in this encoding.
+
+## The exact number of bins for a field construction
+
+A bin may initially omit the two group labels. Write $b_{ij}$ for the number of bins attained with first group $i$, second group $j$. Assume within a group that among the two costs of changing between any two different points, **at least one is nonpositive**.
+
+Fix $p\ne q$. Color group $i$ by whether the directed change from $p$ to $q$ is positive there. If the bin for $i,j$ is the same at $p$ and $q$, the colors must differ. Two nonpositive changes would violate the test in the forward direction. Two positive ones would violate it in reverse. Thus the collision graph on groups must be bipartite.
+
+In particular, on any directed triangle the three bin labels together recover the point. With $h\ge3$ this gives
+$$
+m \le b_{ij}b_{ju}b_{ui},\qquad
+\sum_{i\ne j} b_{ij} \ge h(h-1)m^{1/3}.
+$$
+Apply the arithmetic–geometric mean inequality to each triangle and sum over ordered distinct triples. Every directed edge contributes equally. If a bin determines the ordered group pair, this is a lower bound on $k$ itself.
+
+Use the [cost construction with opposite skews](../orders/README.md#two-pentagons-separate-the-rates), with small penalty one and scale parameter $A\ge2$. The skew enforces the nonpositive direction within each group. A change of group costs at most the negative of the greatest possible internal gain. The two-letter test therefore forces the bin to determine both groups, even if the coding rule was free to mix them.
+
+### Attainment
+
+Take a finite field $F$ of size $h$ and $P=F^3$. For $p=(a,b,c)$ report
+$$
+(i,j,f_{ij}(p)),\qquad f_{ij}(p)=a+(i+j)b+ijc.
+$$
+Only $i\ne j$ are required. The report uses $h(h-1)h$ bins, exactly the lower bound for $h\ge3$. The count concerns the local two-letter test. It gives the upper bound $\rho\le3h^3$ for the global filter rate.
+
+To construct the cost table, fix $p\ne q$ and let $(a,b,c)=p-q$. Put an edge $ij$ where $f_{ij}(p)=f_{ij}(q)$. If $i$ has two different neighbors, then $b+ic=a+ib=0$. Such a center is unique. In fact $c\ne0$ and $f_{uv}(p-q)=c(u-i)(v-i)$, so the graph is a star. In the absence of a center it is a matching. This works also in characteristic two.
+
+Choose a side of the bipartition at each group, consistently for the unordered pair of points. Use opposite skews on the two sides. Choose one bit per point pair, shared across all groups, to decide which side gets symmetric contribution $2$ and which gets $-1$. A change inside a bin has two costs summing to one, since the skews cancel. **Every bit table works** for this bound, leaving the choice of bits available for a second constraint.
+
+In interpolation language, the points $(i+j,ij)$ are intersections of the lines $y=ix-i^2$. No three lines are concurrent. Evaluation at the three vertices of a triangle recovers an affine function, an instance of the elementary interpolation geometry described in [Gasca and Sauer, p. 7](https://pcmap.unizar.es/~gasca/investig/GSSurvey.pdf#page=7). For the cost construction the additional property needed is bipartiteness of every collision graph. Excluding triangles alone would leave longer odd cycles.
+
+* [AnchorOrderTriangle](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderTriangle.lean) proves `Safe.opposite`, `triangle` and `three`. [AnchorOrderAverage](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderAverage.lean) and [AnchorOrderBudget](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderBudget.lean) prove the averaged lower bound for any real $r\ge0$ with $r^3\le m$ in place of $m^{1/3}$. [AnchorOrderForced](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderForced.lean) verifies both assumptions for the skew construction.
+* [AnchorOrderBilinear](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderBilinear.lean) gives the field identities and a choice of sides. [AnchorOrderPointBins](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderPointBins.lean) proves safety. [AnchorOrderOptimalBins](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderOptimalBins.lean) proves `Plane.optimal` and `Plane.rate_bound`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.AnchorOrderOptimalBins
+lake env python3 -B ../../tools/witness-rigidity/replay.py AnchorOrderOptimalBinsAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/pairing/field.py
+~~~
+
+[Declaration audit](../../../../AnchorOrderOptimalBinsAudit.lean) · [Independent check](field.py)
+
+The check recovers the two sides by graph traversal, using fields of sizes 2, 3, 4, 5 and 7. It checks fiber sizes, triangle injectivity and both choices of sign in both orders. At size seven the 58,653 point pairs give 7,203 stars and 51,450 matchings, including empty matchings.
