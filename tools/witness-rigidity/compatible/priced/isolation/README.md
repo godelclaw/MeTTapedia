@@ -52,6 +52,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Residual functions and the cost of sharing a state](residuals/README.md) characterizes free branching program size by the number of distinct questions remaining in an unrestricted program.
 
+[Ground sets of intersecting set pairs](ground/README.md) controls a specified part of a random order while excluding other fully observed sets.
+
 [Raising coverage by one](persistent/README.md#raising-coverage-by-one) proves a sharp bound for arbitrary multiplicity and uses it to bound the cost of a fixed observation with one persistent error.
 
 [Adaptive and fixed observations](persistent/README.md#adaptive-and-fixed-observations) bounds the sites accessible under persistent corruption, including sharp local counts after fixing positive sites.

@@ -183,6 +183,7 @@ ADDITIONS = {
     "PersistentProbePruneAudit.lean": 28,
     "PersistentProbeActionAudit.lean": 37,
     "PersistentProbeAttainAudit.lean": 39,
+    "PairGroundControlAudit.lean": 35,
 }
 
 

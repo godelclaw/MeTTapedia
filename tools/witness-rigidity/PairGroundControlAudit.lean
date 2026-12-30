@@ -1,0 +1,37 @@
+import Mettapedia.Combinatorics.WitnessRigidity.PairGroundControl
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.draw_average
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.draw_uniform
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.bit_nonneg
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.bit_mono
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.nonneg
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.early_first
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.sorted_first
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.no_early
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.draw_marked
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.oneOrder_step
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.draw_sorted
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.sample
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.order_pos
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.order_step
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.order_lo
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.order_hi
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.weight_hi
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.mem_core
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.mem_link
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.in_core
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.in_span
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Rows.restrict
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Rows.link_pairs
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Rows.codegree
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Rows.count
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.Rows.extensions
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.risk_nn
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.risk_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.slice_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.risk_paid
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.clear_charge
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.single_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.stops_pos
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.wrong_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PairGround.controlled
