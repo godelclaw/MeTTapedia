@@ -249,3 +249,39 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/ground/rewar
 [Declaration audit](../../../../PairGroundTradeAudit.lean) · [Independent check](rewards.py)
 
 Directly maximizing over core sizes gives 14,165 interior and 22,070 saturated cases. Allowing the core to exceed $D$ would overestimate the construction in 20,694 cases.
+
+## Critical hypergraphs
+
+Let $\mathcal H$ be a finite family of nonempty sets of size at most $d$. Its vertices are the union of the edges. A transversal meets every edge. The family is critical for transversal number $t+1$ if the smallest transversal has size $t+1$ and deleting any edge reduces that size. For $t\ge2$ fixed and $D=t+d\ge K_t$,
+$$
+\boxed{v_{\max}(d,t+1)=p+\binom pt(D-p)} .
+$$
+Here $p=\lfloor t(D+1)/(t+1)\rfloor$ as before. Equality holds precisely for the second entries of the canonical pair systems. The same maximum holds for the union of just the second entries in the set-pair problem. In fact the full integer reward formula above applies to the number of vertices plus $k$ times the number of edges of a critical hypergraph, with the same threshold for all $k\ge0$. Every maximum can be realized by a $d$-uniform hypergraph.
+
+These are fixed-transversal-number versions of the asymptotic statements in [Iarovikova et al., Corollaries 4 and 5](https://arxiv.org/pdf/2611.36499#page=3). The parameters matter here. Holding the rank $d$ fixed and increasing the transversal number is a different regime.
+
+For the upper bound, choose for each edge a transversal of size at most $t$ after deleting that edge. It misses the deleted edge and has size exactly $t$, since adding a site of that edge restores a transversal. These witnesses are distinct and indexing by them yields intersecting set pairs.
+
+The converse has a quantitative form. Take all $t$-subsets $A$ of a core $U$ of size $m>t$. Let $C_A=(U\setminus A)\cup F_A$ with arbitrary external sets $F_A$, and write
+$$
+q=\sum_A|F_A|-\left|\bigcup_A F_A\right|.
+$$
+If $q<m-t$, then the second entries form a critical family and their union is the entire ground set. Indeed each $A$ is a transversal after deletion of $C_A$. A transversal $X$ of size at most $t$ would have $s=|X\cap U|<t$, since a $t$-subset of $U$ misses its own edge. All $\binom{m-s}{t-s}\ge m-s$ rows extending $X\cap U$ must then meet $X$ in their tails. But the external part of $X$ can meet at most $t-s+q$ tails. The exact loss identity gives $q<m-t$ throughout the stability window, so criticality holds there even when external sites repeat.
+
+The strict inequality is sharp. Fix a $(t-1)$-set $S$ in the core. Give the $m-t+1$ rows containing $S$ the same single tail site and all remaining rows empty tails. Then $q=m-t$ and adding the shared site to $S$ gives a transversal.
+
+### Verification for critical families
+
+* [PairGroundCritical](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PairGroundCritical.lean) and [PairGroundIndex](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PairGroundIndex.lean) give `Critical.minimum`, `Critical.pairs`, `Critical.as_rows` and `Critical.bound`.
+* [PairGroundOverlap](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PairGroundOverlap.lean), [PairGroundThreshold](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PairGroundThreshold.lean) and [PairGroundTransfer](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PairGroundTransfer.lean) give `touched_bound`, `Rows.collision`, `Rows.critical`, `Rows.transfer` and `Critical.equality`.
+* [PairGroundGallai](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PairGroundGallai.lean) gives `critical_construct`, `second_maximum`, `critical_trade` and `gallai`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.PairGroundGallai
+lake env python3 -B ../../tools/witness-rigidity/replay.py PairGroundGallaiAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/ground/critical.py
+~~~
+
+[Declaration audit](../../../../PairGroundGallaiAudit.lean) · [Independent check](critical.py)
+
+The direct transversal search finds 942 critical families among 1,440 tail assignments. It also checks 45 uniform constructions and 30 cases where separating just one shared occurrence restores criticality.
