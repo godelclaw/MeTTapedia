@@ -52,6 +52,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Residual functions and the cost of sharing a state](residuals/README.md) characterizes free branching program size by the number of distinct questions remaining in an unrestricted program.
 
+[A uniform extension bound](bands/README.md#a-uniform-coefficient-below-11) gives a coefficient of $1.0996085664\ldots$ on the square root of the number of original tests, with the cap enforced on every test.
+
 [Grouping comparable supports](bands/README.md) localizes inclusions of bounded weight difference after deleting a controlled fraction of the columns.
 
 [Distinct intersecting columns](upgrade/README.md) admit a full four-pattern extension with at most $4\lceil\sqrt m\rceil$ extra rows. The two optima have the same uniform asymptotic law.

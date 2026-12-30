@@ -77,3 +77,56 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/bands/balanc
 [Declaration audit](../../../../ArrayBandWindowAudit.lean) · [Independent test](balance.py)
 
 The test checks 5,160 numerical budgets and constructs four local allocation examples. With 30,000 objects, $b=30$ and cap 60, aligning the largest loads gives a peak of 250. Reverse sorting gives a peak of 31. In that case the test checks 7,162,110 directed pairs of differently labeled objects within groups.
+
+## A uniform coefficient below 1.1
+
+Let $m$ be the number of original tests, each positive on at most $u>0$ of $n\ge2$ objects. Suppose the columns are distinct, nonempty and pairwise intersecting. For each $\varepsilon>0$, all sufficiently large $m$ admit an extension to all four binary patterns on each pair by adding at most
+$$
+(C+\varepsilon)\sqrt m,\qquad
+C=2\sqrt{1/4+A}=1.0996085664\ldots,\qquad A=(8\sqrt2-11)/6
+$$
+tests of size at most $u$. The threshold depends only on $\varepsilon$. The [chain examples](../upgrade/README.md) require a coefficient of at least 1.
+
+**Finite form.** For integers $b\ge21$, $t>0$, $m\le t^3$, the number of extra tests is at most
+$$
+(C+46/b)\sqrt m+8b^{12}+2b^2+b+2+6t.
+$$
+For $u\ge b$ and $q=n/u\ge4b^{12}$ the additive part reduces to $2b^2+1+6t$. These bounds have large thresholds. They give the uniform asymptotic statement by fixing a sufficiently large $b$ and then taking $t=\lceil m^{1/3}\rceil$.
+
+### How the weights pay for the repairs
+
+Write $d$ for the least column weight. Its tests see all $n$ objects, so $q\le d$. Write $w_i$ for each weight. Then $\sum_i(w_i-d)\le mu-nd$ and $q^2\le m$.
+
+Assume $u\ge b$ and $q\ge4b^{12}$. Choose $\rho>0$. Divide the weights into bands of $b^2$ consecutive integers starting at $d+j b^2$, $j\ge0$. Use a budget of $1+4/b+\rho(w_i-d)$ per object, measured in units of $1/u$ tests. For $\rho j b^2>1$ this pays two units outright. In each remaining band first take as many full tests as possible at each weight. Equal weights have no missing direction between them. The residual population $N$ is at most $b^2u$.
+
+Set $x=\rho j b^2$, $z=b^2u$ and $F(x)=(\sqrt2-\sqrt{1+x})^2$. The unrounded price above, in the same units, obeys
+$$
+\frac{2Nz}{N+z}\le(1+x)N+F(x)z.
+$$
+Multiplying the gap by $N+z$ gives the square $(\sqrt{1+x}(N+z)-\sqrt2 z)^2$. The $4/b$ per object pays two units for each exception. Thus the remaining cost per band is at most $F(x)b^2+20b+1$ tests. Pool all deferred objects and apply the [two-digit construction](../upgrade/README.md) once, paying at most $6t$ additional tests. One empty test suffices to supply every missing zero pair.
+
+To sum these bounds put $\Delta=\rho b^2$ and $\ell=\lfloor1/\Delta\rfloor$. With $z=\sqrt{1+x}$ define $P(x)=2z^2+z^4/2-4\sqrt2 z^3/3$. A polynomial factorization gives $(y-x)F(y)\le P(y)-P(x)$ for $0\le x\le y\le1$. Consequently
+$$
+\Delta\sum_{j=0}^{\ell} F(j\Delta)\le P(1)-P(0)+\Delta=A+\Delta.
+$$
+The total test count above the original $m$ is bounded by
+$$
+(1+4/b)q+\rho(m-q^2)+(A+21/b)/\rho+2b^2+6t+1.
+$$
+Take $\rho=\sqrt{1/4+A}/\sqrt m$ and apply $\rho q-(\rho q)^2\le1/4$. For small $u$ use the bound $q+u+2$ from grouping by the number of supersets. For small $q$ apply the two-digit construction directly.
+
+### Checking the coefficient
+
+* [ArrayBandFull](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayBandFull.lean), [ArrayBandResidue](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayBandResidue.lean), [ArrayBandPenalty](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayBandPenalty.lean) and [ArrayBandDeferred](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayBandDeferred.lean) handle full tests, rounding and the common pool.
+* [ArrayBandCharge](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayBandCharge.lean) and [ArrayBandAggregate](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayBandAggregate.lean) add the costs on disjoint bands. [ArrayBandPrimitive](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayBandPrimitive.lean), [ArrayBandSum](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayBandSum.lean) and [ArrayBandTotal](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayBandTotal.lean) bound the sum by telescoping.
+* [ArrayBandColumn](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayBandColumn.lean), [ArrayBandEstimate](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayBandEstimate.lean), [ArrayBandOptimize](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayBandOptimize.lean) and [ArrayBandRoot](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayBandRoot.lean) give `scale_estimate`. [ArrayBandEdges](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayBandEdges.lean), [ArrayBandFinite](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayBandFinite.lean) and [ArrayBandUniform](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayBandUniform.lean) give `finite` and `uniform` for all caps.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.ArrayBandUniform
+lake env python3 -B ../../tools/witness-rigidity/replay.py ArrayBandUniformAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/bands/envelope.py
+~~~
+
+[Declaration audit](../../../../ArrayBandUniformAudit.lean) · [Numerical control](envelope.py)
+
+The control tests 12,844 rounded prices, 1,200 integration grids and a grid of 10,001 possible values of $q/\sqrt m$. The maximum of the unrounded estimate at the chosen scale occurs near $0.9094$. This checks the optimization of the estimate. Whether any instance attains that cost is a separate question.

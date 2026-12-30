@@ -1,3 +1,4 @@
+import Mettapedia.Combinatorics.WitnessRigidity.ArrayBandUniform
 import Mettapedia.Combinatorics.WitnessRigidity.ArrayBandWindow
 import Mettapedia.Combinatorics.WitnessRigidity.ArrayBandPartition
 import Mettapedia.Combinatorics.WitnessRigidity.ArrayUpgradeCoefficient
@@ -602,6 +603,6 @@ run_cmd do
         unless #[``propext, ``Classical.choice, ``Quot.sound].contains ax do
           throwError "Unexpected axiom {ax} in {c.name} from {mod.module}"
         used := used.insert ax
-  unless modules == 5007 do throwError "Expected 5007 modules, found {modules}"
+  unless modules == 5023 do throwError "Expected 5023 modules, found {modules}"
   logInfo m!"{modules} modules, {constants} constant entries, {theorems} theorem entries"
   logInfo m!"Axioms: {used.toArray.qsort Name.lt}"
