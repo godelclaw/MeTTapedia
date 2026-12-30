@@ -139,6 +139,7 @@ ADDITIONS = {
     "AnchorOrderContrastAudit.lean": 10,
     "AnchorOrderPairedAudit.lean": 27,
     "AnchorOrderSeparationAudit.lean": 32,
+    "AnchorOrderOptimumAudit.lean": 14,
 }
 
 

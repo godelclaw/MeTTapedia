@@ -253,3 +253,31 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/orders/penta
 [Declaration audit](../../../../AnchorOrderSeparationAudit.lean) · [Independent check](pentagons.py)
 
 The control checks 100 directed entries and every directed simple cycle up to rotation. There are 84 positive, 1,111,989 negative and ten zero cycles in both tables. It checks all four memberships for each word, the strict potential inequalities in all 98 sets, the numerical bound and the failure of a shifted diagonal.
+
+## Exact packing at the small penalty
+
+For the preceding ten-letter example,
+$$
+\gamma_1=\sqrt5,\qquad A_{2n}=5^n
+$$
+where $A_{2n}$ refers to the small-penalty table. The diagonal pairs give the lower bound. For the upper bound project $X_i$ to $i$ and $Y_i$ to $2i$ modulo five. Any pair with positive round-trip cost projects to distinct neighbors on a pentagon.
+
+Put $r=(\sqrt5-1)/2$ and $h=\sqrt5/5$. Give the point zero the vector
+$$
+(\sqrt r,1-h,-h,r-h,r-h,-h).
+$$
+Keep the first coordinate and rotate the remaining five to obtain the other vectors. Their squared norm is $r\sqrt5$ and neighboring vectors are orthogonal. Distinct words sharing a filter must have some coordinate of positive round-trip cost. Thus their tensor vectors are orthogonal. The squared length of their sum is the number of words times $(r\sqrt5)^n$ at length $n$. The square of the common first coordinate of the sum is the number of words squared times $r^n$. Comparing the two gives $A_n\le(\sqrt5)^n$.
+
+This uses the [Lovász pentagon bound](https://ieeexplore.ieee.org/abstract/document/1055985/), here through a projection and a real tensor certificate for additive costs. The two tables share the projection. At the large penalty the tuple estimate is strictly stronger.
+
+* [AnchorOrderGram](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderGram.lean) proves `Gram.bound` for arbitrary real vectors with constant squared norm and a common coordinate, orthogonal on positive round trips. [AnchorOrderVectors](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderVectors.lean) constructs the representation. [AnchorOrderOptimum](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderOptimum.lean) proves `Pentagon.exact_packing` and `Pentagon.even`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.AnchorOrderOptimum
+lake env python3 -B ../../tools/witness-rigidity/replay.py AnchorOrderOptimumAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/orders/vectors.py
+~~~
+
+[Declaration audit](../../../../AnchorOrderOptimumAudit.lean) · [Independent check](vectors.py)
+
+The independent check uses $r^2=1-r$ to do all dot-product arithmetic with pairs of integers after scaling. A direct search finds packing numbers $1,5$ at lengths one and two for the small penalty and $1,2$ for the large one.
