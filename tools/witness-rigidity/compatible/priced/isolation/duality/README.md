@@ -113,3 +113,44 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/duality/hori
 [Declaration audit](../../../../AnchorOrderHorizonAudit.lean) · [Independent check](horizon.py)
 
 The finite control tests all 4,442 ordered pairs of simple cycles with at least two departures on five sites. On four sites it uses all directed supports and four cost assignments each. Among 16,384 instances it finds 2,151 single-cycle failures and 2,551 further failures by mixing, with 2,588 maximizing pairs of minimum support. Every one satisfies the departure and length bounds.
+
+## When every shorter test succeeds
+
+The previous bound is exact for every $n\ge3$ at $H=1$, even with a common reflexive relation and both price tables integral of height one.
+
+### Forcing the first failure
+
+Take two cycles with a common path of length $l$ and internally disjoint private paths of lengths $x\ge2$ and $y\ge1$. Write $a=l+x,b=l+y\ge2$. The graph has $x+b-1$ vertices. Add loops of cost zero. At the one branching vertex a walk chooses a cycle and then returns deterministically, apart from waiting. Let $u,w$ be coprime positive integers satisfying
+$$
+u\le aH,\qquad w\le bH,\qquad u+w\le(x+y)H.
+$$
+The first failure can be made to occur **exactly** at length $aw+bu$.
+
+* Assign the cycles source totals $-u,w$. The common cost can be any integer in the intersection of $[-lH,lH]$, $[-u-xH,-u+xH]$ and $[w-yH,w+yH]$. The three inequalities ensure a common point. Distribute each total along its path, with edge costs in $[-H,H]$.
+* Choose $0\le V<u$ and $1\le Z\le w$ with $uZ-wV=1$ by Bézout. Assign target totals $-V,Z$ in the same way. All three size bounds still hold.
+* In a balanced transition, let $m,k$ be the counts of the two departures. Each price sum equals the corresponding linear combination of cycle totals. Length is at least $am+bk$. For instance assign every nonroot vertex its distance back to the root. The sum of the distance differences over the transition is zero. Every non-loop contributes one to this sum after adding $a,b$ at the departures, respectively.
+* Failure means $d=um-wk\ge0$ and $e=Zk-Vm\ge1$. Hence $m=Zd+we\ge w$ and $k=Vd+ue\ge u$. The pair $(m,k)=(w,u)$ works.
+
+The Lean lower certificate proves failure by another route. A potential would give $-V\le-tu$ and $Z\le tw$ by following the return paths, contradicting $uZ-wV=1$. The counting argument excludes all shorter lengths. Together with a matching upper bound this forces failure right at the bound.
+
+### Unit costs and real costs
+
+Let $t=\lfloor(n+1)/2\rfloor$ and $s=\lceil(n+1)/2\rceil$. Use $l=t-1,x=t,b=s,u=1,w=s$. Then $V=0,Z=1$ work, and the length is $(2t-1)s+s=2ts$. For $n=3,4,5,6$ this gives $8,12,18,24$.
+
+An absolute bound alone on real prices permits arbitrarily long delays on three letters. Use $l=0,x=y=2,u=2H-1,w=2H$. The delay is $8H-2$. Divide both tables by $H$ to put every allowed price in $[-1,1]$ without changing any test.
+
+### Proof map
+
+* [AnchorOrderRamp](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderRamp.lean) and [AnchorOrderFork](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderFork.lean) construct the graph and bounded integral edge costs. [AnchorOrderReturns](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderReturns.lean) proves the length and price identities and [AnchorOrderForce](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderForce.lean) the dual obstruction.
+* [AnchorOrderPricePair](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderPricePair.lean) and [AnchorOrderDelay](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderDelay.lean) prove `Fork.delay` and `minimal`. `Necessary` uses a common reflexive relation with both tables bounded. `Sufficient` permits a change of relation and real target costs. `Optimal` combines these two claims.
+* [AnchorOrderUnitHeight](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderUnitHeight.lean) proves `unit_height`. [AnchorOrderBoundedReal](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderBoundedReal.lean) proves `consecutive` and `bounded_real`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.AnchorOrderBoundedReal
+lake env python3 -B ../../tools/witness-rigidity/replay.py AnchorOrderBoundedRealAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/duality/delay.py
+~~~
+
+[Declaration audit](../../../../AnchorOrderBoundedRealAudit.lean) · [Independent check](delay.py)
+
+The control tests 88,080 tuples of path lengths, heights and cycle totals by enumerating the possible common cost. For all 33,852 primitive feasible cases it spreads prices evenly along the paths and tests every pair of multiplicities up to the predicted length. It also checks the unit construction for every alphabet size from 3 to 50.
