@@ -21093,3 +21093,119 @@ pattern projections use Lean kernel evaluation. The counts range over
 complete colourings of arbitrary finite exteriors. A proof that every
 remaining map supplies a return or another improvement is still missing.
 No catalogue dependency is removed by this comparison alone.
+
+## Choosing a repair edge before seeing the colouring
+
+Keep the notation of the two hexagons above. Set H = X(hj) and
+L = X(hl). The [exact formula](../MettapediaFourColor/LocalPortHalfLaw.lean)
+for a class with no filling is
+
+```text
+rim of j        y       h         k          r          s          u
+opening count   T       H       T + H/2    (T+H)/2    (T+H)/2    H + T/2
+
+H = T + L/2,       T <= H <= 2T.
+```
+
+Even in a completely asymmetric exterior the two middle counts
+coincide. Going from y through j to **any** other neighbour z of j
+therefore gives
+
+```text
+X(jz) >= T + L/4.
+```
+
+For example, if the third vertex of the other triangle on xy has
+degree five and belongs to the erased set, the preceding triangle
+law gives H = 3T/2. The six weights are then 4,6,7,5,5,8 in units
+of T/4. [Weighted paths](../MettapediaFourColor/LocalPortHalfWeights.lean)
+can compare openings in either direction and concatenate these
+ratios with earlier hexagon and heptagon comparisons. All inequalities
+are proved after clearing denominators, including when T is zero.
+
+### Returns and terminal groups of pentagons
+
+Choose a set S of vertices free to be refilled. Draw arrows between
+its pentagons as follows.
+
+* Connect touching pentagons in both directions. Their incident
+  opening counts coincide.
+* Draw a directed link from y to another pentagon z whenever y
+  has consecutive neighbours x,h,j,u of degrees 5,6,6,arbitrary
+  in the indicated order, x,h,j belong to S and j touches z.
+  The link remembers the edge hl opposite hy at h.
+
+If there is a path back from z to y, **every** starting colouring
+with hl as its only faulty edge can be repaired. Indeed, suppose
+one such colouring cannot. Count openings within its own class of
+exterior exchanges on the graph with S isolated. This class has
+L positive, witnessed by that colouring itself. The link strictly
+increases the count. The path back never decreases it. This is
+impossible. The same chosen hl works for all starts even though
+the actual exchanges can differ. The [path theorem](../MettapediaFourColor/LocalPortHalfReach.lean)
+does not assume disjoint patches or a bound on the number of turns.
+
+Here is a [finite supply argument](../MettapediaFourColor/LocalPortHalfSupply.lean).
+Fix a nonempty set A of pentagons. Of those reachable from a given
+member, choose i that can reach the fewest members of A, counting
+itself. If a link reachable from i lands in A, its target can reach
+a subset of those same members. By minimality this subset contains
+i, giving the required return. Otherwise no such continuation exists.
+
+In the spherical dual take A to be all pentagons touching another
+pentagon. In the absence of a signed matching improvement every
+member now leads to a terminal group. From that group no link
+can reach **any** paired pentagon. A [uniform repair](../MettapediaFourColor/StraightHalf.lean)
+would give a strict gain because the original cubic graph supplies
+an opening at every edge. [FrontierRemaining](../MettapediaFourColor/StraightHalfResidual.lean)
+retains the open problem of producing an improvement in the presence
+of these terminal groups, the positive count equations and the
+earlier geometric restrictions. The implications to the Four Colour
+Theorem and plane drawings remain conditional.
+
+### Verifying the middle equality
+
+In the second hexagon's six-site formula it suffices to equate
+the frequencies of the patterns 012302 and 012032 on y,h,k,r,s,u.
+On the eight-site boundary l,k,r,s,u,v,n,m of the four removed
+vertices x,y,h,j, count ways of restoring x,y,h that give the first
+pattern minus those that give the second. In a contributing word
+k,r,s have distinct colours, and u has the colour of k. Fix these
+three names. Only four sites remain free, giving at most 256 words.
+Discard filling words. The [tally](../MettapediaFourColor/LocalPortHalfTally.lean)
+has just the following nonzero terms, displayed with colours renamed
+in order of first appearance.
+
+```text
+ positive                       negative
+ 01021032    <--------------->  01201032
+ 01021312 <-> 01021212 <-> 01201212 <-> 01201312
+ 01021321    <--------------->  01021301
+ 01201232    <--------------->  01021232
+ 01201301    <--------------->  01201321
+ 01201202        absent         01021202
+```
+
+Each arrow is equality of the numbers of *complete* exterior fields.
+The [exclusions](../MettapediaFourColor/LocalPortHalfZero.lean)
+and [seven comparisons](../MettapediaFourColor/LocalPortHalfPair.lean)
+check both directions using the actual cut partners. For example,
+the first arrow interchanges colours by XOR with 2 at sites
+1,2,3,4,6 numbered from zero, then renames colours. An incompatible
+return would give a filling or an excluded pattern. Summing over
+the common exterior now cancels the table. [Restoring the three sites](../MettapediaFourColor/LocalPortHalfRealize.lean)
+accounts for 64 copies per assignment from the old labels of x,y,h.
+The two frequencies agree. The finite word and partner tests are
+kernel computations. The cancellation and the path argument are
+independent of the size of the exterior.
+
+For concrete tests run [lateral_return.py](../../../tools/fourcolor/micromath/embedded/lateral_return.py)
+with arguments `0 1 4 9`. The spheres have 125, 133, 157 and 197
+vertices. A link from vertex 0 to vertex 6 returns along a chain of
+12, 14, 20 and 30 pentagons respectively. The selected edge is 2–4.
+For each supplied starting field, direct filling and every single
+exterior component switch fail. Switching two components of sizes
+17 and 2, both by XOR with 1, works. The script checks sphere
+geometry, recomputes components and verifies the joint fill. These
+are program checks on the given examples. The general theorem
+gives no two-switch bound.

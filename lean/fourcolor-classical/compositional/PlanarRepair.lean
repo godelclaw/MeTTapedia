@@ -162,6 +162,7 @@ import MettapediaFourColor.StraightHexCuts
 import MettapediaFourColor.StraightHexJoint
 import MettapediaFourColor.StraightTrinityHook
 import MettapediaFourColor.StraightSlope
+import MettapediaFourColor.StraightHalfResidual
 import MettapediaFourColor.StraightBinaryGain
 import MettapediaFourColor.StraightIsolatedResidual
 import MettapediaFourColor.StraightLevyResidual
@@ -13259,6 +13260,192 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing frame argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
+run_cmd do
+  checkRepairRoots "All exit counts and directed returns"
+    [``Port.Dual.Moment.Slope.Rows.write_near,
+     ``Port.Dual.Moment.Slope.Rows.near_ok,
+     ``Port.Dual.Moment.Slope.Rows.restore_near,
+     ``Port.Dual.Moment.Slope.Half.tally_eq,
+     ``Port.Dual.Moment.Slope.Half.silent,
+     ``Port.Dual.Moment.Slope.Half.score_eq,
+     ``Port.Dual.Moment.Slope.Half.Drop.extend,
+     ``Port.Dual.Moment.Slope.Half.Quiet.start,
+     ``Port.Dual.Moment.Slope.Half.Quiet.first,
+     ``Port.Dual.Moment.Slope.Half.Quiet.second,
+     ``Port.Dual.Moment.Slope.Half.Quiet.tail,
+     ``Port.Dual.Moment.Slope.Half.Quiet.ban0,
+     ``Port.Dual.Moment.Slope.Half.Quiet.ban1,
+     ``Port.Dual.Moment.Slope.Half.Quiet.ban2,
+     ``Port.Dual.Moment.Slope.Half.Quiet.ban3,
+     ``Port.Dual.Moment.Slope.Half.Quiet.ban4,
+     ``Port.Dual.Moment.Slope.Half.Quiet.ban5,
+     ``Port.Dual.Moment.Slope.Half.Quiet.ban6,
+     ``Port.Dual.Moment.Slope.Half.Quiet.ban7,
+     ``Port.Dual.Moment.Slope.Half.Quiet.ban8,
+     ``Port.Dual.Moment.Slope.Half.Quiet.ban9,
+     ``Port.Dual.Moment.Slope.Half.Quiet.send,
+     ``Port.Dual.Moment.Slope.Half.Quiet.pair0,
+     ``Port.Dual.Moment.Slope.Half.Quiet.pair1,
+     ``Port.Dual.Moment.Slope.Half.Quiet.pair2,
+     ``Port.Dual.Moment.Slope.Half.Quiet.pair3,
+     ``Port.Dual.Moment.Slope.Half.Quiet.pair4,
+     ``Port.Dual.Moment.Slope.Half.Quiet.pair5,
+     ``Port.Dual.Moment.Slope.Half.Quiet.pair6,
+     ``Port.Dual.Moment.Slope.Half.tally_perm,
+     ``Port.Dual.Moment.Slope.Half.named,
+     ``Port.Dual.Moment.Slope.Half.balance,
+     ``Port.Dual.Moment.Slope.Rows.marginal,
+     ``Port.Dual.Moment.Slope.Rows.absent,
+     ``Port.Dual.Moment.Slope.Rows.equal_slots,
+     ``Port.Dual.Moment.Slope.profile,
+     ``Port.Dual.Moment.Slope.Profile.exits,
+     ``Port.Dual.Moment.Slope.Profile.middle,
+     ``Port.Dual.Moment.Slope.Profile.other,
+     ``Port.Dual.Moment.Slope.Charge.cost,
+     ``Port.Dual.Moment.Slope.Pass.compare,
+     ``Port.Dual.Moment.Slope.Charge.zero,
+     ``Port.Dual.Moment.Slope.Charge.repair,
+     ``Port.Dual.Moment.Slope.Run.charge,
+     ``Port.Dual.Moment.Slope.Reach.pass,
+     ``Port.Dual.Moment.Slope.Link.returning,
+     ``Port.Dual.Moment.Slope.terminal_or_return,
+     ``Port.Dual.Moment.Slope.circuit_of_supply,
+     ``Port.Dual.Moment.Slope.Circuit.repair,
+     ``Port.Dual.Moment.Slope.supply_repair,
+     ``Port.Dual.Moment.Slope.far_row,
+     ``Port.Dual.Moment.Slope.Ratio.bound,
+     ``Port.Dual.Moment.Slope.Ratio.repair,
+     ``Straight.Sphere.half_repair,
+     ``Straight.Sphere.half_gain,
+     ``Straight.Sphere.charge_gain,
+     ``Straight.Sphere.half_ratio_gain,
+     ``Straight.Sphere.frontier]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Port.Dual.Moment.Slope.Half.named,
+    [``Port.Dual.Moment.Slope.Half.Quiet.pair0,
+     ``Port.Dual.Moment.Slope.Half.Quiet.pair1,
+     ``Port.Dual.Moment.Slope.Half.Quiet.pair2,
+     ``Port.Dual.Moment.Slope.Half.Quiet.pair3,
+     ``Port.Dual.Moment.Slope.Half.Quiet.pair4,
+     ``Port.Dual.Moment.Slope.Half.Quiet.pair5,
+     ``Port.Dual.Moment.Slope.Half.Quiet.pair6,
+     ``Port.Dual.Moment.Slope.Half.Quiet.send]),
+    (``Port.Dual.Moment.Slope.Half.balance,
+    [``Port.Dual.Moment.Slope.Half.score_eq,
+     ``Port.Dual.Moment.Slope.Half.named,
+     ``Port.Dual.Moment.Slope.Half.tally_perm]),
+    (``Port.Dual.Moment.Slope.Rows.equal_slots,
+    [``Port.Dual.Moment.Slope.Rows.restore_near,
+     ``Port.Dual.Moment.Slope.Rows.absent,
+     ``Port.Dual.Moment.Slope.Rows.marginal,
+     ``Port.Dual.Moment.Slope.Half.balance,
+     ``Port.Dual.Moment.Slope.Half.tally_eq]),
+    (``Port.Dual.Moment.Slope.profile,
+    [``Port.Dual.Moment.Slope.Rows.equal_slots,
+     ``Port.Dual.Moment.Slope.Rows.projected,
+     ``Port.Dual.Moment.Slope.Rows.readings_near,
+     ``Port.Dual.Moment.Slope.Rows.readings_far,
+     ``Port.Dual.Moment.Six.distribution]),
+    (``Port.Dual.Moment.Slope.Charge.cost,
+    [``Port.Dual.Moment.Slope.profile,
+     ``Port.Dual.Moment.Slope.Profile.other,
+     ``Port.Dual.Moment.Triple.Lead.compare]),
+    (``Port.Dual.Moment.Slope.Charge.repair,
+    [``Port.Dual.Moment.Slope.Pass.compare,
+     ``Port.Dual.Moment.Slope.Charge.cost,
+     ``Port.Dual.Moment.Slope.Charge.zero,
+     ``Port.Dual.Moment.Stable.orbit,
+     ``Port.Dual.Moment.counted]),
+    (``Port.Dual.Moment.Slope.supply_repair,
+    [``Port.Dual.Moment.Slope.Link.returning,
+     ``Port.Dual.Moment.Slope.Run.charge,
+     ``Port.Dual.Moment.Slope.Run.chart,
+     ``Port.Dual.Moment.Slope.Reach.pass,
+     ``Port.Dual.Moment.Slope.Charge.repair,
+     ``Port.Dual.Moment.Slope.circuit_of_supply,
+     ``Port.Dual.Moment.Slope.terminal_or_return]),
+    (``Port.Dual.Moment.Slope.Ratio.bound,
+    [``Port.Dual.Moment.Slope.far_row,
+     ``Port.Dual.Moment.Slope.profile,
+     ``Port.Dual.Moment.Trinity.split,
+     ``Port.Dual.Moment.Trinity.Compare.bound,
+     ``Port.Dual.Moment.Slope.Pass.compare]),
+    (``Straight.Sphere.half_gain,
+    [``Straight.Sphere.half_repair,
+     ``Straight.Sphere.slope_cuts,
+     ``Straight.Sphere.basic_atlas,
+     ``Port.Dual.Moment.Slope.Circuit.repair,
+     ``Straight.Sphere.open_edge,
+     ``Straight.Sphere.from_colour,
+     ``gain_of_tait]),
+    (``Straight.Sphere.charge_gain,
+    [``Port.Dual.Moment.Slope.Charge.repair,
+     ``Straight.Sphere.open_edge,
+     ``Straight.Sphere.from_colour]),
+    (``Straight.Sphere.half_ratio_gain,
+    [``Port.Dual.Moment.Slope.Ratio.repair,
+     ``Port.Dual.Moment.Slope.Ratio.bound,
+     ``Straight.Sphere.open_edge,
+     ``Straight.Sphere.from_colour]),
+    (``Straight.Sphere.frontier,
+    [``Straight.Sphere.opening_loads,
+     ``Straight.Sphere.trinity_loads,
+     ``Straight.Sphere.half_gain,
+     ``Port.Dual.Moment.Slope.profile,
+     ``Port.Dual.Moment.Slope.terminal_or_return]),
+    (``Straight.Sphere.persist_of_frontier,
+    [``Straight.Sphere.touching_of_frontier,
+     ``Straight.Sphere.persist_of_touching,
+     ``Straight.Sphere.frontier]),
+    (``Straight.Sphere.onePair_of_frontier,
+    [``Straight.Sphere.touching_of_frontier,
+     ``Straight.Sphere.onePair_of_touching,
+     ``Straight.Sphere.frontier]),
+    (``Straight.Sphere.fourColor_of_frontier,
+    [``Straight.Sphere.touching_of_frontier,
+     ``Straight.Sphere.fourColor_of_touching,
+     ``Straight.Sphere.half_gain]),
+    (``Straight.Sphere.drawing_of_frontier,
+    [``Straight.Sphere.fourColor_of_frontier,
+     ``Straight.Sphere.frontier,
+     ``Straight.Sphere.half_gain])]
+  let blocked := [`FourColor.fourColorTheorem, `FourColor.BasicFourColor,
+    `FourColor.CompositionalComplete, `FourColor.Bulk, `FourColor.Discharge,
+    `FourColor.Present, `FourColor.Configurations, `FourColor.Reduce,
+    `FourColor.ClassicalAssembly, `FourColor.TriangleChainComplete,
+    `FourColor.theConfigs, `FourColor.theDrules, `FourColor.reducible_all,
+    `FourColor.theRedpart, `FourColor.redpartSound_theRedpart, `FourColor.P2Replay62,
+    `FourColor.P2Conditional, `FourColor.WheelRepairData, `FourColor.ExceptionalRepairData]
+  for (root,required) in checks do
+    for ax in (← liftCoreM <| collectAxioms root) do
+      unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
+        throwError m!"Unexpected axiom in {root}: {ax}"
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if blocked.any (·.isPrefixOf (privateToUserName n)) then
+          throwError m!"Unexpected dependency in {root}: {n}"
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing return dependency {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
