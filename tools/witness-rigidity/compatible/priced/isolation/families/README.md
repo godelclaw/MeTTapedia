@@ -172,3 +172,43 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/families/rew
 [Declaration audit](../../../../TwoFamiliesCommonAudit.lean) · [Independent check](rewrite.py)
 
 The control computes exact minima by closure under truth-table unions, with and without a width restriction on rewrites. It checks 4,716 combinations of table, input width bound and positive budget up to two, on at most five sites.
+
+## Small supports and width constraints on new terms
+
+Let the input have width at most $a$, allow replacement width at most $a+c$, and keep $b\ge2$ fixed. Even when $c=o(a)$, the worst minimum number of terms is asymptotic to the deletion bound $\binom{a+b}{b}$. The construction here uses very few sites beyond the allowed width.
+
+**Finite form.** Choose $s\ge b$ parts of $h$ core sites each. Give every $b$-set $J$ of parts a disjoint pad of $s+c+1-b$ new sites. Add $e$ further sites. Require
+$$
+sh+\binom{s}{b}(s+c+1-b)+e=a+s+c+1.
+$$
+For each choice of a core site in every part of $J$, take the term whose free sites are the chosen sites and the entire pad of $J$. There are $\binom{s}{b}h^b$ terms of width exactly $a$.
+
+Any term in a valid rewrite leaves at least $s+1$ sites free. All pairs of its free sites must be positive zero tests, including repeated sites. Two distinct sites of one core part cannot be free together. The $e$ additional sites cannot be free at all. Hence a pad must be touched. Only that pad and the core parts named by it can occur. A test setting the $b$ chosen core sites to zero must therefore be covered by a term whose free set lies within the corresponding original free set. Different choices require different terms. When $c=0$ every rewrite must contain all the original terms.
+
+For each positive integer $q$, take $s=b+qb^2$. There is an explicit constant $M$ depending only on $b,q$ such that $a\ge M(c+1)$ suffices for
+$$
+q\binom{s}{b}h^b\ge(q-1)\binom{a+b}{b}.
+$$
+Indeed, take the largest $h$ fitting the size equation and let $e$ be the remainder. The stated threshold ensures $a+b\le(s+1)h$. Compare the falling factorials using $(s+1-b)^b$ and $(a+b)^b$, and use $qb^2\le s+1$ to bound the relative loss. Thus a fixed target fraction below one can be forced with just $s+1$ sites beyond the output width.
+
+### A 36-site separation
+
+Take $b=2$, $s=3$, $h=10$ and $c=e=0$. All **300** original terms are compulsory at width 32. Without the width cap the universal bound is 289. For this particular formula the exact minimum falls to **120**, and width 33 suffices.
+
+The last number has an independent finite certificate. Give all 300 core edges weight one. For each of the three pads give its first site's ten edges to one incident part weight two each. A clique using a pad has at most one core edge and one of the marked pad edges. A clique avoiding the pads has at most three core edges. The total weight 360 therefore requires at least 120 cliques. For the upper bound use 100 triples from a Latin square of order ten, one site in each part, covering each core pair once. Split the ten triples of a transversal into their three edges, extending each edge by its pad. This adds 20 terms and covers the pad tests. The script constructs the square, checks the upper certificate directly and tests the weights on every maximal clique.
+
+### Verification with a width allowance
+
+* [TwoFamiliesParts](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesParts.lean), [TwoFamiliesFrame](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesFrame.lean) and [TwoFamiliesLarge](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesLarge.lean) give `padded_width`, `padded_card` and `Clique.pad`.
+* [TwoFamiliesForced](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesForced.lean) and [TwoFamiliesAllowance](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesAllowance.lean) give `forced`, `padded_lower` and `concrete`. The latter proves 300 compulsory terms versus the general 289 bound.
+* [TwoFamiliesRatio](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesRatio.lean) and [TwoFamiliesSublinear](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TwoFamiliesSublinear.lean) give `choose_ratio`, `capped_lower` and `sublinear`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.TwoFamiliesSublinear
+lake env python3 -B ../../tools/witness-rigidity/replay.py TwoFamiliesSublinearAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/families/capped.py
+~~~
+
+[Declaration audit](../../../../TwoFamiliesSublinearAudit.lean) · [Independent check](capped.py)
+
+The enumeration checks 109 instances, with 17,398 maximal cliques and 10,074 within the output cap. The exact 120 certificate is checked in Python.

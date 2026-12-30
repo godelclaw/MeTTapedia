@@ -52,6 +52,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Residual functions and the cost of sharing a state](residuals/README.md) characterizes free branching program size by the number of distinct questions remaining in an unrestricted program.
 
+[Width constraints on new terms](families/README.md#small-supports-and-width-constraints-on-new-terms) force nearly the deletion bound on small supports. On 36 sites one extra unit of width cuts the exact minimum from 300 to 120.
+
 [Allowing new DNF terms](families/README.md#allowing-arbitrary-new-terms) gives the sharp two-zero bound and a lower bound from clique-free hypergraphs.
 
 [Counting short minimal transversals](families/README.md#counting-short-minimal-transversals) gives the exact maximum, equality cases, monotonicity of the Kraft sum and an overlap penalty.
