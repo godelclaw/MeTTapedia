@@ -181,6 +181,7 @@ ADDITIONS = {
     "VertexCurveGraphRateAudit.lean": 27,
     "VertexCurveFaceAudit.lean": 32,
     "PersistentProbePruneAudit.lean": 28,
+    "PersistentProbeActionAudit.lean": 37,
 }
 
 

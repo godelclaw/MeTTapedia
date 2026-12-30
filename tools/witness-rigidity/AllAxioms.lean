@@ -1,3 +1,4 @@
+import Mettapedia.Combinatorics.WitnessRigidity.PersistentProbeAction
 import Mettapedia.Combinatorics.WitnessRigidity.PersistentProbePrune
 import Mettapedia.Combinatorics.WitnessRigidity.VertexCurveFace
 import Mettapedia.Combinatorics.WitnessRigidity.VertexCurveGraphRate
@@ -562,6 +563,6 @@ run_cmd do
         unless #[``propext, ``Classical.choice, ``Quot.sound].contains ax do
           throwError "Unexpected axiom {ax} in {c.name} from {mod.module}"
         used := used.insert ax
-  unless modules == 4699 do throwError "Expected 4699 modules, found {modules}"
+  unless modules == 4706 do throwError "Expected 4706 modules, found {modules}"
   logInfo m!"{modules} modules, {constants} constant entries, {theorems} theorem entries"
   logInfo m!"Axioms: {used.toArray.qsort Name.lt}"
