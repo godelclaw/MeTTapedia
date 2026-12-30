@@ -53,3 +53,53 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/banks/check.
 ~~~
 
 The independent control uses the seven perfect matchings obtained by translating the three-bit cube by a nonzero vector. Each column rejects all sets of size five or larger, while at most one column rejects any set of size two. It checks all 256 sets and 917,504 three-sample trials, with 63,448 incorrect answers. At the boundary, 70 four-element sets escape at least one column. The separate integer checks test 14,960 parameter combinations.
+
+## Lower bounds with a fixed filter list
+
+We use the same graph and gap as above. Write $M=|W|$ for the size of the assignment universe. Each witness $w$ has a **fiber** consisting of the inputs $x$ on which $w$ is a solution. Suppose every fiber is empty or a subcube, given by a conjunction of arbitrary signed input literals. The dummy $d$ is always a solution and is unique at zero. Any successful index containing $d$ certifies at most $3v/8$ conflicting undirected edges. Only this direction of the promise is needed for the lower bound. See [SelectiveBankInterface](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SelectiveBankInterface.lean).
+
+Allow arbitrary local computation, adaptive probes, and a finite random seed with arbitrary real probabilities independent of the input. Require error at most $1/3$ at every input. **Only the expected number of distinct probed sites at zero is charged.** For fixed $t\ge1$ bounding that expectation, [SelectiveBankWitnessCount](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SelectiveBankWitnessCount.lean) proves, uniformly in the graph and list,
+$$
+\liminf_{v\to\infty}\frac{\log M}{\log v}
+\ \ge\ 2+\frac{\log(3/2)}{\log(32t)}.
+$$
+The Lean formulation gives the eventual bound for every strictly smaller exponent. There is no size hypothesis on the index set, even finiteness is unnecessary for this result. The assignment universe is finite.
+
+For $t=1024\cdot4^j$ the excess over two is bounded below by $\log(3/2)/\log(32t)$ and the construction gives at most $8/j$ in the limit. The dependence of the excess on the probe budget is therefore of order $1/\log t$ for large fixed $t$. The constants are still separated. At $j=8$ the lower and upper excesses are about $0.01887$ and $1$. These bounds concern the required witness universe, even when the selector can compute without restriction between probes.
+
+### From random paths to one deterministic circuit
+
+Run the selector on the blank word. Record the set $U$ of inspected sites and the answer $a$. If another input vanishes on $U$, exactly the same run is possible with that seed. Thus the probability that it vanishes on $U$ **and** $a$ fails there is at most $1/3$. This is the entire observation hypothesis in [SelectiveBankExposure](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SelectiveBankExposure.lean). [SelectiveBankPath](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SelectiveBankPath.lean) derives it for adaptive trees on physical bit wirings, including aliases and fixed bits. [SelectiveBankBridge](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SelectiveBankBridge.lean) gives the same interface directly for the preceding construction.
+
+Mute to zero every site inspected with probability greater than $8t/v$. At most $v/8$ sites are muted. On an input with at most $\varepsilon v$ ones the chance of encountering any remaining one is at most $8t\varepsilon$. In particular for $\varepsilon=1/(48t)$, an answer successful at zero and on the muted input has probability at least $1-1/3-1/3-1/6=1/6$. By independent sampling, $4(v+1)$ blank answers suffice simultaneously on all such words, since $2^v(5/6)^{4(v+1)}<1$. Discard the answers unsuccessful at zero. The surviving indices all contain $d$. See [SelectiveBankCoupled](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SelectiveBankCoupled.lean), [SelectiveBankSubfamily](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SelectiveBankSubfamily.lean) and [SelectiveBankBlank](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SelectiveBankBlank.lean).
+
+For each retained index form the DNF of the non-dummy fibers it contains, restricted by the muting. This DNF tests failure of that index. There are at most $M$ shared terms. AND the DNFs together.
+
+* If the original word has at most $\varepsilon v$ ones, some index succeeds after muting, so the circuit rejects.
+* If the original word has at most $v/3$ zeros, after muting at most $(1/3+1/8)v$ zeros remain. But a word with at most $3v/8$ conflicts has at least $393v/800$ zeros by the [partial cover inequality](../sampling/README.md). Every retained index fails. The circuit accepts.
+
+[SelectiveBankCompile](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SelectiveBankCompile.lean), [SelectiveBankRejection](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SelectiveBankRejection.lean) and [SelectiveBankReduction](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SelectiveBankReduction.lean) prove the reduction. Apply the asymmetric [promise majority theorem](../majority/README.md) with $x=1/(48t)$ and $y=2/3$. The $O(v)$ middle gates are absorbed by the superquadratic lower bound. This use of asymmetry is important. Replacing the high threshold by $1-\varepsilon$ would give a weaker dependence on $t$.
+
+### How many answers at zero?
+
+A second bound is finite. For any set of $k$ indices successful at zero, let $p$ be the probability the blank run returns one of those indices. [SelectiveBankConcentration](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SelectiveBankConcentration.lean) proves for $k>0$
+$$
+p\le \frac13+\frac{8t k\log(1+4M/k)}{v\log(4/3)}.
+$$
+In particular, for polynomial $M$, any set of $o(v/\log v)$ successful answers carries mass at most $1/3+o(1)$. Counting all successful answers gives $k=\Omega_t(v/\log v)$ for each fixed polynomial bound on $M$. The construction realizes that order. [SelectiveBankTradeoff](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SelectiveBankTradeoff.lean) also gives the direct strict bound $v\log(4/3)/(48t)<k\log(1+4M/k)$ for the full set in a finite list.
+
+Here is the extra circuit ingredient. In an AND of at most $k$ DNFs solving the promise with thresholds $\varepsilon,\eta$, fix sites to zero independently with probability $0<\alpha<\eta$. Set $a=1/(1-\alpha)$ and $c=\eta/(\eta-\alpha)$. Price each live term by $a^w$ for remaining positive width $w$. The expected bill is at most $M$. Minimize $\eta v$ times the bill plus $cM$ times the number of zeros over the support. Its expectation is at most $cM\eta v$. Thus the zeros number at most $\eta v$ and the bill at most $cM$.
+
+At the all-ones completion choose one true term per DNF and deduplicate. Keeping only their positive sites at one still accepts. Their widths sum to more than $\varepsilon v$. Pad with zeros up to $k$ and use concavity of log to get
+$$
+\varepsilon v\log a < k\log(1+cM/k).
+$$
+[PromiseDepthZeroPins](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PromiseDepthZeroPins.lean), [PromiseDepthCertificate](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PromiseDepthCertificate.lean), [PromiseDepthPadding](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PromiseDepthPadding.lean) and [PromiseDepthFanIn](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PromiseDepthFanIn.lean) verify this argument. For a chosen set of answers with mass $p>1/3+8t\varepsilon$, the same reduction works with that set alone. Taking $\alpha=1/4,\eta=1/3$ and $\varepsilon=k\log(1+4M/k)/(v\log(4/3))$ would contradict the strict inequality. This proves the claimed probability bound.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.SelectiveBankBridge
+lake env python3 -B ../../tools/witness-rigidity/replay.py SelectiveBankBridgeAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/banks/mass.py
+~~~
+
+The control checks 10,240 adaptive path pairs and 248,832 signed restrictions. It tests certificate compression in 1,260 small shared circuits, including 2,076 cases where a repeated use can be removed from a particular accepting certificate.

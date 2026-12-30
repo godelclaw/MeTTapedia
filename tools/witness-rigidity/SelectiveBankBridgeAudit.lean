@@ -1,0 +1,34 @@
+import Mettapedia.Combinatorics.WitnessRigidity.SelectiveBankBridge
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PromiseDepth.padded_sum
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PromiseDepth.mean_zeros
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PromiseDepth.freeze_zero
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PromiseDepth.certificate
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PromiseDepth.fan_in
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SelectiveBank.finite_cover
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SelectiveBank.indicator_sum
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SelectiveBank.exposure_total
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SelectiveBank.TraceLaw.few_heavy
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SelectiveBank.encounter
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SelectiveBank.TraceLaw.exposed
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SelectiveBank.TraceLaw.encounter_le
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SelectiveBank.TraceLaw.stable
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SelectiveBank.TraceLaw.reduce
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SelectiveBank.Signed.mute
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SelectiveBank.Signed.compile
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SelectiveBank.row_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SelectiveBank.excluded
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SelectiveBank.compile_gap
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SelectiveBank.TraceLaw.circuit
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SelectiveBank.parameters
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SelectiveBank.absorb
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SelectiveBank.witness_count
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SelectiveBank.ambiguity
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SelectiveBank.TraceLaw.retains
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SelectiveBank.concentration
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SelectiveBank.TraceLaw.of_paths
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SelectiveBank.TraceLaw.of_batch
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SelectiveBank.TraceLaw.of_tree
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SelectiveBank.coin_law
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SelectiveBank.error_rate
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.SelectiveBank.Physical.trace
