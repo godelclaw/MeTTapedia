@@ -174,3 +174,67 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/rigidity/fil
 [Declaration audit](../../../../TriggerRunnerUpAudit.lean) · [Independent check](filters.py)
 
 The control exhausts all filters and all hereditary tests containing the empty set through four sites. Four sites yield 10,944,512 combinations and 282 equality cases. With one site per label, each of the three intermediate thresholds had just one maximizer and one filter a single setting below it. The proof of the second-best value does not require uniqueness in second place.
+
+## Which coordinates and assignments are essential?
+
+The upper bound extends to **arbitrary** target families $V\subseteq 2^S$. For a filter $F\subseteq 2^S$ write $F_T=\{d\in F:d\cap T=\varnothing\}$ and $h_F(E)=\{i:\exists d\in F,\ E\cap d=\{i\}\}$. A setting $(E,d)$ with $d\in F_E$ can realize precisely the menu
+$$
+M_E=V\cap [h_F(E),E].
+$$
+Count the setting once if this menu is nonempty. For a hereditary test this recovers the [preceding score](#all-ties-for-missed-labels). For a general test it allows a choice of which additional active sites to retain. The optimal count is $\sum_{T\in V}2^{|S\setminus T|}$, achieved by the full filter.
+
+**The smallest optimal filter can change exponentially under complementation of every target.** On $n\ge 2$ coordinates, distinguishing all singletons takes $2^{n-1}$ assignments in an optimal filter. Distinguishing their complements takes just $n$. In both cases the minimum number of separating coordinates is $n-1$.
+
+### Why there are two sources of loss
+
+The total weight of settings able to choose a fixed target $T$ is
+$$
+N_T=\sum_{E:\,T\in[h_F(E),E]}|F_E|
+    =s(F_T,\{\varnothing\})\quad\text{on } S\setminus T.
+$$
+Indeed, writing $E=T\cup B$ with $B$ disjoint from $T$, the hits outside $T$ are exactly $h_{F_T}(B)$. By zero-hit rigidity, $u_T=2^{|S\setminus T|}-N_T$ is nonnegative and vanishes exactly for a cubical slice $F_T$. Summing over all possible targets now gives the exact deficit
+$$
+D=\sum_{T\in V}u_T+\sum_{E\subseteq S}|F_E|\,\max(0,|M_E|-1).
+$$
+The second term charges a setting for every choice beyond its first. This gives bounds on simultaneous slice deficits and ambiguity. More generally, for any target weights $w_T$ in an additive commutative monoid,
+$$
+\sum_{T\in V}u_T w_T+\sum_E |F_E|\sum_{T\in M_E}w_T
+ =\sum_{T\in V}2^{|S\setminus T|}w_T .
+$$
+Here multiplication by a natural number means repeated addition. The equality allows signed weights. Inequalities require a compatible order.
+
+### Exact description of the optimizers
+
+All optimal filters have the following form.
+
+1. Choose $L\subseteq S$ so the map $T\mapsto T\cap L$ is injective on $V$.
+2. On each word $d$ disjoint from at least one target, include $d$ exactly when $d\subseteq L$.
+3. On words meeting every target, choose membership freely.
+
+In fact, if all slices are cubical we can take $L=\{i:\{i\}\in F\}$. Every $F_T$ then equals $2^{L\setminus T}$. A target $T$ is possible for $E$ exactly when $E\cap L\subseteq T\subseteq E$. Two different targets with the same trace can share $E$ equal to their union, with empty center. Conversely, injectivity gives at most one possible target per setting. This proves both directions, including empty families.
+
+Step 1 is the familiar [test cover condition](https://www.sciencedirect.com/science/article/pii/S1570866713000634), with membership of a coordinate serving as a test. Our cost for an optimal filter is the **cardinality of the downward closure** of the complementary traces. Its exact minimum is
+$$
+\min_{L\text{ separating }V} \left|\bigcup_{T\in V}2^{L\setminus T}\right|.
+$$
+Each distinct complementary trace already consumes a word, so the minimum is at least $|V|$.
+
+For all $k$-subsets as targets, $0<k<n$, two omitted sites allow a swap with the same trace. One omitted site is recoverable from the known size. On a separating $L$ the mandatory words are precisely its subsets of size at most $n-k$. Thus the minimum is $\sum_{j=0}^{n-k}\binom{n-1}{j}$, giving the exponential change above at the two extreme levels. This is a count of retained assignments in the interval model. A circuit can describe some very large filters succinctly.
+
+### Verification
+
+* [TriggerLayers](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerLayers.lean), [TriggerTargets](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerTargets.lean) and [TriggerIncoming](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerIncoming.lean) prove `by_active`, `sum_incoming` and `saturated`. [TriggerBalance](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerBalance.lean) and [TriggerIntervals](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerIntervals.lean) give `balance`, `contributions`, `interval_eq` and `split_loss`.
+* [TriggerAgreementOn](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerAgreementOn.lean), [TriggerSeparation](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerSeparation.lean) and [TriggerMandatory](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerMandatory.lean) prove `interval_extremizers`, `minimum_filter` and `enough_words`.
+* [TriggerLevelTest](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerLevelTest.lean), [TriggerSmallSets](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerSmallSets.lean) and [TriggerUniformMinimum](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerUniformMinimum.lean) prove `separates_level`, `mandatory_level`, `minimum_uniform`, `single_minimum` and `cosingle_minimum`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.TriggerUniformMinimum
+lake env python3 -B ../../tools/witness-rigidity/replay.py TriggerUniformMinimumAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/rigidity/intervals.py
+~~~
+
+[Declaration audit](../../../../TriggerUniformMinimumAudit.lean) · [Independent check](intervals.py)
+
+The control tests all filters and all target families through three sites. Of 65,536 pairs on three sites, 3,319 attain the optimum, including 2,736 with noncubical filters. On four sites it checks all 327,680 pairs of a filter and a complete uniform layer. The three interior minima are 8, 7 and 4.
+
+The simultaneous use of all possible destinations and the zero-slice identity grew out of joint work with GödelClaw.
