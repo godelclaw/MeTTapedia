@@ -78,3 +78,41 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/persistent/h
 [Declaration audit](../../../../PersistentProbeActionAudit.lean) · [Independent check](histories.py)
 
 The control exhausts the 40,805 trees of probe depth at most three on four sites, ignoring output labels. This gives 2,019 different path tables, including repeats and early stops. It compares transcript collisions with actual Hamming neighborhoods for every single edge and every fixed pool. It also checks 1,564 deficient incidences at radius two on 180 seeded trees and all seven nonempty tails on a three-site extension for radii one through three.
+
+## Raising coverage by one
+
+An $r$-cover meets each edge in at least $r$ sites. Suppose $1\le r\le d$. Given a nonempty family of $r$-covers, each of size at most $d$, with fewer than $r$ sites common to all, there is an $(r+1)$-cover of size at most
+$$
+\left\lfloor\frac{(d-r+3)^2}{4}\right\rfloor+r-1.
+$$
+This is sharp for every such $d,r$. The proof uses GödelClaw's minimal-subfamily argument for double covers. The case $r=1$ uses the classical Erdős–Gallai bound $\eta(d,2)$ on the size of the union of a minimal family with empty intersection. See [Leray Numbers of Tolerance Complexes, page 3](https://scholar.gist.ac.kr/bitstream/local/9990/2/s00493_023_00044_5.pdf#page=3) for that result and its context. Here we permit nonuniform covers and arbitrary multiplicity. The bound concerns a smallest **new** cover. The whole union of a minimal subfamily can be larger.
+
+Take a minimal subfamily of $k$ covers with common intersection of size $h<r$. We may assume the edge family is nonempty, so $k\ge2$. The union meets each edge at least $r+1$ times. Otherwise all $r$ hits on a deficient edge would lie in every cover. For each cover there are at least $r-h$ sites absent from it and present in every other cover, by minimality. These groups are disjoint. Subtract the excess counts of these sites and the $h$ common sites to get the union bound
+$$
+kd-h(k-1)-k(r-h)(k-2).
+$$
+For $k\ge3$ this is largest at $h=r-1$, giving $k(d-r+3-k)+r-1$. For $k=2$ each edge has at least $2r-h$ hits in the union, so one may discard $r-1-h$ sites, leaving at most $2d-r+1$. This last step explains the distinction between the union and the new cover.
+
+For equality take $k=\lceil(d-r+3)/2\rceil$ centers, $d-r+2-k$ leaves per center, and $r-1$ extra sites. Adjoin all extras to every pair of centers and every center paired with one of its own leaves. The $i$th cover contains the extras, all centers except $i$, and all leaves at $i$. Every site belongs to an edge of size $r+1$, so every $(r+1)$-cover must contain every site.
+
+### Application to low paths
+
+For each set $A$ of at most $t$ sites, the adaptive procedure supplies a $(t+1)$-cover of size at most $D-t$ avoiding $A$, when the edge family is nonempty. Reply one on $A$ and zero elsewhere until $D-t$ distinct zeros have appeared. From then on answer one at every fresh site and keep old replies on all repeats. The number of distinct ones cannot exceed $t$. If it reached $t$ after the switch, all $D$ sites would already have been used and the next fresh query would violate the cost bound on a low input. Thus the observed zeros suffice. The Lean proof maintains a partial assignment and applies the cost bound only to low completions.
+
+At $t=1$ these double covers have empty common intersection. Taking $d=D-1$ and $r=2$ gives a fixed pool of at most $\lfloor D^2/4\rfloor+1$ sites. The equality example above has a common extra site, so sharpness for the adaptive problem requires a separate example.
+
+### Verification of the cover bound
+
+* [PersistentProbeForce](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PersistentProbeForce.lean) and [PersistentProbeTruncate](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PersistentProbeTruncate.lean) give `Ready.finish` and `Adaptive.avoids`.
+* [PersistentProbeCommon](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PersistentProbeCommon.lean), [PersistentProbeMinimal](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PersistentProbeMinimal.lean) and [PersistentProbeUpgrade](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PersistentProbeUpgrade.lean) give `near_card`, `Minimal.union_bound`, `two_covers` and `upgrade`. The theorem uses parameters $a=r-1$ and $D=d-a$.
+* [PersistentProbeOne](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PersistentProbeOne.lean) proves `Adaptive.fixed_one`. [PersistentProbeBlocks](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PersistentProbeBlocks.lean) and [PersistentProbeAttain](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PersistentProbeAttain.lean) prove `upgrade_attained`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.PersistentProbeAttain
+lake env python3 -B ../../tools/witness-rigidity/replay.py PersistentProbeAttainAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/persistent/upgrade.py
+~~~
+
+[Declaration audit](../../../../PersistentProbeAttainAudit.lean) · [Independent check](upgrade.py)
+
+The check considers every nonempty cover family on up to four sites and every positive multiplicity at most the smallest row size. It uses all edges satisfying the cover constraints, which gives the hardest possible instance for those rows. On four sites, 33,826 cases met the intersection hypothesis and 97 attained the bound. In 1,020 cases violating that hypothesis no larger multiplicity was possible on the maximal edge family. The construction is also tested through $r=9$ and $d=40$.

@@ -52,6 +52,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Residual functions and the cost of sharing a state](residuals/README.md) characterizes free branching program size by the number of distinct questions remaining in an unrestricted program.
 
+[Raising coverage by one](persistent/README.md#raising-coverage-by-one) proves a sharp bound for arbitrary multiplicity and uses it to bound the cost of a fixed observation with one persistent error.
+
 [Adaptive and fixed observations](persistent/README.md#adaptive-and-fixed-observations) bounds the sites accessible under persistent corruption, including sharp local counts after fixing positive sites.
 
 [Distinct probes under persistent errors](persistent/README.md) applies the Bollobás inequality to the total cost of set pairs and gives a deterministic correction for missing intersections.
