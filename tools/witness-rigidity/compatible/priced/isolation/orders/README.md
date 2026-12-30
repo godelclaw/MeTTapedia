@@ -155,3 +155,35 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/orders/paths
 [Declaration audit](../../../../AnchorOrderIsolatedAudit.lean) · [Independent check](paths.py)
 
 The control uses a deterministic greedy cover and one sum of distances per selected product. It checks every forward transition for cycles with two through six vertices through length four. In 25 cases it covers 2,829 words by 100 products and 308 colors in total. The six-cycle at length four uses five products and 45 colors. These are counts for the constructed colorings.
+
+## Tuple bound for large penalties
+
+Allow all replacements on $N$ letters. Let $G$ describe the allowed **pairs in a column**, including every loop, and let $t\ge1$ be an integer. The hypothesis on normalized prices is
+
+$$
+c(x,y)+c(y,x)\le 4-4t^3\,\mathbf 1_{\neg G(x,y)}.
+$$
+
+Suppose there are at most $D\ge1$ columns of length $t$ in which every ordered pair satisfies $G$. Then
+
+$$
+A_n^t\le(2ND)^n,\qquad \gamma^t\le 2ND.
+$$
+
+Choose an ordered tuple of $t$ words in one class, allowing repetition. For each of the $t^2$ ordered pairs the two cost sums add to a nonnegative number, so there are at most $n/t^3$ failing sites. At most $n/t$ sites fail for any pair. Encode their locations in $2^n$ ways and their columns in at most $N^n$ ways. The remaining columns have at most $D^n$ possibilities. Transposition recovers the original tuple.
+
+If each clique is contained in one of $f$ sets of at most $k$ letters, take $D=f k^t$. Using every subset gives $\gamma\le 2k$ once $t\ge 2N+1$ and the largest clique has at most $k$ letters. The bound tolerates arbitrary antisymmetric changes in the cost. The next comparison uses only this estimate and the product inequality.
+
+Suppose a second table has filter rate at most $B$. For any $a\ge 0$ with $2akB<N$, the first table has filter rate greater than $a$ times the second's, and the second has packing capacity greater than $a$ times the first's. This compares opposite changes in two distinct optima. It requires no transitivity of either conflict graph.
+
+* [AnchorOrderPenalty](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderPenalty.lean) counts the exceptional coordinates. [AnchorOrderTuple](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderTuple.lean) proves `Penalty.bound` and `Penalty.capacity`. [AnchorOrderClique](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderClique.lean) and [AnchorOrderContrast](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/AnchorOrderContrast.lean) give the clique and simultaneous comparison corollaries.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.AnchorOrderContrast
+lake env python3 -B ../../tools/witness-rigidity/replay.py AnchorOrderContrastAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/orders/tuples.py
+~~~
+
+[Declaration audit](../../../../AnchorOrderContrastAudit.lean) · [Independent check](tuples.py)
+
+The control encodes 9,352 tuples, including 22 with an exceptional column. Removing one compensating site from the latter construction creates a tie. A five-cycle control adds a large skew, checks cancellation on equal-composition words and counts compatible columns directly.
