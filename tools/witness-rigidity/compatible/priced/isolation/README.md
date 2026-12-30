@@ -52,6 +52,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Residual functions and the cost of sharing a state](residuals/README.md) characterizes free branching program size by the number of distinct questions remaining in an unrestricted program.
 
+[Two incidence moments](anchor/README.md#a-theorem-from-two-incidence-moments) give a sufficient condition for capped repairs when supports and ranks grow along missing directions.
+
 [Cost of a local table](anchor/README.md#cost-of-a-local-table) quantifies the saving from using a single positive incidence on popular ranks.
 
 [Shared digits for nested supports](anchor/README.md#assigning-the-shared-digits) separates different support sizes by a digit on which both supports must use the same translation.

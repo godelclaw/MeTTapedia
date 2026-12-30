@@ -136,3 +136,49 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/anchor/selec
 [Declaration audit](../../../../ArrayAnchorPanelAudit.lean) · [Construction control](selection.py)
 
 The control constructs 198 local tables. The 2,732 singly assigned and 21,028 doubly assigned objects give 1,363,290 ordered differences checked directly on their codes. The peak load is 8 at a local cap of 8.
+
+## A theorem from two incidence moments
+
+Let $G$ index at most $n$ objects. Each has a support $Z_i$ of one through $b$ sites and an integer rank $0\le z_i<s^2$. Each site occurs at most $u$ times. For every directed pair $i,j$ missing from the original observations within $G$, assume $Z_i\subseteq Z_j$ and $z_i<z_j$. The supports can repeat.
+
+Take $K=b^2w$, $Ku/2\le n\le Ku$, with $n,u>0$. Assume the following inequalities hold for the same integer $d$.
+$$
+\sum_{i\in G}(|Z_i|-1)+n\le du,\qquad
+\sum_{i\in G}z_i+dn\le K^2u.
+$$
+Use $r=b^3$ types and $D=\ell^r$ cells. In addition to the earlier requirements on $b,\ell,t,w$ take $s,k>0$ with
+$$
+u+k\le wk,\quad 2(u+sk)\le tk,\quad
+a^2\ge 4D^3nbu,\quad (b+2)Ku\le bM,\quad M+a+Dtk\le Dtu .
+$$
+Then some $H\subseteq G$ with $b|G\setminus H|\le |G|$ admits at most $Dt$ tests of size at most $u$ repairing **every** missing direction from $H$, including those to objects outside $H$.
+
+**Proof.** Average over all assignments of the $r$ types to sites. Any particular pair of different sites agrees with frequency $1/r$. Each object has at most $b^2$ pairs to check. Discarding all objects with a repeated type therefore costs at most $|G|/b$ for some assignment. Group the remaining objects by their exact supports. Each group has at most $u$ objects since its support is nonempty. Use one local table per group. Strictly nested supports have strictly nested sets of types, and increasing ranks have weakly decreasing levels. This is just the direction required by the digit construction.
+
+Write $L$ for the sum of the table loads. By the pointwise discount inequality and the two moments,
+$$
+L\le n+(du-n)/3+(K^2u-dn)/(2K)+2n/b.
+$$
+Put $Q=n/(Ku)$ and $x=d/K$. The assumptions imply $1/2\le Q\le1$ and $Q\le x\le1/Q$. Thus
+$$
+Q+(x-Q)/3+(1-Qx)/2\le1 .
+$$
+Indeed the expression is affine in $x$. Its shortfall at $x=Q$ is $(1-Q)^2/2$ and at $x=1/Q$ it is $(1-Q)(2Q-1)/(3Q)$. Consequently $L\le(1+2/b)Ku\le M$. Bound each group weight by twice its population and each site's incident weight by $2u$. The local translation theorem and the individual cap condition now apply.
+
+The coefficient $1/3$ on additional sites is sharp for this scalar inequality. At $Q=1/2,x=2$ the rank term vanishes and any larger coefficient exceeds the budget. This statement concerns the estimate alone.
+
+### Checking the two moments
+
+* [ArrayAnchorFiber](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayAnchorFiber.lean), [ArrayAnchorTables](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayAnchorTables.lean), [ArrayAnchorCoherent](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayAnchorCoherent.lean) and [ArrayAnchorRepair](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayAnchorRepair.lean) prove compatibility and the incidence criterion with assigned types.
+* [ArrayAnchorTrade](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayAnchorTrade.lean) and [ArrayAnchorCharge](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayAnchorCharge.lean) prove the scalar inequality and sum the discounts in integer arithmetic.
+* [ArrayAnchorTypes](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayAnchorTypes.lean), [ArrayAnchorThin](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayAnchorThin.lean) and [ArrayAnchorMoment](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayAnchorMoment.lean) give the choice of types and `Supports.moment`.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.ArrayAnchorMoment
+lake env python3 -B ../../tools/witness-rigidity/replay.py ArrayAnchorMomentAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/anchor/moments.py
+~~~
+
+[Declaration audit](../../../../ArrayAnchorMomentAudit.lean) · [Independent check](moments.py)
+
+The control tests 856,956 integer moment instances, including 1,040 equalities and a separate failure outside the range. On 60 objects with unequal site frequencies, it tries all 62,417 assignments of three, five or nine types.
