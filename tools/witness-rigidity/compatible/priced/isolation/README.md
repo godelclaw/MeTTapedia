@@ -52,6 +52,8 @@ See also [CNF filters and shared indices](cnf/README.md) for a limitation when a
 
 [Residual functions and the cost of sharing a state](residuals/README.md) characterizes free branching program size by the number of distinct questions remaining in an unrestricted program.
 
+[Distance to an optimal filter](rigidity/README.md#distance-to-an-optimal-filter) reduces stability to the individually prohibited coordinates. Below an explicit loss threshold, completing the missing fibers gives an optimal filter.
+
 [How much does a deletion cost?](rigidity/README.md#how-much-does-a-deletion-cost) proves an exact additive range for each missed-label threshold and determines its unique runner-up on at least three sites for intermediate thresholds.
 
 [Which coordinates and assignments are essential?](rigidity/README.md#which-coordinates-and-assignments-are-essential) classifies optimal filters for arbitrary target families. Complementing every singleton target changes the minimum from exponential to linear while preserving exactly which coordinates separate the targets.

@@ -276,3 +276,42 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/rigidity/del
 [Declaration audit](../../../../TriggerRadiusAudit.lean) · [Independent check](deletions.py)
 
 The control tests all filters and all target families through three sites. It finds 236 three-site families exhibiting a failure of additivity. On four sites it checks all 327,680 distinct pairs of a filter and a missed-label test with equal group sizes. All seven choices of $(r,g)$ give the predicted first failure.
+
+## Distance to an optimal filter
+
+For a hereditary test $H$ allowing the empty set, let $P$ be the sites prohibited as singletons, $Q=S\setminus P$ and $q=|Q|$. The projection $U=\{d\cap P:d\in F\}$ defines a cylinder $C=\{d\subseteq S:d\cap P\in U\}$ containing $F$. Write $D_0(U)$ for the shortfall on $P$ when only the empty hit set qualifies. Then
+$$
+D(F,H)\ \ge\ 2^q D_0(U) + |C\setminus F|.
+$$
+Thus **a loss strictly below $2^q$ forces containment in an optimal subcube missing at most $D$ words**. The integer $D_0(U)$ must vanish. Zero-hit rigidity makes $U$ a cube, and completing the missing fibers supplies the allowed coordinates.
+
+For any $c\ge1$, if every family on $P$ differs from a cube in at most $c$ times its zero-hit shortfall, then every $F$ differs from an optimal filter in at most $cD(F,H)$ words. Indeed, completing the cylinder costs $|C\setminus F|$. Changing its projection to a cube repeats each edit $2^q$ times. The worst constant over all hereditary tests with a fixed number of prohibited sites is therefore controlled entirely by zero-hit tests, which are themselves instances with $Q=\varnothing$.
+
+### Every target contributes at once
+
+The stronger statement works for the [arbitrary target model](#which-coordinates-and-assignments-are-essential). At each $T\in V$, take the slice $F_T$ on $S\setminus T$ and use
+$$
+P_T=\{i\in S\setminus T:T\cup\{i\}\notin V\}.
+$$
+Write $U_T$ for the projection onto $P_T$, $C_T$ for its full cylinder on $S\setminus T$, and $q_T=n-|T|-|P_T|$. A source assigned to a largest target in its menu can send to $T$ only from $T\cup B$ with $B\subseteq P_T$. On that slice $B$ has zero hits, a condition determined by $U_T$ alone. The bound adds all the following contributions over $T$.
+$$
+D\ \ge\ \sum_{T\in V}\left(2^{q_T}D_0(U_T)
+ +\sum_{B\subseteq P_T:\, h_{U_T}(B)=\varnothing}
+ |\{d\in C_T\setminus F_T:B\cap d=\varnothing\}|\right).
+$$
+The second term measures exactly what is lost to incomplete fibers, counting each hole once for each compatible zero-hit set $B$. Even $B=\varnothing$ charges every hole. Taking $T=\varnothing$ gives the first inequality above. This also covers targets on the boundary of $V$, where some one-site extensions are unavailable.
+
+### Verification
+
+* [TriggerCylinders](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerCylinders.lean), [TriggerBlind](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerBlind.lean) and [TriggerHoles](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerHoles.lean) prove `cylinder_size`, `blind_slice` and `hole_balance`.
+* [TriggerRelative](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerRelative.lean) gives `charge_eq`, `relative_loss` and `projection_loss`. [TriggerDistance](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerDistance.lean), [TriggerStability](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerStability.lean) and [TriggerNear](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TriggerNear.lean) prove `lift_cube`, `stability` and `near`. The transfer uses integer numerator and denominator to keep the arithmetic exact.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.TriggerNear
+lake env python3 -B ../../tools/witness-rigidity/replay.py TriggerNearAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/rigidity/relative.py
+~~~
+
+[Declaration audit](../../../../TriggerNearAudit.lean) · [Independent check](relative.py)
+
+The control exhausts the interval problem through three sites and checks 33 four-site tests against all 65,536 filters. Of those 2,162,688 pairs, 2,020,140 have equality in the simultaneous bound. The four-site checks include 16,774 cases below the containment threshold for hereditary tests.
