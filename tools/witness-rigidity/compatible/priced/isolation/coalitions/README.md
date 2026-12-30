@@ -200,3 +200,31 @@ lake build Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalitionSeparate
 lake env python3 -B ../../tools/witness-rigidity/replay.py ArrayCoalitionSeparateAudit
 python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/coalitions/separation.py
 ~~~
+
+## Independent choices behind one pair table
+
+There are optimal arrays on $n=35\cdot4^r$ columns for every $r\ge0$ in which a fixed labelled table of all pair counts allows at least $2^{n/35}$ different vectors $(L_i(2))_i$. In this family the exact additional fixed-length message cost is $n/35$ bits. The decoder may be arbitrary and the pair counts, including the diagonal, are free. It must answer for every object from the same message.
+
+### A composition rule
+
+Use a four-column [orthogonal array of index one and strength two](https://aeb.win.tue.nl/graphs/OA.html), with symbols from the old $N$-object set. Each ordered pair of symbols occurs once in any two distinct positions. Take four copies of the old design, choosing each independently. For each quadruple, add a transversal containing the specified point of each copy.
+
+* Each cross pair now occurs once. No within-copy pair acquires a new meeting.
+* Thus the two doubled contacts retain their old union size. The weight increases from $d=(N+1)/3$ to $d+N=(4N+1)/3$. This also follows directly by summing pair counts through a point, since each incident test contributes three other points.
+* The four-copy construction has $4m+N^2$ rows, again optimal. It preserves all the choices of the four subfamilies. The doubled-edge graph is a disjoint union of cycles.
+
+At size 35 use $(x,x+y,x+2y,x+3y)$ modulo 35. Differences of distinct slopes are units. To continue, take a coordinatewise product with a 16-row orthogonal array on four symbols. Its rows are $(x,y,x\oplus y,x\oplus R(y))$ with bitwise XOR and $R$ cycling $1,2,3$ and fixing zero. This uses the standard [product construction](https://onlinelibrary.wiley.com/doi/10.1002/jcd.21393). The property we track through it is the unchanged overlap of repeated contacts.
+
+More generally, `Family` has a label map onto a finite set $G$. Choose one bit per label. Each column gives back its label's bit by returning either $d-3$ or $d-4$ against two rivals. Since all joint counts are fixed, exact reconstruction on that family is possible with a finite alphabet $M$ **if and only if** $|M|\ge2^{|G|}$. Equality sends the choices themselves. These statements concern exact messages for simultaneous reconstruction. They impose no limit on computational time.
+
+### Verification
+
+* [ArrayCoalitionTable](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionTable.lean) implements both arrays and the product. [ArrayCoalitionRowsFour](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionRowsFour.lean) and [ArrayCoalitionInside](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionInside.lean) preserve within-copy observations and give uniqueness on new pairs.
+* [ArrayCoalitionDiagonal](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionDiagonal.lean) and [ArrayCoalitionGlue](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionGlue.lean) prove the incidence calculation and composition. [ArrayCoalitionAmplify](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionAmplify.lean) proves `Family.expand` and `many`. [ArrayCoalitionAdvice](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionAdvice.lean) proves `sufficient_iff` and `bits`.
+* [Independent tests](amplify.py) check all six projections at sizes 35 and 140, decode all 16 choices on 140 objects by direct two-rival enumeration and check four mixed words at size 560 with 26,180 rows.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalitionAdvice
+lake env python3 -B ../../tools/witness-rigidity/replay.py ArrayCoalitionAdviceAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/coalitions/amplify.py
+~~~

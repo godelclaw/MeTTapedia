@@ -235,6 +235,7 @@ ADDITIONS = {
     "ArrayCoalitionInverseAudit.lean": 26,
     "ArrayCoalitionCoreAudit.lean": 19,
     "ArrayCoalitionSeparateAudit.lean": 41,
+    "ArrayCoalitionAdviceAudit.lean": 24,
 }
 
 
