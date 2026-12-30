@@ -133,6 +133,8 @@ import MettapediaFourColor.LocalPortWidenDrawing
 import MettapediaFourColor.LocalPortWidenEscape
 import MettapediaFourColor.LocalPortTrackWheel
 import MettapediaFourColor.StraightMixedFan
+import MettapediaFourColor.LocalPortBinaryGaps
+import MettapediaFourColor.StraightSectorGain
 import MettapediaFourColor.StraightBinaryGain
 import MettapediaFourColor.StraightIsolatedResidual
 import MettapediaFourColor.StraightLevyResidual
@@ -13230,6 +13232,105 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing frame argument {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Visible sectors and simultaneous edge assignments"
+    [``Port.Vertex.Binary.Fits.same,
+     ``Port.Vertex.Binary.Fits.shift,
+     ``Port.Vertex.Binary.sector_refl,
+     ``Port.Vertex.Binary.sector_constant,
+     ``Port.Vertex.Binary.Fits.sector_iff,
+     ``Port.Vertex.Binary.Fits.at_rim,
+     ``Port.Vertex.Binary.Flat.along,
+     ``Port.Vertex.Binary.Hidden.read,
+     ``Port.Vertex.Binary.Hidden.zero,
+     ``Port.Vertex.Binary.Hidden.flexible,
+     ``Port.Vertex.Binary.Hidden.distinct,
+     ``Port.Vertex.Binary.Hidden.switches,
+     ``Port.Vertex.Binary.Hidden.many,
+     ``Port.Vertex.Binary.Fits.recover,
+     ``Port.Vertex.Binary.Fits.joint,
+     ``Port.Vertex.Binary.Fits.no_repeat,
+     ``Port.Vertex.Binary.Fits.repeated_iff,
+     ``Port.Vertex.Binary.Has.replay,
+     ``Port.Vertex.Binary.Ledger.close,
+     ``Port.Vertex.Binary.Ledger.Laws.lift,
+     ``Port.Vertex.Binary.Ledger.Laws.linear,
+     ``Port.Vertex.Binary.Ledger.flip,
+     ``Port.Vertex.Binary.Ledger.Test.swap,
+     ``Port.Vertex.Binary.Ledger.Test.flat,
+     ``Port.Vertex.Binary.Ledger.Reads.translate,
+     ``Port.Vertex.Binary.Ledger.Laws.trace_rim,
+     ``Port.Vertex.Binary.Ledger.Test.area,
+     ``Port.Vertex.Binary.Tracks.Coherent.flat,
+     ``Port.Vertex.Binary.Tracks.Coherent.realize,
+     ``Port.Vertex.Binary.Tracks.Coherent.route,
+     ``Port.Vertex.Binary.Tracks.iff_realizable,
+     ``Port.Vertex.Binary.Tracks.Same.refl,
+     ``Port.Vertex.Binary.Tracks.Same.symm,
+     ``Port.Vertex.Binary.Tracks.Same.flip,
+     ``Port.Vertex.Binary.Tracks.Same.trans,
+     ``Port.Vertex.Binary.Tracks.Same.read,
+     ``Port.Vertex.Binary.Tracks.choose_iff,
+     ``Port.Vertex.Binary.Tracks.select,
+     ``Port.Vertex.Binary.Tracks.ends,
+     ``Port.Vertex.Binary.Tracks.single_pair,
+     ``Port.Vertex.Binary.Tracks.closed,
+     ``Port.Vertex.Binary.Ledger.independent,
+     ``Port.Vertex.Binary.Ledger.face,
+     ``Port.Vertex.Binary.Ledger.on_edge,
+     ``Port.Vertex.Binary.Ledger.laws,
+     ``Port.Vertex.Binary.Ledger.corner,
+     ``Straight.Sphere.sector_switch,
+     ``Straight.Sphere.hidden_pair,
+     ``Straight.Sphere.hidden_gain]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Straight.Sphere.hidden_gain,
+    [``Straight.Sphere.hidden_pair,
+     ``Port.Vertex.Binary.Hidden.many,
+     ``Port.Vertex.Binary.Hidden.switches,
+     ``Port.Vertex.Binary.Trapped.lower,
+     ``Port.Vertex.Binary.Hidden.distinct,
+     ``Port.Vertex.Binary.Hidden.flexible]),
+    (``Straight.Sphere.sector_switch,
+    [``Port.Vertex.Binary.Tracks.Coherent.route,
+     ``Port.Vertex.Binary.Tracks.Coherent.realize,
+     ``Port.Vertex.Binary.Has.move]),
+    (``Port.Vertex.Binary.Tracks.single_pair,
+    [``Port.Vertex.Binary.Tracks.ends,
+     ``Port.Vertex.Binary.Tracks.choose_iff,
+     ``Port.Vertex.Trail.has_partner]),
+    (``Port.Vertex.Binary.Ledger.corner,
+    [``Port.Vertex.Binary.Fits.joint,
+     ``Port.Vertex.Binary.Fits.recover,
+     ``Port.Vertex.Binary.Fits.sector_iff]),
+    (``Port.Vertex.Binary.Ledger.Test.area,
+    [``Port.Vertex.Binary.Ledger.Laws.trace_rim,
+     ``Port.Vertex.Binary.Ledger.Test.flat,
+     ``Port.Vertex.Binary.Ledger.close])]
+  for (root,required) in checks do
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing joint sector argument {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 run_cmd do

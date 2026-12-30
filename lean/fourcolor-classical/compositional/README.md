@@ -25,6 +25,8 @@ while preserving one phase of exchanges from a specified lift.
 
 [Trapped six-site rims](#why-a-trapped-rim-must-have-different-interiors)
 require at least 216 distinct exterior edge assignments.
+The [joint sector test](#reading-the-whole-exterior-at-once) raises this
+to 324 on a triangulated disk with an additional finite program check.
 
 [LocalRepair](LocalRepair.lean) checks the selected roots and their
 dependencies. It allows only propositional extensionality, classical choice
@@ -16202,6 +16204,217 @@ The local parity proof and the small transition table can be checked
 by hand. The inherited frequency and geometric supply arguments still
 include finite machine checks. The new results leave the classical
 catalogue and its independent certificate count unchanged.
+
+### Reading the whole exterior at once
+
+The [six-step obstruction](#why-a-trapped-rim-must-have-different-interiors)
+needs at least two different interiors for a certain rim. Can there
+be exactly two? An additional finite check below rules this out for a
+triangulated disk. The useful general fact behind the check is that
+the different colourings have to describe **the same triangle** by
+each rim edge.
+
+#### Sectors and hidden switches
+
+Keep one binary coordinate X. Call the connected components of the
+edges on which X is constant its sectors. A second coordinate Y is
+allowed when it separates both ends of every edge within a sector.
+It therefore gives a proper four-colouring together with X.
+Any other allowed coordinate Z differs from Y by a constant bit on
+each sector. Every choice of those bits works. In particular
+
+```text
+u and v are in the same sector
+    iff   Y(u) + Z(u) = Y(v) + Z(v) for every allowed Z.
+```
+
+All additions are modulo two. For the reverse implication, change Y
+on just the sector of u. This [equivalence](../MettapediaFourColor/LocalPortBinarySector.lean)
+holds on arbitrary graphs. At a vertex t connected to the rim in the
+full exterior there are two possibilities.
+
+* Its sector meets the rim. **One** rim site gives the right value of
+  X and of every difference Y + Z at t.
+* Its sector misses the rim. Flip Y on it. This preserves the rim yet
+  changes an actual edge difference along a path from t to the rim.
+  This is a [reachable second interior](../MettapediaFourColor/LocalPortBinaryCorner.lean).
+
+Choosing k separate hidden sectors in the rim component gives
+[2ᵏ distinct edge assignments](../MettapediaFourColor/LocalPortBinaryHidden.lean)
+on the very same rim. In particular, if X,Y give the named west,
+hinge rim ABCACB, a trapped class has at least **108 times 2ᵏ** edge
+assignments. The [spherical consumer](../MettapediaFourColor/StraightSectorGain.lean)
+produces a strict gain below that threshold. Isolated erased sites
+cannot be used to increase k.
+
+There is an alternative description of the same choices on a disk.
+An edge across which X changes joins two different sectors. Group all
+edges joining the same **unordered** pair of sectors. Call each group
+a track. We can toggle the difference of Y on an arbitrary set of
+tracks, all at once. Indeed each triangle meets a given track on zero
+or two edges, so the bit marking the selected edges integrates to a
+vertex bit. Add this bit to Y. Conversely any change from Y to Z
+must act uniformly on each track by the preceding constant-difference
+argument. [Triangle consistency](../MettapediaFourColor/LocalPortBinaryRail.lean)
+and [the track law](../MettapediaFourColor/LocalPortBinaryChannels.lean)
+give both directions and reconstruct the actual component exchanges.
+
+Every track meets the rim in [zero or two edges](../MettapediaFourColor/LocalPortBinaryGaps.lean).
+The partner of a crossed rim edge has paths back to it through both
+sectors in reverse order. A third edge between the same sectors would
+violate uniqueness of the partner. These partners are noncrossing.
+A track missing the rim gives an invisible change. If every track
+meets the rim, all the edge differences of Y are determined by its
+rim and X.
+
+#### How the two-copy test works
+
+We consider a finite triangulated disk with its six sites in perimeter
+order and a nonempty Kempe class of proper four-colourings, none of
+which fills the two adjacent centres. Erased isolated vertices have
+no edge coordinates. A field in this test is an edge assignment up
+to a common permutation of the three nonzero differences. All such
+permutations are available by exchanges. At least two distinct edge
+names occur on the rim, since an alternating two-colour rim fills.
+Hence each field contributes exactly six edge assignments.
+
+The [frequency theorem](../MettapediaFourColor/LocalPortChamberCross.lean)
+and equal translation multiplicities give 18m fields for a positive
+integer m. Name each rim difference in order of first appearance,
+starting with 0. Here the edge ending at site 0 comes first. The list
+of words is
+
+```text
+ 0  000101      4  001111      8  010122      12  012102
+ 1  000110      5  001221      9  011022      13  012120
+ 2  001001      6  010001     10  011202      14  012201
+ 3  001010      7  010111     11  012012      15  012210
+```
+
+Each word has m fields except 2 and 12, which have 2m. Equivalently,
+take the sixteen allowed corner patterns in the frequency theorem,
+difference them and rename. The ABCACB pattern is one of the ordinary
+words. Lean proves m is at least two.
+
+For the next test assume m = 2. A field gives an unordered triple of
+binary coordinates X,Y,X+Y, normalized to be zero at site 0. When a
+coordinate X occurs in several fields, collect them together. If X has
+r tracks meeting the rim, choose one of those tracks as a reference.
+Choose which of the other two coordinates to call Y by fixing its
+difference on the reference track. This orients the two possibilities
+consistently. Split the collection further by the differences of Y on
+all the hidden tracks. We call each resulting group a **slot**. A slot
+contains exactly 2^(r−1) fields, one per choice on the remaining rim
+tracks. The list of rim words in a slot is determined by the noncrossing
+pairing and by whether the two differences on each pair are equal.
+Changing one pair exchanges the two names complementary to X at both
+ends. All choices stay in the class.
+
+The [replay](../../../tools/fourcolor/classical/check_p2_two_sheets.py)
+generates the possible slots by this rule. A row is one field, with
+its three slots. For clarity, here is the indexing argument allowing
+the rows to be named without trying all permutations.
+
+* The four-row slots touch words 0,1,2,3 or 2,4,6,7. Start by numbering
+  the two occurrences of 0. Use its four-row slots to number 1,3 and
+  the first two copies of 2. Follow the two-row slots from 1 to 5 to 4.
+  The four-row slots of 4 now number 6,7 and the other copies of 2.
+* Continue along 7–8–9–10, 9–11, 3–13–15 and 6–14. The slots at 14 and
+  10 number disjoint pairs of copies of 12. This just chooses names
+  on a tree. The links 0–10, 11–15 and 14–15 still have both possible
+  permutations. Try every bijection from the four copies of 12 to the
+  two copies each of 8 and 13 on the remaining shared coordinate.
+* Try every partial pairing between 5 and 11. Pair the unused copies
+  of 5 with 2 and of 11 with 12, then pair the unused copies of 2
+  and 12. The one-row slots have no further choices. This gives
+  8 × 24 × (288 + 384 + 48) = 138,240 diagrams. Distinct slots may
+  still denote the same actual coordinate.
+
+#### Two tests for a disk
+
+The type of a physical edge is the set of slots unchanged across it.
+By [the triangle law](../MettapediaFourColor/LocalPortBinaryDeck.lean),
+each triangle partitions the slots into three sets by their unchanged
+side, with every row meeting all three. At a rim edge the other two
+sides must therefore split the remaining pairs of that row consistently.
+We also apply the six-step parity test to simple cycles of slots sharing
+successive rows.
+
+For a three-track slot there is one more restriction on the side
+partitions. At an edge crossed by X, read the difference of one chosen
+companion in each row through X. The resulting bits, up to simultaneous
+complement, must be the reading at a crossed rim edge. On an open track
+this follows by following that track. On a hidden track, use the reference
+rim edge since the hidden differences are fixed in the slot. Changing the
+choice of companion in a row complements the same entry in both readings.
+The [triangle generator](../../../tools/fourcolor/classical/make_p2_faces.cpp)
+uses exactly these restrictions.
+
+1. Give each side type a formal binary vector. Impose that the three
+   vectors around any allowed triangle sum to zero. Then the rim vectors
+   must sum to zero in this quotient. This is [integration coordinate by
+   coordinate](../MettapediaFourColor/LocalPortBinaryLinear.lean).
+2. Keep the **order** as well. If the rim vectors are d₀,…,d₅, form
+   the sum of dᵢ ⊗ dⱼ over i < j. Append the six side incidences
+   modulo two. This combined vector must lie in the span of
+   * each allowed triangle's first two side vectors tensored in
+     order, with the three side incidences appended, and
+   * each side vector tensored with itself, with no incidences.
+
+To check the second claim, take any linear functional vanishing on
+these generators. It gives a bilinear form B with B(d,d) = 0 on each
+side type and a fee for every type. For two successive triangle
+vectors a,b, the value B(a,b) is the sum of the three fees. This
+is independent of order because a+b is also a side vector. Integrate
+the edge vectors to vertex potentials. On an edge of increment d with
+starting potential u, charge B(u,d) plus its fee. Reversing the edge
+preserves the charge and each triangle sums to zero, so the rim
+charge is zero. Start at potential zero to recover the stated tensor
+test. [Lean proves this charge identity](../MettapediaFourColor/LocalPortBinaryArea.lean).
+Finite binary elimination tests span membership.
+
+#### Outcome and scope
+
+| Necessary condition | Diagrams remaining |
+|---|---:|
+| All incidence identifications up to the tree naming | 138,240 |
+| Both other sides can be split at every port | 15,064 |
+| Six-step parity | 7,152 |
+| Vector sum | 630 |
+| Ordered area and side counts | 8 |
+| One possible triangle at each port, including the hidden case | 0 |
+
+For each of the eight diagrams try identifying any two slots of the same
+signed pairing. Keep only the triangles whose three sides respect this
+identification. Every such attempt already fails the vector sum. Thus
+no hidden track can occur. Every sector in the disk meets the rim,
+since otherwise it gives a second interior at fixed X.
+
+Now take the third vertex of the triangle on a given port. Its entire
+vector of bits follows from the port endpoint and a proposed incident
+side type. For each X, some **one** rim site must reproduce X and all
+its companions up to a common bit, by the sector law. At least two
+ports have no such triangle in every diagram. The missing port sets are
+{0,1}, {3,4}, {0,1,2,5} and {2,3,4,5}, each twice. The replay compares
+two triangle generators on these eight diagrams. A six-triangle wheel
+passes both vector tests. Dropping a triangle breaks the sum and
+interchanging two consecutive rim edges preserves the sum but breaks
+the area test.
+
+Run from the repository root with Python 3.10 or later and a C++17
+compiler.
+
+```sh
+python3 tools/fourcolor/classical/check_p2_two_sheets.py
+```
+
+**Status.** The general exchange, sector and charge laws and the bound of
+216 are Lean theorems. Excluding m = 2 uses the finite program above.
+Together these arguments give a program-assisted lower bound of **324
+edge assignments** on such a disk. No claim is made that this excludes
+a larger trapped class, or that there is a uniform upper bound on the
+size of a class. A small support for the rim words can coexist with
+many interiors.
 
 ### Choosing the paths for a repair
 
