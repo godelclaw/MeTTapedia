@@ -16,6 +16,9 @@ lake exe cache get
 lake build
 ```
 
+[How far a repair can branch](#how-far-a-repair-can-branch) gives
+a geometric test for repairs that return to several different sites.
+
 [A window of three hexagons](#a-window-of-three-hexagons) reduces a repair
 of arbitrary length to finite tests with a four-step repetition.
 [Counting the same colourings](#counting-the-same-exterior-colourings-at-every-step)
@@ -21662,3 +21665,120 @@ is audited independently of the earlier whole-number cycle proof.
 It still needs the finite transition tests and the geometric circuit.
 [Micromath measurements](../../../tools/fourcolor/micromath/embedded#closed-walks-of-binary-counts)
 cover the four Boolean laws and eight finite applications.
+
+## How far a repair can branch
+
+A strip need not come back to its starting point. It can split into
+several routes, each ending at a different pentagon. To see the
+constraint on such a split, mark a nonempty finite set of directed
+edges. In one class on the common exterior let M be the largest
+single-fault count X among the marks. Start with an actual fault at
+a mark, so M is positive. Assume the class has no proper colouring.
+
+### Crossing a vertex
+
+Number the spokes cyclically, starting at the incoming edge. Write
+X(i) for its count at spoke i. At a five all five numbers agree.
+At a six the opposite sums agree, hence
+
+```text
+X(0) ≤ X(3) + X(4).
+```
+
+At a seven we can [skip both neighbouring spokes](../MettapediaFourColor/LocalPortHeptagonSpokes.lean).
+
+```text
+X(0) ≤ X(2) + X(3) + X(4) + X(5).
+```
+
+Here is the finite part of the proof. A failed class sees all four
+colours on the rim. A spoke is open when its rim colour occurs
+exactly once. On each such rim word take the [17 signed tests and
+their reflections](../MettapediaFourColor/LocalPortHeptagonBound.lean).
+Their sum is at most eight times the number of open exits among
+2 through 5 minus eight times the opening indicator at 0. Lean checks
+this inequality by finite evaluation after naming the first colours.
+Every test sums to zero over the class by a reversible component
+exchange. The common multiplicity of the displaced centre cancels.
+No bound on the degrees of the seven neighbours enters this proof.
+
+### A region that stops arrivals
+
+Start with the marked edges whose tails are fives inside the working
+region S. Give their tails cost zero. [Grow a region](../MettapediaFourColor/LocalPortRollingZone.lean)
+inside S using the following rule. A site of cost c bounds every
+one of its incident counts by `2^c M`.
+
+| New site | Neighbours already reached | Add to their largest cost |
+|---|---|---:|
+| Five | Any one | 0 |
+| Six | Two adjacent to one another | 1 |
+| Six | Any other two distinct neighbours | 2 |
+| Seven | All except at most two consecutive neighbours | 2 |
+
+The six rule follows from the [five parameters](../MettapediaFourColor/LocalPortSixSlack.lean)
+a,b,c,d,e of the rim distribution. Set T = a+b+c = d+e. In common
+units each entry is the sum of two of a,b,c and one of d,e. It is
+at most 2T. [Any pair](../MettapediaFourColor/LocalPortRollingCouple.lean)
+covers at least T and a consecutive pair covers at least 2T.
+At a seven, an arrival from a known neighbour is already bounded.
+From either unknown neighbour the other is skipped by the four exits.
+
+One consequence needs **no strip test**. Suppose each mark starts
+at the middle of three consecutive fives around some seven in S.
+Include the three fives in S. Number them 0,1,2. Suppose at least
+one of 4 and 5 lies in the cost-one region for each chosen seven.
+The [opposite-spoke law](../MettapediaFourColor/LocalPortOppositeRoute.lean)
+at a maximal mark gives at least 9M/4 at *each* opposite spoke.
+The regional bound gives at most 2M at one of them. This is impossible.
+[Every marked start repairs](../MettapediaFourColor/LocalPortRollingCrowns.lean)
+by genuine component exchanges with the same exterior. No restriction
+on the number of crowns, overlaps or distance through joined fives
+is needed.
+
+### Combining straight runs and turns
+
+For a strip with L ≥ 7 hexagons use the recurrence above. After
+four advances the three entries are at least (2, 3/2, 9/4) times
+the initial pentagon count. Put r = 59/52. This vector dominates
+
+```text
+r^5 (1, r(r−1/2), r).
+```
+
+The transition is nonnegative. It sends this last vector to at
+least r times itself, since `4r³ ≤ 1 + 2r + 2r²`. A final step to
+a vertex of **any degree** therefore has forward edge count at
+least r^L times the initial count. See the [lower bound](../MettapediaFourColor/LocalPortRollingFloor.lean)
+and the [edge calculation](../MettapediaFourColor/LocalPortRollingAmplify.lean).
+
+There is a convenient integer scale for composing these gains.
+Give a move k units when its gain to the eleventh power is
+strictly greater than `2^k`. Eleven units pay for two exits.
+The units add, even across a change of operation.
+
+| Move | Guaranteed factor | Units |
+|---|---:|---:|
+| Either opposite spoke of a seven with three consecutive fives | 9/4 | 12 |
+| An admitted bend | 5/4 | 3 |
+| L hexagons, L ≥ 7, with the strip tests | (59/52)^L | 2L |
+
+A maximal mark must leave room for every such
+[walk](../MettapediaFourColor/LocalPortRollingPayment.lean).
+After earning at least 11(c+t) units, the destination must admit
+a [path avoiding the region](../MettapediaFourColor/LocalPortRollingOutlet.lean)
+of cost at most c. The path spends t binary units, one per five or
+six and two per seven. It can stop just before it would overspend,
+on leaving S, or on encountering another degree. It cannot turn
+back or go round a triangle. Otherwise the [branching bound](../MettapediaFourColor/LocalPortRollingAway.lean)
+would give at most `2^(c+t) M` on arrival, strictly less than the
+walk requires. For instance eleven hexagons pay for four exits.
+
+[On an actual dual](../MettapediaFourColor/StraightPassage.lean)
+the same mark can serve all S simultaneously, by taking a maximum
+over the unrestricted counts. The obstruction without strips and
+the crown repair are kernel proofs. The strip conclusions still
+depend on the indicated program-checked tests. Ruling out this
+[remaining geometry](../MettapediaFourColor/StraightPassageResidual.lean)
+for all candidate maps is open. The estimates concern existence
+within a class and give no bound on the number of exchanges.

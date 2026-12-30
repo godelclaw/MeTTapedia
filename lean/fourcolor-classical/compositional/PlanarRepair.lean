@@ -167,6 +167,7 @@ import MettapediaFourColor.StraightRibbonResidual
 import MettapediaFourColor.StraightCurrentResidual
 import MettapediaFourColor.StraightRoomResidual
 import MettapediaFourColor.StraightBits
+import MettapediaFourColor.StraightPassageResidual
 import MettapediaFourColor.StraightBinaryGain
 import MettapediaFourColor.StraightIsolatedResidual
 import MettapediaFourColor.StraightLevyResidual
@@ -13913,6 +13914,169 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing digit dependency {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
+run_cmd do
+  checkRepairRoots "Branching at six and seven across arbitrary walks"
+    [``Port.Dual.Moment.Through.tests_valid,
+     ``Port.Dual.Moment.Through.reflected_valid,
+     ``Port.Dual.Moment.Through.pointwise,
+     ``Port.Dual.Moment.Through.heptagon,
+     ``Port.Dual.Moment.Through.spokes,
+     ``Port.Dual.Rolling.Current.Floor.advance,
+     ``Port.Dual.Rolling.Current.Floor.exit,
+     ``Port.Dual.Rolling.Current.Floor.four,
+     ``Port.Dual.Rolling.Current.first_four,
+     ``Port.Dual.Rolling.Current.amplify,
+     ``Port.Dual.Rolling.Current.individual,
+     ``Port.Dual.Rolling.Passage.six_sizes,
+     ``Port.Dual.Rolling.Passage.two_spokes,
+     ``Port.Dual.Rolling.Passage.Tree.flip,
+     ``Port.Dual.Rolling.Passage.Strip.count,
+     ``Port.Dual.Rolling.Passage.Strip.limit,
+     ``Port.Dual.Rolling.Passage.Tree.cost,
+     ``Port.Dual.Rolling.Passage.largest,
+     ``Port.Dual.Rolling.Passage.Saving.repair,
+     ``Port.Dual.Rolling.Passage.plain_repair,
+     ``Port.Dual.Rolling.Passage.Below.flip,
+     ``Port.Dual.Rolling.Passage.fan,
+     ``Port.Dual.Rolling.Passage.Below.mono,
+     ``Port.Dual.Rolling.Passage.barrier,
+     ``Port.Dual.Rolling.Passage.Credit.join,
+     ``Port.Dual.Rolling.Passage.Credit.pay,
+     ``Port.Dual.Rolling.Passage.strip_credit,
+     ``Port.Dual.Rolling.Passage.Walk.back,
+     ``Port.Dual.Rolling.Passage.toll_cost,
+     ``Port.Dual.Rolling.Passage.Zone.stop,
+     ``Port.Dual.Rolling.Passage.stops,
+     ``Port.Dual.Rolling.Passage.Walk.paid,
+     ``Port.Dual.Rolling.Passage.Exposed.escape,
+     ``Port.Dual.Rolling.Passage.Away.off,
+     ``Port.Dual.Rolling.Passage.Exposed.clear,
+     ``Port.Dual.Rolling.Passage.Exposed.eleven,
+     ``Port.Dual.Rolling.Passage.Costly.exposed,
+     ``Port.Dual.Rolling.Passage.exposed,
+     ``Port.Dual.Rolling.Passage.carry,
+     ``Port.Dual.Rolling.Passage.Crown.send,
+     ``Port.Dual.Rolling.Passage.Exposed.crown,
+     ``Port.Dual.Rolling.Passage.Enclosed.repair,
+     ``Straight.Sphere.seven_disks,
+     ``Straight.Sphere.enclosed_repair,
+     ``Straight.Sphere.enclosed_gain,
+     ``Straight.Sphere.saving_gain,
+     ``Straight.Sphere.passage_margin,
+     ``Straight.Sphere.plain_margin]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Port.Dual.Moment.Through.spokes,
+    [``Port.Dual.Moment.Through.heptagon,
+     ``Port.Dual.Moment.Through.pointwise,
+     ``Port.Dual.Moment.sum_zero,
+     ``Port.Dual.Moment.RimAt.opening_count]),
+    (``Port.Dual.Rolling.Current.individual,
+    [``Port.Dual.Rolling.Current.amplify,
+     ``Port.Dual.Rolling.Current.Floor.four,
+     ``Port.Dual.Rolling.Current.Floor.advance,
+     ``Port.Dual.Rolling.Current.Floor.exit,
+     ``Port.Dual.Rolling.Current.forward]),
+    (``Port.Dual.Rolling.Passage.two_spokes,
+    [``Port.Dual.Rolling.Passage.six_sizes,
+     ``Port.Dual.Moment.Slope.readings,
+     ``Port.Dual.Moment.Six.distribution]),
+    (``Port.Dual.Rolling.Passage.Tree.cost,
+    [``Port.Dual.Moment.Through.spokes,
+     ``Port.Dual.Rolling.Passage.two_spokes,
+     ``Port.Dual.Moment.Triple.Fork.grow,
+     ``Port.Dual.Moment.Opposite.Send.grow,
+     ``Port.Dual.Moment.Opposite.Step.grow,
+     ``Port.Dual.Rolling.Passage.Strip.limit,
+     ``Port.Dual.Rolling.Current.individual]),
+    (``Port.Dual.Rolling.Passage.Walk.paid,
+    [``Port.Dual.Rolling.Passage.barrier,
+     ``Port.Dual.Rolling.Passage.fan,
+     ``Port.Dual.Rolling.Passage.Credit.pay,
+     ``Port.Dual.Rolling.Passage.strip_credit,
+     ``Port.Dual.Rolling.Passage.Credit.join,
+     ``Port.Dual.Rolling.Passage.Walk.back]),
+    (``Port.Dual.Rolling.Passage.Exposed.eleven,
+    [``Port.Dual.Rolling.Passage.Exposed.escape,
+     ``Port.Dual.Rolling.Passage.Zone.stop]),
+    (``Port.Dual.Rolling.Passage.Enclosed.repair,
+    [``Port.Dual.Rolling.Passage.exposed,
+     ``Port.Dual.Rolling.Passage.largest,
+     ``Port.Dual.Rolling.Passage.Tree.cost,
+     ``Port.Dual.Moment.Stable.orbit,
+     ``Port.Dual.Rolling.Passage.Crown.send,
+     ``Port.Dual.Rolling.Passage.Exposed.clear,
+     ``Port.Dual.Rolling.Passage.Exposed.crown,
+     ``Port.Dual.Moment.Triple.read_row]),
+    (``Straight.Sphere.enclosed_gain,
+    [``Straight.Sphere.enclosed_repair,
+     ``Port.Dual.Rolling.Passage.Enclosed.repair,
+     ``Straight.Sphere.open_edge,
+     ``Straight.Sphere.from_colour,
+     ``gain_of_tait]),
+    (``Straight.Sphere.saving_gain,
+    [``Port.Dual.Rolling.Passage.Saving.repair,
+     ``Port.Dual.Rolling.Passage.Tree.cost,
+     ``Straight.Sphere.open_edge,
+     ``Straight.Sphere.from_colour]),
+    (``Straight.Sphere.plain_margin,
+    [``Straight.Sphere.passage_margin,
+     ``Port.Dual.Rolling.Passage.Costly.exposed,
+     ``Port.Dual.Rolling.Passage.Walk.paid,
+     ``Straight.Sphere.open_edge,
+     ``Straight.Sphere.from_colour]),
+    (``Straight.Sphere.room_of_passage,
+    [``Straight.Sphere.passage_margin,
+     ``Straight.Sphere.ribbon_plane]),
+    (``Straight.Sphere.persist_of_passage,
+    [``Straight.Sphere.room_of_passage,
+     ``Straight.Sphere.persist_of_room]),
+    (``Straight.Sphere.onePair_of_passage,
+    [``Straight.Sphere.room_of_passage,
+     ``Straight.Sphere.onePair_of_room]),
+    (``Straight.Sphere.fourColor_of_passage,
+    [``Straight.Sphere.room_of_passage,
+     ``Straight.Sphere.fourColor_of_room]),
+    (``Straight.Sphere.drawing_of_passage,
+    [``Straight.Sphere.fourColor_of_passage,
+     ``Straight.Sphere.space,
+     ``Straight.Sphere.passage_margin])]
+  let blocked := [`FourColor.fourColorTheorem, `FourColor.BasicFourColor,
+    `FourColor.CompositionalComplete, `FourColor.Bulk, `FourColor.Discharge,
+    `FourColor.Present, `FourColor.Configurations, `FourColor.Reduce,
+    `FourColor.ClassicalAssembly, `FourColor.TriangleChainComplete,
+    `FourColor.theConfigs, `FourColor.theDrules, `FourColor.reducible_all,
+    `FourColor.theRedpart, `FourColor.redpartSound_theRedpart, `FourColor.P2Replay62,
+    `FourColor.P2Conditional, `FourColor.WheelRepairData, `FourColor.ExceptionalRepairData]
+  for (root,required) in checks do
+    for ax in (← liftCoreM <| collectAxioms root) do
+      unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
+        throwError m!"Unexpected axiom in {root}: {ax}"
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if blocked.any (·.isPrefixOf (privateToUserName n)) then
+          throwError m!"Unexpected dependency in {root}: {n}"
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing passage dependency {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
