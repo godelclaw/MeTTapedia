@@ -58,8 +58,10 @@ def trace_join(tmp, stock, producer, review, base, log):
             "trace of substitutions")
 
 
-def trace_passes(join, logs):
+def trace_passes(join, logs, axis=None):
     initial, *passes = CHART["passes"]
+    if axis:
+        passes[-1] = axis["pass"]
     count = totals(join, initial, EXPECTED["statistics"]["input_steps"])
     before = initial["trace"]
     for i, record in enumerate(passes, 1):
@@ -77,6 +79,9 @@ def trace_passes(join, logs):
                     [f"row {a} -> {b}" for a, b in shift], "scheduled trace")
             before = record["scheduled"]
         log = (logs / f"joint{i}.compose").read_text().splitlines()
+        if axis and record is passes[-1]:
+            require([s for s in log if s.startswith("axis ")] ==
+                    ["axis " + " ".join(map(str, axis["attempts"]))], "axis applications")
         count = totals(log, record, count)
         shift = sorted(zip(before, record["trace"], strict=True))
         require([s for s in log if s.startswith("input row ")] ==
@@ -94,6 +99,8 @@ def main():
     verify = cmd.add_parser("verify")
     for name in ("producer", "proof", "logs"):
         verify.add_argument(name, type=Path)
+    verify.add_argument("--axis", action="store_true",
+                        help="Check the pass using a single projection")
     args = parser.parse_args()
     stock = args.stock.resolve()
     rev = sp.check_output(["git", "-C", stock, "rev-parse", "HEAD"], text=True).strip()
@@ -106,13 +113,15 @@ def main():
         return
     spec = stock / "definitions/four-color/www/challenge.umd"
     require(digest(spec)[0] == EXPECTED["challenge_sha256"], "challenge")
-    require(digest(args.proof) == (CHART["sha256"], CHART["passes"][-1]["stats"]["output_bytes"]),
+    axis = json.loads((HERE / "axis.json").read_text()) if args.axis else None
+    final = axis["pass"] if axis else CHART["passes"][-1]
+    require(digest(args.proof) == ((axis or CHART)["sha256"], final["stats"]["output_bytes"]),
             "proof")
     join = (args.logs / "chart.join").read_text().splitlines()
     with tempfile.TemporaryDirectory() as d:
         tmp = Path(d)
         trace_join(tmp, stock, args.producer.resolve(), args.review, args.parent, join)
-        rows = trace_passes(join, args.logs)
+        rows = trace_passes(join, args.logs, axis)
         reaches = tmp / "reaches"
         sp.run(["c++", "-std=c++17", "-O3", HERE / "reaches.cpp", "-o", reaches], check=True)
         check_uses(reaches, args.proof, *rows)

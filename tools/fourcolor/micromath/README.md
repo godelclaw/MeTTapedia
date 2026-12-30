@@ -37,10 +37,10 @@ separates three costs. The original proves both repairs independently.
 Projection reuses the successful choices. Direct application of the
 triangle theorem removes the individual cf027 repair moves altogether.
 [Reusing the edge argument](full/#reusing-the-edge-argument),
-sharing the guard and simplifying the full stream bring the joint
-proof to 567,045,272 instructions. The same general optimizations
-on Urban’s proof give 566,603,817. Reusing the repair costs 441,455
-instructions under this comparison.
+sharing the guard and [using one coordinate of an equation](full/#using-one-coordinate-of-an-equation)
+bring the joint proof to 565,323,234 instructions. The same general
+optimizations on Urban’s proof give 564,872,238. Reusing the repair
+costs 450,996 instructions under this comparison.
 
 [Distance layers and shared choices](embedded/README.md#distance-layers-and-shared-choices)
 give an exact test for completing one bit of a colouring. At width

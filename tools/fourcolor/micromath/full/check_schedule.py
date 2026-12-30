@@ -50,8 +50,9 @@ def audit(kind, files):
     return rows
 
 
-def audit_reduction(kind, before, rows, path, commute=False):
-    ledger = json.loads((HERE / ("commute.json" if commute else "reduce.json")).read_text())
+def audit_reduction(kind, before, rows, path, commute=False, axis=False):
+    record = "axis.json" if axis else "commute.json" if commute else "reduce.json"
+    ledger = json.loads((HERE / record).read_text())
     for key in ("stock_revision", "challenge_sha256", "table_exponent"):
         require(ledger[key] == DATA[key], key)
     end = ledger[kind]
@@ -65,7 +66,10 @@ def audit_reduction(kind, before, rows, path, commute=False):
             "reduction trace")
     if path:
         log = path.read_text().splitlines()
-        if commute:
+        if axis:
+            require([s for s in log if s.startswith("axis ")] ==
+                    ["axis " + " ".join(map(str, end["axis"]))], "axis applications")
+        if commute or axis:
             for tag in ("newrev", "flips"):
                 require([s for s in log if s.startswith(tag + " ")] ==
                         [f"{tag} {end[tag]}"], f"{tag} count")
@@ -91,10 +95,13 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--reduced", action="store_true", help="check the substitution pass")
     mode.add_argument("--commute", action="store_true", help="also move interchanges to shared laws")
+    mode.add_argument("--axis", action="store_true", help="use one coordinate (control)")
     parser.add_argument("--reduce-log", type=Path)
     args = parser.parse_args()
-    if args.reduce_log and not (args.reduced or args.commute):
-        parser.error("--reduce-log requires --reduced or --commute")
+    if args.axis and args.kind != "control":
+        parser.error("use check_chart.py for the joint proof with --axis")
+    if args.reduce_log and not (args.reduced or args.commute or args.axis):
+        parser.error("--reduce-log requires --reduced, --commute or --axis")
     stock = args.stock.resolve()
     rev = sp.check_output(["git", "-C", stock, "rev-parse", "HEAD"], text=True).strip()
     require(rev == DATA["stock_revision"], "stock revision")
@@ -103,8 +110,8 @@ def main():
     require(digest(spec)[0] == DATA["challenge_sha256"], "challenge")
     rows = audit(args.kind, args.logs)
     end = DATA[args.kind][-1]
-    if args.reduced or args.commute:
-        end, rows = audit_reduction(args.kind, end, rows, args.reduce_log, args.commute)
+    if args.reduced or args.commute or args.axis:
+        end, rows = audit_reduction(args.kind, end, rows, args.reduce_log, args.commute, args.axis)
     require(digest(args.proof) == (end["sha256"], end["statistics"]["output_bytes"]), "proof")
     with tempfile.TemporaryDirectory() as d:
         tmp = Path(d)

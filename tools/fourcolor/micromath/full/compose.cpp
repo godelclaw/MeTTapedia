@@ -195,7 +195,7 @@ struct Graph {
     // The Four Colour challenge uses 3 for conjunction and 8 for truth.
     // Enable the rewrite only on finding proofs of right neutrality and
     // both constant diagonals. It adds no initial equations.
-    bool lowering = false, regular = false;
+    bool lowering = false, regular = false, focus = false;
     Wide simplified = 0;
     Fact peek(Memo& memo, U o, U f, U x, U y) {
         Fact want{o,f,x,y,0,0};
@@ -308,10 +308,57 @@ struct Graph {
         r = {SUB2,{law.id,y.id,x.id,old.id}};
         ++commuted;
     }
+    // If F = F(d,d) for projection d, passing through a diagonal
+    // needs just that projection. The same three premises also work
+    // backwards. Use earlier equations only. The table is a hint,
+    // with an exact check of the four symbols for each inference.
+    static constexpr U small_mask = (1u << 22) - 1;
+    vector<Fact> axis;
+    vector<unsigned char> tags;
+    Wide up[2]{}, down[2]{};
+    static U bucket(const Fact& z, U d) {
+        U u = d ? z.y : z.x;
+        return Memo::hash(z.out, z.f, u + d * 0x736af55u) & small_mask;
+    }
+    void note(const Fact& z) {
+        if (z.f >= tags.size()) tags.resize(z.f + 1);
+        if (z.x == z.y && z.x < 2 && z.out == z.f) tags[z.f] |= (1 << z.x);
+        if (z.x == z.y || !tags[z.f] || z.f < 2) return;
+        for (U d = 0; d < 2; ++d) if (tags[z.f] & (1 << d)) {
+            Fact& w = axis[bucket(z,d)];
+            if (!w.id || w.f != z.f || w.out != z.out || (d ? w.y != z.y : w.x != z.x))
+                w = z;
+        }
+    }
+    void relabel(Memo& memo, const Fact& z, Row& r, bool& unchanged) {
+        if (z.f < 2 || z.f >= tags.size() || !tags[z.f] || (r.tag & direct)) return;
+        U latest = std::max({r.a[0],r.a[1],r.a[2],r.a[3]});
+        for (U d = 0; d < 2; ++d) if (tags[z.f] & (1 << d)) {
+            U u = d ? z.y : z.x;
+            Fact tag = peek(memo,z.f,z.f,d,d);
+            if (!tag.id || tag.id >= latest) continue;
+            bool shrink = z.x == z.y;
+            Fact q = shrink ? axis[bucket(z,d)] : peek(memo,z.out,z.f,u,u);
+            if (!q.id || q.id >= latest || q.out != z.out || q.f != z.f
+                || (d ? q.y : q.x) != u) continue;
+            U a = shrink ? q.x : z.x, b = shrink ? q.y : z.y;
+            Fact p = peek(memo,u,d,a,b);
+            if (!p.id || p.id >= latest) continue;
+            latest = std::max({tag.id,q.id,p.id});
+            (shrink ? down : up)[d]++;
+            r = {shrink ? SUB1 : SUB2,{tag.id,p.id,p.id,q.id}};
+            unchanged = !shrink && u == d;
+        }
+    }
+
     void ingest(Memo& memo, const Dump& source, FILE* in, bool module) {
         char h[8];
         check(fread(h, 1, 8, in) == 8 && !memcmp(h, "MiPROOF\1", 8), "need v1 proof");
         vector<Fact> slot = source.initial;
+        if (focus) {
+            axis.resize(small_mask + 1);
+            for (auto t : slot) note(t);
+        }
         vector<U> name;
         if (module) {
             // A module is allowed a literal prefix of the host equations
@@ -428,6 +475,7 @@ struct Graph {
                 if (regular && op == SUB2 && !unary(memo,m,x,y,t,r,0) && !unary(memo,m,x,y,t,r,1))
                     commute(memo,m,x,y,t,r);
                 unchanged = x.out == m.x && y.out == m.y;
+                if (focus) relabel(memo,z,r,unchanged);
             }
             U dest = operand(in);
             opcode = getc_unlocked(in);
@@ -532,6 +580,7 @@ struct Graph {
                     }
                 }
             }
+            if (focus) note(z);
             slot[dest] = last = z;
             if ((module || intern) && trace != tracked.end() && trace->first == total) {
                 trace->second = z.id;
@@ -777,12 +826,13 @@ int main(int argc, char** argv) {
     try {
         bool layout = argc == 4 && std::string(argv[3]) == "--layout-only";
         bool join = argc >= 4 && std::string(argv[3]) == "--join";
-        bool regular = argc >= 4 && std::string(argv[3]) == "--commute";
+        bool focus = argc >= 4 && std::string(argv[3]) == "--axis";
+        bool regular = focus || (argc >= 4 && std::string(argv[3]) == "--commute");
         bool lowering = regular || (argc >= 4 && std::string(argv[3]) == "--reduce");
         bool intern = lowering || join || (argc >= 4 && std::string(argv[3]) == "--intern");
         check(argc == 2 || argc == 3 || layout || (join && argc <= 256) || (intern && argc <= 68) ||
               (!intern && argc >= 5 && argc <= 70),
-              "usage: compose CHALLENGE.umd [cache-exponent [--layout-only | (--intern | --reduce | --commute) [input-row ...] | "
+              "usage: compose CHALLENGE.umd [cache-exponent [--layout-only | (--intern | --reduce | --commute | --axis) [input-row ...] | "
               "module.umd module.ump [cut-row [module-row ...]] | "
               "(--join module.umd module.ump cut-row [module-row ...])+ --host [input-row ...]]] < in.ump > out.ump");
         size_t digits = 0;
@@ -797,6 +847,7 @@ int main(int argc, char** argv) {
         g.intern = intern;
         g.lowering = lowering;
         g.regular = regular;
+        g.focus = focus;
         if (lowering) g.folds.resize(Graph::window);
         g.join = join;
         {
@@ -854,6 +905,9 @@ int main(int argc, char** argv) {
         if (g.lowering)
             fprintf(stderr,"neutral %llu, unfolded %llu\n",
                     (unsigned long long)g.simplified,(unsigned long long)g.unfolded);
+        if (focus) fprintf(stderr,"axis %llu %llu %llu %llu\n",
+            (unsigned long long)g.up[0],(unsigned long long)g.up[1],
+            (unsigned long long)g.down[0],(unsigned long long)g.down[1]);
         Output out;
         out.write(g);
         return 0;

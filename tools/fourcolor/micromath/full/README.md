@@ -6,10 +6,10 @@ meeting only at common endpoints has chromatic number at most four.
 The starting dump is the published one-universe challenge. The final
 equation is still `true = challenge(X,Y)`.
 
-[Reusing the edge argument](#reusing-the-edge-argument) brings the
-complete proof with one repair for two exclusions to 567,045,272
-instructions. Applying the same general optimizations with the
-original repairs gives 566,603,817 instructions.
+[Using one coordinate of an equation](#using-one-coordinate-of-an-equation)
+brings the complete proof with one repair for two exclusions to
+565,323,234 instructions. Applying the same general optimizations
+with the original repairs gives 564,872,238 instructions.
 
 ## Sharing equations across the entire proof
 
@@ -458,6 +458,76 @@ zstd -qdc joint2.ump.zst |
   ./compose "$challenge" 28 --commute "${rows[@]}" 2>joint3.compose |
   zstd -q --single-thread -3 -o joint3.ump.zst
 python3 -B check_chart.py "$UM" "$review" "$parent" verify "$work/theory" joint3.ump.zst .
+```
+
+## Using one coordinate of an equation
+
+Suppose an earlier proof shows `F = F(p,p)`, with p the first or the
+second projection. If `u = p(a,b)`, then there are two interchangeable
+ways to obtain the same H.
+
+```text
+H = F(a,b)       H = F(u,u)
+```
+
+For example, substitute a,b into `F(x,y) = F(x,x)`. The first
+projection on a,b gives a, so a proof of `H = F(a,a)` also proves
+`H = F(a,b)`. The reverse direction is just as useful. In both
+directions an ordinary substitution uses four premises, with the
+projection equation used twice. No assumption that F ignores an
+argument is built into the checker.
+
+The pass looks for an earlier proof of the other form with the
+**same H**, the same F and the same selected coordinate. It also
+checks that the projection and the law for F are available. A cache
+collision can lose a candidate. It cannot remove a premise. The
+[small examples](axis_test.py) check each direction and coordinate
+and deliberately break the matches.
+
+| Complete proof | Instructions | Raw bytes | Zstandard bytes |
+|---|---:|---:|---:|
+| Original repairs | 564,872,238 | 6,562,146,432 | 3,440,110,544 |
+| Shared repair for cf035 and cf027 | 565,323,234 | 6,568,367,130 | 3,440,952,326 |
+
+Relative to [the preceding pass](#reusing-the-edge-argument) this
+removes 1,722,038 instructions in the shared proof and 1,731,579 in
+the control. The shared proof is 33,832,353 instructions below
+[Urban's 599,155,587](https://github.com/JUrban/Micromath/blob/6ee24dcc66d56c195cfbcc19f0dcd5ae007fc340/prover/four-color/README.md).
+The paired control isolates the cost of changing the mathematics.
+One repair now serves both exclusions at an extra 450,996 instructions.
+Both runs use the same one-universe challenge, including the original
+coverage proof. Sizes above use one Zstandard 1.4.8 stream at level 3.
+The [record](axis.json) gives digests, counts and translated row numbers.
+
+### Replay the coordinate pass
+
+Use the [shared repair](#reusing-the-edge-argument) through
+`joint2.ump.zst` and the [original repairs](#replay-the-two-passes)
+through `control2.ump.zst`. Run the following in a fresh output
+directory with those files and their logs, or use distinct names as
+below. Keep the tool paths and variables from the preceding recipes.
+The two checkers accept both complete streams and reject a mutation
+of the target. For the shared proof the audit also traces the common
+guard through the join, both schedules and the last substitution pass.
+
+```sh
+set -euo pipefail
+c++ -O3 -std=c++17 -Wall -Wextra -Werror compose.cpp -o compose
+python3 -B axis_test.py "$UM"
+mkdir axis-logs
+cp chart.join joint{1,2}.{schedule,compose} axis-logs/
+mapfile -t rows < <(awk '/^input row/{print $6}' joint2.compose)
+zstd -qdc joint2.ump.zst |
+  ./compose "$challenge" 28 --axis "${rows[@]}" 2>axis-logs/joint3.compose |
+  zstd -q --single-thread -3 -o joint.axis.ump.zst
+python3 -B check_chart.py "$UM" "$review" "$parent" verify "$work/theory" \
+  joint.axis.ump.zst axis-logs --axis
+zstd -qdc control2.ump.zst |
+  ./compose "$challenge" 28 --axis 2>control.axis |
+  zstd -q --single-thread -3 -o control.axis.ump.zst
+python3 -B check_schedule.py "$UM" control control.axis.ump.zst \
+  --axis --reduce-log control.axis \
+  --logs control{1.schedule,1.compose,2.schedule,2.compose}
 ```
 
 ## Direct application of the triangle theorem
