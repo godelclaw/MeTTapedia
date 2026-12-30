@@ -48,11 +48,17 @@ variable {P : Bits I → Prop} {d : B → Block I} {a c : B}
 /-- Input-dependent tests on the original hard-core sample. The four
 counts respectively measure empty private splits, shared live endpoints,
 occupied private splits and occupied edges touched by a shared address. -/
+theorem crossing_on (hc : Corners G d P) (hg : Induced G H)
+    (hs : ∀ i j, G i j → G j i) (hl : ∀ i, ¬ G i i) (hn : a ≠ c)
+    (hP : ∀ x, P x → Profile G H d a c h r e f x) (hb : 0 < bulk (source G) P) :
+    (h : ℝ) ≤ 41/10*r + 1/20*e + 550*f + 53706*(1 - Real.log (bulk (source G) P)) :=
+  direct_price hb (direct_on hc hg hs hl hn hP)
+
 theorem crossing (hc : Correct G d) (hg : Induced G H)
     (hs : ∀ i j, G i j → G j i) (hl : ∀ i, ¬ G i i) (hn : a ≠ c)
     (hP : ∀ x, P x → Profile G H d a c h r e f x) (hb : 0 < bulk (source G) P) :
     (h : ℝ) ≤ 41/10*r + 1/20*e + 550*f + 53706*(1 - Real.log (bulk (source G) P)) :=
-  direct_price hb (direct hc hg hs hl hn hP)
+  crossing_on (corners hc _) hg hs hl hn hP hb
 
 end
 

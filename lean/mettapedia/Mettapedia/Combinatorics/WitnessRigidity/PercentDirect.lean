@@ -16,13 +16,13 @@ variable {d : B → Block I} {a c : B} [Fintype I] [Fintype B] {h r e f : ℕ}
 
 variable {P : Bits I → Prop}
 
-theorem trial (hc : Correct G d) (hg : Induced G H)
+theorem trial_for {D : I → I → Prop} (hc : Correct D d) (hg : Induced G H)
     (hy : m y ≠ 0) (hk : K = released G H (outside d a c) z)
     (hm : Law G (excluded K) z 179 m)
     (ht : Distribution (tilted m K T y))
     (hP : ∀ x, P x → Profile G H d a c h r e f x) :
     Trial G H K T d a c h r e f y (tilted m K T y)
-      (keep (tilted m K T y) (fun x => P x ∧ good G H d a c T x)) := by
+      (keep (tilted m K T y) (fun x => P x ∧ good G H d a c T x)) D := by
   have he (x) (hx : m x ≠ 0) : K = released G H (outside d a c) x := by
     have hu := (hm.support hx).2
     rw [hk] at hu ⊢
@@ -48,7 +48,7 @@ theorem trial (hc : Correct G d) (hg : Induced G H)
 
 /-- Both conditioning steps act on the original law before the event
 of sufficient revelation is imposed. -/
-theorem direct (hc : Correct G d) (hg : Induced G H)
+theorem direct_on (hc : Corners G d P) (hg : Induced G H)
     (hs : ∀ i j, G i j → G j i) (hl : ∀ i, ¬ G i i) (hn : a ≠ c)
     (hP : ∀ x, P x → Profile G H d a c h r e f x) :
     ((99/100:ℝ)^f / 2 * bulk (source G) P)^3 * (1+rare)^h * (1-rare)^(4*r) ≤
@@ -71,11 +71,28 @@ theorem direct (hc : Correct G d) (hg : Induced G H)
     obtain ⟨hh₁,hh₂,hh₃⟩ := reveal_sets (G := G) (H := H) (x := x) (d := d) hn
     exact ⟨hh₁,hh₂,hh₃,(hP _ hh).charge⟩
   obtain ⟨T,y,hy,_,_,_,ht,hδ⟩ := reveal hm'.toDistribution (he.trans_le hb) hr (showPins K)
-  have ht' := trial hc hg hy (K := K) rfl hm' ht hP
-  refine le_trans ?_ (ht'.saving hn)
+  have ht' := trial_for (D := fun _ _ => False) (fun _ _ _ _ h => h.elim)
+    hg hy (K := K) rfl hm' ht hP
+  refine le_trans ?_ (ht'.saving_on hn hc fun _ h => (kept h).2.1)
   refine mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
     (pow_le_pow_left₀ (mul_nonneg (by positivity) he.le) ?_ _) (by positivity)) (by positivity)
   exact (mul_le_mul_of_nonneg_left hb (by positivity)).trans hδ
+
+theorem trial (hc : Correct G d) (hg : Induced G H)
+    (hy : m y ≠ 0) (hk : K = released G H (outside d a c) z)
+    (hm : Law G (excluded K) z 179 m)
+    (ht : Distribution (tilted m K T y))
+    (hP : ∀ x, P x → Profile G H d a c h r e f x) :
+    Trial G H K T d a c h r e f y (tilted m K T y)
+      (keep (tilted m K T y) (fun x => P x ∧ good G H d a c T x)) :=
+  trial_for hc hg hy hk hm ht hP
+
+theorem direct (hc : Correct G d) (hg : Induced G H)
+    (hs : ∀ i j, G i j → G j i) (hl : ∀ i, ¬ G i i) (hn : a ≠ c)
+    (hP : ∀ x, P x → Profile G H d a c h r e f x) :
+    ((99/100:ℝ)^f / 2 * bulk (source G) P)^3 * (1+rare)^h * (1-rare)^(4*r) ≤
+      (1+rare)^(2*(e/50)) :=
+  direct_on (corners hc _) hg hs hl hn hP
 
 end
 

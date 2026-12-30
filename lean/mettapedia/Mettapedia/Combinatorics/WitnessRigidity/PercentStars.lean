@@ -19,7 +19,7 @@ variable {P : Bits I → Prop}
 
 def decay : ℝ := 1 - (1 - 3/4) * (1/180) * (1/180)
 
-theorem arm_saving (hc : Correct G d) (hs : Across G side) (hn : a ≠ c)
+theorem arm_saving_on (hc : Corners G d P) (hs : Across G side) (hn : a ≠ c)
     (hm : Law G (fixedSide G side t (outside d a c) z) z 179 m)
     (hP : ∀ x, P x → ArmProfile G d a c side t h r e f x) :
     (bulk m P)^3 * (3/4)^f ≤ (armCost r e)^2 * decay^h := by
@@ -28,8 +28,8 @@ theorem arm_saving (hc : Correct G d) (hs : Across G side) (hn : a ≠ c)
     fun i hi => (hm.support (kept hx).1).2 _ (fixed_contains _ _ _ _ _ hi)
   have ho (x) (hx : keep m P x ≠ 0) : U = outside d a c x :=
     (stable_out _ _ _ _ _ (ha x hx)).symm
-  have cell : Cell G d a c U z (keep m P) :=
-    ⟨hc,keep_pos hm.pos P,fun x hx => (hP _ (kept hx).2).pass,ha,
+  have cell : Cell (fun _ _ => False) d a c U z (keep m P) :=
+    ⟨fun _ _ _ _ he => he.elim,keep_pos hm.pos P,fun x hx => (hP _ (kept hx).2).pass,ha,
       fun x hx => (ho x hx).symm.subset⟩
   have hi := hm.product (fun _ hj => fixed_unblocked hs hj)
   have hp := cell.slice.independent hm.toDistribution (keep_le hm.pos P)
@@ -48,7 +48,8 @@ theorem arm_saving (hc : Correct G d) (hs : Across G side) (hn : a ≠ c)
   · have := hm.pos y
     positivity
   · intro y hy
-    have hu := (centers cell hs hm.sym hn hx (ho x hx) (ho y hy.1) hg hk ht hy).trans
+    have hu := (centers_on cell hc (fun _ h => (kept h).2) hs hm.sym hn hx
+      (ho x hx) (ho y hy.1) hg hk ht hy).trans
       (hP _ (kept hy.1).2).centers
     rw [le_div_iff₀ (by positivity : 0 < (3/4:ℝ)^f)]
     exact mul_le_mul (keep_le hm.pos P y)
@@ -67,7 +68,7 @@ theorem arm_saving (hc : Correct G d) (hs : Across G side) (hn : a ≠ c)
     exact (hg.moment hm.toDistribution hh (3/4) univ).trans_le
       (by rw [card_univ,Fintype.card_fin]; exact le_rfl)
 
-theorem arm_bulk (hc : Correct G d) (hs : Across G side) (hl : ∀ i j, G i j → G j i)
+theorem arm_bulk_on (hc : Corners G d P) (hs : Across G side) (hl : ∀ i j, G i j → G j i)
     (hn : a ≠ c) (hP : ∀ x, P x → ArmProfile G d a c side t h r e f x)
     (hb : 0 < bulk (source G) P) :
     (bulk (source G) P)^3 * (3/4)^f ≤ (armCost r e)^2 * decay^h := by
@@ -75,7 +76,19 @@ theorem arm_bulk (hc : Correct G d) (hs : Across G side) (hl : ∀ i j, G i j �
   obtain ⟨z,m,_,_,hp,hq⟩ := hm.pin (fixed_stable hs t (stable_out d a c))
     (fun _ => empty_subset _) hb
   exact le_trans (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hb.le hq 3) (by positivity))
-    (arm_saving hc hs hn hp hP)
+    (arm_saving_on hc hs hn hp hP)
+
+theorem arm_saving (hc : Correct G d) (hs : Across G side) (hn : a ≠ c)
+    (hm : Law G (fixedSide G side t (outside d a c) z) z 179 m)
+    (hP : ∀ x, P x → ArmProfile G d a c side t h r e f x) :
+    (bulk m P)^3 * (3/4)^f ≤ (armCost r e)^2 * decay^h :=
+  arm_saving_on (corners hc _) hs hn hm hP
+
+theorem arm_bulk (hc : Correct G d) (hs : Across G side) (hl : ∀ i j, G i j → G j i)
+    (hn : a ≠ c) (hP : ∀ x, P x → ArmProfile G d a c side t h r e f x)
+    (hb : 0 < bulk (source G) P) :
+    (bulk (source G) P)^3 * (3/4)^f ≤ (armCost r e)^2 * decay^h :=
+  arm_bulk_on (corners hc _) hs hl hn hP hb
 
 end
 

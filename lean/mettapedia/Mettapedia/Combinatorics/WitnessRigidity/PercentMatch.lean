@@ -1,4 +1,5 @@
 import Mettapedia.Combinatorics.WitnessRigidity.SkipEdgeSelection
+import Mettapedia.Combinatorics.WitnessRigidity.PercentCornerLaw
 import Mettapedia.Combinatorics.WitnessRigidity.PercentTilt
 
 /-!
@@ -47,10 +48,10 @@ theorem unoccupied (hp : p ∈ tests G H d a c x) (ht : T ⊆ occupied K x) :
   simpa [hl,hr] using (occupied_iff.mp (ht hh)).2
 
 omit [Fintype B] in
-theorem choose_empty (hg : Induced G K) (hs : ∀ i j, G i j → G j i) (hn : a ≠ c)
+theorem choose_private (hg : Induced G K) (hs : ∀ i j, G i j → G j i) (hn : a ≠ c)
     (ha : Agrees z x (excluded K)) (hk : tests G H d a c x ⊆ K)
     (hh : (tests G H d a c x).card = h) :
-    ∃ u v : Fin h → I, Matching (residual G (excluded K)) (view I) (view I)
+    ∃ u v : Fin h → I, Matching (residual (tested G d a c x) (excluded K)) (view I) (view I)
       (recordOf (d a) (excluded K) z x) (recordOf (d c) (excluded K) z x) u v ∧
       (∀ j, x (u j) = false ∧ x (v j) = false) ∧ ∀ j, Link (lhs K) (rhs K) (u j) (v j) := by
   let L := tests G H d a c x
@@ -61,7 +62,8 @@ theorem choose_empty (hg : Induced G K) (hs : ∀ i j, G i j → G j i) (hn : a 
   have he (j) := induced_edge hg hs (hin j) d a x
   have hp (j) := order_ok hn (mem_filter.mp (mem_filter.mp (ht j)).1).2.1
   refine ⟨_,_,⟨hg.orient hin (Subtype.val_injective.comp f.injective) d a x,?_,?_,
-    fun j => (he j).1⟩,?_,fun j => (he j).2⟩
+    fun j => ⟨⟨(he j).1.1,.inr fun hc => hn ((hp j).1.2 c hc).symm,
+      .inl fun ha => hn ((hp j).2.2 a ha)⟩,(he j).1.2⟩⟩,?_,fun j => (he j).2⟩
   · intro j
     rw [reads_id _ ha]
     exact mem_sdiff.mpr ⟨(hp j).1.1,(he j).1.2.1⟩
@@ -73,6 +75,17 @@ theorem choose_empty (hg : Induced G K) (hs : ∀ i j, G i j → G j i) (hn : a 
     rcases ordered d a x (g j) with hh|hh <;> rw [hh]
     · exact hu
     · exact hu.symm
+
+omit [Fintype B] in
+theorem choose_empty (hg : Induced G K) (hs : ∀ i j, G i j → G j i) (hn : a ≠ c)
+    (ha : Agrees z x (excluded K)) (hk : tests G H d a c x ⊆ K)
+    (hh : (tests G H d a c x).card = h) :
+    ∃ u v : Fin h → I, Matching (residual G (excluded K)) (view I) (view I)
+      (recordOf (d a) (excluded K) z x) (recordOf (d c) (excluded K) z x) u v ∧
+      (∀ j, x (u j) = false ∧ x (v j) = false) ∧ ∀ j, Link (lhs K) (rhs K) (u j) (v j) := by
+  obtain ⟨u,v,hh,he,ht⟩ := choose_private hg hs hn ha hk hh
+  exact ⟨u,v,⟨hh.separate,hh.left,hh.right,fun j =>
+    ⟨(hh.arcs j).1.1,(hh.arcs j).2⟩⟩,he,ht⟩
 
 end
 

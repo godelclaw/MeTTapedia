@@ -20,15 +20,15 @@ variable {z ε : ℝ}
 
 variable [Nonempty I] {Y : Type*} [Fintype Y] [Nonempty Y]
 
-theorem fit_capacity (hg : Host G side paint k) (hk : 0 < k) (hr : Rich G)
-    {blocks : Y → B → Block I} (hc : ∀ y, Correct G (blocks y))
-    (hb : ∀ x, Legal G x → Plenty G x → ∃ y, Fits G (blocks y) x k) :
+theorem fit_capacity_on {S : Y → Bits I → Prop} (hg : Host G side paint k) (hk : 0 < k) (hr : Rich G)
+    {blocks : Y → B → Block I} (hc : ∀ y, Corners G (blocks y) (S y))
+    (hb : ∀ x, Legal G x → Plenty G x → ∃ y, S y x ∧ Fits G (blocks y) x k) :
     (Fintype.card I : ℝ) < amplitude (Fintype.card B) (Fintype.card C) *
       (200 + Real.log (Fintype.card Y) + fields (Fintype.card B) (Fintype.card C) *
         Real.log (Fintype.card I + 1)) := by
   have hu := plenty hg.toSparse hk hg.across hr Fintype.card_pos
   have hp := lt_of_lt_of_le (by norm_num : (0 : ℝ) < 1 / 200) hu
-  have ht := paid_capacity hg hp hc (fun x hx he => ⟨he,hb x hx he⟩)
+  have ht := paid_capacity_on hg hp hc (fun x hx he => ⟨he,hb x hx he⟩)
   have hl := Real.log_le_log (by norm_num : (0 : ℝ) < 1 / 200) hu
   rw [Real.log_div one_ne_zero (by norm_num), Real.log_one,
     show (200 : ℝ) = 2*100 by norm_num,
@@ -38,6 +38,17 @@ theorem fit_capacity (hg : Host G side paint k) (hk : 0 < k) (hr : Rich G)
   apply lt_of_le_of_lt ht (mul_lt_mul_of_pos_left _ hA)
   linarith only [hl,Real.log_le_sub_one_of_pos (by norm_num : (0:ℝ) < 2),
     Real.log_le_sub_one_of_pos (by norm_num : (0:ℝ) < 100)]
+
+theorem fit_capacity (hg : Host G side paint k) (hk : 0 < k) (hr : Rich G)
+    {blocks : Y → B → Block I} (hc : ∀ y, Correct G (blocks y))
+    (hb : ∀ x, Legal G x → Plenty G x → ∃ y, Fits G (blocks y) x k) :
+    (Fintype.card I : ℝ) < amplitude (Fintype.card B) (Fintype.card C) *
+      (200 + Real.log (Fintype.card Y) + fields (Fintype.card B) (Fintype.card C) *
+        Real.log (Fintype.card I + 1)) :=
+  fit_capacity_on (S := fun _ _ => True) hg hk hr (fun y => corners (hc y) _) (by
+    intro x hx ht
+    obtain ⟨y,hy⟩ := hb x hx ht
+    exact ⟨y,trivial,hy⟩)
 
 /-- Histories may be chosen separately on each input. A common deterministic
 interpreter suffices for each block at any given pair of endpoints. -/

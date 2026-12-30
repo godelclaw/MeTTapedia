@@ -1,0 +1,34 @@
+import Mettapedia.Combinatorics.WitnessRigidity.PercentCornerCover
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PercentRead.around.cross
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PercentRead.around.sound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PercentRead.around.guard
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PercentRead.localized
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PercentRead.around.sum
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PercentRead.Corners.restrict
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PercentRead.corners
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PercentRead.Corners.pinned
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PercentRead.same_record
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PercentRead.varies
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PercentRead.swap
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PercentRead.Corners.sound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PercentRead.around.bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PercentRead.corner_cover
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PercentRead.corner_count
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PercentRead.density_on
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PercentRead.savings_on
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PercentRead.choose_private
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PercentRead.Trial.saving_on
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PercentRead.trial_for
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PercentRead.direct_on
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PercentRead.crossing_on
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PercentRead.centers_on
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PercentRead.arm_saving_on
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PercentRead.arm_bulk_on
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PercentRead.skipped_on
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PercentRead.costs_on
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PercentRead.Costs.charged_at
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PercentRead.Fits.rare_on
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PercentRead.mass_bound_on
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PercentRead.paid_capacity_on
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PercentRead.fit_capacity_on

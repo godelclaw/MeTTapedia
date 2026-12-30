@@ -1,4 +1,4 @@
-import Mettapedia.Combinatorics.WitnessRigidity.PercentDensity
+import Mettapedia.Combinatorics.WitnessRigidity.PercentCornerBound
 
 /-!
 # The overlap penalty on private splits
@@ -32,10 +32,11 @@ structure Test (edge : I → I → Prop) (L : Reader I A) (R : Reader I B) (E : 
 /-- Each of the two crossed pairs may share up to r tested endpoints.
 Unseen opposite bits cost a factor 1/(1-t) each, including on inputs
 where a reader's set changes. No common partition is assumed. -/
-theorem density (h : Slice edge L R E p s w)
+theorem density_on {F : Bits I → I → I → Prop} (h : Slice edge L R E p s w)
+    (hloc : ∀ x, w x ≠ 0 → Sound (F x) L R (around E (p x) (s x)))
     (hc : Costed p s w C) (hm : Distribution m) (hw : ∀ y, w y ≤ m y)
     (hp : Determines L p w) (hs : Determines R s w) (ht : 0 ≤ t) (hl : t < 1)
-    (ha : ∀ x, w x ≠ 0 → ∃ u v : J → I, Test edge L R E p s m t r u v x) :
+    (ha : ∀ x, w x ≠ 0 → ∃ u v : J → I, Test (F x) L R E p s m t r u v x) :
     (∑ x, w x)^3 * (1+t)^Fintype.card J * (1-t)^(2*r) ≤ C^2 := by
   have hn := sub_pos.mpr hl
   rw [← le_div_iff₀ (by positivity : 0 < (1-t)^(2*r)),
@@ -53,8 +54,15 @@ theorem density (h : Slice edge L R E p s w)
   · intro y hy
     simp [hy]
   · rw [le_div_iff₀ (by positivity : 0 < (1-t)^(2*r)),mul_comm]
-    exact (partner_bound h hm hw hp hs hx ht hl.le hh.extend hh.split hh.guard hh.empty).trans
-      (clean_mass h.toSound hh.split.arcs hh.split.separate hm (by positivity) hh.reversible p s)
+    exact around.bound h (hloc x hx) hm hw hp hs hx ht hl.le hh.extend hh.split
+      hh.guard hh.empty hh.reversible
+
+theorem density (h : Slice edge L R E p s w)
+    (hc : Costed p s w C) (hm : Distribution m) (hw : ∀ y, w y ≤ m y)
+    (hp : Determines L p w) (hs : Determines R s w) (ht : 0 ≤ t) (hl : t < 1)
+    (ha : ∀ x, w x ≠ 0 → ∃ u v : J → I, Test edge L R E p s m t r u v x) :
+    (∑ x, w x)^3 * (1+t)^Fintype.card J * (1-t)^(2*r) ≤ C^2 :=
+  density_on (F := fun _ => edge) h (fun _ _ => around.sound h.toSound _ _) hc hm hw hp hs ht hl ha
 
 end
 

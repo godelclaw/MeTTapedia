@@ -48,12 +48,19 @@ variable [Fintype B] [Fintype I]
 
 /-- A skipped vertex can be charged only on the opposite color, and
 only when it has two distinct active neighbors. -/
+theorem skipped_on {P : Bits I → Prop}
+    (hc : Corners G d P) (hs : Across G side) (hl : ∀ i j, G i j → G j i)
+    (hn : a ≠ c) (hP : ∀ x, P x → ArmProfile G d a c side t h r e f x)
+    (hb : 0 < bulk (source G) P) :
+    (h : ℝ) ≤ 37500*f + 1400000*r + 1500*e - 388800 * Real.log (bulk (source G) P) :=
+  star_price hb (arm_bulk_on hc hs hl hn hP hb)
+
 theorem skipped {P : Bits I → Prop}
     (hc : Correct G d) (hs : Across G side) (hl : ∀ i j, G i j → G j i)
     (hn : a ≠ c) (hP : ∀ x, P x → ArmProfile G d a c side t h r e f x)
     (hb : 0 < bulk (source G) P) :
     (h : ℝ) ≤ 37500*f + 1400000*r + 1500*e - 388800 * Real.log (bulk (source G) P) :=
-  star_price hb (arm_bulk hc hs hl hn hP hb)
+  skipped_on (corners hc _) hs hl hn hP hb
 
 end
 
