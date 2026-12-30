@@ -157,3 +157,46 @@ lake build Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalitionCore
 lake env python3 -B ../../tools/witness-rigidity/replay.py ArrayCoalitionCoreAudit
 python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/coalitions/core.py
 ~~~
+
+## When all labelled pair counts still miss a distinction
+
+Write $\delta=(k-1)d-(n-1)$ for the residue forced by integer rounding. Call a column exceptional if it has more than $d$ entries or belongs to any test of size below $k$. The total number of exceptional columns is at most $(k-1)s$. Indeed, $s$ is exactly the sum of all weight excesses and all unused row slots. Each underfilled row marks at most $k-1$ objects. Thus when $m\le B+a$, at most $(k-1)k(a+1)$ exceptions suffice.
+
+For $\delta=0,1$, all remaining columns have **the same curve**, including in covers with underfilled tests elsewhere.
+
+$$
+L_i(0)=d,\qquad L_i(t)=(d-\delta-t)_+\quad(t\ge1).
+$$
+
+The $d$ full rows through $i$ have room for exactly $\delta$ contacts beyond the first meeting with each rival. For residue one there is just one repeated rival. Use it first.
+
+### Residue two already allows a difference at every column
+
+Take all translates modulo 35 of the following triples of blocks.
+
+| Choice | First | Second | Third | $L_i(2)$ |
+|---|---|---|---|---|
+| A | $0,1,2,15$ | $0,3,7,12$ | $0,6,17,25$ | 9 |
+| B | $0,1,3,8$ | $0,4,16,22$ | $0,1,10,21$ | 8 |
+
+Each family has 105 distinct rows of size four, meeting the pair-cover lower bound. Both give strength-two covering arrays. Every weight is 12. Each pair of cyclic neighbors occurs twice and every other pair occurs once. After deleting common rows, equal pair multiplicities give a [2-trade](https://arxiv.org/abs/1811.00015). The extra properties here are simultaneous optimality, zero slack and a change of the response curve at **each** object.
+
+At $i$, the two repeated rivals together mask three rows in A and four in B. Only A contains the consecutive triple $i-1,i,i+1$. The formula for repeated contacts gives
+
+$$
+L_i^{\mathrm A}(t)=(12-t-\min(t,1))_+,\qquad
+L_i^{\mathrm B}(t)=(12-t-\min(t,2))_+ .
+$$
+
+### Verification
+
+* [ArrayCoalitionResidue](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionResidue.lean), [ArrayCoalitionExceptional](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionExceptional.lean) and [ArrayCoalitionTypical](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionTypical.lean) prove the common curve and the bound on exceptions.
+* [ArrayCoalitionCyclic](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionCyclic.lean), [ArrayCoalitionTranslate](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionTranslate.lean) and [ArrayCoalitionCounts](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionCounts.lean) reduce the calculation to the twelve rows through zero by translation. The finite reductions use the Lean kernel.
+* [ArrayCoalitionContacts](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionContacts.lean), [ArrayCoalitionDouble](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionDouble.lean) and [ArrayCoalitionOptimal](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionOptimal.lean) give the general formulas for two doubled contacts and the optimality criterion. [ArrayCoalitionSeparate](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayCoalitionSeparate.lean) proves `standard` and `separation`.
+* [Independent checks](separation.py) enumerate attainable unions of masks, verify the entire curves for all 70 columns and check all labelled pair counts. A separate census checks 67,848 combinations of a pair cover and cap on up to four objects at residues zero or one.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.ArrayCoalitionSeparate
+lake env python3 -B ../../tools/witness-rigidity/replay.py ArrayCoalitionSeparateAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/coalitions/separation.py
+~~~
