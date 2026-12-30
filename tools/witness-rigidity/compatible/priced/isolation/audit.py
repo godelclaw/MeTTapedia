@@ -226,6 +226,7 @@ ADDITIONS = {
     "ArrayAnchorEscapeAudit.lean": 24,
     "ArrayAnchorPanelAudit.lean": 16,
     "ArrayAnchorMomentAudit.lean": 17,
+    "ArrayAnchorUpperAudit.lean": 25,
 }
 
 

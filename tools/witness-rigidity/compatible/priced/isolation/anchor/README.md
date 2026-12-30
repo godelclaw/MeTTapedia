@@ -182,3 +182,48 @@ python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/anchor/momen
 [Declaration audit](../../../../ArrayAnchorMomentAudit.lean) · [Independent check](moments.py)
 
 The control tests 856,956 integer moment instances, including 1,040 equalities and a separate failure outside the range. On 60 objects with unequal site frequencies, it tries all 62,417 assignments of three, five or nine types.
+
+## The sharp uniform extension coefficient
+
+**Theorem.** For every $\varepsilon>0$, all sufficiently large $m$ have the following property, uniformly over $n\ge2$ and $u>0$. Given $m$ tests on $n$ objects of size at most $u$ with distinct, pairwise intersecting columns, one can keep all the tests and add at most $(1+\varepsilon)\sqrt m$ tests of size at most $u$ so that every pair exhibits all four binary patterns. The [examples from chains](../upgrade/README.md#a-family-with-exact-square-root-extension-cost) rule out every coefficient below one for arbitrarily large $m$.
+
+The proof concerns the cost of extending a given family. It allows arbitrary subsets as tests. It gives no running time guarantee for finding a minimum extension.
+
+### Why use a shortest column?
+
+Let $C_o$ be a shortest column and $d=|C_o|$. For each object $i$ take
+$$
+Z_i=C_o\cap C_i,\qquad z_i=|C_i|-d .
+$$
+Each support is nonempty and each site belongs to at most $u$ supports. A missing direction from $i$ to $j$ implies $C_i\subsetneq C_j$, hence $Z_i\subseteq Z_j$ and $z_i<z_j$. Summing incidences on the shortest column gives $\sum_i|Z_i|\le du$. Summing over the entire family gives $\sum_i z_i+dn\le mu$. These are exactly the two moments. The shortest column simultaneously provides a common set of sites and a baseline for every rank.
+
+### Explicit finite form
+
+For any positive multiple $b$ of six take
+$$
+r=b^3,\quad \ell=b^2+b,\quad D=\ell^r,\quad U=b^4D.
+$$
+For any integer $s\ge U^2$, put $K=Us$. If $m\le K^2$, at most $(1+29/b)K$ additional tests suffice.
+
+1. Counting pairs gives $n\le Ku$. For $u<b$ the [superset count](../bands/README.md#a-uniform-coefficient-below-11) gives at most $n/u+u+2$ tests. For $2n\le Ku$ use the [two-digit bound](../upgrade/README.md#a-smaller-coefficient-by-pooling-remainders) of $2n/u+6s+1$, since $m\le K^2\le s^3$.
+2. In the remaining range $d\le2K$ by $dn\le K^2u$. Omit objects of weight greater than $s^2$ and those with more than $b$ contacts. The first omission costs at most $su$ objects and the second at most $2Ku/b$. These omissions only decrease the two sums in the moment theorem with the original $n,d$.
+3. Set $w=b^2Ds$, $t=(b+14)b^3s$, $k=\lfloor u/b\rfloor$, $a=bwu$ and $M=(b+2)bwu$. Then $b^2w=K$ and $Dt=K+14bw$. The inequalities in the moment theorem hold, including $4D^3nbu\le a^2$. The loss from repeated types is at most another $Ku/b$ objects. Since $bs\le K$, at most $4Ku/b$ objects have been omitted in all.
+4. The retained objects take at most $Dt$ tests. Repair all omitted objects together in at most $8K/b+6s$ tests and add one blank. The resulting total is at most $K+29bw$.
+
+For $m\ge U^6$, take $s=\lceil\sqrt m/U\rceil$. Then $s\ge U^2$ and $bK\le(b+1)\sqrt m$. The resulting coefficient is at most $1+35/b$. Taking $35/b\le\varepsilon$ proves the assertion. This threshold is very large. The simpler finite estimates remain useful at smaller scales.
+
+### Checking the sharp upper bound
+
+* [ArrayAnchorContacts](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayAnchorContacts.lean), [ArrayAnchorTrim](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayAnchorTrim.lean) and [ArrayAnchorMain](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayAnchorMain.lean) obtain the two moments and control all exceptional tails.
+* [ArrayAnchorCopies](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayAnchorCopies.lean), [ArrayAnchorAllowance](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayAnchorAllowance.lean) and [ArrayAnchorParameters](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayAnchorParameters.lean) verify the numerical conditions.
+* [ArrayAnchorFinish](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayAnchorFinish.lean) and [ArrayAnchorComplete](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayAnchorComplete.lean) give `complete`, the finite form. [ArrayAnchorRound](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayAnchorRound.lean) and [ArrayAnchorUpper](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayAnchorUpper.lean) give `upper` with a uniform threshold.
+
+~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.ArrayAnchorUpper
+lake env python3 -B ../../tools/witness-rigidity/replay.py ArrayAnchorUpperAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/isolation/anchor/completion.py
+~~~
+
+[Declaration audit](../../../../ArrayAnchorUpperAudit.lean) · [Independent check](completion.py)
+
+The control tests twelve exact parameter choices at $s=U^2$, then checks 49,550 admissible families on two through four objects and all 26,284 missing directions. Using a largest column as the baseline and truncating negative ranks to zero violates the rank budget in 937 families.
