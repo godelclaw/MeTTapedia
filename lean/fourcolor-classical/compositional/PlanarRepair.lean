@@ -199,6 +199,8 @@ import MettapediaFourColor.ShortBoundaryExcess
 import MettapediaFourColor.StraightExcessResidual
 import MettapediaFourColor.StraightPriceResidual
 import MettapediaFourColor.StraightPivotResidual
+import MettapediaFourColor.StraightSoleResidual
+import MettapediaFourColor.ShortBoundarySingles
 import MettapediaFourColor.StraightEdgeTurn
 import MettapediaFourColor.EdgeTurnPacking
 import MettapediaFourColor.EdgeTurnVacancy
@@ -17316,6 +17318,125 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing pivot dependency {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
+run_cmd do
+  checkRepairRoots "One private pentagon per seven and the exact remaining defect"
+    [``Port.Wheel.Parallel.Plate.closedFree_of_no,
+     ``Straight.Surround.Pay.Singles.side,
+     ``Straight.Surround.Pay.Singles.distant,
+     ``Straight.Surround.Pay.Singles.double_end,
+     ``Straight.Surround.Pay.Singles.outer,
+     ``Straight.Surround.Pay.Singles.neighbours,
+     ``Straight.Surround.Pay.Singles.separated,
+     ``Straight.Surround.Pay.Singles.unique_index,
+     ``Straight.Surround.Pay.Singles.unique_seven,
+     ``Straight.Surround.Pay.Singles.own_unique,
+     ``Straight.Surround.Pay.Singles.used_degree,
+     ``Straight.Surround.Pay.Singles.matching,
+     ``Straight.Surround.Pay.Singles.split,
+     ``Straight.Surround.Pay.Singles.remainder_eq,
+     ``Straight.Surround.Pay.Singles.mem_remainder,
+     ``Straight.Surround.Pay.Singles.full_charge,
+     ``Straight.Surround.Pay.Singles.unused,
+     ``Straight.Sphere.free_excluded,
+     ``Straight.Sphere.private_spacing,
+     ``Straight.Sphere.private_balance,
+     ``Straight.Sphere.private_tait,
+     ``Straight.Sphere.private_gain,
+     ``FourColor.ShortBoundary.private_map,
+     ``FourColor.ShortBoundary.private_original,
+     ``FourColor.ShortBoundary.private_pair_original,
+     ``FourColor.ShortBoundary.few_unpaired_original]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Straight.Surround.Pay.Singles.unique_seven,
+      [``Straight.Surround.Pay.Singles.unique_index,
+       ``Straight.Surround.Pay.Singles.neighbours,
+       ``Straight.Surround.Pay.Singles.separated,
+       ``Straight.Surround.Pay.Singles.double_end,
+       ``Straight.Surround.Pay.Singles.distant,
+       ``Straight.Surround.Pay.adjacentFlanks,
+       ``Straight.Surround.Pay.apartFlank,
+       ``Straight.Surround.Pay.private_pair,
+       ``Port.Wheel.Parallel.Junction.RimAdjacentFive.reach,
+       ``Port.Wheel.Parallel.Junction.RimAdjacentSix.reach,
+       ``Port.Wheel.Parallel.Junction.RimApartFiveFive.reach,
+       ``Port.Wheel.Parallel.Junction.RimApartFiveSix.reach,
+       ``Port.Wheel.Parallel.Junction.RimApartSixFive.reach,
+       ``Port.Wheel.Parallel.Junction.RimApartSixSix.reach]),
+    (``Straight.Surround.Pay.Singles.remainder_eq,
+      [``Straight.Surround.Pay.Singles.matching,
+       ``Straight.Surround.Pay.Singles.own_unique,
+       ``Straight.Surround.Pay.Singles.split]),
+    (``Straight.Sphere.free_excluded,
+      [``Port.Height.Flood.chart_field,
+       ``Port.Wheel.Parallel.Plate.Chart.route,
+       ``Port.Wheel.Parallel.Plate.Chart.backwards]),
+    (``Straight.Sphere.private_gain,
+      [``Straight.Sphere.private_tait,
+       ``Straight.Sphere.private_spacing,
+       ``Straight.Surround.Pay.Singles.unique_seven,
+       ``Straight.Sphere.free_excluded,
+       ``Straight.Sphere.pair_checks,
+       ``Straight.Sphere.erase_single]),
+    (``FourColor.ShortBoundary.private_pair_original,
+      [``FourColor.ShortBoundary.private_original,
+       ``FourColor.ShortBoundary.private_map,
+       ``FourColor.ShortBoundary.stars_onto,
+       ``FourColor.ShortBoundary.project_faces,
+       ``Straight.Sphere.private_spacing]),
+    (``FourColor.ShortBoundary.few_unpaired_original,
+      [``FourColor.ShortBoundary.private_original,
+       ``Straight.Sphere.private_balance,
+       ``Straight.Surround.Pay.Singles.remainder_eq]),
+    (``Straight.Sphere.sole_contacts_iff,
+      [``Straight.Sphere.fixed_contacts_iff,
+       ``Straight.Sphere.private_spacing,
+       ``Straight.Surround.Pay.Singles.remainder_eq]),
+    (``Straight.Sphere.fourColor_of_sole_contacts,
+      [``Straight.Sphere.sole_contacts_iff,
+       ``fourColor_of_residual,
+       ``onePair_of_residual]),
+    (``Straight.Sphere.drawing_of_sole_contacts,
+      [``Straight.Sphere.sole_contacts_iff,
+       ``drawing_of_residual,
+       ``onePair_of_residual])]
+  let blocked := [`Lean.ofReduceBool, `sorryAx,
+    `FourColor.fourColorTheorem, `FourColor.BasicFourColor,
+    `FourColor.CompositionalComplete, `FourColor.Bulk, `FourColor.Discharge,
+    `FourColor.Present, `FourColor.Configurations, `FourColor.Reduce,
+    `FourColor.ClassicalAssembly, `FourColor.TriangleChainComplete,
+    `FourColor.theConfigs, `FourColor.theDrules, `FourColor.reducible_all,
+    `FourColor.theRedpart, `FourColor.redpartSound_theRedpart, `FourColor.P2Replay62,
+    `FourColor.P2Conditional, `FourColor.WheelRepairData, `FourColor.ExceptionalRepairData]
+  for (root,required) in checks do
+    for ax in (← liftCoreM <| collectAxioms root) do
+      unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
+        throwError m!"Unexpected axiom in {root}: {ax}"
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if blocked.any (·.isPrefixOf (privateToUserName n)) then
+          throwError m!"Unexpected dependency in {root}: {n}"
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing private contact dependency {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in

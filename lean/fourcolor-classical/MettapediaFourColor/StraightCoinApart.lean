@@ -25,11 +25,11 @@ set_option maxHeartbeats 4400000 in
 -- Check all turns of the two outer rows in each possible degree case.
 /-- The internal five of this row sees a second large vertex.
 Otherwise each of its two outer sites is a five or a six. -/
-theorem apartBlocked {r : Fin 7 → W} (dh : G.degree h = 7) (row : RimAt R h r)
-    (no : Wide.Stopped R)
+theorem apartFlank {r : Fin 7 → W} (dh : G.degree h = 7) (row : RimAt R h r)
+    (no : ClosedFree R)
     (v0 : G.degree (r 0) = 5) (v1 : G.degree (r 1) = 6)
     (v2 : G.degree (r 2) = 6) (p : station G (r 3) = soleFive)
-    (v4 : G.degree (r 4) = 6) (v5 : G.degree (r 5) = 6) : False := by
+    (v4 : G.degree (r 4) = 6) : False := by
   have v3 := (sole_iff.mp p).1
   obtain ⟨l1, u1, s1⟩ := spoke geo v0 (row.order 6) (row.order 0)
   obtain ⟨l3, m3, u3, s3⟩ := nextSix geo v1 (row.order 0) (row.order 1)
@@ -48,10 +48,6 @@ theorem apartBlocked {r : Fin 7 → W} (dh : G.degree h = 7) (row : RimAt R h r)
   have samel5 : l5 = u2 :=
     corner_left_unique (s5.order 1) (Corner.rotate _ geo.triangular (s2.order 3))
   subst l5
-  obtain ⟨l6, m6, u6, s6⟩ := nextSix geo v5 (row.order 4) (row.order 5)
-  have samel6 : l6 = u5 :=
-    corner_left_unique (s6.order 1) (Corner.rotate _ geo.triangular (s5.order 4))
-  subst l6
   obtain ⟨lo, hi⟩ := private_low p (by omega) s2
   have l := geo.minimum_degree u4
   have t := geo.minimum_degree u2
@@ -71,16 +67,15 @@ theorem apartBlocked {r : Fin 7 → W} (dh : G.degree h = 7) (row : RimAt R h r)
       distinct_next R (s8.order 3)
         (Corner.rotate _ geo.triangular (Corner.rotate _ geo.triangular (s7.order 1)))
     subst u8
-    refine no RimApartFiveFive.contract (z :=
-      ![h, r 0, r 3, r 1, r 2, r 4, r 5, u2, u4, l1, u1, m3, u3, m4,
-        l7, m5, u5, m6, u6,
-        r 6]) ⟨?_, ?_⟩
+    refine no RimApartFiveFive.free (z :=
+      ![h, r 0, r 3, r 1, r 2, r 4, u2, u4, l1, u1, m3, u3,
+        m4, l7, m5, u5, r 5, r 6]) ⟨?_, ?_⟩
     · intro j
-      change Fin 9 at j
+      change Fin 8 at j
       fin_cases j
-      exacts [dh, v0, v3, v1, v2, v4, v5, right, left]
+      exacts [dh, v0, v3, v1, v2, v4, right, left]
     intro j u
-    change Fin 9 at j
+    change Fin 8 at j
     fin_cases j
     · change Fin 7 at u
       fin_cases u
@@ -101,9 +96,6 @@ theorem apartBlocked {r : Fin 7 → W} (dh : G.degree h = 7) (row : RimAt R h r)
     · change Fin 6 at u
       fin_cases u
       exacts [s5.order 5, s5.order 4, s5.order 3, s5.order 2, s5.order 1, s5.order 0]
-    · change Fin 6 at u
-      fin_cases u
-      exacts [s6.order 5, s6.order 4, s6.order 3, s6.order 2, s6.order 1, s6.order 0]
     · change Fin 5 at u
       fin_cases u
       exacts [s7.order 4, s7.order 3, s7.order 2, s7.order 1, s7.order 0]
@@ -123,15 +115,15 @@ theorem apartBlocked {r : Fin 7 → W} (dh : G.degree h = 7) (row : RimAt R h r)
       distinct_next R (s8.order 3)
         (Corner.rotate _ geo.triangular (Corner.rotate _ geo.triangular (s7.order 1)))
     subst u8
-    refine no RimApartFiveSix.contract (z :=
-      ![h, r 0, r 3, r 1, r 2, r 4, r 5, u2, u4, l1, u1, m3, u3, m4, l7, m7, m5, u5, m6, u6,
-        r 6]) ⟨?_, ?_⟩
+    refine no RimApartFiveSix.free (z :=
+      ![h, r 0, r 3, r 1, r 2, r 4, u2, u4, l1, u1, m3, u3,
+        m4, l7, m7, m5, u5, r 5, r 6]) ⟨?_, ?_⟩
     · intro j
-      change Fin 9 at j
+      change Fin 8 at j
       fin_cases j
-      exacts [dh, v0, v3, v1, v2, v4, v5, right, left]
+      exacts [dh, v0, v3, v1, v2, v4, right, left]
     intro j u
-    change Fin 9 at j
+    change Fin 8 at j
     fin_cases j
     · change Fin 7 at u
       fin_cases u
@@ -152,9 +144,6 @@ theorem apartBlocked {r : Fin 7 → W} (dh : G.degree h = 7) (row : RimAt R h r)
     · change Fin 6 at u
       fin_cases u
       exacts [s5.order 5, s5.order 4, s5.order 3, s5.order 2, s5.order 1, s5.order 0]
-    · change Fin 6 at u
-      fin_cases u
-      exacts [s6.order 5, s6.order 4, s6.order 3, s6.order 2, s6.order 1, s6.order 0]
     · change Fin 6 at u
       fin_cases u
       exacts [s7.order 5, s7.order 4, s7.order 3, s7.order 2, s7.order 1, s7.order 0]
@@ -174,15 +163,15 @@ theorem apartBlocked {r : Fin 7 → W} (dh : G.degree h = 7) (row : RimAt R h r)
       distinct_next R (s8.order 4)
         (Corner.rotate _ geo.triangular (Corner.rotate _ geo.triangular (s7.order 1)))
     subst u8
-    refine no RimApartSixFive.contract (z :=
-      ![h, r 0, r 3, r 1, r 2, r 4, r 5, u2, u4, l1, u1, m3, u3, m4, m8, l7, m5, u5, m6, u6,
-        r 6]) ⟨?_, ?_⟩
+    refine no RimApartSixFive.free (z :=
+      ![h, r 0, r 3, r 1, r 2, r 4, u2, u4, l1, u1, m3, u3,
+        m4, m8, l7, m5, u5, r 5, r 6]) ⟨?_, ?_⟩
     · intro j
-      change Fin 9 at j
+      change Fin 8 at j
       fin_cases j
-      exacts [dh, v0, v3, v1, v2, v4, v5, right, left]
+      exacts [dh, v0, v3, v1, v2, v4, right, left]
     intro j u
-    change Fin 9 at j
+    change Fin 8 at j
     fin_cases j
     · change Fin 7 at u
       fin_cases u
@@ -203,9 +192,6 @@ theorem apartBlocked {r : Fin 7 → W} (dh : G.degree h = 7) (row : RimAt R h r)
     · change Fin 6 at u
       fin_cases u
       exacts [s5.order 5, s5.order 4, s5.order 3, s5.order 2, s5.order 1, s5.order 0]
-    · change Fin 6 at u
-      fin_cases u
-      exacts [s6.order 5, s6.order 4, s6.order 3, s6.order 2, s6.order 1, s6.order 0]
     · change Fin 5 at u
       fin_cases u
       exacts [s7.order 4, s7.order 3, s7.order 2, s7.order 1, s7.order 0]
@@ -225,15 +211,15 @@ theorem apartBlocked {r : Fin 7 → W} (dh : G.degree h = 7) (row : RimAt R h r)
       distinct_next R (s8.order 4)
         (Corner.rotate _ geo.triangular (Corner.rotate _ geo.triangular (s7.order 1)))
     subst u8
-    refine no RimApartSixSix.contract (z :=
-      ![h, r 0, r 3, r 1, r 2, r 4, r 5, u2, u4, l1, u1, m3, u3, m4, m8, l7, m7, m5, u5, m6, u6,
-        r 6]) ⟨?_, ?_⟩
+    refine no RimApartSixSix.free (z :=
+      ![h, r 0, r 3, r 1, r 2, r 4, u2, u4, l1, u1, m3, u3,
+        m4, m8, l7, m7, m5, u5, r 5, r 6]) ⟨?_, ?_⟩
     · intro j
-      change Fin 9 at j
+      change Fin 8 at j
       fin_cases j
-      exacts [dh, v0, v3, v1, v2, v4, v5, right, left]
+      exacts [dh, v0, v3, v1, v2, v4, right, left]
     intro j u
-    change Fin 9 at j
+    change Fin 8 at j
     fin_cases j
     · change Fin 7 at u
       fin_cases u
@@ -256,13 +242,18 @@ theorem apartBlocked {r : Fin 7 → W} (dh : G.degree h = 7) (row : RimAt R h r)
       exacts [s5.order 5, s5.order 4, s5.order 3, s5.order 2, s5.order 1, s5.order 0]
     · change Fin 6 at u
       fin_cases u
-      exacts [s6.order 5, s6.order 4, s6.order 3, s6.order 2, s6.order 1, s6.order 0]
-    · change Fin 6 at u
-      fin_cases u
       exacts [s7.order 5, s7.order 4, s7.order 3, s7.order 2, s7.order 1, s7.order 0]
     · change Fin 6 at u
       fin_cases u
       exacts [s8.order 5, s8.order 4, s8.order 3, s8.order 2, s8.order 1, s8.order 0]
+
+/-- The longer rim hypothesis also suffices. -/
+theorem apartBlocked {r : Fin 7 → W} (dh : G.degree h = 7) (row : RimAt R h r)
+    (no : Wide.Stopped R)
+    (v0 : G.degree (r 0) = 5) (v1 : G.degree (r 1) = 6)
+    (v2 : G.degree (r 2) = 6) (p : station G (r 3) = soleFive)
+    (v4 : G.degree (r 4) = 6) (_v5 : G.degree (r 5) = 6) : False :=
+  apartFlank geo dh row (fun {_} k => no k.small) v0 v1 v2 p v4
 
 end
 end FourColor.Augment.Local.Straight.Surround.Pay

@@ -1,5 +1,8 @@
 # A colouring from ten short schedules
 
+[One proof around a seven](#one-proof-around-a-seven)
+uses a single origin and six checked substitutions to cover all 21 pairs.
+
 [Two laws on one sector](#two-laws-on-one-sector)
 shares arithmetic between the growth and pivot arguments and checks the local choice of colour.
 
@@ -8412,4 +8415,44 @@ control. SHA-256 digests for the combined run
 ```text
 challenge.umd  fc761cd9106c1d8fc65b1fedc815e618c5c57dd349adcebd8ca1a697ee344f1a
 all.ump        535efdff89a5a8f9afb3868cd2ee8fad4ff1b34bee73c79e8d90148de9af498e
+```
+
+## One proof around a seven
+
+[The Lean argument](../../../../lean/fourcolor-classical/compositional#one-private-pentagon-per-seven)
+derives four kinds of forbidden window from embedded graph operations.
+[This proof](private_seven.py) checks their consequence on a circle.
+Each of seven positions records a six, a nonprivate five, a high
+vertex or a private five. A private five has just one high neighbour,
+the centre. Hence it cannot sit next to a high vertex in the circle.
+
+From a private mark, scan the next three positions. Another mark in
+that interval forces a turn, an adjacent pair flanked by sixes, a
+separated pair with an outer six or the double end `5 5 6 6 5 5`.
+Seven scans cover every unordered pair exactly once. Removing the
+last test admits the circular word `P 6 6 P 5 6 5`. This is a witness
+against the weakened deduction on symbols. Realizability as a graph
+is a separate issue.
+
+| Proof of the identical challenge | Instructions | Bytes | Zstandard bytes |
+|---|---:|---:|---:|
+| Seven independent scans | 86,689 | 818,121 | 373,425 |
+| One scan and six substitutions | 12,012 | 112,992 | 80,398 |
+
+Both checkers accept both proofs. They reject the altered goal and
+a shared proof with a wrong projection. Readback tests every guard
+on all assignments to the twenty Boolean inputs, six unused. The
+86.1% instruction saving applies only to the cyclic implication.
+Neither the six disk repairs nor Euler counting enters this stream.
+
+```sh
+python3 -B private_seven.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"
+```
+
+SHA-256 digests
+
+```text
+challenge.umd   47a3fce440aa2d43d8578c4ddd07809636864cc15bdbde394503502c1307d6e8
+direct/all.ump  dca681d3d6865f4717a16cb9e85a8a88531989af24a62314c8d08636142aa8ac
+shared/all.ump  cae98c516a29cc6c93e2d3b365d078879709502b9321455e6ee1ad0f8b29f3ee
 ```

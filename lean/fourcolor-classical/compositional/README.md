@@ -16,6 +16,9 @@ lake exe cache get
 lake build
 ```
 
+[One private pentagon per seven](#one-private-pentagon-per-seven)
+cancels matched curvature and identifies which pentagons must remain.
+
 [A forced pivot or a full repair](#a-forced-pivot-or-a-full-repair)
 gives five necessary boundary patterns and a repair from every specified opening when the pivot has degree five.
 
@@ -23319,3 +23322,77 @@ the geometric implications. [Micromath](../../../tools/fourcolor/micromath/embed
 shares signed sums with the previous law and checks the Boolean rule
 for alternatives and neighbours. Neither local argument invokes the
 complete Four Colour theorem.
+
+## One private pentagon per seven
+
+Call a vertex **high** if its degree is at least seven. A pentagon
+(a vertex of degree five in the triangulation) is **private** to a
+high vertex if it has no other high neighbour. Suppose two pentagons
+are private to the same vertex of degree seven. In the reduced setting
+below this supplies a complete colouring.
+
+### Why the distance matters
+
+Mark the seven neighbours in cyclic order. Write P for a private
+pentagon, 5 for any pentagon and 6 for a vertex of degree six. Each
+neighbour of P on this circle is low, since it is adjacent to P. A
+pentagon two steps from P along the circle already supplies the [turn repair](../MettapediaFourColor/StraightPoleSoleSupply.lean).
+Exclude that possibility for the moment. The shorter interval between
+two marks has length one, two or three.
+
+| Distance | Forced on the circle | Repair |
+|---|---|---|
+| One | `6 P P 6` | [Both possibilities for their common outer neighbour](../MettapediaFourColor/StraightCoinAdjacent.lean) |
+| Two | `P · P` | The turn just excluded |
+| Three | `P 6 6 P` | [Either outer side of degree six](../MettapediaFourColor/StraightCoinApart.lean) or the row `5 5 6 6 5 5` |
+
+For distance three, an inner neighbour is low by one mark and cannot
+be a five by the other. The two exterior neighbours are also low.
+If neither is a six, both are fives and the double end is forced.
+The [spacing proof](../MettapediaFourColor/StraightSoleSpacing.lean)
+includes both orientations. The two disk arguments each
+use the same colouring on the entire exterior. Swaps are on connected
+components, so a change at one corner can also change the other one.
+
+### What remains after pairing
+
+Pair each seven with its private pentagon when it has one. Each side
+of this relation has at most one partner if no repair succeeds.
+Each pair contributes zero to the Euler sum. Hence
+
+```text
+unpaired pentagons = 12 + unused sevens + sum of (d − 6) over d ≥ 8.
+```
+
+The [exact count](../MettapediaFourColor/StraightSoleEuler.lean)
+also identifies the unpaired pentagons. Each touches no high vertex,
+touches at least two, or touches a vertex of degree at least eight.
+These alternatives can overlap. A cluster of sevens each with one
+private pentagon cannot account for the twelve units.
+
+### Where a starting colouring comes from
+
+* On the [native cubic map](../MettapediaFourColor/StraightSoleEscape.lean)
+  with the stated geometry and internal six-connectivity, use the
+  deletion field supplied by the single-fault starts. The
+  [remaining implication](../MettapediaFourColor/StraightSoleResidual.lean)
+  keeps every previous restriction and adds the pairing and count.
+* On an [original connected simple spherical triangulation](../MettapediaFourColor/ShortBoundarySingles.lean)
+  assume a clique atom of minimum degree five with a high vertex, no
+  induced four-cycle, and every induced five-cycle capped by a common
+  neighbour of degree five. Assume also the absence of a
+  [crowded set](../MettapediaFourColor/LocalPortFloodCrowded.lean).
+  In a crowded set every member is high, has two other members within
+  distance two, and has two distinct neighbours each shared with some
+  other member. Here the [exterior field](../MettapediaFourColor/LocalPortPlateExterior.lean)
+  follows from the geometry. Two interior neighbours per cell suffice
+  for the six disks. No single-fault start is required.
+
+**Computer checks.** Lean checks the six shortened eight-cell disks,
+with ring sizes 10 and 11 for adjacent marks and 10, 11, 11 and 12
+for the two flanks. Previously these sizes were 12 and 13, and 11,
+12, 12 and 13. The turn and double-end exclusions also use finite
+checks. The [Micromath comparison](../../../tools/fourcolor/micromath/embedded#one-proof-around-a-seven)
+isolates the cyclic deduction. The repair arguments remain in Lean.
+This restriction does not establish a contradiction for all remaining
+maps or remove a classical coverage entry.

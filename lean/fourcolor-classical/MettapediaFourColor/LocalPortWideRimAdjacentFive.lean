@@ -1,5 +1,5 @@
 import MettapediaFourColor.LocalPortJunctionOctagon
-import MettapediaFourColor.LocalPortPlateContract
+import MettapediaFourColor.LocalPortPlateFree
 
 /-!
 # Two private neighbouring fives on a seven
@@ -16,19 +16,17 @@ set_option maxRecDepth 32768
 namespace RimAdjacentFive
 
 def frame : Plate where
-  n := 10
-  k := 12
+  n := 8
+  k := 10
   long := by decide
-  row := ![[1, 4, 3, 21, 6, 5, 2],
-           [0, 2, 8, 9, 4],
-           [0, 5, 7, 8, 1],
-           [0, 4, 12, 11, 10, 21],
-           [0, 1, 9, 13, 12, 3],
-           [0, 6, 18, 17, 7, 2],
-           [0, 21, 20, 19, 18, 5],
-           [2, 5, 17, 16, 15, 8],
-           [1, 2, 7, 15, 9],
-           [1, 8, 15, 14, 13, 4]]
+  row := ![[1, 3, 8, 17, 16, 4, 2],
+           [0, 2, 6, 7, 3],
+           [0, 4, 5, 6, 1],
+           [0, 1, 7, 10, 9, 8],
+           [0, 16, 15, 14, 5, 2],
+           [2, 4, 14, 13, 12, 6],
+           [1, 2, 5, 12, 7],
+           [1, 6, 12, 11, 10, 3]]
   positive := by decide +kernel
 
 set_option maxHeartbeats 6000000 in
@@ -42,7 +40,7 @@ theorem room : frame.Boundary where
 
 theorem connected (i j : frame.Cell) :
     Relation.ReflTransGen (fun c d => frame.AtCell c (frame.base d)) i j :=
-  connectedVia frame (0 : Fin 10) (by decide +kernel) i j
+  connectedVia frame (0 : Fin 8) (by decide +kernel) i j
 
 theorem mirrors : frame.mirrors := by
   unfold Plate.mirrors
@@ -59,25 +57,29 @@ theorem backRoom : frame.back.Boundary where
 
 theorem backConnected (i j : frame.back.Cell) :
     Relation.ReflTransGen (fun c d => frame.back.AtCell c (frame.back.base d)) i j :=
-  connectedVia frame.back (0 : Fin 10) (by decide +kernel) i j
+  connectedVia frame.back (0 : Fin 8) (by decide +kernel) i j
 
-def picks : List (Pick 12) :=
-  [⟨0, [], [11]⟩, ⟨1, [0], []⟩, ⟨2, [0, 1], []⟩,
-   ⟨4, [0, 1], [2, 3]⟩, ⟨5, [0, 2], [7, 8]⟩, ⟨8, [1, 2], [5]⟩,
-   ⟨7, [2, 5, 8], [5, 6, 7]⟩, ⟨9, [1, 4, 8], [3, 4, 5]⟩, ⟨3, [0, 4], [0, 1, 2, 11]⟩,
-   ⟨6, [0, 5], [8, 9, 10, 11]⟩]
+def picks : List (Pick 10) :=
+  [⟨0, [], [0, 8, 9]⟩, ⟨1, [0], []⟩, ⟨2, [0, 1], []⟩,
+   ⟨3, [0, 1], [0, 1, 2]⟩, ⟨4, [0, 2], [6, 7, 8]⟩, ⟨6, [1, 2], [4]⟩,
+   ⟨5, [2, 4, 6], [4, 5, 6]⟩, ⟨7, [1, 3, 6], [2, 3, 4]⟩]
 
 theorem cover : frame.Covers picks := by decide +kernel
 
 set_option maxHeartbeats 20000000 in
--- The anchored 12-site boundary is checked with 3 passes.
-theorem reach (w : Word 12) (ok : Proper w) : Reaches (Pick.Fills picks) w :=
-  Pick.solve picks (by decide +kernel) (Ternary.rounds 11 3) (by decide +kernel) w ok
+-- The sweep on 10 sites uses 2 passes over the three splits.
+theorem reach (w : Word 10) (ok : Proper w) : Reaches (Pick.Fills picks) w :=
+  Pick.solve picks (by decide +kernel) (Ternary.rounds 9 2) (by decide +kernel) w ok
 
 theorem contract : frame.Contract :=
   ⟨room, connected, mirrors, backRoom, backConnected,
-    (0 : Fin 10), (1 : Fin 10), [], picks, by decide, by decide, ⟨⟨0, by decide⟩, rfl⟩,
+    (0 : Fin 8), (1 : Fin 8), [], picks, by decide, by decide, ⟨⟨0, by decide⟩, rfl⟩,
     (by decide), cover, fun w ok _ => reach w ok⟩
+
+theorem free : frame.Free :=
+  ⟨contract, by unfold Height.Flood.twoInside; decide +kernel,
+    by unfold Height.Flood.twoInside; decide +kernel,
+    ⟨(0 : Fin 8)⟩, picks, cover, reach⟩
 
 end RimAdjacentFive
 end
