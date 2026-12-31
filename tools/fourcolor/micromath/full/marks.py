@@ -35,7 +35,9 @@ def child_proof(reverse):
     return "7b475dcb25488a5978cf3d375fff69fc03b93c09649b0cd46405500262c3cb63"
 
 
-def drawings(stock):
+def drawings(stock, indices=INDICES, marks=MARKS, originals=None):
+    if originals is None:
+        originals = {269: [33], 293: [34]}
     catalog = stock / "build/four-color/reference/configurations.v"
     require(digest(catalog)[0] ==
             "4842e9bdd94a2f8054e5c8002094eea099393051a984dd2fb755808f29c85fca",
@@ -45,12 +47,12 @@ def drawings(stock):
     disks = {}
     for name, program, original in ref["inputs"].read_catalog(catalog):
         i = int(name[2:])
-        if i not in INDICES:
+        if i not in indices:
             continue
-        require(list(original) == [33 + int(i == 293)], "original mark")
-        graph = ref["maps"].configuration(program, INDICES[i], with_map=True)
+        require(list(original) == originals[i], "original mark")
+        graph = ref["maps"].configuration(program, indices[i], with_map=True)
         ref["audit"](graph["dart_map"])
-        require(tuple(graph["contract"]) == MARKS, "three marks in order")
+        require(tuple(graph["contract"]) == marks, "three marks in order")
         disks[i] = graph
     return disks
 
@@ -65,8 +67,8 @@ def prepare(stock, producer):
         terms.write(producer / folder / "four-color/triangle-values.inc", folder == "prover")
 
 
-def inputs(stock, work):
-    """Run the stock producer using a temporary copy of the cf293 mark list."""
+def inputs(stock, work, name="cf293", old_mark="34", chosen=INDICES[293]):
+    """Run the stock producer using a temporary copy of the parent mark list."""
     prepare_path = stock / "prover/four-color/experiment/diagram-batch.py"
     spec = importlib.util.spec_from_file_location("diagram_batch", prepare_path)
     pipeline = importlib.util.module_from_spec(spec)
@@ -75,26 +77,27 @@ def inputs(stock, work):
     pipeline.BASE = work / "generator"
     catalog = pipeline.BASE / "reference/configurations.v"
     catalog.parent.mkdir(parents=True)
-    for name in ("family-blocks", "swap-cost", "flip-certificate"):
-        (pipeline.BASE / name).symlink_to(source / name)
+    for tool in ("family-blocks", "swap-cost", "flip-certificate"):
+        (pipeline.BASE / tool).symlink_to(source / tool)
     text = (source / "reference/configurations.v").read_text()
-    old = "Definition cf293 := Config 34"
-    require(text.count(old) == 1, "one cf293")
-    catalog.write_text(text.replace(old, "Definition cf293 := Config 28 29 35"))
+    old = f"Definition {name} := Config {old_mark}"
+    require(text.count(old) == 1, "one definition")
+    new = f"Definition {name} := Config " + " ".join(map(str, chosen))
+    catalog.write_text(text.replace(old, new))
     [(_, indices)] = [
         (p, i) for n, p, i in pipeline.module("bulk-input").read_catalog(catalog)
-        if n == "cf293"
+        if n == name
     ]
-    require(list(indices) == INDICES[293], "contract used in discovery")
+    require(list(indices) == chosen, "contract used in discovery")
     saved = sys.argv
     try:
         sys.argv = [str(prepare_path), "--prepare-inputs-only",
-                    "--configurations", "cf293", "--input-cache", str(work / "inputs"),
+                    "--configurations", name, "--input-cache", str(work / "inputs"),
                     "--output", str(work / "discovery")]
         pipeline.main()
     finally:
         sys.argv = saved
-    [out] = (work / "inputs").glob("*/cf293/structure")
+    [out] = (work / "inputs").glob(f"*/{name}/structure")
     return out
 
 

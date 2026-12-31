@@ -6,12 +6,11 @@ meeting only at common endpoints has chromatic number at most four.
 The starting dump is the published one-universe challenge. The final
 equation is still `true = challenge(X,Y)`.
 
-[One direction per unordered edge](#one-direction-per-unordered-edge)
-gives a complete proof in **565,292,929 instructions**.
-It uses [one triangle theorem twice](#using-one-triangle-theorem-twice)
-to obtain four exclusions from two repairs. Keeping the original
-repairs and the same general proof optimizations gives 564,872,238
-instructions. All the replays here check the original challenge.
+[One repair for three exclusions](#one-repair-for-three-exclusions)
+gives a complete proof in **564,761,018 instructions**. Replacing two
+separate repairs by instances of the same triangle theorem saves
+152,598 instructions against three independent repairs in the same order.
+The original coverage and final challenge are unchanged.
 
 ## Sharing equations across the entire proof
 
@@ -746,6 +745,152 @@ Both replays check the row dependencies at the original equations and
 in the final stream. Both checkers accept the unchanged challenge and
 reject the changed goal. The intermediate files can be regenerated
 from the indicated inputs.
+
+## One repair for three exclusions
+
+Both cf182 and cf192 have a boundary triangle that grows into cf219.
+In each case subdivide the edge ab by z and join z to the third vertex c.
+The two triangles are in different places. The three marked edges
+survive in both pictures.
+
+| Input | Ordered a, b, c in input | z in cf219 | Ring lengths |
+|---|---|---:|---|
+| cf182 | 17, 18, 6 | 20 | 13 to 14 |
+| cf192 | 15, 16, 5 | 18 | 13 to 14 |
+
+The [two maps](branches.py) compare the whole edge set, the order
+around the boundary up to reversal and the marks. The identifiers in
+the original catalogue select different contracts from the ones used
+in the proof stream. Reconstruct the latter from the actual guards.
+The three lists are 23,24,31 for cf182, 23,24,32 for cf192 and
+24,25,31 for cf219. All give the same three edges 2–9, 2–8, 0–2
+in the disk coordinates. Each occurrence of the transfer uses the
+same colouring on the shared part. The [triangle law](#the-law-by-hand)
+explains why this carries an exclusion back to the shorter ring.
+
+Here the larger proof goes first. Its guarded repair at row 16,881,537
+directly supplies cf219. One transfer theorem at 19,226,806 and its
+guarded form at 19,237,852 feed two different comparisons. Together
+with the same repair these give cf182 and cf192. All numbers refer to
+the final uncompressed one-universe stream.
+
+| Exclusion | Comparison | Conclusion |
+|---|---:|---:|
+| cf219 | original | 16,881,642 |
+| cf182 | 19,506,103 | 19,506,251 |
+| cf192 | 19,765,319 | 19,765,431 |
+
+The [audit](check_branches.py) resolves overwritten slots, checks the
+dependencies and follows the three conclusions to the original challenge.
+Cut those three conclusions in the dependency graph and all five
+preceding rows in this account become unused. In the control the
+three conclusions each use only their own repair among the tracked
+rows. This tests that sharing actually occurs in the complete proof.
+
+| Complete proof of the same challenge | Instructions | Raw bytes | Zstandard bytes |
+|---|---:|---:|---:|
+| [Olšák and Urban, distributed frames](https://github.com/JUrban/Micromath/blob/6ee24dcc66d56c195cfbcc19f0dcd5ae007fc340/prover/four-color/README.md) | 599,155,587 | 10,485,894,858 | 3,675,545,862 |
+| [Original order, general optimizations](#using-one-coordinate-of-an-equation) | 564,872,238 | 6,562,146,432 | 3,440,110,544 |
+| [Parent first, three original slices](branches_separate.json) | 564,913,616 | 6,560,024,201 | 3,451,297,157 |
+| [Parent first, two transfers](branches.json) | 564,761,018 | 6,558,238,032 | 3,447,553,207 |
+
+At equal order the transfer saves **152,598 instructions**, 1,786,169
+raw bytes and 3,743,950 compressed bytes. Compared with general
+optimizations alone in the original order it saves **111,220 instructions**
+and 3,908,400 raw bytes, while costing 7,442,663 more compressed bytes.
+So the improvement in mathematical reuse survives both comparisons
+in steps. Most of the difference from the distributed proof comes
+from general proof transformations. The coverage argument stays intact.
+The new runs use Zstandard 1.4.8, single thread, level 3. The distribution
+uses separate frames. Compressed sizes measure the respective files.
+
+### Replay the three exclusions
+
+Use Bash in this directory. Set `UM` to the clean Micromath
+`four-color` checkout at `a0be60c64bb4f63d30dc090b81d2820c3cb2d764`.
+Use the [stock binaries and reference inputs](../triangle/stock/#reproduce-the-disk-proofs)
+including `family-blocks`, `swap-cost`, `flip-certificate` and both
+checkers. Obtain `small.ump` and `challenge` from [the scan](#repeat-the-scan).
+Set `work` to an empty directory. Use absolute paths.
+
+```sh
+set -euo pipefail
+full=$PWD
+t="$work/three"
+mkdir "$t"
+for i in 182 192; do
+  b="$t/c$i"
+  mkdir "$b"
+  git -C "$UM" archive HEAD | tar -xf - -C "$b"
+  (
+    cd "$b"
+    git apply --unidiff-zero --whitespace=error "$full/../triangle/producer.patch"
+    cp "$full"/../triangle/*.inc prover/four-color/
+    git apply --unidiff-zero --whitespace=error "$full/../triangle/stock/producer-stock.patch"
+    cp "$full"/../triangle/stock/*.inc prover/four-color/
+    for patch in chart marks reverse; do
+      git apply --unidiff-zero --whitespace=error "$full/$patch.patch"
+    done
+  )
+done
+python3 -B branches.py "$UM" "$t" prepare
+for i in 182 192; do
+  make -C "$t/c$i" definitions/build-four-color-finitary-challenge \
+    prover/prove-four-color-finitary build/four-color/flip-certificate
+done
+python3 -B branches.py "$UM" "$t" modules
+c++ -O3 -std=c++17 ../embedded/urban_slice.cpp -o slice
+c++ -O3 -std=c++17 compose.cpp -o compose
+c++ -O3 -std=c++17 schedule.cpp -o schedule
+p="$t/proof"
+./slice 130333982 "$p/p219.umd" < small.ump > "$p/p219.ump"
+./slice 101816085 "$p/p182.umd" < small.ump > "$p/p182.ump"
+./slice 110600995 "$p/p192.umd" < small.ump > "$p/p192.ump"
+```
+
+Define [schedule_pass](#replay-the-two-passes) in the same shell.
+Retain the logs for each run. Both runs use the same parent slice,
+insertion order, host checkpoints and subsequent passes.
+
+```sh
+for variant in shared separate; do
+  out="$work/$variant"
+  mkdir "$out"
+  opts=()
+  if [[ "$variant" = shared ]]; then
+    a="$t/182/module2"
+    b="$t/192/module2"
+    children=(
+      --join "$a/challenge.umd" "$a/proof.ump" 101816085 35007357 35921636 36257495 36273279 36990889
+      --join "$b/challenge.umd" "$b/proof.ump" 110600995 34974303 35892978 36229284 36245158 36977338
+    )
+  else
+    children=(
+      --join "$p/p182.umd" "$p/p182.ump" 101816085
+      --join "$p/p192.umd" "$p/p192.ump" 110600995
+    )
+    opts=(--separate)
+  fi
+  ./compose "$challenge" 28 --join "$p/p219.umd" "$p/p219.ump" 130333982 20103825 \
+    "${children[@]}" --host 101815907 110600845 130333830 \
+    < small.ump 2>"$out/combined.join" |
+    zstd -q --single-thread -3 -o "$out/combined.ump.zst"
+  mapfile -t rows < <(awk '/^(cut|input) .*becomes/{print $NF}' "$out/combined.join" | sort -nu)
+  schedule_pass "$out/combined" "$out/comb1" "${rows[@]}"
+  mapfile -t rows < <(awk '/^input row/{print $6}' "$out/comb1.compose")
+  schedule_pass "$out/comb1" "$out/comb2" "${rows[@]}"
+  mapfile -t rows < <(awk '/^input row/{print $6}' "$out/comb2.compose")
+  zstd -qdc "$out/comb2.ump.zst" |
+    ./compose "$challenge" 28 --axis "${rows[@]}" 2>"$out/comb3.compose" |
+    zstd -q --single-thread -3 -o "$out/comb3.ump.zst"
+  python3 -B check_branches.py "$UM" "$t" "$out" "$out/comb3.ump.zst" "${opts[@]}"
+done
+```
+
+The check uses the raw proof digest even when given a compressed
+stream. Both checkers accept the unchanged challenge and reject the
+altered goal. The branch proofs only change the generator. No new
+checker rule or external hypothesis enters the stream.
 
 ## Direct application of the triangle theorem
 

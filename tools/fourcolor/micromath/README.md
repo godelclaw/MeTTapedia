@@ -30,17 +30,13 @@ arbitrary height and width at least five. Micromath checks the local
 transfer. Lean proves the geometric construction, the exact cut
 criterion for a fixed pairing, and reconstruction.
 
-[One repair proves two exclusions](triangle/stock/) derives cf027
-from cf035 in the complete Micromath proof of Mirek Olšák’s unchanged
-challenge. It retains Josef Urban’s coverage. The [comparison](full/)
-separates three costs. The original proves both repairs independently.
-Projection reuses the successful choices. Direct application of the
-triangle theorem removes the individual cf027 repair moves altogether.
-[Reusing the edge argument](full/#reusing-the-edge-argument),
-sharing the guard and [using one coordinate of an equation](full/#using-one-coordinate-of-an-equation)
-bring the joint proof to 565,323,234 instructions. The same general
-optimizations on Urban’s proof give 564,872,238. Reusing the repair
-costs 450,996 instructions under this comparison.
+[One repair for three exclusions](full/#one-repair-for-three-exclusions)
+supplies cf182 and cf192 from cf219 in a complete proof of Mirek
+Olšák’s unchanged challenge. The new stream uses **564,761,018
+instructions** and retains Josef Urban’s coverage. It saves 152,598
+instructions compared with the same order and three separate repairs.
+The [first transfer](triangle/stock/) from cf035 to cf027 explains
+the triangle theorem on a smaller example.
 
 [Distance layers and shared choices](embedded/README.md#distance-layers-and-shared-choices)
 give an exact test for completing one bit of a colouring. At width
