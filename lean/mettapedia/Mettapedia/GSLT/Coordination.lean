@@ -92,8 +92,9 @@ and how a region declares the coordination it needs.
   still go on among courtesies exactly when the two can be told apart unread. No limited number of
   pauses takes the place of that.
 * `ToldOrCurrent`: nobody is held off a file. A session goes on and is told once when what it saw has
-  changed. Its picture is never old without its knowing, it is held up at most as often as it looks and
-  is written to, and when nobody else does anything the rule does nothing either.
+  changed; a command's result names what was written while it ran, whoever wrote it. Its picture is never
+  old without its knowing. It is held up at most once for each look, each command and each word it is
+  sent, and when nobody writes the rule does nothing.
 
 ## Mechanisms, each a refinement
 
