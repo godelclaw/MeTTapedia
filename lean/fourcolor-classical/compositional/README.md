@@ -22583,3 +22583,100 @@ handle the non-involutions up to reversal. The interior folds by parity
 while keeping the last site separate. This proves a difference between
 the operations on an unbounded family of graphs. It leaves open whether
 every residual map supplies some pair and circuit passing the test.
+
+## A belt of twelve triangles
+
+Find disjoint six-cycles X and Y in the facial dual. Each Yᵢ touches
+Xᵢ and Xᵢ₊₁, with indices modulo six. This small drawing repeats
+around the cylinder.
+
+```text
+    X0-----X1-----X2-----X3-----X4-----X5-----X0
+      \   /  \   /  \   /  \   /  \   /  \   /
+        Y0-----Y1-----Y2-----Y3-----Y4-----Y5
+```
+
+Include the edge Y5–Y0. The [exclusion](../MettapediaFourColor/HexBeltExclude.lean)
+needs only these twelve distinct vertices and 24 positive edges in a
+reference minimal counterexample. Both caps can have arbitrary interiors.
+
+**Finding the cut.** Mark the sloping edges. At each one, the two
+pictured triangles exhaust the possible common neighbours by faciality
+of triangles. Every triangle has zero or two marks. Integrate the marks
+modulo two on the sphere. The resulting bit separates the two rims,
+and every crossing edge is one of the marked edges. A short chord of X
+would now produce a chordless four-cycle using both rims. A diameter
+would force a short chord. This argument also applies to Y.
+
+**Two requests for smaller maps.** Keep one whole side. On its rim ask
+for either a triangle of distinct names at alternating sites or a pair
+of equal names three steps apart. For X the following
+[contractions](../MettapediaFourColor/HexBeltSupply.lean) suffice.
+
+* Contract the two disjoint stars on {X0,Y5,Y0,Y1} and {X4,Y2,Y3,Y4}.
+  The two images and X2 form a triangle.
+* Contract X0–Y0–Y1–Y2–X3. Its ends are nonadjacent. All edges on the
+  retained side survive between distinct images.
+
+Rotate or exchange sides as needed. Planar minimality applies to
+strictly fewer darts in each request. Retain the complete colouring on
+the requested side.
+
+**How to choose.** In [the adaptive rule](../MettapediaFourColor/HexBeltJoin.lean)
+ask first for the triangle Y0,Y2,Y4. Name them 0,1,2. Each intervening
+site takes the remaining name of these three or the fourth name 3.
+
+1. If no 3 occurs the row is periodic. Ask for the triangle X1,X3,X5.
+   Send each of those three names to the periodic name missing from
+   its two Y contacts. Each intervening X site avoids the names of its
+   two X neighbours, which now account for its two Y contacts.
+2. If some but not all intervening sites are 3, rotate to put a
+   repeated opposite name at Y1,Y4. Ask for X0=X3.
+3. If all three are 3, ask for X0=X3 too. When this X row uses
+   only three names, normalize its first three as 0,1,2. The last two
+   are 1,2 in either order. Interchanging 0 and 2 works. When X uses
+   all four names, discard the first Y answer and ask for Y1=Y4.
+
+**The common step in 2 and 3.** We have X0=X3 and Y1=Y4, with one
+rim using all four names. Take that rim as X by exchanging and
+reindexing as needed. Send X0 to Y1. Four restrictions remain.
+
+```text
+    X1 avoids Y0    X2 avoids Y2    X4 avoids Y3    X5 avoids Y5
+```
+
+The left names have multiplicities 2,1,1. No right name occurs more
+than twice because Y0 differs from Y5 and Y2 from Y3. If the two single
+restrictions forbid the same name, give it to the repeated left name.
+Otherwise choose any name allowed by both restrictions on the repeated
+name. In either case one of the two orders of the remaining names works.
+[Apply this permutation to the entire chosen side](../MettapediaFourColor/HexBeltColour.lean).
+No choices made in two different colourings of that side are combined.
+
+[Micromath checks the finite game](../../../tools/fourcolor/micromath/embedded#the-six-by-six-belt).
+The [Lean geometry](../MettapediaFourColor/HexBeltSeparate.lean) uses
+sphere integration and earlier planar contraction results. The law
+excludes this belt wherever it occurs. General supply remains open.
+
+### Two shores of any size
+
+[An independent construction](../MettapediaFourColor/ShoreNative.lean)
+contracts each shore in turn when both induced subgraphs are connected
+and each contains an edge. On the other shore the pole colour is absent
+at all contact sites. Write down the pairs of names seen across the cut
+in a three-by-three table. We can rename a whole side to join if and
+only if two empty cells lie in distinct rows and columns. Use the two
+corresponding assignments, then use the two spare names. Equivalently,
+failure forces two full rows or two full columns.
+
+[The exchange test](../MettapediaFourColor/ShoreLinks.lean) allows
+one nonzero two-bit difference on each side and one global alignment.
+Each connected two-colour component gets a single switch. For each
+crossing edge forbid the switch pairs that give equal names. The moves
+exist exactly when the implications never lead from one value of a
+switch to its opposite and back. The proof reconstructs the assignments
+and actual component exchanges. A separate switch per visit to the
+boundary would lose this information.
+
+These local laws leave the classical ledger at 633 coverage entries,
+473 original certificates and 32 rules.

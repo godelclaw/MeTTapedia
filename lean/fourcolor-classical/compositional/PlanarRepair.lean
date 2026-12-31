@@ -181,6 +181,8 @@ import MettapediaFourColor.StraightSupportResidual
 import MettapediaFourColor.LocalDoorPath
 import MettapediaFourColor.LocalCrossRepair
 import MettapediaFourColor.LocalCrossWin
+import MettapediaFourColor.ShoreLinks
+import MettapediaFourColor.HexBeltExclude
 import MettapediaFourColor.StraightEdgeTurn
 import MettapediaFourColor.EdgeTurnPacking
 import MettapediaFourColor.EdgeTurnVacancy
@@ -15581,6 +15583,153 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing mixing dependency {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
+run_cmd do
+  checkRepairRoots "Two shores and a twelve-triangle belt"
+    [``Port.Dual.Moment.Shores.order,
+     ``Port.Dual.Moment.Shores.Spare.crowded,
+     ``Port.Dual.Moment.Shores.Spare.pairs,
+     ``Port.Dual.Moment.Shores.Side.matrix,
+     ``Port.Dual.Moment.Shores.join_iff,
+     ``Port.Dual.Moment.Shores.pair_iff,
+     ``Port.Dual.Moment.Shores.stuck_iff,
+     ``Port.Dual.Moment.Shores.Split.turn,
+     ``Port.Dual.Moment.Shores.Inside.descent,
+     ``Port.Dual.Moment.Shores.outside,
+     ``Port.Dual.Moment.Shores.smaller,
+     ``Port.Dual.Moment.Shores.decode,
+     ``Port.Dual.Moment.Shores.lists,
+     ``Port.Dual.Moment.Shores.local_iff,
+     ``Port.Dual.Moment.Shores.options,
+     ``Port.Dual.Moment.Shores.exact_round,
+     ``Port.Dual.Moment.Shores.Both.routes,
+     ``Port.Dual.Moment.Shores.share,
+     ``Port.Dual.Moment.Shores.keep,
+     ``Port.Dual.Moment.Shores.constant,
+     ``Port.Dual.Moment.Shores.projected,
+     ``Port.Dual.Moment.Shores.lifted,
+     ``Port.Dual.Moment.Shores.components,
+     ``Port.Dual.Moment.HexBelt.fresh,
+     ``Port.Dual.Moment.HexBelt.fourth,
+     ``Port.Dual.Moment.HexBelt.pair,
+     ``Port.Dual.Moment.HexBelt.triple,
+     ``Port.Dual.Moment.HexBelt.distribute,
+     ``Port.Dual.Moment.HexBelt.distribute_four,
+     ``Port.Dual.Moment.HexBelt.wide,
+     ``Port.Dual.Moment.HexBelt.not_wide,
+     ``Port.Dual.Moment.HexBelt.trichotomy,
+     ``Port.Dual.Moment.HexBelt.periodic,
+     ``Port.Dual.Moment.HexBelt.flat,
+     ``Port.Dual.Moment.HexBelt.Proper.rotated,
+     ``Port.Dual.Moment.HexBelt.Wide.rotated,
+     ``Port.Dual.Moment.HexBelt.Together.cross,
+     ``Port.Dual.Moment.HexBelt.enough,
+     ``Port.Dual.Moment.HexBelt.Belt.ne,
+     ``Port.Dual.Moment.HexBelt.Belt.across,
+     ``Port.Dual.Moment.HexBelt.Belt.turn,
+     ``Port.Dual.Moment.HexBelt.Belt.rotate,
+     ``Port.Dual.Moment.HexBelt.Belt.short,
+     ``Port.Dual.Moment.HexBelt.Belt.long,
+     ``Port.Dual.Moment.HexBelt.along,
+     ``Port.Dual.Moment.HexBelt.star,
+     ``Port.Dual.Moment.HexBelt.Belt.triangle_patches,
+     ``Port.Dual.Moment.HexBelt.Belt.first_inside,
+     ``Port.Dual.Moment.HexBelt.Belt.last_inside,
+     ``Port.Dual.Moment.HexBelt.Belt.path_inside,
+     ``Port.Dual.Moment.HexBelt.Belt.proper,
+     ``Port.Dual.Moment.HexBelt.Belt.triangle,
+     ``Port.Dual.Moment.HexBelt.Belt.opposite,
+     ``Port.Dual.Moment.HexBelt.Belt.glue,
+     ``Port.Dual.Moment.HexBelt.Belt.force,
+     ``Port.Dual.Moment.HexBelt.Belt.colour,
+     ``Port.Dual.Moment.HexBelt.reverse,
+     ``Port.Dual.Moment.HexBelt.Track.x,
+     ``Port.Dual.Moment.HexBelt.Track.y,
+     ``Port.Dual.Moment.HexBelt.Track.paired,
+     ``Port.Dual.Moment.HexBelt.Track.two,
+     ``Port.Dual.Moment.HexBelt.sides,
+     ``Port.Dual.Moment.HexBelt.Track.separate,
+     ``Port.Dual.Moment.HexBelt.integral]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Port.Dual.Moment.Shores.pair_iff,
+      [``Port.Dual.Moment.Shores.join_iff,
+       ``Port.Dual.Moment.Shores.Spare.pairs]),
+    (``Port.Dual.Moment.Shores.two_sides,
+      [``Port.Dual.Moment.Shores.supplied,
+       ``Port.Dual.Moment.Shores.smaller,
+       ``Port.Dual.Moment.Shores.decode]),
+    (``Port.Dual.Moment.Shores.pressure,
+      [``Port.Dual.Moment.Shores.refuses,
+       ``Port.Dual.Moment.Shores.stuck_iff]),
+    (``Port.Dual.Moment.Shores.components,
+      [``Port.Dual.Moment.Shores.exact_round,
+       ``Port.Dual.Moment.Shores.projected,
+       ``Port.Dual.Moment.Shores.lifted]),
+    (``Port.Dual.Moment.HexBelt.wide,
+      [``Port.Dual.Moment.HexBelt.distribute_four,
+       ``Port.Dual.Moment.HexBelt.distribute]),
+    (``Port.Dual.Moment.HexBelt.enough,
+      [``Port.Dual.Moment.HexBelt.trichotomy,
+       ``Port.Dual.Moment.HexBelt.periodic,
+       ``Port.Dual.Moment.HexBelt.flat,
+       ``Port.Dual.Moment.HexBelt.wide]),
+    (``Port.Dual.Moment.HexBelt.Belt.opposite,
+      [``Port.Dual.Moment.HexBelt.Belt.long,
+       ``Port.Dual.Moment.HexBelt.Belt.short,
+       ``Port.Region.pair]),
+    (``Port.Dual.Moment.HexBelt.Belt.triangle,
+      [``Port.Dual.Moment.HexBelt.Belt.triangle_patches,
+       ``Port.Region.pair]),
+    (``Port.Dual.Moment.HexBelt.Belt.colour,
+      [``Port.Dual.Moment.HexBelt.Belt.opposite,
+       ``Port.Dual.Moment.HexBelt.Belt.triangle,
+       ``Port.Dual.Moment.HexBelt.Belt.glue,
+       ``Port.Dual.Moment.HexBelt.enough]),
+    (``Port.Dual.Moment.HexBelt.Track.separate,
+      [``Port.Dual.Moment.HexBelt.Track.paired,
+       ``Port.Dual.Moment.HexBelt.sides]),
+    (``Port.Dual.Moment.HexBelt.excluded,
+      [``Port.Dual.Moment.HexBelt.Track.separate,
+       ``Port.Dual.Moment.HexBelt.integral,
+       ``Port.Dual.Moment.HexBelt.Belt.colour,
+       ``Port.Dual.Moment.Shores.refuses,
+       ``Port.Region.supply])]
+  let blocked := [`FourColor.fourColorTheorem, `FourColor.BasicFourColor,
+    `FourColor.CompositionalComplete, `FourColor.Bulk, `FourColor.Discharge,
+    `FourColor.Present, `FourColor.Configurations, `FourColor.Reduce,
+    `FourColor.ClassicalAssembly, `FourColor.TriangleChainComplete,
+    `FourColor.theConfigs, `FourColor.theDrules, `FourColor.reducible_all,
+    `FourColor.theRedpart, `FourColor.redpartSound_theRedpart, `FourColor.P2Replay62,
+    `FourColor.P2Conditional, `FourColor.WheelRepairData, `FourColor.ExceptionalRepairData]
+  for (root,required) in checks do
+    for ax in (← liftCoreM <| collectAxioms root) do
+      unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
+        throwError m!"Unexpected axiom in {root}: {ax}"
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if blocked.any (·.isPrefixOf (privateToUserName n)) then
+          throwError m!"Unexpected dependency in {root}: {n}"
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing shore dependency {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in

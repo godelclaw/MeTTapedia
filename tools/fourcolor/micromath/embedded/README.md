@@ -7892,3 +7892,53 @@ SHA-256 digests of the second encoding
 challenge.umd  f8f6aaf77b2e77b8ceb26f3e9abc1196430ee4691d44faa090572bfaf88d5a28
 all.ump        3aebd85e66fc81d82805bd13a8647b3d15405bf1b15d9a6fe4ee4b97b05c6865
 ```
+
+## The six by six belt
+
+[The adaptive game](belt_law.py) joins two six-cycles. Place Yᵢ between
+Xᵢ and Xᵢ₊₁. Each request gives a proper six-cycle with three distinct
+names at alternating sites or two equal names at opposite sites.
+The [geometric proof](../../../lean/fourcolor-classical/compositional#a-belt-of-twelve-triangles)
+supplies real requests on smaller maps and lifts one common permutation
+to the whole chosen cap.
+
+The upper test takes three bits for the first triangle answer on Y.
+An even rotation puts an opposite pair at positions 1 and 4 whenever
+one exists. Three more bits describe a fresh triangle or equal-pair
+answer on X. Four bits encode the last two free names in another Y
+answer if required. The request choice depends only on earlier answers.
+The test checks a common permutation on all twelve crossing edges and
+properness on both rims. Readback visits all 70 normalized reply
+histories. Dropping the last request produces a false claim.
+
+For a lower bound, normalize the first request to index zero on X.
+If it asks for a triangle, answer 031323. Name 3 faces every Y site.
+A rotation of 012013 on Y satisfies either request at the chosen index
+and uses all four names. If the first request asks for equality, answer
+012021. The periodic Y reply 012012 satisfies every request. Both X
+names 1 and 2 face all three Y names and would need the same remaining
+name. A bit selects the first request, three bits select the second
+index and six bits describe the first three images of an arbitrary
+permutation. This obstruction concerns the guarantees of the game.
+No fixed pair of physical caps is claimed to force these replies.
+
+| Permutations considered for the upper test | Instructions | Stream bytes | Zstd bytes |
+|---|---:|---:|---:|
+| All 24 | 161,710 | 1,549,726 | 1,198,920 |
+| Eight chosen from the joining argument | 143,046 | 1,359,645 | 1,052,878 |
+
+Both joined streams include the lower bound against all permutations.
+The two Boolean challenges differ. These local sizes are separate from
+the complete proof.
+
+```sh
+python3 belt_law.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"
+python3 belt_law.py "$UM" "$CURRICULUM" "$DK" "$FULL_OUTPUT" --full
+```
+
+SHA-256 digests of the eight-permutation version
+
+```text
+challenge.umd  149486f812a88a42e1004b222be59b01577c3f1d4b6b46ce27bc9a0d38ec6dfb
+all.ump        35a42ba80c38416968e2887183404e99d3631af91fcfec1074d76b55b05e8525
+```
