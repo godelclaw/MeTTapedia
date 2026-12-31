@@ -1,5 +1,8 @@
 # A colouring from ten short schedules
 
+[Paired changes on a wheel](#paired-changes-on-a-wheel) uses the same
+parity argument for all three ways to split the four colours.
+
 [Adding three opening counts](#adding-three-opening-counts) compares
 their sum with each summand using a common digit law.
 
@@ -8714,4 +8717,39 @@ SHA-256 digests
 challenge.umd   29d9430c200f3f02c0dbc9554f445f61cf0662e1ed1a1c7a91b9ae4f284b9ffd
 direct/all.ump  9e80936cdd200ab1dcf356a6e95da61a22dbf116c656969ea58f41bcb952ece4
 shared/all.ump  721048a1346ca3fea6535703768e8798e8763e3ad971e04f684d3668cfbafc4c
+```
+
+## Paired changes on a wheel
+
+Give a wheel centre 0 and its six rim vertices colours 1 2 3 1 2 3.
+For the split into pairs 0,1 and 2,3 the two 1s are connected via
+the centre and each 2 is connected to its adjacent 3. A round
+flips whole components. Its mask on the rim reads a b b a c c.
+Rotating this list gives the other two pairings.
+
+In either bit of the colour, each mask bit contributes the same
+change twice. The parity of the six entries is preserved. The
+circuit allows arbitrary initial bits, the three mask bits and a
+common increment bit. Readback checks all 1,024 assignments per
+rotation. Both checkers reject a mask that splits one pair.
+
+| Proof | Instructions | Bytes | zstd bytes |
+|---|---:|---:|---:|
+| Three proofs | 155,669 | 1,500,091 | 531,424 |
+| One proof with reindexing | 52,277 | 503,023 | 380,094 |
+
+This saves 103,392 instructions in the parity test. Lean establishes
+the [actual components and two-round escape](../../../../lean/fourcolor-classical/compositional#two-rounds-and-a-stack).
+The local comparison does not change the full proof count.
+
+```sh
+python3 -B paired_wheel.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"
+```
+
+SHA-256 digests
+
+```text
+challenge.umd   81091592728dde4ce4cc08a34bb987725dbd7ad22c39383bf6fd0bc59a1a0bb7
+direct/all.ump  ac448aad3f22476f9e3c002ad13098d7b41ef808b2d4034a8d1480f36f703f68
+shared/all.ump  0fc6b35d12ba3bc202e108f838fe6373748a8f71ab4f20f40d1aa74d2ca85c8d
 ```

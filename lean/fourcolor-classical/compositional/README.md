@@ -16,6 +16,10 @@ lake exe cache get
 lake build
 ```
 
+[Two rounds and a stack](#two-rounds-and-a-stack) detects a changeable
+XOR on a disk by cancelling adjacent equal colours. It routes single
+conflicts through regions of stars of degrees five through eight.
+
 [Three openings merge](#three-openings-merge) pairs actual colourings
 across a path with degrees 5, 6, 6, 5 and explains when a returning
 transfer gives a full colouring.
@@ -23888,3 +23892,115 @@ base case. The pairing and return argument above only use that single
 identity and the pentagon identity.
 [Micromath](../../../tools/fourcolor/micromath/embedded#adding-three-opening-counts)
 tests the digit law for comparing the counts.
+
+## Two rounds and a stack
+
+Write the four colours as two bits, with addition by XOR. Mark any
+vertices in order around the rim of a disk. Start with a proper
+colouring. Read the marked colours left to right, popping the stack
+if its top is the next colour, pushing the colour otherwise.
+
+**If anything remains on the stack, we can change the XOR of the
+marked colours in at most two rounds.** In one round choose one
+nonzero increment and add it on any union of whole components of
+the two complementary colour pairs with that difference. Recompute
+the components before the next round. There is no bound here on the
+size or number of individual components that move.
+
+The [law](../MettapediaFourColor/LocalPortPrismLaw.lean) assumes
+the noncrossing return and component properties of `PlanarCuts`.
+[Actual punctured stars](../MettapediaFourColor/StraightPrismDisk.lean)
+supply these in the spherical setting. No bound on the rim size
+enters the cancellation argument.
+
+### Why the order matters
+
+Suppose no change is possible in two rounds. There are evenly many
+marks since a translation on all vertices would change an odd sum.
+Select the rim edges from mark one to mark two, three to four, and
+so on. Their differences sum to the marked XOR.
+
+In fact let the selection be arbitrary, subject only to this sum
+being fixed for two rounds. For any assignment F of group elements
+to the four colours, multiply the following factors in rim order.
+
+```text
+selected edge x to y      F(x)⁻¹ F(y)
+other edge                1
+```
+
+[The product is the identity](../MettapediaFourColor/LocalPortPrismLift.lean),
+even if the group does not commute. Here is a way to check it.
+
+1. Picture the colours on a square with two rows and two columns.
+   In the horizontal exchange, changes of row on the rim are paired
+   in opposite directions, with no crossings. We can flip columns
+   on the boundary interval strictly after the first edge through
+   the start of its mate, by switching actual components in the disk.
+   This changes just those two edge differences. They must have
+   the same selection bit. Otherwise the selected XOR changes.
+2. Apply the same reasoning vertically. The selected rises and falls
+   in column cancel in pairs, **over the integers**. They also
+   cancel after any one horizontal exchange since we still have
+   one vertical round available.
+3. Consider a matched pair of row changes with selection bit b.
+   Write u and v for the columns just inside the two ends of its
+   interval. Let S be the sum of selected column jumps strictly
+   inside. A horizontal flip changes this contribution by −2S and
+   the two ends by 2b(v−u). Both complete sums vanish by step 2,
+   so S = b(v−u).
+4. Work inside out along the noncrossing pairs. On one row a run
+   contributes a power of the group's step from column zero to
+   column one. Its exponent is the sum of selected column jumps.
+   By step 3 the part inside a pair therefore contributes the
+   identity if b is zero and the full step from u to v if b is one.
+   In the latter case the end factors telescope with that step.
+   Either way we are back on the starting row with the correct
+   exponent. The whole rim has exponent zero.
+
+For F use the four stack operations. Each is its own inverse.
+On the original selection, all intermediate factors cancel, leaving
+exactly the operations at the marks. Thus they empty the stack.
+Conversely every adjacent-equal deletion preserves XOR. Over a
+whole Kempe class, marked XOR is constant exactly when every
+marked word deletes to empty. One word that deletes does not by
+itself certify constancy.
+
+The [six-spoke wheel](../MettapediaFourColor/LocalPortPrismSharp.lean)
+shows why two rounds occur. Give its hub colour 0 and mark all of
+the rim 1 2 3 1 2 3. Every first round changes marks in pairs. Swap
+the second and third entries, then the fourth can change alone.
+[Micromath](../../../tools/fourcolor/micromath/embedded#paired-changes-on-a-wheel)
+checks the parity step for the three possible pairings.
+
+### Moving one conflict
+
+A nonempty consecutive run on a properly coloured rim has no
+initial cancellation. We can ensure its XOR is nonzero, keeping
+the current colouring if it already is. The [star operation](../MettapediaFourColor/LocalPortPrismRoute.lean)
+either fills the centre properly or puts its unique conflict on
+one of the indicated spokes.
+
+| Degree | Allowed destination | Internal neighbours needed to block every rotation |
+|---:|---|---:|
+| 5 | any prescribed spoke | 5 |
+| 6 | either of any two adjacent spokes | 3 |
+| 7 | any except one prescribed spoke | 2 |
+| 8 | any spoke | 1 |
+
+For five and six take the four consecutive positions outside the
+allowed set. Nonzero XOR rules out four different colours there.
+A colour absent there occurs at most once in the allowed set.
+For seven and eight take the allowed run itself. Count an allowed
+position once and every other position twice, for total weight
+eight. If each colour has weight at least two, each has exactly
+two and the run has XOR zero. A lighter colour gives the move.
+
+In a region where every nonempty subset has a vertex falling short
+of its threshold, rotate the allowed set away from the remaining
+neighbours. Peel that vertex and continue. [The spherical theorem](../MettapediaFourColor/StraightPrismDrain.lean)
+keeps the complete field at each step and gives a proper colouring
+or an exit in at most the number of vertices of the region. An exit
+can still leave a conflict. The missing global step is to force a
+strict gain even when the reachable set has a core meeting the
+thresholds.

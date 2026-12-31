@@ -211,6 +211,10 @@ import MettapediaFourColor.StraightMobileResidual
 import MettapediaFourColor.ShortBoundaryTriads
 import MettapediaFourColor.StraightConfluenceResidual
 import MettapediaFourColor.StraightConfluenceOrder
+import MettapediaFourColor.StraightPrismDrain
+import MettapediaFourColor.LocalPortPrismSpan
+import MettapediaFourColor.LocalPortPrismSharp
+import MettapediaFourColor.LocalPortPrismExit
 import MettapediaFourColor.StraightEdgeTurn
 import MettapediaFourColor.EdgeTurnPacking
 import MettapediaFourColor.EdgeTurnVacancy
@@ -18347,6 +18351,214 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing opening sum dependency {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
+run_cmd do
+  checkRepairRoots "Ordered cancellation, crossed requests and star routes"
+    [``Port.Dual.Prism.Rounds.route,
+     ``Port.Dual.Prism.Rounds.mono,
+     ``Port.Dual.Prism.Rounds.trans,
+     ``Port.Dual.Prism.nonzero,
+     ``Port.Dual.Prism.turn,
+     ``Port.Dual.Prism.arc_gap,
+     ``Port.Dual.Prism.request,
+     ``Port.Dual.Prism.absent,
+     ``Port.Dual.Prism.still_absent,
+     ``Port.Dual.Prism.mate,
+     ``Port.Dual.Prism.break_cross,
+     ``Port.Dual.Prism.switch,
+     ``Port.Dual.Prism.Separate.symm,
+     ``Port.Dual.Prism.Separate.permute,
+     ``Port.Dual.Prism.Separate.close,
+     ``Port.Dual.Prism.Separate.no_four,
+     ``Port.Dual.Prism.locate,
+     ``Port.Dual.Prism.exit_three,
+     ``Port.Dual.Prism.reach,
+     ``Port.Dual.Prism.third_fixed,
+     ``Port.Dual.Prism.Separate.ends,
+     ``Port.Dual.Prism.Separate.pin,
+     ``Port.Dual.Prism.Separate.fixed_ends,
+     ``Port.Dual.Prism.span,
+     ``Port.Dual.Prism.Tied.arc,
+     ``Port.Dual.Prism.Tied.noncrossing,
+     ``Port.Dual.Prism.same_pair,
+     ``Port.Dual.Prism.Fixed.respect,
+     ``Port.Dual.Prism.Fixed.balance,
+     ``Port.Dual.Prism.Fixed.next,
+     ``Port.Dual.Prism.score.cut,
+     ``Port.Dual.Prism.score.one,
+     ``Port.Dual.Prism.score.congr,
+     ``Port.Dual.Prism.score.negate,
+     ``Port.Dual.Prism.score.parts,
+     ``Port.Dual.Prism.inside,
+     ``Port.Dual.Prism.word.cut,
+     ``Port.Dual.Prism.word.one,
+     ``Port.Dual.Prism.encode,
+     ``Port.Dual.Prism.on_row,
+     ``Port.Dual.Prism.piece.chain,
+     ``Port.Dual.Prism.rise.chain,
+     ``Port.Dual.Prism.Nest.product,
+     ``Port.Dual.Prism.reel_at,
+     ``Port.Dual.Prism.reel_after,
+     ``Port.Dual.Prism.swept_col,
+     ``Port.Dual.Prism.Fixed.whole,
+     ``Port.Dual.Prism.Fixed.bill,
+     ``Port.Dual.Prism.Whole.tail,
+     ``Port.Dual.Prism.middle,
+     ``Port.Dual.Prism.sides,
+     ``Port.Dual.Prism.Fixed.build,
+     ``Port.Dual.Prism.Fixed.nest,
+     ``Port.Dual.Prism.Fixed.lift,
+     ``Port.Dual.Prism.escape,
+     ``Port.Dual.Prism.odd_step,
+     ``Port.Dual.Prism.flag_step,
+     ``Port.Dual.Prism.prefix_word,
+     ``Port.Dual.Prism.selected,
+     ``Port.Dual.Prism.selected_sum,
+     ``Port.Dual.Prism.reduced,
+     ``Port.Dual.Prism.twice,
+     ``Port.Dual.Prism.read_stack,
+     ``Port.Dual.Prism.trace,
+     ``Port.Dual.Prism.Delete.sound,
+     ``Port.Dual.Prism.stack_iff,
+     ``Port.Dual.Prism.shift_sum,
+     ``Port.Dual.Prism.Delete.sum_eq,
+     ``Port.Dual.Prism.Unchanged.even,
+     ``Port.Dual.Prism.Unchanged.fixed,
+     ``Port.Dual.Prism.Unchanged.cancel,
+     ``Port.Dual.Prism.marks_escape,
+     ``Port.Dual.Prism.class_iff,
+     ``Port.Dual.Prism.Delete.unique,
+     ``Port.Dual.Prism.slice_list,
+     ``Port.Dual.Prism.clean,
+     ``Port.Dual.Prism.window,
+     ``Port.Dual.Prism.marks_sum,
+     ``Port.Dual.Prism.target,
+     ``Port.Dual.Prism.budget,
+     ``Port.Dual.Prism.four_missing,
+     ``Port.Dual.Prism.near,
+     ``Port.Dual.Prism.fill,
+     ``Port.Dual.Prism.send,
+     ``Port.Dual.Prism.short,
+     ``Port.Dual.Prism.weighted,
+     ``Port.Dual.Prism.Moves.reindex,
+     ``Port.Dual.Prism.dispatch,
+     ``Port.Dual.Prism.sizes,
+     ``Port.Dual.Prism.gate,
+     ``Port.Dual.Prism.outward,
+     ``Port.Dual.Prism.drain,
+     ``Port.Dual.Prism.Wheel.ok,
+     ``Port.Dual.Prism.Wheel.rim,
+     ``Port.Dual.Prism.Wheel.pairs,
+     ``Port.Dual.Prism.Wheel.start,
+     ``Port.Dual.Prism.Wheel.single,
+     ``Port.Dual.Prism.Wheel.both,
+     ``Straight.Sphere.prism_disk,
+     ``Straight.Sphere.prism_window,
+     ``Straight.Sphere.prism_send,
+     ``Straight.Sphere.prism_exit,
+     ``Straight.Sphere.prism_drain,
+     ``Straight.Sphere.prism_start,
+     ``Straight.Sphere.prism_core]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Port.Dual.Prism.exit_three,
+      [``Port.Dual.Prism.break_cross,
+       ``Port.Dual.Prism.switch,
+       ``Port.Dual.Prism.request,
+       ``Port.Dual.PlanarCuts.exact_mask]),
+    (``Port.Dual.Prism.Separate.no_four,
+      [``Port.Dual.Prism.Separate.close,
+       ``Port.Dual.Prism.Separate.permute,
+       ``Port.Dual.Prism.switch]),
+    (``Port.Dual.Prism.Separate.fixed_ends,
+      [``Port.Dual.Prism.Separate.pin,
+       ``Port.Dual.Prism.Separate.ends,
+       ``Port.Dual.Prism.third_fixed]),
+    (``Port.Dual.Prism.Tied.noncrossing,
+      [``Port.Dual.Prism.Tied.arc,
+       ``Port.Dual.Prism.span]),
+    (``Port.Dual.Prism.Fixed.lift,
+      [``Port.Dual.Prism.Nest.product,
+       ``Port.Dual.Prism.Fixed.build,
+       ``Port.Dual.Prism.Fixed.balance,
+       ``Port.Dual.Prism.Fixed.bill,
+       ``Port.Dual.Prism.Fixed.whole,
+       ``Port.Dual.Prism.inside,
+       ``Port.Dual.Prism.word.cut,
+       ``Port.Dual.Prism.on_row,
+       ``Port.Dual.PlanarCuts.exact_mask]),
+    (``Port.Dual.Prism.class_iff,
+      [``Port.Dual.Prism.Fixed.lift,
+       ``Port.Dual.Prism.Unchanged.even,
+       ``Port.Dual.Prism.stack_iff,
+       ``Port.Dual.Prism.selected_sum,
+       ``Port.Dual.Prism.Delete.sum_eq]),
+    (``Port.Dual.Prism.marks_escape,
+      [``Port.Dual.Prism.Fixed.lift,
+       ``Port.Dual.Prism.Unchanged.cancel,
+       ``Port.Dual.Prism.read_stack]),
+    (``Port.Dual.Prism.Wheel.single,
+      [``Port.Dual.Prism.Wheel.pairs,
+       ``Port.Dual.PlanarCuts.sweep.read]),
+    (``Port.Dual.Prism.Wheel.both,
+      [``Port.Dual.PlanarCuts.Flat.run]),
+    (``Port.Dual.Prism.dispatch,
+      [``Port.Dual.Prism.weighted,
+       ``Port.Dual.Prism.short,
+       ``Port.Dual.Prism.window,
+       ``Port.Dual.Prism.target,
+       ``Port.Dual.Prism.near]),
+    (``Straight.Sphere.prism_drain,
+      [``Straight.Sphere.prism_exit,
+       ``Straight.Sphere.from_colour,
+       ``Straight.Sphere.prism_disk,
+       ``Port.Dual.Prism.drain,
+       ``Port.Dual.Prism.outward,
+       ``Port.Dual.Prism.dispatch,
+       ``Port.Dual.Prism.marks_escape,
+       ``Straight.Sphere.planar_disk,
+       ``Port.Dual.Prism.gate]),
+    (``Straight.Sphere.prism_start,
+      [``Straight.Sphere.prism_drain,
+       ``Straight.Sphere.open_edge]),
+    (``Straight.Sphere.prism_core,
+      [``Straight.Sphere.prism_drain])]
+  let blocked := [`Lean.ofReduceBool, `sorryAx,
+    `FourColor.fourColorTheorem, `FourColor.BasicFourColor,
+    `FourColor.CompositionalComplete, `FourColor.Bulk, `FourColor.Discharge,
+    `FourColor.Present, `FourColor.Configurations, `FourColor.Reduce,
+    `FourColor.ClassicalAssembly, `FourColor.TriangleChainComplete,
+    `FourColor.theConfigs, `FourColor.theDrules, `FourColor.reducible_all,
+    `FourColor.theRedpart, `FourColor.redpartSound_theRedpart, `FourColor.P2Replay62,
+    `FourColor.P2Conditional, `FourColor.WheelRepairData, `FourColor.ExceptionalRepairData]
+  for (root,required) in checks do
+    for ax in (← liftCoreM <| collectAxioms root) do
+      unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
+        throwError m!"Unexpected axiom in {root}: {ax}"
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if blocked.any (·.isPrefixOf (privateToUserName n)) then
+          throwError m!"Unexpected dependency in {root}: {n}"
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing ordered lift dependency {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
