@@ -1,5 +1,8 @@
 # A colouring from ten short schedules
 
+[Three arms at a triangle](#three-arms-at-a-triangle) select
+a joint colouring from the three arm lists in any order.
+
 [Two opposite openings](#two-opposite-openings)
 use one colour pair per reply. Exchanging the two arms and renaming
 colours leaves just 90 support variables.
@@ -8610,4 +8613,54 @@ direct/challenge.umd  47b9441db6812c5f475e272abbac9166494d19e368d6d5d0808af28f50
 direct/all.ump        a2f9a5177123bd4c1f6dedd39c7fbe83dc396c24266d7c481039652786deb3d9
 shared/challenge.umd  8e62f03aa5e7a4131fbfe9fa234d436334e5865686b1c00233f0420cb5c5f878
 shared/all.ump        a38e7d5d683b1024125c21a765a60ba459eaa9ae73b411795841c16170ab8cd8
+```
+
+## Three arms at a triangle
+
+[Triad choice](triad_choice.py) treats three mutually adjacent
+pentagons. Each central vertex sees two of the three shared outer
+vertices and one tip. First fix **one** choice of the three shared
+colours. Each arm reports the colours of its centre that are
+compatible with both of its shared neighbours and allow a colour
+on its tip. After choosing distinct centre colours, the three tips
+can be completed separately.
+
+If a shared colour repeats, every centre sees it. Write the remaining
+three colours in the same order in every row. Each list must be
+nonempty, each pair must offer at least two colours together and
+the union must have size three. Three copies of the list {0,1}
+show exactly why the last test is needed.
+
+If the shared colours are distinct, each centre can use its own
+missing colour or the common fourth colour. Each list must be nonempty
+and at most one can require the fourth colour. The first two bits of
+each row encode these options. The third is ignored.
+
+The tenth bit selects the case. Each of six arm orders tests
+equivalence of the list condition with selecting a complete witness.
+Readback checks the predicates and the first valid witness on all
+1,024 inputs per order. Both checkers reject the weakened challenge
+that relies on pairwise choices. The two streams have the same target.
+
+| Proof | Instructions | Bytes | zstd bytes |
+|---|---:|---:|---:|
+| Six proofs | 309,124 | 3,031,678 | 2,095,925 |
+| One proof and five substitutions | 51,492 | 490,418 | 375,948 |
+
+The 83.3% saving concerns this local choice. The
+[Lean disk proofs](../../../../lean/fourcolor-classical/compositional#twelve-movable-reserves)
+also establish boundary reachability and the geometric implications.
+The Micromath choice theorem does not assume or prove reachability.
+The full classical proof stream is unchanged by this comparison.
+
+```sh
+python3 -B triad_choice.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"
+```
+
+SHA-256 digests
+
+```text
+challenge.umd   87d0689ea9d7c6ed19ccb6e41ff16fd7724a4d6f096a82cf0ae3bc00bd5219cd
+direct/all.ump  34e13d6a4d7068022806152495335177e278285d36e56bf71a801ce33fc06028
+shared/all.ump  228a736325ab42df1c43e891034464189132399d274dfe84806c750fe440333f
 ```

@@ -207,6 +207,8 @@ import MettapediaFourColor.StraightRouteResidual
 import MettapediaFourColor.ShortBoundaryArcs
 import MettapediaFourColor.StraightRebateResidual
 import MettapediaFourColor.ShortBoundaryFourteen
+import MettapediaFourColor.StraightMobileResidual
+import MettapediaFourColor.ShortBoundaryTriads
 import MettapediaFourColor.StraightEdgeTurn
 import MettapediaFourColor.EdgeTurnPacking
 import MettapediaFourColor.EdgeTurnVacancy
@@ -18006,6 +18008,174 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing paired charge dependency {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
+run_cmd do
+  checkRepairRoots "Mobility of twelve reserve labels"
+    [``Port.Wheel.Parallel.Junction.TriadShared.room,
+     ``Port.Wheel.Parallel.Junction.TriadShared.connected,
+     ``Port.Wheel.Parallel.Junction.TriadShared.mirrors,
+     ``Port.Wheel.Parallel.Junction.TriadShared.backRoom,
+     ``Port.Wheel.Parallel.Junction.TriadShared.backConnected,
+     ``Port.Wheel.Parallel.Junction.TriadShared.cover,
+     ``Port.Wheel.Parallel.Junction.TriadShared.reach,
+     ``Port.Wheel.Parallel.Junction.TriadShared.contract,
+     ``Port.Wheel.Parallel.Junction.TriadShared.free,
+     ``Port.Wheel.Parallel.Junction.TriadSingle.room,
+     ``Port.Wheel.Parallel.Junction.TriadSingle.connected,
+     ``Port.Wheel.Parallel.Junction.TriadSingle.mirrors,
+     ``Port.Wheel.Parallel.Junction.TriadSingle.backRoom,
+     ``Port.Wheel.Parallel.Junction.TriadSingle.backConnected,
+     ``Port.Wheel.Parallel.Junction.TriadSingle.cover,
+     ``Port.Wheel.Parallel.Junction.TriadSingle.reach,
+     ``Port.Wheel.Parallel.Junction.TriadSingle.contract,
+     ``Port.Wheel.Parallel.Junction.TriadSingle.free,
+     ``Port.Wheel.Parallel.Junction.TriadDouble.room,
+     ``Port.Wheel.Parallel.Junction.TriadDouble.connected,
+     ``Port.Wheel.Parallel.Junction.TriadDouble.mirrors,
+     ``Port.Wheel.Parallel.Junction.TriadDouble.backRoom,
+     ``Port.Wheel.Parallel.Junction.TriadDouble.backConnected,
+     ``Port.Wheel.Parallel.Junction.TriadDouble.cover,
+     ``Port.Wheel.Parallel.Junction.TriadDouble.reach,
+     ``Port.Wheel.Parallel.Junction.TriadDouble.contract,
+     ``Port.Wheel.Parallel.Junction.TriadDouble.free,
+     ``Port.Wheel.Parallel.Junction.TriadEntire.room,
+     ``Port.Wheel.Parallel.Junction.TriadEntire.connected,
+     ``Port.Wheel.Parallel.Junction.TriadEntire.mirrors,
+     ``Port.Wheel.Parallel.Junction.TriadEntire.backRoom,
+     ``Port.Wheel.Parallel.Junction.TriadEntire.backConnected,
+     ``Port.Wheel.Parallel.Junction.TriadEntire.cover,
+     ``Port.Wheel.Parallel.Junction.TriadEntire.reach,
+     ``Port.Wheel.Parallel.Junction.TriadEntire.contract,
+     ``Port.Wheel.Parallel.Junction.TriadEntire.free,
+     ``Straight.Surround.Pay.Singles.Flower.Cluster.rotate,
+     ``Straight.Surround.Pay.Singles.Flower.cluster,
+     ``Straight.Surround.Pay.Singles.Flower.Cluster.bridge,
+     ``Straight.Surround.Pay.Singles.Flower.Cluster.endpoints,
+     ``Straight.Surround.Pay.Singles.Flower.Cluster.five,
+     ``Straight.Surround.Pay.Singles.Flower.Cluster.six,
+     ``Straight.Surround.Pay.Singles.Flower.Cluster.shared,
+     ``Straight.Surround.Pay.Singles.Flower.Cluster.single,
+     ``Straight.Surround.Pay.Singles.Flower.Cluster.double,
+     ``Straight.Surround.Pay.Singles.Flower.Cluster.entire,
+     ``Straight.Surround.Pay.Singles.Flower.Cluster.corners,
+     ``Straight.Surround.Pay.Singles.Flower.Room.space,
+     ``Straight.Surround.Pay.Singles.Flower.Cluster.tip,
+     ``Straight.Surround.Pay.Singles.Flower.Cluster.side,
+     ``Straight.Surround.Pay.Singles.Flower.Cluster.fixed,
+     ``Straight.Surround.Pay.Singles.Flower.supply,
+     ``Straight.Surround.Pay.Singles.Flower.used,
+     ``Straight.Surround.Pay.Singles.Flower.Cluster.outside,
+     ``Straight.Surround.Pay.Singles.Flower.held,
+     ``Straight.Surround.Pay.Singles.Flower.shared_bound,
+     ``Straight.Surround.Pay.Singles.Flower.Cluster.depart,
+     ``Straight.Surround.Pay.Singles.Flower.Cluster.outgoing,
+     ``Straight.Surround.Pay.Singles.Flower.outgoing,
+     ``Straight.Surround.Pay.Singles.Flower.is_active,
+     ``Straight.Surround.Pay.Singles.Flower.active_subset,
+     ``Straight.Surround.Pay.Singles.Flower.value_subset,
+     ``Straight.Surround.Pay.Singles.Flower.initial,
+     ``Straight.Surround.Pay.Singles.Flower.trim,
+     ``Straight.Surround.Pay.Singles.Flower.Tight.loaded,
+     ``Straight.Surround.Pay.Singles.Flower.no_triangle,
+     ``Straight.Surround.Pay.Singles.Flower.thin,
+     ``Straight.Surround.Pay.Singles.Flower.quiet_fit,
+     ``Straight.Surround.Pay.Singles.Flower.seats_card,
+     ``Straight.Surround.Pay.Singles.Flower.permitted.mem,
+     ``Straight.Surround.Pay.Singles.Flower.Tight.covered,
+     ``Straight.Surround.Pay.Singles.Flower.Tight.assign,
+     ``Straight.Surround.Pay.Singles.Flower.Packing.start,
+     ``Straight.Surround.Pay.Singles.Flower.Shift.preserve,
+     ``Straight.Surround.Pay.Singles.Flower.Shift.reverse,
+     ``Straight.Surround.Pay.Singles.Flower.Walk.preserve,
+     ``Straight.Surround.Pay.Singles.Flower.Walk.reverse,
+     ``Straight.Surround.Pay.Singles.Flower.untouched,
+     ``Straight.Surround.Pay.Singles.Flower.Visits.next,
+     ``Straight.Surround.Pay.Singles.Flower.reachable,
+     ``Straight.Surround.Pay.Singles.Flower.occupy,
+     ``Straight.Surround.Pay.Singles.Flower.mobile,
+     ``Straight.Surround.Pay.Singles.Flower.Network.pinned,
+     ``Straight.Sphere.mobile_supply,
+     ``Straight.Sphere.mobile_tait,
+     ``Straight.Sphere.mobile_gain,
+     ``FourColor.ShortBoundary.corners_map,
+     ``FourColor.ShortBoundary.corners_original,
+     ``FourColor.ShortBoundary.triad_colour]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Straight.Surround.Pay.Singles.Flower.Cluster.corners,
+      [``Straight.Surround.Pay.Singles.Flower.Cluster.bridge,
+       ``Port.Wheel.Parallel.Junction.TriadShared.free,
+       ``Port.Wheel.Parallel.Junction.TriadSingle.free,
+       ``Port.Wheel.Parallel.Junction.TriadDouble.free,
+       ``Port.Wheel.Parallel.Junction.TriadEntire.free]),
+    (``Straight.Surround.Pay.Singles.Flower.mobile,
+      [``Straight.Surround.Pay.Singles.Flower.trim,
+       ``Straight.Surround.Pay.Singles.Flower.supply,
+       ``Straight.Surround.Pay.Singles.Flower.Cluster.corners,
+       ``Straight.Surround.Pay.Singles.Flower.outgoing,
+       ``Straight.Surround.Pay.Singles.Flower.thin,
+       ``Straight.Surround.Pay.Singles.Flower.quiet_fit,
+       ``Straight.Surround.Pay.Singles.Flower.Tight.assign]),
+    (``Straight.Surround.Pay.Singles.Flower.Network.pinned,
+      [``Straight.Surround.Pay.Singles.Flower.Packing.start,
+       ``Straight.Surround.Pay.Singles.Flower.reachable,
+       ``Straight.Surround.Pay.Singles.Flower.occupy,
+       ``Straight.Surround.Pay.Singles.Flower.Walk.reverse]),
+    (``Straight.Sphere.mobile_gain,
+      [``Straight.Sphere.mobile_supply,
+       ``Straight.Surround.Pay.Singles.Flower.mobile,
+       ``gain_of_tait]),
+    (``FourColor.ShortBoundary.triad_colour,
+      [``FourColor.ShortBoundary.corners_original,
+       ``FourColor.ShortBoundary.corners_map,
+       ``Straight.Sphere.mobile_supply]),
+    (``Straight.Sphere.mobile_contacts_iff,
+      [``Straight.Sphere.rebate_contacts_iff,
+       ``Straight.Sphere.mobile_supply]),
+    (``Straight.Sphere.fourColor_of_mobile_contacts,
+      [``Straight.Sphere.mobile_contacts_iff,
+       ``fourColor_of_residual,
+       ``onePair_of_residual]),
+    (``Straight.Sphere.drawing_of_mobile_contacts,
+      [``Straight.Sphere.mobile_contacts_iff,
+       ``drawing_of_residual,
+       ``onePair_of_residual])]
+  let blocked := [`Lean.ofReduceBool, `sorryAx,
+    `FourColor.fourColorTheorem, `FourColor.BasicFourColor,
+    `FourColor.CompositionalComplete, `FourColor.Bulk, `FourColor.Discharge,
+    `FourColor.Present, `FourColor.Configurations, `FourColor.Reduce,
+    `FourColor.ClassicalAssembly, `FourColor.TriangleChainComplete,
+    `FourColor.theConfigs, `FourColor.theDrules, `FourColor.reducible_all,
+    `FourColor.theRedpart, `FourColor.redpartSound_theRedpart, `FourColor.P2Replay62,
+    `FourColor.P2Conditional, `FourColor.WheelRepairData, `FourColor.ExceptionalRepairData]
+  for (root,required) in checks do
+    for ax in (← liftCoreM <| collectAxioms root) do
+      unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
+        throwError m!"Unexpected axiom in {root}: {ax}"
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if blocked.any (·.isPrefixOf (privateToUserName n)) then
+          throwError m!"Unexpected dependency in {root}: {n}"
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing reserve label dependency {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in

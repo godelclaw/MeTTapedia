@@ -16,6 +16,10 @@ lake exe cache get
 lake build
 ```
 
+[Twelve movable reserves](#twelve-movable-reserves) places the
+Euler surplus on direct geometric contacts and proves that every
+ordinary place can be reassigned to any pentagon that requests it.
+
 [Fourteen unrestricted high vertices](#fourteen-unrestricted-high-vertices)
 uses opposite pairs on a six to colour a larger class of spherical
 triangulations by induction on the number of darts.
@@ -23713,3 +23717,83 @@ checks. The [remaining obligation](../MettapediaFourColor/StraightRebateResidual
 keeps the previous geometric contacts and requires capacity at least
 46,080 on the reduced map. A universal improvement from those
 hypotheses remains open.
+
+## Twelve movable reserves
+
+Why can twelve extra pentagons matter in a map of arbitrary size?
+A vertex of degree d above six can serve d − 6 requests. Euler's
+identity gives twelve more pentagons than places. The important
+question is which pentagons can use the twelve extra places.
+
+Work on the reduced triangulation under the hypotheses of
+[mobile_supply](../MettapediaFourColor/StraightTriadEscape.lean).
+A pentagon requests every high neighbour. A pentagon without one
+gets a single destination two edges away, using the common routing
+proved above. Fix any such routing. Write v(S) for the total number
+of ordinary places at the distinct high vertices requested by S.
+
+* **Trim.** Take an inclusion-minimal set T with |T| − v(T) at
+  least twelve. Deleting a single pentagon lowers the difference
+  by at most one. Thus equality holds, all proper subsets have
+  difference at most eleven and every used high vertex receives
+  strictly more requests than places.
+* **Find direct contacts.** Mark a pentagon in T if one of its
+  high neighbours also receives a request from another member of
+  T that is nonadjacent to the first pentagon. That second request
+  may be indirect. Every subset of the unmarked pentagons fits
+  into the ordinary capacity by the earlier separated-pair argument.
+  At least twelve pentagons are therefore marked.
+* **Choose together.** Add twelve reserve labels for marked pentagons.
+  Pin any one marked pentagon to the reserves. Hall's condition holds.
+  A group containing the pin may use the ordinary places requested
+  by the rest, whose shortfall is at most eleven. A group with a
+  mark and no pin has shortfall at most twelve. A group without a
+  mark needs no reserves. All places are used exactly once.
+* **Move and return.** A reserve holder can take an ordinary place
+  it requests, passing the reserve to the old holder. Let A be the
+  set that can ever hold a reserve from this starting assignment.
+  Any owner outside A never moves. It follows that all ordinary
+  places requested by A initially belong to A. Since the twelve
+  reserves also start in A, minimality forces A = T. To occupy a
+  particular requested place, first bring a reserve to the requester,
+  then take the place. Every step reverses.
+
+[The joint theorem](../MettapediaFourColor/StraightTriadMobile.lean)
+keeps the same starting assignment for all these walks. Each
+destination has its own walk. Intermediate reserve holders can
+be unmarked. A change of assignment records a change of geometric
+contacts. Realizing a corresponding improvement of a **colouring**
+is an additional problem.
+
+### Why the unmarked pentagons form paths and cycles
+
+Three mutually adjacent pentagons have three shared neighbours
+outside the triangle and three tips, one for each pentagon. One
+pentagon can choose a high neighbour compatible with any one adjacent
+pentagon. A neighbour of degree at least eight can serve both.
+A seven is suitable if no adjacent pentagon uses it.
+
+Otherwise the existing three-way selection forces three different
+sevens in the shared positions, and each tip has degree five or six.
+Up to rotation there are four disks. Fix the three shared colours.
+For each centre, list the colours that avoid its two shared neighbours
+and allow a colour at its tip. The three centres must take distinct
+colours from their lists. The [Micromath comparison](../../../tools/fourcolor/micromath/embedded#three-arms-at-a-triangle)
+checks this last choice for all list inputs.
+
+**Computer checks.** Lean independently checks the four actual disk
+repairs with boundary lengths 9 through 12 and one, two, two and
+three passes of the exchange sweep respectively. These include the
+nonextending boundary words. The resulting
+[corner condition](../MettapediaFourColor/ShortBoundaryTriads.lean)
+transports to the original triangulation under its stated core,
+cap and high-neighbour hypotheses. In T the overload at a suitable
+neighbour forces a marked pentagon in each triangle. Unmarked
+neighbours around a degree-five vertex therefore occupy at most
+two of its five cyclic positions when the vertex itself is unmarked.
+The unmarked graph has maximum degree two, allowing isolated vertices.
+
+[MobileContacts](../MettapediaFourColor/StraightMobileResidual.lean)
+adds these conditions to the residual improvement problem. The
+equivalence with residual gain and both final implications are
+checked. The universal improvement itself is open.
