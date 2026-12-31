@@ -1,3 +1,4 @@
+import Mettapedia.ProbabilityTheory.LocalPriorities
 import Mettapedia.QuantumTheory.YangMills.RepairFlag
 
 /-!
@@ -14,7 +15,7 @@ set_option autoImplicit false
 noncomputable section
 
 open Finset
-open scoped Classical
+open scoped Classical BigOperators
 
 namespace Mettapedia.QuantumTheory.YangMills.PuncturedGauge
 
@@ -22,8 +23,10 @@ open CenteredConnectors CenteredWords SU2CenteredBlock CenteredTileBound
 open CenteredTileBound.Exchange
 open WilsonPathDispersion (Letter Word)
 open SU2WilsonBlockPilot (SU2)
+open V14HypercubicFDCensus (Hypercubic4)
 open Mettapedia.Combinatorics.PolymerGas
 open CoverBox (box)
+open Mettapedia.ProbabilityTheory
 
 variable {n : Axis → ℕ} [∀ i, NeZero (n i)]
 
@@ -70,30 +73,51 @@ theorem complete (h : T.marginal U S A ≠ 0) :
   · exact ⟨B,he,hb⟩
   · exact False.elim (hb rfl)
 
-theorem agree_chosen {x : Box n} (choice : Test.Draw n)
-    (h : ∀ y ∈ box T.inner x, B y = A y) :
-    x ∈ T.chosen (Test.priority choice) A ↔ x ∈ T.chosen (Test.priority choice) B := by
+theorem agree_chosen {x : Box n} {c d : Draw n}
+    (h : ∀ y ∈ box T.inner x, B y = A y)
+    (hr : ∀ y ∈ box T.inner x, priority c x ≤ priority c y ↔ priority d x ≤ priority d y) :
+    x ∈ T.chosen (priority c) A ↔ x ∈ T.chosen (priority d) B := by
   rw [mem_chosen,mem_chosen,h x (CoverBox.center ..)]
   exact and_congr_right fun _ => forall_congr' fun y =>
-    forall_congr' fun hy => by rw [h y hy]
+    forall_congr' fun hy => by rw [h y hy,hr y hy]
 
-/-- The two owner sets coincide on the read stencil, even if the
-completed activation patterns have probability zero. -/
-theorem agree_repair {m R : ℕ} {choice : Test.Draw n} (l : Box n × Axis)
-    (h : ∀ y ∈ box (m+T.inner) l.1, B y = A y) :
-    LocalAxes.assemble m R (T.chosen (Test.priority choice) A) choice.2 U l =
-      LocalAxes.assemble m R (T.chosen (Test.priority choice) B) choice.2 U l := by
+/-- The order on the patch is sufficient even when the completed
+activation patterns have probability zero. -/
+theorem agree_repair {m R : ℕ} {c d : Draw n} (l : Box n × Axis)
+    (hs : box (m+T.inner) l.1 ⊆ S) (h : ∀ y ∈ S, B y = A y)
+    (hr : LocalPriorities.read (Function.Embedding.subtype (· ∈ S)) c =
+      LocalPriorities.read (Function.Embedding.subtype (· ∈ S)) d) :
+    LocalAxes.assemble m R (T.chosen (priority c) A) c.2 U l =
+      LocalAxes.assemble m R (T.chosen (priority d) B) d.2 U l := by
+  let i := Function.Embedding.subtype (· ∈ S)
   have he (z : Box n) :
-      LocalAxes.owners m R (T.chosen (Test.priority choice) A) l.1 z =
-      LocalAxes.owners m R (T.chosen (Test.priority choice) B) l.1 z := by
+      LocalAxes.owners m R (T.chosen (priority c) A) l.1 z =
+      LocalAxes.owners m R (T.chosen (priority d) B) l.1 z := by
     ext o
     rw [LocalAxes.owners,LocalAxes.owners,mem_filter,mem_filter]
     refine and_congr_left ?_
     intro ht
-    exact agree_chosen choice fun y hy => h y (CoverBox.add (CoverBox.symm ht.1) hy)
+    have hh (y) (hy : y ∈ box T.inner o) : y ∈ S :=
+      hs (CoverBox.add (CoverBox.symm ht.1) hy)
+    refine agree_chosen (fun y hy => h y (hh y hy)) ?_
+    intro y hy
+    let a : S := ⟨o,hh o (CoverBox.center ..)⟩
+    let b : S := ⟨y,hh y hy⟩
+    change c.1 (i a) ≤ c.1 (i b) ↔ d.1 (i a) ≤ d.1 (i b)
+    have h₁ : LocalPriorities.relative i c.1 = LocalPriorities.relative i d.1 :=
+      congrArg Prod.fst hr
+    rw [← not_lt,← not_lt (a := d.1 (i b)),← LocalPriorities.relative_lt i c.1 b a,
+      h₁, LocalPriorities.relative_lt]
   unfold LocalAxes.assemble LocalAxes.edge
   rw [he]
-
+  split
+  · rename_i h₀
+    obtain ⟨_,hx,_⟩ := mem_filter.mp h₀.choose_spec
+    have ho := hs (CoverBox.mono (Nat.le_add_right m T.inner) _ (CoverBox.symm hx))
+    have hf : c.2 h₀.choose = d.2 h₀.choose :=
+      congrFun (congrArg Prod.snd hr) (⟨_,ho⟩ : S)
+    rw [hf]
+  · rfl
 end Test
 
 omit [∀ i, NeZero (n i)] in
@@ -142,7 +166,7 @@ namespace Scheme
 variable {k : ℕ} (D : Scheme k)
 
 /-- All bits read by the ordered predictors at the requested bases and
-their outgoing neighbours, at fixed priority and fixed frame. -/
+their outgoing neighbours. This also covers the relative order and frames. -/
 def activationReads (G : Finset (Box n)) :=
   (parents k (Excess.rim G)).biUnion (box (D.m + D.T.inner))
 
@@ -158,26 +182,30 @@ variable {D} [∀ i, NeZero (dilate k n i)]
   {G : Finset (Box n)}
 
 omit [∀ i, NeZero (n i)] in
-theorem center_eq (choice : Test.Draw (dilate k n))
+theorem center_eq {choice other : Test.Draw (dilate k n)}
+    (hr : LocalPriorities.read (Function.Embedding.subtype (· ∈ D.activationReads G)) choice =
+      LocalPriorities.read (Function.Embedding.subtype (· ∈ D.activationReads G)) other)
     (h : ∀ y ∈ D.activationReads G, B y = A y)
     {x : Box n} (hx : x ∈ Excess.rim G) (i : Axis) :
     (SU2CenteredBlock.rectangle k n).center (D.replaced choice A U) (x,i) =
-      (SU2CenteredBlock.rectangle k n).center (D.replaced choice B U) (x,i) := by
+      (SU2CenteredBlock.rectangle k n).center (D.replaced other B U) (x,i) := by
   apply mean_on (anchor k n x) (i,false)
   intro z hz j
-  apply Test.agree_repair (z,j)
-  exact fun y hy => h y (mem_biUnion.mpr ⟨z,parents_include k _ x hx hz,hy⟩)
+  refine Test.agree_repair (z,j) ?_ h hr
+  exact fun _ hy => mem_biUnion.mpr ⟨z,parents_include k _ x hx hz,hy⟩
 
 omit [∀ i, NeZero (n i)] in
-theorem largeNoise_eq (choice : Test.Draw (dilate k n))
+theorem largeNoise_eq {choice other : Test.Draw (dilate k n)}
+    (hr : LocalPriorities.read (Function.Embedding.subtype (· ∈ D.activationReads G)) choice =
+      LocalPriorities.read (Function.Embedding.subtype (· ∈ D.activationReads G)) other)
     (h : ∀ y ∈ D.activationReads G, B y = A y)
     (V : Field (Box n) SU2) (u : ℝ) :
     largeNoise k n u (D.replaced choice A U) V G =
-      largeNoise k n u (D.replaced choice B U) V G := by
+      largeNoise k n u (D.replaced other B U) V G := by
   unfold largeNoise
   refine sum_congr rfl fun i _ => sum_congr rfl fun x hx => ?_
   dsimp only [noise]
-  rw [center_eq choice h hx i]
+  rw [center_eq hr h hx i]
 
 omit [∀ i, NeZero (n i)] in
 /-- Exact cylinder sum of a mark on the measured large noise, also
@@ -191,7 +219,7 @@ theorem noise_mark (choice : Test.Draw (dilate k n)) {S : Finset (Box (dilate k 
   rw [Test.marginal_eq,sum_mul]
   refine sum_congr rfl fun B _ => ?_
   split_ifs with h
-  · rw [largeNoise_eq choice (fun y hy => h y (hs hy))]
+  · rw [largeNoise_eq (choice := choice) (other := choice) rfl (fun y hy => h y (hs hy))]
   · rw [zero_mul]
 
 /-- The localized activation hypothesis suffices for the entire
@@ -204,8 +232,52 @@ theorem local_transport {t w : ℝ} (I : Finset (Box (dilate k n)))
     D.FlagTransport t w 0 ⟨_,inferInstance,U,I⟩ ⟨_,inferInstance,V,G⟩
       (largeNoise k n (w*t) (D.replaced choice A U) V G) := by
   obtain ⟨B,h,hb⟩ := Test.complete hp
-  rw [largeNoise_eq choice (fun y hy => h y (hs hy))]
+  rw [largeNoise_eq (choice := choice) (other := choice) rfl (fun y hy => h y (hs hy))]
   exact FlagTransport.start _ _ I G hn choice B U V hb hu
+
+variable {J : Type*}
+
+omit [∀ i, NeZero (n i)] in
+/-- Conditional on the original input, scores of the repaired path
+means on disjoint read sets factor exactly. The same draw and the same
+activation pattern are used throughout the product on the left. -/
+theorem predictor_product (D : Scheme k) (s : Finset J) (G : J → Finset (Box n))
+    (U : Field (Box (dilate k n)) SU2)
+    (F : J → Field (Box (dilate k n)) SU2 → ℝ)
+    (hd : ∀ j ∈ s, ∀ l ∈ s, j ≠ l → Disjoint (D.activationReads (G j)) (D.activationReads (G l)))
+    (hf : ∀ j ∈ s, ∀ W W', (∀ x ∈ Excess.rim (G j), ∀ i,
+      (SU2CenteredBlock.rectangle k n).center W (x,i) =
+      (SU2CenteredBlock.rectangle k n).center W' (x,i)) → F j W = F j W') :
+    (∑ A, D.T.prob U A * 𝔼 c, ∏ j ∈ s, F j (D.replaced c A U)) =
+      ∏ j ∈ s, ∑ A, D.T.prob U A * 𝔼 c, F j (D.replaced c A U) := by
+  let _ : Nonempty Hypercubic4 := ⟨Hypercubic4.one⟩
+  let e (j) := Function.Embedding.subtype (· ∈ D.activationReads (G j))
+  let p (x : Box (dilate k n)) (b : Bool) := if b then D.T.chance U x else 1 - D.T.chance U x
+  refine LocalPriorities.factor (E := Hypercubic4) p (by simp [p]) s e
+    (fun j A c => F j (D.replaced c A U)) ?_ ?_
+  · intro j hj l hl hjl
+    apply Set.disjoint_left.mpr
+    rintro x ⟨y,rfl⟩ ⟨z,hz⟩
+    exact disjoint_left.mp (hd j hj l hl hjl) y.property
+      (show e j y ∈ _ from hz ▸ (show e l z ∈ D.activationReads (G l) from z.property))
+  · intro j hj A B hab c d hr
+    refine hf _ hj _ _ fun x hx i => center_eq (D := D) (A := A) (B := B) (G := G j) hr ?_ hx i
+    exact fun y hy => (hab (show y ∈ Set.range (e j) from ⟨⟨y,hy⟩,rfl⟩)).symm
+
+omit [∀ i, NeZero (n i)] in
+theorem noise_product (D : Scheme k) (s : Finset J) (G : J → Finset (Box n))
+    (U : Field (Box (dilate k n)) SU2) (V : Field (Box n) SU2)
+    (u : J → ℝ) (F : J → ℝ → ℝ)
+    (hd : ∀ j ∈ s, ∀ l ∈ s, j ≠ l → Disjoint (D.activationReads (G j)) (D.activationReads (G l))) :
+    (∑ A, D.T.prob U A * 𝔼 c, ∏ j ∈ s, F j (largeNoise k n (u j) (D.replaced c A U) V (G j))) =
+      ∏ j ∈ s, ∑ A, D.T.prob U A * 𝔼 c, F j (largeNoise k n (u j) (D.replaced c A U) V (G j)) := by
+  apply D.predictor_product s G U (fun j W => F j (largeNoise k n (u j) W V (G j))) hd
+  intro j _ W W' h
+  apply congrArg
+  unfold largeNoise
+  refine sum_congr rfl fun i _ => sum_congr rfl fun x hx => ?_
+  dsimp only [noise]
+  rw [h x hx i]
 
 end Scheme
 
