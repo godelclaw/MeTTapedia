@@ -16,6 +16,9 @@ lake exe cache get
 lake build
 ```
 
+[A pentagon next to a high edge](#a-pentagon-next-to-a-high-edge)
+locates a pentagon at an endpoint of such an edge.
+
 [A necessary high edge](#a-necessary-high-edge) removes the upper
 degree restriction when the large vertices are independent.
 
@@ -23032,3 +23035,63 @@ alternative. The [direct triangulation theorem](../MettapediaFourColor/ShortBoun
 uses the reduced core, the cap condition and the second alternative.
 This result leaves open the case of adjacent large vertices and
 makes no change to the classical catalogue.
+
+## A pentagon next to a high edge
+
+Write H for a vertex of degree at least seven. The new necessary
+pattern is a path of three distinct vertices.
+
+```text
+   5 ---- H ---- H
+```
+
+The two edges need not be consecutive in the rotation. The endpoints
+of the path may also be adjacent. There is no bound on the number,
+degrees or cluster sizes of the large vertices.
+
+[The new residual proposition](../MettapediaFourColor/StraightRidgeResidual.lean)
+keeps the previous conditions and strengthens the high edge to this
+path. Lean proves its equivalence with `ResidualGain`. In particular,
+if there is no such path, the current repairs suffice under the
+exterior and geometry hypotheses. The hard case now has such a path.
+
+**Why a high neighbour helps.** Suppose the path is absent. At an
+isolated H, use the preceding wheel argument. At a nonisolated H,
+each neighbour is either a six or another H. The latter gives us a
+place to start tracing the rim. It receives no charge along this edge.
+The [two readings](../MettapediaFourColor/StraightRidgeSites.lean)
+keep the actual local degrees and the shared marks for bare pentagons
+separate from the simpler labels used to compare charges. The
+[edge account](../MettapediaFourColor/StraightRidgeFlow.lean)
+changes a charge at a position by the difference of two successive
+corrections, so those corrections telescope on the whole rotation.
+
+At a six on the rim, the three positions away from the centre suffice
+to choose one of eight states. A high neighbour uses state zero.
+The state has two heights, one for each parity of the number of steps
+from the chosen start. Every transition of charge `w` satisfies
+
+```text
+    w <= 6 + next height - current height.
+```
+
+The start has height zero. Returning takes us back to zero for an
+even rim and to minus six for an odd rim. Thus seven positions cost
+at most 36. For every larger degree d the bound `6d` is already at
+most `36(d - 6)`. These are precisely the available budgets.
+[Summation on the actual rotation](../MettapediaFourColor/StraightRidgeLocal.lean)
+would then cover all pentagons, contradicting Euler's surplus of
+twelve.
+
+**Verification and scope.** The kernel handles the finite position,
+charge and transition checks. It also checks the previous finite wheel
+repairs used at isolated vertices. The [Micromath calculation](../../../tools/fourcolor/micromath/embedded#starting-at-a-high-neighbour)
+covers the eight-state inequalities. Lean proves their applicability
+to the embedded graph and sums them for every length.
+[The cubic statement](../MettapediaFourColor/StraightRidgeEscape.lean)
+uses internal connectivity and either the exterior deletion colourings
+or the uncrowded hypothesis. The former follows from the actual
+single-edge witnesses in the residual problem. The
+[direct triangulation statement](../MettapediaFourColor/ShortBoundaryRidge.lean)
+requires the reduced core, cap condition and absence of a crowded
+set of high vertices. The classical proof is unchanged.

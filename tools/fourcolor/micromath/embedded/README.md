@@ -1,5 +1,8 @@
 # A colouring from ten short schedules
 
+[Starting at a high neighbour](#starting-at-a-high-neighbour)
+composes two successive charges through the same intermediate state.
+
 [The price of an odd return](#the-price-of-an-odd-return) checks
 the four inequalities used to bound odd circuits of arbitrary length.
 
@@ -8210,4 +8213,47 @@ SHA-256 digests
 ```text
 challenge.umd  23d1a2009c63b10dc8ae1ad5b9c8bfd73300d2d63ab357651f5e8fbdb25214b0
 all.ump        b48ed1bcc330ee2675f19fde50aa904aa250c57f417598fa379d222c0f075db8
+```
+
+## Starting at a high neighbour
+
+On a rim containing another high vertex the charge calculation
+uses eight states and two possible heights for each state. Divide
+all charges by two. With the rows in the order used in
+[Lean](../../../../lean/fourcolor-classical/MettapediaFourColor/StraightRidgeHeights.lean)
+the heights are
+
+```text
+  state       0    1    2    3    4    5    6    7
+  even        0   -2   -2   -3   -4   -6   -6   -7
+  odd        -3   -2   -3   -3   -3   -3   -6   -7
+```
+
+[The proof](ridge_accounts.py) checks all 34 allowed transitions.
+For a step from i to j at phase p, the charge plus the height at
+i is at most three plus the height at j in the opposite phase.
+For two steps through **the same j**, the intermediate height
+cancels. The sum of the charges plus the initial height is at most
+six plus the final height in the original phase. Keeping the same
+phase on both ends of a single step fails already for the step
+from 0 to 5 of charge zero starting in the even phase.
+
+Readback checks the designated wires on all 1,024 inputs. Both
+checkers accept the 321,350-instruction proof and reject the
+incorrect phase and broken join. The proof takes 3,168,179 bytes,
+or 2,493,265 bytes at Zstandard level 3. This separate artifact
+checks the step and composition inequalities. The
+[geometric argument](../../../../lean/fourcolor-classical/compositional#a-pentagon-next-to-a-high-edge)
+in Lean derives the table bound from local readings and closes
+the circuit.
+
+```sh
+python3 -B ridge_accounts.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"
+```
+
+SHA-256 digests
+
+```text
+challenge.umd  d6e173e06ecd4220af8b5c33fdc62adfe93deaf21c6f7f91be569b620d1e3067
+all.ump        f62b7e3b9208b420a6e399d2f6dd563e6c4109b1bc66d4704cce202b4ec2c3cd
 ```

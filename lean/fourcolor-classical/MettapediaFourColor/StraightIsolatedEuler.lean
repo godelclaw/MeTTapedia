@@ -46,28 +46,28 @@ theorem arrivals_bill :
   rw [Finset.sum_congr rfl e,← Finset.mul_sum] at t
   omega
 
-variable (apart : Independent G) (safe : PairChecks R)
-
-include h apart safe in
-theorem shortage
-    (paid : ∀ a, 7 ≤ G.degree a → net R a + 12 * arrivals G a + 216 ≤ 36 * G.degree a) :
+include h in
+theorem shortage_of_payments (flow : W → ℤ)
+    (enough : 0 ≤ ∑ v, flow v)
+    (low : ∀ v, G.degree v ≤ 6 → flow v + unpaid G v ≤ 0)
+    (paid : ∀ a, 7 ≤ G.degree a → flow a + 12 * arrivals G a + 216 ≤ 36 * G.degree a) :
     False := by
   classical
   have local_bound (v : W) :
-      net R v + (if G.degree v = 5 then 36 else 0) -
+      flow v + (if G.degree v = 5 then 36 else 0) -
         (if G.degree v = 5 ∧ ¬ Touch G v then 36 else 0) ≤
           if 7 ≤ G.degree v then 36 * ((G.degree v : ℤ) - 6) - 12 * arrivals G v else 0 := by
     by_cases large : 7 ≤ G.degree v
     · have := paid v large
       split_ifs <;> omega
-    have q := payment geo apart safe (v := v) (by omega)
+    have q := low v (by omega)
     rw [unpaid] at q
     by_cases b : Touch G v <;> simp only [b,ite_eq_right large] at * <;> split_ifs at * <;>
       first | omega | simp_all
   have t := Finset.sum_le_sum (s := Finset.univ) fun v _ => local_bound v
   rw [Finset.sum_sub_distrib,Finset.sum_add_distrib,← Finset.sum_filter,
     ← Finset.sum_filter,← Finset.sum_filter,← Finset.filter_filter] at t
-  change ∑ v, net R v + (∑ _v ∈ Fives G, (36 : ℤ)) - (∑ _v ∈ holes G, (36 : ℤ)) ≤
+  change ∑ v, flow v + (∑ _v ∈ Fives G, (36 : ℤ)) - (∑ _v ∈ holes G, (36 : ℤ)) ≤
     ∑ v ∈ LargeFaces G, _ at t
   have dirs : (Directions G).card = ∑ p ∈ LargeFaces G, G.degree p := by
     rw [Directions,Finset.card_sigma]
@@ -75,10 +75,19 @@ theorem shortage
   simp only [Finset.sum_sub_distrib,← Finset.mul_sum,Finset.sum_const,nsmul_eq_mul,
     ← Nat.cast_sum,← dirs] at t
   have := h.balance
-  have := nonnegative geo apart safe
   have := arrivals_bill geo h
   omega
 
+
+
+variable (apart : Independent G) (safe : PairChecks R)
+
+include h apart safe in
+theorem shortage
+    (paid : ∀ a, 7 ≤ G.degree a → net R a + 12 * arrivals G a + 216 ≤ 36 * G.degree a) :
+    False :=
+  shortage_of_payments geo h (net R) (nonnegative geo apart safe)
+    (fun _ => payment geo apart safe) paid
 
 end
 end FourColor.Augment.Local.Straight.Surround.Pay.Angle.Isolated

@@ -29,13 +29,12 @@ variable (apart : Independent G) (safe : PairChecks R) (h : StripRules R)
     (d : G.Dart) (num : G.degree d.fst = n + 5) (high : 7 ≤ G.degree d.fst)
 include geo apart h
 
+omit apart in
 include num high in
-theorem rim_bill (u : Index n → View)
-    (ok : ∀ i : Index n, Named G (places R d i) (places R d (i - 1))
-      (places R d (i + 1)) (rim R d i) (u i)) :
+theorem rim_bill_local (u : Index n → View)
+    (alone : ¬Touch G d.fst) (sizes : ∀ i, (u i).size = G.degree (places R d i))
+    (mem : ∀ i, u i ∈ View.states) (walking : ∀ i, View.Link (u i) (u (i + 1))) :
     (∑ i, View.bill (u i) (u (i+1))) + 216 ≤ 36 * ((n:ℤ)+5) := by
-  have mem (i) := (ok i).mem
-  have walking := linked geo apart h d num high u ok
   by_cases large : 13 ≤ n + 5
   · exact View.long_bound u large mem walking
   have upper : n + 5 ≤ 12 := by omega
@@ -45,17 +44,25 @@ theorem rim_bill (u : Index n → View)
   interval_cases n
   · apply Transfer.seven_walk u mem walking
     simpa only [show Transfer.offset u 0 = u by funext i; simp [Transfer.offset]] using
-       not_crowded geo apart h d num high u ok (by decide) 0
+       not_crowded geo h d num high u alone sizes (by decide) 0
   · exact Transfer.branch Transfer.done8 lower upper u mem walking
-      (not_covered geo apart h d num high u ok book8)
+      (not_covered geo h d num high u alone sizes book8)
   · exact Transfer.branch Transfer.done9 lower upper u mem walking
-      (not_crowded geo apart h d num high u ok (by decide))
+      (not_crowded geo h d num high u alone sizes (by decide))
   · exact Transfer.branch Transfer.done10 lower upper u mem walking
-      (not_covered geo apart h d num high u ok book10)
+      (not_covered geo h d num high u alone sizes book10)
   · exact Transfer.branch Transfer.done11 lower upper u mem walking
-      (not_covered geo apart h d num high u ok book11)
+      (not_covered geo h d num high u alone sizes book11)
   · exact Transfer.branch Transfer.done12 lower upper u mem walking
-      (not_covered geo apart h d num high u ok book12)
+      (not_covered geo h d num high u alone sizes book12)
+
+include num high in
+theorem rim_bill (u : Index n → View)
+    (ok : ∀ i : Index n, Named G (places R d i) (places R d (i - 1))
+      (places R d (i + 1)) (rim R d i) (u i)) :
+    (∑ i, View.bill (u i) (u (i+1))) + 216 ≤ 36 * ((n:ℤ)+5) := by
+  exact rim_bill_local geo h d num high u (apart _ high) (true_size geo apart d high u ok)
+    (fun i => (ok i).mem) (linked geo apart h d num high u ok)
 
 include safe in
 theorem balanced_high (a : W) (large : 7 ≤ G.degree a) :

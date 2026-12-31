@@ -52,11 +52,13 @@ theorem true_size [Finite W] (i : Index n) : (u i).size = G.degree (z i) := by
   rw [← View.size_plain,(ok i).read]
   exact (rim_read geo apart d high i).1
 
-include num h
+omit apart ok
+variable (alone : ¬Touch G d.fst) (sizes : ∀ i, (u i).size = G.degree (places R d i))
+include num h alone sizes
 
 theorem not_crowded (small : n + 5 ≤ 9) (j : Index n) :
     Transfer.crowded (Transfer.ring (Transfer.offset u j)) = false := by
-  have t := small_lone geo h.toLastRules high (num.symm ▸ small) (apart _ high)
+  have t := small_lone geo h.toLastRules high (num.symm ▸ small) alone
   let c (v) : ℕ := if G.degree v = 5 then 1 else 0
   have read := sum_petals d num geo.cyclic c
   have m : (rim_fives G d.fst).card = ∑ i : Index n, c (petal R d i) := by
@@ -69,7 +71,7 @@ theorem not_crowded (small : n + 5 ≤ 9) (j : Index n) :
     have e (i : Index n) : (if Transfer.ring (Transfer.offset u j) i then 0 else 1) =
         c (petal R d (-(j+i))) := by
       change _ = c (places R d (j+i))
-      simp [Transfer.ring,Transfer.offset,true_size geo apart d high u ok,c]
+      simp [Transfer.ring,Transfer.offset,sizes,c]
     simp_rw [e]
     exact Equiv.sum_comp ((Equiv.addLeft j).trans (Equiv.neg _)) (fun k => c (petal R d k))
   rw [m,num] at t
@@ -80,17 +82,17 @@ theorem not_covered {w : ℕ} [NeZero w] (cs : List (Template n w)) (j : Index n
   have deny (C : Template n w) : ¬ Transfer.across C (Transfer.ring (Transfer.offset u j)) := by
     intro test
     obtain ⟨k,hit⟩ := of_decide_eq_true test
-    refine h.bad _ high (apart _ high) (fit_rim geo C.numbered C.win d num ?_ (-(j+k)) ?_)
+    refine h.bad _ high alone (fit_rim geo C.numbered C.win d num ?_ (-(j+k)) ?_)
     · intro i
       have := geo.minimum_degree (petal R d i)
       have bound : G.degree (petal R d i) ≤ 6 :=
-        le_of_not_gt fun b => apart _ high ⟨_,petal_adjacent R d _,b⟩
+        le_of_not_gt fun b => alone ⟨_,petal_adjacent R d _,b⟩
       omega
     intro i hi
     rw [show -(j+k)-i = -(j+(k+i)) by abel]
     refine Finset.mem_filter.mpr ⟨Finset.mem_univ _,?_⟩
     change G.degree (places R d (j+(k+i))) = 5
-    simpa [Transfer.ring,Transfer.offset,true_size geo apart d high u ok] using hit i hi
+    simpa [Transfer.ring,Transfer.offset,sizes] using hit i hi
   apply Bool.eq_false_iff.mpr
   intro hit
   obtain ⟨c,_,b⟩ := List.any_eq_true.mp hit

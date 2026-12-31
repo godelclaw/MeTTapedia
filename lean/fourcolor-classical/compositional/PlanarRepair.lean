@@ -193,6 +193,8 @@ import MettapediaFourColor.ShortBoundaryNineOverlap
 import MettapediaFourColor.StraightPoleNineResidual
 import MettapediaFourColor.ShortBoundaryIndependent
 import MettapediaFourColor.StraightTouchingResidual
+import MettapediaFourColor.ShortBoundaryRidge
+import MettapediaFourColor.StraightRidgeResidual
 import MettapediaFourColor.StraightEdgeTurn
 import MettapediaFourColor.EdgeTurnPacking
 import MettapediaFourColor.EdgeTurnVacancy
@@ -16748,6 +16750,136 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing transfer dependency {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
+run_cmd do
+  checkRepairRoots "A pentagon next to an edge between high vertices"
+    [``Straight.Surround.Pay.Angle.Isolated.Ridge.at_five,
+     ``Straight.Surround.Pay.Angle.Isolated.Ridge.at_six,
+     ``Straight.Surround.Pay.Angle.Isolated.Ridge.clear_view,
+     ``Straight.Surround.Pay.Angle.Isolated.Ridge.low_pairs,
+     ``Straight.Surround.Pay.Angle.Isolated.Ridge.low_edge,
+     ``Straight.Surround.Pay.Angle.Isolated.Ridge.read_mark,
+     ``Straight.Surround.Pay.Angle.Isolated.Ridge.image_ok,
+     ``Straight.Surround.Pay.Angle.Isolated.Ridge.gap_free,
+     ``Straight.Surround.Pay.Angle.Isolated.Ridge.step,
+     ``Straight.Surround.Pay.Angle.Isolated.Ridge.circuit,
+     ``Straight.Surround.Pay.Angle.Isolated.Ridge.flanks,
+     ``Straight.Surround.Pay.Angle.Isolated.Ridge.distribute,
+     ``Straight.Surround.Pay.Angle.Isolated.Ridge.reading,
+     ``Straight.Surround.Pay.Angle.Isolated.Ridge.blank_mem,
+     ``Straight.Surround.Pay.Angle.Isolated.Ridge.blank,
+     ``Straight.Surround.Pay.Angle.Isolated.Ridge.mark,
+     ``Straight.Surround.Pay.Angle.Isolated.Ridge.rim_mark,
+     ``Straight.Surround.Pay.Angle.Isolated.Ridge.rim_clip,
+     ``Straight.Surround.Pay.Angle.Isolated.Ridge.nearby,
+     ``Straight.Surround.Pay.Angle.Isolated.Ridge.width,
+     ``Straight.Surround.Pay.Angle.Isolated.Ridge.chain,
+     ``Straight.Surround.Pay.Angle.Isolated.Ridge.moving,
+     ``Straight.Surround.Pay.Angle.Isolated.Ridge.cross_load,
+     ``Straight.Surround.Pay.Angle.Isolated.Ridge.balanced,
+     ``Straight.Surround.Pay.Angle.Isolated.Ridge.edge,
+     ``Straight.Surround.Pay.Angle.Isolated.Ridge.nonnegative,
+     ``Straight.Surround.Pay.Angle.Isolated.Ridge.paid,
+     ``Straight.Surround.Pay.Angle.Isolated.Ridge.payment,
+     ``Straight.Surround.Pay.Angle.Isolated.Ridge.billed,
+     ``Straight.Surround.Pay.Angle.Isolated.Ridge.entry_at,
+     ``Straight.Surround.Pay.Angle.Isolated.Ridge.plain_bill,
+     ``Straight.Surround.Pay.Angle.Isolated.Ridge.blank_stop,
+     ``Straight.Surround.Pay.Angle.Isolated.Ridge.cold,
+     ``Straight.Surround.Pay.Angle.Isolated.Ridge.shared,
+     ``Straight.Surround.Pay.Angle.Isolated.Ridge.cool_code,
+     ``Straight.Surround.Pay.Angle.Isolated.Ridge.in_slots,
+     ``Straight.Surround.Pay.Angle.Isolated.Ridge.walk,
+     ``Straight.Surround.Pay.Angle.Isolated.Ridge.assessment,
+     ``Straight.Surround.Pay.Angle.Isolated.Ridge.at_gap,
+     ``Straight.Surround.Pay.Angle.Isolated.Ridge.regular,
+     ``Straight.Surround.Pay.Angle.Isolated.Ridge.paid_high,
+     ``Straight.Surround.Pay.Angle.Isolated.Ridge.paid_vertex,
+     ``Straight.Surround.Pay.Angle.Isolated.Ridge.impossible,
+     ``Straight.Sphere.quiet_tait,
+     ``Straight.Sphere.quiet_gain,
+     ``FourColor.ShortBoundary.quiet_original]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Straight.Surround.Pay.Angle.Isolated.Ridge.walk,
+      [``Straight.Surround.Pay.Angle.Isolated.Ridge.chain,
+       ``Straight.Surround.Pay.Angle.Isolated.Ridge.nearby,
+       ``Straight.Surround.Pay.Angle.Isolated.Ridge.cool_code,
+       ``Straight.Surround.Pay.Angle.Isolated.Ridge.shared]),
+    (``Straight.Surround.Pay.Angle.Isolated.Ridge.circuit,
+      [``Straight.Surround.Pay.Angle.Isolated.Ridge.step]),
+    (``Straight.Surround.Pay.Angle.Isolated.Ridge.paid_high,
+      [``Straight.Surround.Pay.Angle.Isolated.Ridge.assessment,
+       ``Straight.Surround.Pay.Angle.Isolated.Ridge.regular,
+       ``Straight.Surround.Pay.Angle.Isolated.Ridge.at_gap,
+       ``Straight.Surround.Pay.Angle.Isolated.Ridge.walk,
+       ``Straight.Surround.Pay.Angle.Isolated.Ridge.circuit,
+       ``Straight.Surround.Pay.Angle.Isolated.rim_bill_local,
+       ``Straight.Surround.Pay.Angle.Isolated.arrival_stops]),
+    (``Straight.Surround.Pay.Angle.Isolated.Ridge.paid_vertex,
+      [``Straight.Surround.Pay.Angle.Isolated.Ridge.paid_high,
+       ``Straight.Surround.Pay.Angle.Isolated.Ridge.rim_mark,
+       ``Straight.Surround.Pay.Angle.Isolated.Ridge.flanks,
+       ``Straight.Surround.Pay.Angle.Isolated.Ridge.blank]),
+    (``Straight.Surround.Pay.Angle.Isolated.Ridge.impossible,
+      [``Straight.Surround.Pay.Angle.Isolated.Ridge.paid_vertex,
+       ``Straight.Surround.Pay.Angle.Isolated.Ridge.nonnegative,
+       ``Straight.Surround.Pay.Angle.Isolated.Ridge.payment,
+       ``Straight.Surround.Pay.Angle.Isolated.Ridge.low_edge,
+       ``Straight.Surround.Pay.Angle.Isolated.shortage_of_payments]),
+    (``FourColor.ShortBoundary.quiet_original,
+      [``Straight.Sphere.quiet_tait,
+       ``Straight.Sphere.pair_checks,
+       ``Straight.Surround.Pay.Angle.Isolated.Ridge.impossible,
+       ``Straight.Surround.Pay.Angle.Isolated.Ridge.paid_high]),
+    (``Straight.Sphere.ridge_contacts_iff,
+      [``Straight.Sphere.touching_stars_iff,
+       ``Straight.Sphere.quiet_gain,
+       ``Straight.Surround.Pay.Angle.Isolated.Ridge.impossible]),
+    (``Straight.Sphere.fourColor_of_ridge_contacts,
+      [``Straight.Sphere.ridge_contacts_iff,
+       ``fourColor_of_residual,
+       ``onePair_of_residual]),
+    (``Straight.Sphere.drawing_of_ridge_contacts,
+      [``Straight.Sphere.ridge_contacts_iff,
+       ``drawing_of_residual,
+       ``onePair_of_residual])]
+  let blocked := [`Lean.ofReduceBool, `sorryAx,
+    `FourColor.fourColorTheorem, `FourColor.BasicFourColor,
+    `FourColor.CompositionalComplete, `FourColor.Bulk, `FourColor.Discharge,
+    `FourColor.Present, `FourColor.Configurations, `FourColor.Reduce,
+    `FourColor.ClassicalAssembly, `FourColor.TriangleChainComplete,
+    `FourColor.theConfigs, `FourColor.theDrules, `FourColor.reducible_all,
+    `FourColor.theRedpart, `FourColor.redpartSound_theRedpart, `FourColor.P2Replay62,
+    `FourColor.P2Conditional, `FourColor.WheelRepairData, `FourColor.ExceptionalRepairData]
+  for (root,required) in checks do
+    for ax in (← liftCoreM <| collectAxioms root) do
+      unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
+        throwError m!"Unexpected axiom in {root}: {ax}"
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if blocked.any (·.isPrefixOf (privateToUserName n)) then
+          throwError m!"Unexpected dependency in {root}: {n}"
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing ridge dependency {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in

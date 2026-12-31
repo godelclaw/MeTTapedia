@@ -58,10 +58,11 @@ variable (apart : Independent G) (h : StripRules R)
     (d : G.Dart) (num : G.degree d.fst = n + 5) (high : 7 ≤ G.degree d.fst)
 local notation "z" => (places R d : Index n → W)
 
-include geo apart h num high in
-theorem debit (u : Index n → View)
-    (ok : ∀ i, Named G (z i) (z (i - 1)) (z (i + 1)) (rim R d i) (u i)) :
-    net R d.fst + 12 * arrivals G d.fst ≤ ∑ i, View.bill (u i) (u (i + 1)) := by
+include geo h num high in
+theorem arrival_stops (v u : Index n → View)
+    (ok : ∀ i, Named G (z i) (z (i - 1)) (z (i + 1)) (v i) (u i))
+    (link : ∀ i, View.Link (u i) (u (i + 1))) :
+    (arrivals G d.fst : ℤ) ≤ ∑ i, if (u i).stop then 1 else 0 := by
   classical
   let f (i : Index n) := LastSite G (petal R d i) (petal R d (i + 1))
   have count : (arrivals G d.fst : ℤ) ≤ ∑ i, if (u i).start then 1 else 0 := by
@@ -73,14 +74,22 @@ theorem debit (u : Index n → View)
       Equiv.sum_comp (Equiv.neg _) (fun i => if f i then (1:ℤ) else 0)
     rw [re,Finset.sum_boole]
     exact_mod_cast last_count geo h.toLastRules d num high
+  rw [View.balance u (fun i => (ok i).mem) link]
+  exact count
+
+include geo apart h num high in
+theorem debit (u : Index n → View)
+    (ok : ∀ i, Named G (z i) (z (i - 1)) (z (i + 1)) (rim R d i) (u i)) :
+    net R d.fst + 12 * arrivals G d.fst ≤ ∑ i, View.bill (u i) (u (i + 1)) := by
+  classical
   have cost (i : Index n) :
       View.bill (u i) (u (i + 1)) = View.receive (rim R d i) (rim R d (i + 1)) +
         12 * (if (u i).stop then 1 else 0) := by
     simp only [View.bill,(ok i).read,(ok (i + 1)).read]
     split <;> simp
   simp_rw [cost]
-  rw [Finset.sum_add_distrib,← Finset.mul_sum,View.balance u (fun i => (ok i).mem)
-    (linked geo apart h d num high u ok),read_high geo apart d num high]
+  rw [Finset.sum_add_distrib,← Finset.mul_sum,read_high geo apart d num high]
+  have count := arrival_stops geo h d num high _ u ok (linked geo apart h d num high u ok)
   exact add_le_add (le_refl _) (by gcongr)
 
 
