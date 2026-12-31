@@ -22,6 +22,50 @@ ethical-agent layer — policy kernel, tool broker, gate chain, "mindlock" — o
 
 ## Modules
 
+### What must a successor inherit?
+
+Suppose either of two jobs may be requested. Each takes two ticks. The
+request arrives after the first tick, with one tick left to finish.
+One worker can guarantee success if told which job to start. Without
+that bit, two workers can start one job each, then finish the requested
+one. The choice of schedule can be deterministic.
+
+Now give each job **three** ticks of work. Even perfect advice leaves
+one tick missing for the selected job. If the sender also lacks the
+answer, it can pass one completed tick of each job. With two workers
+this is exactly enough. [`progress_iff`](LateChoice.lean) gives the
+minimum usable progress for arbitrary job lengths. Take the larger of
+the sum of individual deadline shortfalls and the shortfall in total
+early capacity. A step carried over can help satisfy both constraints.
+
+| Question | Lean result |
+|---|---|
+| How much work must happen before the request? | [LateChoice](LateChoice.lean) proves `ready_iff`. Each job must fit the whole horizon. For each early observation, sum the work that cannot wait across the remaining possibilities. That sum must fit the early worker capacity. These two tests suffice. |
+| Can a message substitute for workers? | [LateChoice.messages_iff](LateChoice.lean) gives an exact trade for equal jobs. If each needs `d > 0` early ticks and fits the horizon, one message can cover `floor(workers × early / d)` distinct jobs. This assumes the sender can distinguish the jobs. |
+| Can the recipient learn a reusable rule from outcomes? | [AdaptiveHandoff](AdaptiveHandoff.lean) learns which of `n` flags block an action under a known OR rule. With truthful binary feedback and no side information, exactly `n` reply bits suffice in the worst case. Every exact handoff supports at least `2^n` messages. |
+| When does preparing several options help survival? | [Hedging](Hedging.lean) assumes only the option matching the world pays. With two equally likely worlds each round, independent rounds and return three, an all-in choice and a half split have identical mean capital after any number of rounds. For each fixed random tape the all-in policy survives only one sequence. The split grows by half every round on every sequence. |
+| When is a race worth its cost? | [PriceOfRacing](PriceOfRacing.lean) compares verified wins by a deadline on paired cases. With equal solo costs, the gain is the smaller exclusive win rate, plus new joint wins, minus lost wins and the extra fee. It also treats fallback, diminishing returns for ideal portfolios and cancellation on verification. |
+
+The schedule uses [McNaughton's wrap-around rule, Theorem 2.7](https://people.csail.mit.edu/karger/Papers/scheduling.pdf#page=14).
+Jobs share no work, can migrate and pause freely, and advance at most
+one unit per tick each. Costly verification, shared computation and
+contention can change which strategy wins in an actual system.
+
+[IterRevision](../Machines/IterRevision.lean) applies a related question to
+a saved controller. A changed rule can preserve one suspended computation
+while changing another. [IterStream](../Machines/IterStream.lean) proves
+that five states suffice for the final outcome, safety, and possible or
+forced completion of an open batch. Even retaining the outcome and a single
+safety test requires all five.
+
+Build the examples from `lean/mettapedia`.
+
+```sh
+lake build Mettapedia.CognitiveArchitecture.AdaptiveHandoff \
+    Mettapedia.CognitiveArchitecture.Hedging Mettapedia.CognitiveArchitecture.LateChoice \
+    Mettapedia.CognitiveArchitecture.PriceOfRacing Mettapedia.Machines.IterStream
+```
+
 ### Attention, retrieval and memory
 
 [`Attention/`](Attention/README.md) contains real-valued three-timescale attention,

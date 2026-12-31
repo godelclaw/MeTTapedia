@@ -30,6 +30,10 @@ public import Mettapedia.CognitiveArchitecture.IntentionProgress
 public import Mettapedia.CognitiveArchitecture.IntentionRevision
 public import Mettapedia.CognitiveArchitecture.ValueOfWaiting
 public import Mettapedia.CognitiveArchitecture.SubgoalChoice
+public import Mettapedia.CognitiveArchitecture.AdaptiveHandoff
+public import Mettapedia.CognitiveArchitecture.Hedging
+public import Mettapedia.CognitiveArchitecture.LateChoice
+public import Mettapedia.CognitiveArchitecture.PriceOfRacing
 public import Mettapedia.CognitiveArchitecture.IntentionalGoalTanks
 public import Mettapedia.CognitiveArchitecture.Memory
 public import Mettapedia.CognitiveArchitecture.ActiveInferenceActuation
