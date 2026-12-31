@@ -16,6 +16,10 @@ lake exe cache get
 lake build
 ```
 
+[Three openings merge](#three-openings-merge) pairs actual colourings
+across a path with degrees 5, 6, 6, 5 and explains when a returning
+transfer gives a full colouring.
+
 [Twelve movable reserves](#twelve-movable-reserves) places the
 Euler surplus on direct geometric contacts and proves that every
 ordinary place can be reassigned to any pentagon that requests it.
@@ -23797,3 +23801,90 @@ The unmarked graph has maximum degree two, allowing isolated vertices.
 adds these conditions to the residual improvement problem. The
 equivalence with residual gain and both final implications are
 checked. The universal improvement itself is open.
+
+## Three openings merge
+
+Let H have seven neighbours P,A,B,Q,U,V,T in this cyclic order. Assume
+P,A,B,Q have degrees 5,6,6,5. Work on the reduced spherical
+triangulation with the local geometry in
+[the disk theorem](../MettapediaFourColor/StraightConfluenceDisk.lean).
+Isolate H,P,A,B,Q and fix any class of complete fields closed under
+exchanges on actual two-colour components of this exterior. Count
+fields that have exactly one conflict in the original graph, at
+the named edge.
+
+If the class contains no proper colouring of the original graph, then
+
+```text
+             P --- A --- B --- Q
+              \     \   /     /
+               T ---  H  --- U
+                   \  |  /
+                      V
+
+        N(HV) = N(HP) + N(AB) + N(HQ).
+```
+
+[The exchange theorem](../MettapediaFourColor/StraightConfluence.lean)
+gives a **single bijection** from the tagged union on the right
+to the fields on the left. Both directions stay in the same
+exchange class. To see this, restrict to each orbit separately, pair
+the finite sets of equal size and take the union of the bijections.
+For any chosen input we can therefore reach a proper colouring or
+an opening at HV. This is an existence theorem. It gives no running
+time bound for finding an exchange sequence.
+
+### Why a return can pay for a repair
+
+Read the equation in reverse and expand HV into its three inputs.
+An edge may be reversed. An opening at a pentagon may change to
+any other incident edge, by the earlier five-neighbour identity.
+Further expansions may be applied to any of the inputs.
+
+Use **one common exterior** with every affected vertex isolated.
+A class closed under its exchanges is closed under the exchanges
+of each disk on fields proper on the disk exterior. This follows
+by restricting a component to its smaller pieces. It is the
+reason expansions can overlap. Induction now expresses the count
+at the root as the sum of the counts at all leaves, including
+repetitions.
+
+If one leaf returns to the root and a second leaf has a starting
+opening, take the orbit of that start. Failure to colour would give
+`n = n + m` with `m > 0`. Thus
+[the loop repairs the starting field](../MettapediaFourColor/StraightConfluenceTree.lean).
+This argument is independent of the number of expansions.
+
+When every edge can be opened and improvement fails, a branching
+transfer from one pentagon to another strictly increases its opening
+count. Every nonempty set of pentagons must have a terminal member
+among that set. In particular we may
+[pin such a terminal member](../MettapediaFourColor/StraightConfluenceOrder.lean)
+among the marked contacts of any tight request set while keeping
+the joint assignment above. The
+[remaining problem](../MettapediaFourColor/StraightConfluenceResidual.lean)
+is to force an improvement even with such terminals. There is no
+claim that every contact supports an expansion.
+
+### What the computer proves
+
+The geometry identifies ten different boundary sites. The first
+seven touch P, PA, A, AB, B, BQ, Q respectively, followed by U,V,T.
+For each proper boundary word with no proper filling, count all joint
+assignments of the five interior colours. Take twice the difference
+between the HV count and the three input counts. The
+[signed prices](../MettapediaFourColor/LocalPortDecagonData.lean)
+give this difference as a sum over three splits into pairs of colours.
+For each split the orbit sum is zero on orbits without proper fillings.
+On words admitting a proper filling an extra positive marker allows
+the same two inequalities to be checked without assuming a particular
+exterior. Such words cannot occur in a failed class.
+
+Lean checks the two signs by [boundary arithmetic](../MettapediaFourColor/LocalPortDecagonWord.lean)
+and [complete orbit sums](../MettapediaFourColor/LocalPortDecagonCheck.lean).
+The equality for actual fields follows by summing both inequalities
+in the same class. The signed price calculation is a computer-assisted
+base case. The pairing and return argument above only use that single
+identity and the pentagon identity.
+[Micromath](../../../tools/fourcolor/micromath/embedded#adding-three-opening-counts)
+tests the digit law for comparing the counts.

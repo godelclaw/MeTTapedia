@@ -209,6 +209,8 @@ import MettapediaFourColor.StraightRebateResidual
 import MettapediaFourColor.ShortBoundaryFourteen
 import MettapediaFourColor.StraightMobileResidual
 import MettapediaFourColor.ShortBoundaryTriads
+import MettapediaFourColor.StraightConfluenceResidual
+import MettapediaFourColor.StraightConfluenceOrder
 import MettapediaFourColor.StraightEdgeTurn
 import MettapediaFourColor.EdgeTurnPacking
 import MettapediaFourColor.EdgeTurnVacancy
@@ -18176,6 +18178,175 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing reserve label dependency {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
+run_cmd do
+  checkRepairRoots "Addition and routing of three opening classes"
+    [``Port.Dual.PlanarCuts.Measure.Decagon.bijective,
+     ``Port.Dual.PlanarCuts.Measure.Decagon.pack_lt,
+     ``Port.Dual.PlanarCuts.Measure.Decagon.read_pack,
+     ``Port.Dual.PlanarCuts.Measure.Decagon.pack_read,
+     ``Port.Dual.PlanarCuts.Measure.Decagon.xor_lt,
+     ``Port.Dual.PlanarCuts.Measure.Decagon.arc_lt,
+     ``Port.Dual.PlanarCuts.Measure.Decagon.xor_read,
+     ``Port.Dual.PlanarCuts.Measure.Decagon.arc_read,
+     ``Port.Dual.PlanarCuts.Measure.Decagon.pack_arc,
+     ``Port.Dual.PlanarCuts.Measure.Decagon.Schedule.at_key,
+     ``Port.Dual.PlanarCuts.Measure.Decagon.Schedule.assignment,
+     ``Port.Dual.PlanarCuts.Measure.Decagon.Schedule.sum_eq,
+     ``Port.Dual.PlanarCuts.Measure.Decagon.Schedule.check_price,
+     ``Port.Dual.PlanarCuts.Measure.Decagon.Schedule.quote_sum,
+     ``Port.Dual.PlanarCuts.Measure.Decagon.widths,
+     ``Port.Dual.PlanarCuts.Measure.Decagon.rowOK,
+     ``Port.Dual.PlanarCuts.Measure.Decagon.pair341_ok,
+     ``Port.Dual.PlanarCuts.Measure.Decagon.valid,
+     ``Port.Dual.PlanarCuts.Measure.Decagon.check_price,
+     ``Port.Dual.PlanarCuts.Measure.Decagon.columnsOK,
+     ``Port.Dual.PlanarCuts.Measure.Decagon.bit_change,
+     ``Port.Dual.PlanarCuts.Measure.Decagon.word_mask,
+     ``Port.Dual.PlanarCuts.Measure.Decagon.quote_sum,
+     ``Port.Dual.PlanarCuts.Measure.Decagon.bounded,
+     ``Port.Dual.Rolling.Confluence.all_links,
+     ``Port.Dual.Rolling.Confluence.agree,
+     ``Port.Dual.Rolling.Confluence.finish,
+     ``Port.Dual.Rolling.Confluence.missP,
+     ``Port.Dual.Rolling.Confluence.missMiddle,
+     ``Port.Dual.Rolling.Confluence.missQ,
+     ``Port.Dual.Rolling.Confluence.missV,
+     ``Port.Dual.Rolling.Confluence.four_eq,
+     ``Port.Dual.Rolling.Confluence.cell_eq,
+     ``Port.Dual.Rolling.Confluence.total,
+     ``Port.Dual.Rolling.Confluence.budget,
+     ``Port.Dual.Rolling.Confluence.names,
+     ``Port.Dual.Rolling.Confluence.merge,
+     ``Port.Dual.Rolling.Confluence.measure,
+     ``Port.Dual.Rolling.Confluence.split_iff,
+     ``Port.Dual.Rolling.Confluence.glue,
+     ``Port.Dual.Rolling.Confluence.keep,
+     ``Port.Dual.Rolling.Confluence.assemble,
+     ``Port.Dual.Rolling.Confluence.read_rows,
+     ``Port.Dual.Rolling.Confluence.row_edges,
+     ``Port.Dual.Rolling.Confluence.outside_steps,
+     ``Port.Dual.Rolling.Confluence.all_steps,
+     ``Port.Dual.Rolling.Confluence.Rows.row,
+     ``Port.Dual.Rolling.Confluence.Rows.sectors,
+     ``Port.Dual.Rolling.Confluence.Rows.account,
+     ``Port.Dual.Rolling.Confluence.Rows.adjacent,
+     ``Port.Dual.Rolling.Confluence.Rows.link,
+     ``Port.Dual.Rolling.Confluence.Rows.star,
+     ``Port.Dual.Rolling.Confluence.Rows.local_unique,
+     ``Port.Dual.Rolling.Confluence.site_pairs,
+     ``Port.Dual.Rolling.Confluence.Rows.invisible,
+     ``Port.Dual.Rolling.Confluence.Rows.ends_ne,
+     ``Port.Dual.Rolling.Confluence.Rows.injective,
+     ``Port.Dual.Rolling.Confluence.Rows.far,
+     ``Port.Dual.Rolling.Confluence.Rows.ext,
+     ``Port.Dual.Rolling.Confluence.Rows.real,
+     ``Port.Dual.Rolling.Confluence.Tree.sum,
+     ``Port.Dual.Rolling.Confluence.Tree.adj,
+     ``Port.Dual.Rolling.Confluence.sum_nonneg,
+     ``Port.Dual.Rolling.Confluence.sum_pos,
+     ``Port.Dual.Rolling.Confluence.Tree.no_extra,
+     ``Port.Dual.Rolling.Confluence.sector_feeds,
+     ``Port.Dual.Rolling.Confluence.Tree.more,
+     ``Port.Dual.Rolling.Confluence.Tree.root_adj,
+     ``Straight.Sphere.merge_disk,
+     ``Straight.Sphere.confluence_count,
+     ``Straight.Sphere.confluence_exchange,
+     ``Straight.Sphere.confluence_route,
+     ``Straight.Sphere.confluence_balance,
+     ``Straight.Sphere.confluence_forward,
+     ``Straight.Sphere.confluence_loop,
+     ``Straight.Sphere.confluence_loop_gain,
+     ``Straight.Sphere.count_max,
+     ``Straight.Sphere.feeding_increases,
+     ``Straight.Sphere.confluence_sink,
+     ``Straight.Sphere.pin_terminal]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Port.Dual.Rolling.Confluence.merge,
+      [``Port.Dual.Rolling.Confluence.law,
+       ``Port.Dual.Rolling.Confluence.names,
+       ``Port.Dual.Rolling.Confluence.budget,
+       ``Port.Dual.Rolling.Confluence.total,
+       ``Port.Dual.PlanarCuts.Measure.Decagon.check_price,
+       ``Port.Dual.PlanarCuts.Measure.Decagon.bounded,
+       ``Port.Dual.PlanarCuts.Measure.Decagon.rowOK,
+       ``Port.Dual.PlanarCuts.Measure.Decagon.pair341_ok,
+       ``Port.Dual.PlanarCuts.Measure.Decagon.columnsOK]),
+    (``Straight.Sphere.confluence_count,
+      [``Straight.Sphere.merge_disk,
+       ``Port.Dual.Rolling.Confluence.read_rows,
+       ``Port.Dual.Rolling.Confluence.Rows.real,
+       ``Port.Dual.Rolling.Confluence.Rows.injective,
+       ``Port.Dual.Rolling.Confluence.merge]),
+    (``Straight.Sphere.confluence_exchange,
+      [``Straight.Sphere.confluence_count,
+       ``Port.Dual.Rolling.Confluence.assemble,
+       ``Port.Dual.Rolling.Confluence.glue,
+       ``Port.Dual.Rolling.Confluence.split_iff]),
+    (``Straight.Sphere.confluence_route,
+      [``Straight.Sphere.confluence_exchange]),
+    (``Straight.Sphere.confluence_forward,
+      [``Straight.Sphere.confluence_balance,
+       ``Straight.Sphere.confluence_count,
+       ``Port.Dual.Rolling.Confluence.Tree.sum,
+       ``Port.Dual.Rolling.Confluence.sum_pos]),
+    (``Straight.Sphere.confluence_loop_gain,
+      [``Straight.Sphere.confluence_loop,
+       ``Straight.Sphere.confluence_balance,
+       ``Port.Dual.Rolling.Confluence.Tree.no_extra]),
+    (``Straight.Sphere.pin_terminal,
+      [``Straight.Sphere.confluence_sink,
+       ``Straight.Sphere.feeding_increases,
+       ``Straight.Sphere.confluence_count,
+       ``Port.Dual.Rolling.Confluence.Tree.more]),
+    (``Straight.Sphere.terminal_contacts_iff,
+      [``Straight.Sphere.mobile_contacts_iff,
+       ``Straight.Sphere.confluence_sink]),
+    (``Straight.Sphere.fourColor_of_terminal_contacts,
+      [``Straight.Sphere.terminal_contacts_iff,
+       ``fourColor_of_residual,
+       ``onePair_of_residual]),
+    (``Straight.Sphere.drawing_of_terminal_contacts,
+      [``Straight.Sphere.terminal_contacts_iff,
+       ``drawing_of_residual,
+       ``onePair_of_residual])]
+  let blocked := [`Lean.ofReduceBool, `sorryAx,
+    `FourColor.fourColorTheorem, `FourColor.BasicFourColor,
+    `FourColor.CompositionalComplete, `FourColor.Bulk, `FourColor.Discharge,
+    `FourColor.Present, `FourColor.Configurations, `FourColor.Reduce,
+    `FourColor.ClassicalAssembly, `FourColor.TriangleChainComplete,
+    `FourColor.theConfigs, `FourColor.theDrules, `FourColor.reducible_all,
+    `FourColor.theRedpart, `FourColor.redpartSound_theRedpart, `FourColor.P2Replay62,
+    `FourColor.P2Conditional, `FourColor.WheelRepairData, `FourColor.ExceptionalRepairData]
+  for (root,required) in checks do
+    for ax in (← liftCoreM <| collectAxioms root) do
+      unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
+        throwError m!"Unexpected axiom in {root}: {ax}"
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if blocked.any (·.isPrefixOf (privateToUserName n)) then
+          throwError m!"Unexpected dependency in {root}: {n}"
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing opening sum dependency {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in

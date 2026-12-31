@@ -1,5 +1,8 @@
 # A colouring from ten short schedules
 
+[Adding three opening counts](#adding-three-opening-counts) compares
+their sum with each summand using a common digit law.
+
 [Three arms at a triangle](#three-arms-at-a-triangle) select
 a joint colouring from the three arm lists in any order.
 
@@ -8663,4 +8666,52 @@ SHA-256 digests
 challenge.umd   87d0689ea9d7c6ed19ccb6e41ff16fd7724a4d6f096a82cf0ae3bc00bd5219cd
 direct/all.ump  34e13d6a4d7068022806152495335177e278285d36e56bf71a801ce33fc06028
 shared/all.ump  228a736325ab42df1c43e891034464189132399d274dfe84806c750fe440333f
+```
+
+## Adding three opening counts
+
+A seven with consecutive neighbours of degrees 5,6,6,5 gives an
+[identity of opening counts](../../../../lean/fourcolor-classical/compositional#three-openings-merge).
+Comparison with any one of the inputs is needed when a branch returns.
+The circuit proves one induction step for the arithmetic, with
+no fixed limit on the number of digits in that argument.
+
+Write Y = X + A + B, choosing X as the branch followed. Read from
+the least significant end. Two binary wires carry the two successive
+additions. Their sum is the total carry. Keep the comparison of the
+low digits of Y and X and two bits saying whether the low parts of A
+and B are nonzero.
+
+* With a carry, at least one side has contributed.
+* With no carry, Y is at least X on these digits. Strictness is
+  equivalent to a contribution from at least one side.
+
+The empty prefix satisfies the invariant. The circuit checks that
+the next digits and two full adders preserve it. After the last carry,
+equality is possible exactly when both sides are empty. Dropping
+the second carry gives a false induction step, rejected by both
+checkers. Readback tests the gates on 1,024 inputs in each of the
+six orders. The shared proof uses one digit theorem and five
+substitutions.
+
+| Proof | Instructions | Bytes | zstd bytes |
+|---|---:|---:|---:|
+| Six proofs | 145,604 | 1,389,713 | 371,133 |
+| Shared | 25,209 | 238,477 | 175,591 |
+
+The saving of 120,395 instructions applies to this comparison alone.
+Lean proves the geometric identity, the pairing of fields, composition
+and the loop consequence. The Micromath target here is the digit
+invariant, separate from the complete Four Colour proof.
+
+```sh
+python3 -B opening_sum.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"
+```
+
+SHA-256 digests
+
+```text
+challenge.umd   29d9430c200f3f02c0dbc9554f445f61cf0662e1ed1a1c7a91b9ae4f284b9ffd
+direct/all.ump  9e80936cdd200ab1dcf356a6e95da61a22dbf116c656969ea58f41bcb952ece4
+shared/all.ump  721048a1346ca3fea6535703768e8798e8763e3ad971e04f684d3668cfbafc4c
 ```
