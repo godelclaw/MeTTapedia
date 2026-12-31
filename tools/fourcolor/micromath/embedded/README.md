@@ -1,5 +1,9 @@
 # A colouring from ten short schedules
 
+[Two choices at one six-spoke neighbourhood](#two-choices-at-one-six-spoke-neighbourhood)
+shows why a single clipped record can lose information on three actual
+spheres. A common rule on the pair of endpoint records restores it.
+
 Start at any vertex of degree five. Colour it and its five neighbours.
 For each subsequent vertex, cross off the colours of all earlier neighbours
 in this same attempt. **L** picks the lowest available colour and **H** the
@@ -8028,3 +8032,81 @@ meet the path condition and project onto exactly the first support.
 The two original supports meet all 21 diagram requirements and
 all directed return tests. These are abstract sets. No claim is
 made that planar disks realize them.
+
+## Two choices at one six-spoke neighbourhood
+
+A directed edge supplies a rooted record. Write the degrees of the
+neighbours of its source in cyclic order, starting at its target.
+Beside each entry write the corresponding list at that neighbour,
+pointing back at the source. Replace every degree at least seven in
+these lists by 7. The lengths of all the lists are retained.
+
+The [Lean proof for twelve large vertices](../../../../lean/fourcolor-classical/compositional#when-twelve-vertices-can-absorb-exactly-all-the-curvature)
+uses a bit on the unordered **pair** of records at the ends of an
+edge. Could the same marking method use just the record at the source?
+The answer already depends on the distinction between eight and nine.
+
+[Three spherical triangulations](circle_spheres.json) have 87, 96 and
+86 vertices. Each has exactly twelve vertices of degree above six.
+A row in the file gives the neighbours of a vertex in cyclic order,
+with vertices numbered from zero in each map. In any one of these
+maps a rooted record determines its partner. Across the three maps
+there are 124 records, 19 of which meet two different partners.
+There are 73 unordered pairs.
+
+**What Micromath proves.** Give each pair a bit. At a record with
+two partners, count a discrepancy if the two bits differ. Requiring
+all the [ring products](#the-six-effects-of-a-fan) to close with at most
+two discrepancies is equivalent to **one specific assignment of all
+73 bits**. This assignment has two discrepancies. It follows that
+there is no common marking rule on single records. A single record
+alone could only give zero discrepancies.
+
+Both discrepancies have the same centre. Rotate the first spoke two
+positions forward to see the second one. The clipped record is
+
+```text
+source         5       6       6       6       7         5
+neighbours     65576   657666  666666  666657  66555575  67755
+
+degree 8       1       1       1       1       1         1
+degree 9       0       1       0       1       1         1
+```
+
+Look at the fourth entry of the first neighbour's list. The 7
+there stands for 8 in the first case and 9 in the second. Restoring
+this one degree decides both disputed bits. Each row of bits closes
+by hand. Move one step on a triangle, reversing direction after
+each 1. Both rows return to the start with the original direction.
+
+**What the program checks.** [The encoder](circle_choices.py)
+checks the rotation systems, triangular faces, connectivity and Euler
+count. It builds 29 cyclic constraints. The readback recovers the
+equivalence from the serialized challenge and checks every input
+pattern of each ring, including one unconditional ring. It verifies
+all 19 comparisons and the truth table of the bound on their sum.
+The graph-to-formula translation is outside the proof checker.
+
+The program also reconstructs actual colours. Start with three
+different colours on one face. Across a marked edge copy the colour
+of the opposite vertex. Across an unmarked edge use the missing
+fourth colour. All revisits and edges agree. These three inputs
+exhibit the limitation of this specific clipped observation. Other
+operations, global choices and more detailed observations remain
+available.
+
+Both checkers accept the equivalence and reject the altered assertion
+that no assignment meets the bound. The proof takes 606,364 instructions,
+7,039,189 bytes or 4,726,687 bytes with Zstandard at level 3. This
+separate result makes no change to the complete proof stream.
+
+```sh
+python3 -B circle_choices.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"
+```
+
+SHA-256 digests
+
+```text
+challenge.umd  7a0a24deff43118f0216644f6182c79d67bf142036c109a516839687f7c32be5
+all.ump        2a492ba67fc7298be3e40021da7835c990aa1e91484b89a96b5bfd4301f9e4be
+```

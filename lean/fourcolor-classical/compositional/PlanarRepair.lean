@@ -186,6 +186,8 @@ import MettapediaFourColor.HexBeltExclude
 import MettapediaFourColor.HexBeltReplies
 import MettapediaFourColor.HexEarCoverage
 import MettapediaFourColor.HexLayerTwenty
+import MettapediaFourColor.ShortBoundaryRings
+import MettapediaFourColor.StraightAngleThirteen
 import MettapediaFourColor.StraightEdgeTurn
 import MettapediaFourColor.EdgeTurnPacking
 import MettapediaFourColor.EdgeTurnVacancy
@@ -16164,6 +16166,211 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing layer dependency {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
+run_cmd do
+  checkRepairRoots "Twelve unrestricted large vertices and thirteen with a crowded hub"
+    [``Straight.Surround.Pay.Angle.Circle.shift,
+     ``Straight.Surround.Pay.Angle.Circle.small,
+     ``Straight.Surround.Pay.Angle.Circle.at_pos,
+     ``Straight.Surround.Pay.Angle.Circle.append,
+     ``Straight.Surround.Pay.Angle.Circle.rotate_pack,
+     ``Straight.Surround.Pay.Angle.Circle.finite_size,
+     ``Straight.Surround.Pay.Angle.Circle.regular,
+     ``Straight.Surround.Pay.Angle.Circle.Regular.step,
+     ``Straight.Surround.Pay.Angle.Circle.Regular.unroll,
+     ``Straight.Surround.Pay.Angle.Circle.size_code,
+     ``Straight.Surround.Pay.Angle.Circle.number_code,
+     ``Straight.Surround.Pay.Angle.Circle.next_code,
+     ``Straight.Surround.Pay.Angle.Circle.decode_code,
+     ``Straight.Surround.Pay.Angle.Circle.mem_pool,
+     ``Straight.Surround.Pay.Angle.Circle.mem_basis,
+     ``Straight.Surround.Pay.Angle.Circle.roots_eq,
+     ``Straight.Surround.Pay.Angle.Circle.advance,
+     ``Straight.Surround.Pay.Angle.Circle.Around.here,
+     ``Straight.Surround.Pay.Angle.Circle.Around.step,
+     ``Straight.Surround.Pay.Angle.Circle.lower,
+     ``Straight.Surround.Pay.Angle.Circle.mem_walk,
+     ``Straight.Surround.Pay.Angle.Circle.mem_labels,
+     ``Straight.Surround.Pay.Angle.Circle.bound_pack,
+     ``Straight.Surround.Pay.Angle.Circle.prev_code,
+     ``Straight.Surround.Pay.Angle.Circle.valid_key,
+     ``Straight.Surround.Pay.Angle.Circle.initial,
+     ``Straight.Surround.Pay.Angle.Circle.certify,
+     ``Straight.Surround.Pay.Angle.Circle.down,
+     ``Straight.Surround.Pay.Angle.Circle.present,
+     ``Straight.Surround.Pay.Angle.Circle.prior,
+     ``Straight.Surround.Pay.Angle.Circle.retained,
+     ``Straight.Surround.Pay.Angle.Circle.lasting,
+     ``Straight.Surround.Pay.Angle.Circle.first_ok,
+     ``Straight.Surround.Pay.Angle.Circle.surrounds,
+     ``Straight.Surround.Pay.Angle.Circle.first_rep,
+     ``Straight.Surround.Pay.Angle.Circle.both_sides,
+     ``Straight.Surround.Pay.Angle.Circle.keep_pair,
+     ``Straight.Surround.Pay.Angle.Circle.centre,
+     ``Straight.Surround.Pay.Angle.Circle.entry,
+     ``Straight.Surround.Pay.Angle.Circle.bounded,
+     ``Straight.Surround.Pay.Angle.Circle.stack_size,
+     ``Straight.Surround.Pay.Angle.Circle.stack_extra,
+     ``Straight.Surround.Pay.Angle.Circle.top_mark,
+     ``Straight.Surround.Pay.Angle.Circle.body_mark,
+     ``Straight.Surround.Pay.Angle.Circle.width_mark,
+     ``Straight.Surround.Pay.Angle.Circle.here,
+     ``Straight.Surround.Pay.Angle.Circle.last_data,
+     ``Straight.Surround.Pay.Angle.Circle.first_mark,
+     ``Straight.Surround.Pay.Angle.Circle.second_mark,
+     ``Straight.Surround.Pay.Angle.Circle.ahead_mark,
+     ``Straight.Surround.Pay.Angle.Circle.behind_mark,
+     ``Straight.Surround.Pay.Angle.Circle.Good.move,
+     ``Straight.Surround.Pay.Angle.Circle.offset_apply,
+     ``Straight.Surround.Pay.Angle.Circle.offset_one,
+     ``Straight.Surround.Pay.Angle.Circle.Formed.tail,
+     ``Straight.Surround.Pay.Angle.Circle.Formed.complete,
+     ``Straight.Surround.Pay.Angle.Circle.Good.formed,
+     ``Straight.Surround.Pay.Angle.Circle.follows,
+     ``Straight.Surround.Pay.Angle.Circle.origin,
+     ``Straight.Surround.Pay.Angle.Circle.mem_rotateLabels,
+     ``Straight.Surround.Pay.Angle.Circle.reduce_offset,
+     ``Straight.Surround.Pay.Angle.Circle.Good.listed,
+     ``Straight.Surround.Pay.Angle.Circle.shared,
+     ``Straight.Surround.Pay.Angle.Circle.halos,
+     ``Straight.Surround.Pay.Angle.Circle.border_rep,
+     ``Straight.Surround.Pay.Angle.Circle.thin_of_test,
+     ``Straight.Surround.Pay.Angle.Circle.tiled_of_test,
+     ``Straight.Surround.Pay.Angle.Circle.Rule.symmetric,
+     ``Straight.Surround.Pay.Angle.Circle.serves_at,
+     ``Straight.Surround.Pay.Angle.Circle.keep_border,
+     ``Straight.Surround.Pay.Angle.Circle.endpoints,
+     ``Straight.Surround.Pay.Angle.Circle.Ready.zero,
+     ``Straight.Surround.Pay.Angle.Circle.Ready.good,
+     ``Straight.Surround.Pay.Angle.Circle.Ready.middle,
+     ``Straight.Surround.Pay.Angle.Circle.Ready.formed,
+     ``Straight.Surround.Pay.Angle.Circle.spin_back,
+     ``Straight.Surround.Pay.Angle.Circle.cycle_bits,
+     ``Straight.Surround.Pay.Angle.Circle.full_scan,
+     ``Straight.Surround.Pay.Angle.Circle.read_closed,
+     ``Straight.Surround.Pay.Angle.Circle.approved,
+     ``Straight.Surround.Pay.Angle.Circle.ready_pair,
+     ``Straight.Surround.Pay.Angle.Circle.finish,
+     ``Straight.Surround.Pay.Angle.Circle.merge_tests,
+     ``Straight.Surround.Pay.Angle.Circle.degreeNine,
+     ``Straight.Surround.Pay.Angle.Circle.degreeTen,
+     ``Straight.Surround.Pay.Angle.Circle.degreeSeven,
+     ``Straight.Surround.Pay.Angle.Circle.degreeEight,
+     ``Straight.Surround.Pay.Angle.Circle.degreeFive,
+     ``Straight.Surround.Pay.Angle.Circle.degreeSix,
+     ``Straight.Surround.Pay.Angle.Circle.all_solved,
+     ``Straight.Surround.Pay.Angle.Circle.endgame,
+     ``FourColor.ShortBoundary.burden_kept,
+     ``FourColor.ShortBoundary.burden_reduced,
+     ``FourColor.ShortBoundary.burden_descent,
+     ``FourColor.ShortBoundary.burden_of_palette,
+     ``FourColor.ShortBoundary.one_hub,
+     ``FourColor.ShortBoundary.thirteen_clear,
+     ``FourColor.ShortBoundary.hub_clear,
+     ``FourColor.ShortBoundary.twelve_large_colourable,
+     ``FourColor.ShortBoundary.burden_colourable,
+     ``FourColor.ShortBoundary.thirteen_hub_colourable]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Straight.Surround.Pay.Angle.Circle.first_rep,
+      [``Straight.Surround.Pay.Angle.Circle.surrounds,
+       ``Straight.Surround.Pay.Angle.Circle.initial,
+       ``Straight.Surround.Pay.Angle.Circle.mem_labels,
+       ``Straight.Surround.Pay.Angle.Circle.roots_eq]),
+    (``Straight.Surround.Pay.Angle.Circle.border_rep,
+      [``Straight.Surround.Pay.Angle.Circle.Good.listed,
+       ``Straight.Surround.Pay.Angle.Circle.Good.formed,
+       ``Straight.Surround.Pay.Angle.Circle.keep_pair,
+       ``Straight.Surround.Pay.Angle.Circle.shared,
+       ``Straight.Surround.Pay.Angle.Circle.lasting]),
+    (``Straight.Surround.Pay.Angle.Circle.read_closed,
+      [``Straight.Surround.Pay.Angle.Circle.Ready.formed,
+       ``Straight.Surround.Pay.Angle.Circle.keep_border,
+       ``Straight.Surround.Pay.Angle.Circle.full_scan,
+       ``Straight.Surround.Pay.Angle.Circle.Formed.complete]),
+    (``Straight.Surround.Pay.Angle.Circle.endgame,
+      [``Straight.Surround.Pay.Angle.Circle.first_ok,
+       ``Straight.Surround.Pay.Angle.Circle.finish,
+       ``Straight.Surround.Pay.Angle.Circle.all_solved,
+       ``Straight.Surround.Pay.Angle.Circle.degreeFive,
+       ``Straight.Surround.Pay.Angle.Circle.degreeSix,
+       ``Straight.Surround.Pay.Angle.Circle.degreeSeven,
+       ``Straight.Surround.Pay.Angle.Circle.degreeEight,
+       ``Straight.Surround.Pay.Angle.Circle.degreeNine,
+       ``Straight.Surround.Pay.Angle.Circle.degreeTen,
+       ``Straight.Surround.Pay.Angle.Circle.read_closed,
+       ``Straight.Surround.Pay.Angle.Circle.Rule.symmetric,
+       ``Straight.Surround.Pay.Angle.Circle.approved,
+       ``Straight.Surround.Pay.Angle.Circle.thin_of_test,
+       ``Straight.Surround.Pay.Angle.Circle.tiled_of_test]),
+    (``FourColor.ShortBoundary.twelve_large_colourable,
+      [``FourColor.ShortBoundary.twelve_large_of_palette,
+       ``FourColor.ShortBoundary.descent_by_large_count,
+       ``Straight.Sphere.twelve_tait,
+       ``Straight.Surround.Pay.Angle.paint,
+       ``Straight.Surround.Pay.Angle.Stage.two_rounds,
+       ``Straight.Surround.Pay.Angle.tight,
+       ``Straight.Surround.Pay.Angle.Circle.endgame]),
+    (``FourColor.ShortBoundary.thirteen_hub_colourable,
+      [``FourColor.ShortBoundary.burden_colourable,
+       ``FourColor.ShortBoundary.burden_descent,
+       ``FourColor.ShortBoundary.burden_kept,
+       ``FourColor.ShortBoundary.hub_clear,
+       ``FourColor.ShortBoundary.one_hub,
+       ``Straight.Sphere.low_angle_tait,
+       ``Straight.Sphere.twelve_tait,
+       ``Straight.Sphere.low_credit_tait,
+       ``Straight.Sphere.four_choices_tait,
+       ``Straight.Surround.Pay.Angle.Circle.endgame]),
+    (``Straight.Sphere.thirteen_iff,
+      [``Straight.Sphere.angle_remaining,
+       ``Straight.Surround.Pay.Angle.Circle.endgame,
+       ``Straight.Sphere.twelve_gain,
+       ``Straight.Sphere.twelve_tait]),
+    (``Straight.Sphere.fourColor_of_thirteen,
+      [``Straight.Sphere.thirteen_iff,
+       ``fourColor_of_residual,
+       ``onePair_of_residual]),
+    (``Straight.Sphere.drawing_of_thirteen,
+      [``Straight.Sphere.thirteen_iff,
+       ``drawing_of_residual,
+       ``onePair_of_residual])]
+  let blocked := [`Lean.ofReduceBool, `sorryAx,
+    `FourColor.fourColorTheorem, `FourColor.BasicFourColor,
+    `FourColor.CompositionalComplete, `FourColor.Bulk, `FourColor.Discharge,
+    `FourColor.Present, `FourColor.Configurations, `FourColor.Reduce,
+    `FourColor.ClassicalAssembly, `FourColor.TriangleChainComplete,
+    `FourColor.theConfigs, `FourColor.theDrules, `FourColor.reducible_all,
+    `FourColor.theRedpart, `FourColor.redpartSound_theRedpart, `FourColor.P2Replay62,
+    `FourColor.P2Conditional, `FourColor.WheelRepairData, `FourColor.ExceptionalRepairData]
+  for (root,required) in checks do
+    for ax in (← liftCoreM <| collectAxioms root) do
+      unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
+        throwError m!"Unexpected axiom in {root}: {ax}"
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if blocked.any (·.isPrefixOf (privateToUserName n)) then
+          throwError m!"Unexpected dependency in {root}: {n}"
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing ring dependency {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in

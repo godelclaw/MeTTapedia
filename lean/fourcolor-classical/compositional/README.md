@@ -16,6 +16,11 @@ lake exe cache get
 lake build
 ```
 
+[Twelve unrestricted large vertices](#the-joint-choice-closes-the-equality-case)
+gives an independent colouring theorem, including a further case with
+thirteen large vertices. The same section explains the remaining
+finite checks and the open escape problem.
+
 [How far a repair can branch](#how-far-a-repair-can-branch) gives
 a geometric test for repairs that return to several different sites.
 
@@ -22064,35 +22069,79 @@ geometry.
    such circles, match both endpoints and both shared corners. Repeat
    this construction once more.
 
-The [Lean transport](../MettapediaFourColor/StraightAngleStage.lean)
-proves that the actual darts survive any number of the first tests
-and both expansions. The [palette theorem](../MettapediaFourColor/StraightAnglePalette.lean)
-propagates one choice throughout the connected sphere. The three
-available choices are to three-colour a subcubic graph and restore
-independent large vertices, to use pentagon triples, or to prescribe
-one bit per edge and pass the six-state circular test above.
+The [geometric transport](../MettapediaFourColor/StraightAngleStage.lean)
+keeps the actual darts through both expansions. The
+[palette theorem](../MettapediaFourColor/StraightAnglePalette.lean)
+propagates one choice throughout the connected sphere.
 
-| Stage | Directed labels | Ordered opposite pairs |
+### The joint choice closes the equality case
+
+[Lean proves the missing finite assertion](../MettapediaFourColor/AngleCircleComplete.lean)
+and supplies it to the [whole induction](../MettapediaFourColor/ShortBoundaryRings.lean).
+Every finite connected simple spherical triangulation with at most
+**twelve vertices of degree above six** is four-colourable. Their
+individual degrees and the total size are unrestricted.
+
+To see why the last step works, stand at one end of an edge. Record
+all the neighbouring words, each pointing back at you. Do the same at
+the other end. When the two records meet, the endpoints and both common
+corners must agree. Put one bit on the **pair** of records. A single
+turn around a vertex must use the same neighbour for the two triangles
+sharing that spoke.
+
+| Local calculation | Distinct directed labels with partners | Ordered pairs |
 |---|---:|---:|
-| Local words and edge conditions | 1,123 | 10,440 |
-| After six filtering rounds | 675 | 1,540 |
-| One expansion and thirteen rounds | 612 | 678 |
-| Two expansions and two more rounds | 734 | 748 |
+| Initial degree words | 1,123 | 10,440 |
+| After removing unsupported triangles | 675 | 1,540 |
+| Whole rings, matching the common corners | 9,953 | 30,154 |
+| After removing unsupported triangles again | 612 | 678 |
 
-**External calculation.** The last relation splits into eight groups
-when both orientations are kept together. One uses the subcubic
-argument, two use triples and five admit common edge bits. All
-rotations, both traversals of each ring and every surviving edge
-are checked. No input maps are enumerated. The
-[whole descent](../MettapediaFourColor/ShortBoundaryTwelve.lean)
-takes `Angle.Endgame` as an explicit premise. Its finite verification
-is a program result. The kernel does not prove that premise.
-The [remaining general problem](../MettapediaFourColor/StraightAngleResidual.lean)
-still includes larger capacities for which equality need not hold.
+When a pair disappears, the proof specifies a round and a side on
+which there is no possible third corner left from the previous round.
+[Induction on the round](../MettapediaFourColor/AngleCircleSave.lean)
+keeps every actual edge. The search for these explanations has no
+authority to discard a pair. The kernel checks the explanations,
+coverage by the generated lists and the resulting palette.
 
-From this directory after building `PlanarRepair`, compare the whole
-initial relation computed from the Lean predicates against the
-independent Python enumeration, then check the remaining construction.
+Of the remaining labels, seven use the subcubic repair and 38 use
+pentagon triples. The other 567 use the joint bits. The test scans
+every compatible closed row of neighbours, including any that could
+never occur on a sphere. One more geometric neighbourhood reads the
+edge bits directly. It needs no new table of opposite pairs. Connectedness
+propagates the choice of repair. The induction decreases
+the actual number of darts.
+
+**What still needs a computer.** The ring calculation uses kernel
+evaluation and a proposed sequence of 345 bits, one per unordered
+surviving pair, including unused positions. The local inequalities
+and earlier boundary checks also contain finite calculations. The
+argument gives a short explanation of the operations. Checking the
+current proof by hand would still require substantial enumeration.
+[A Micromath result on three actual spheres](../../../tools/fourcolor/micromath/embedded#two-choices-at-one-six-spoke-neighbourhood)
+isolates a reason to remember both ends of a spoke.
+
+**Beyond twelve.** The [joint test](../MettapediaFourColor/ShortBoundaryBurden.lean)
+asks whether any one subset of the large vertices has all four properties.
+
+* It has at least thirteen vertices.
+* Its angle allowance is at least 480.
+* It can absorb at least 684 in the earlier credit calculation.
+* It contains five pairwise nonadjacent vertices.
+
+If no such subset exists, the graph is four-colourable. For instance,
+among thirteen large vertices suppose one touches six others. Its
+allowance is at most −20, so the total is at most 460. Every smaller
+subset goes to the twelve-vertex theorem. The
+[remaining escape theorem](../MettapediaFourColor/StraightAngleThirteen.lean)
+still requires an improvement on the unrestricted residual, where
+the payments can have slack. The completed classical proof and its
+633 / 473 / 32 counts are unchanged.
+
+**Alternative computation.** The earlier Python calculation uses
+two full neighbourhood expansions. Its last relation has 734 labels
+and 748 ordered pairs. From this directory after building
+`PlanarRepair`, compare the initial words to the Lean predicates and
+replay that alternative construction.
 
 ```sh
 set -eu
