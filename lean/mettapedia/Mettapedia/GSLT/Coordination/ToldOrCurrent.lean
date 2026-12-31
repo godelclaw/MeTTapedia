@@ -30,10 +30,12 @@ A decision is one reply of the session, with all the calls in it.
 * `who_wrote`: stamps do not say who wrote. A rule that never reports a session's own change during a
   command misses somebody else's. That is why a result says what changed, and not by whom.
 
-What is assumed: a stamp grows with each write, a patch is one moment, the program knows which files a
-call looks at, and the session remembers what it was told. A file is what its name leads to, so pointing a
-link elsewhere counts as a write. Of a file that a command reads without naming it, the program knows
-nothing. Between the last check and what is done after it others may still write.
+What is assumed: a stamp grows with each write, the program knows which files a call looks at, and the
+session remembers what it was told. A patch compares and writes in one moment: it takes the stamp that it
+finds right before it replaces the file, and only a write between these two steps escapes it. A file is
+what its name leads to, so pointing a link elsewhere counts as a write. Of a file that a command reads
+without naming it, the program knows nothing. Between the last check and what is done after it others may
+still write.
 -/
 
 @[expose] public section
