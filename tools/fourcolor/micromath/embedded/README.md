@@ -1,5 +1,8 @@
 # A colouring from ten short schedules
 
+[Whole Kempe orbits](#whole-kempe-orbits)
+checks the signed sums for a strict increase across a seven-wheel.
+
 [Two accounts on one rim](#two-accounts-on-one-rim)
 checks the joint charge bound for arbitrary high neighbours.
 
@@ -8306,4 +8309,51 @@ SHA-256 digests
 ```text
 challenge.umd  7bd631c22ab91b0e73cd3a564dec303ee87858881743603135167acc243fb86b
 all.ump        2168216a9b1e469d60ebbaac34611482868048206b6f78a0fef1027792bc2f13
+```
+
+## Whole Kempe orbits
+
+For a degree-seven vertex with three successive neighbours of degrees
+5, 6, 5, the [Lean argument](../../../../lean/fourcolor-classical/compositional#a-strict-increase-along-a-five-six-five-sector)
+uses an inequality on each boundary word and a second inequality
+after adding the prices over all component switches for one division
+of the palette. The signed terms in an orbit must stay together.
+
+[The challenge builder](orbit_prices.py) reads the candidate price
+table, checks its row decision tree and enumerates proper nine-site
+words with first colour fixed. It counts interior assignments and
+checks the colour symmetries. Up to renaming there are 652 words with
+no full completion. Of 12,492 noncrossing return diagrams on these
+words, 6,120 allow a full completion somewhere in the orbit. The
+other 6,372 give 1,545 distinct orbit multisets with the split
+retained. Cancelling opposite terms, sorting and dividing by a
+positive common factor leaves 89 word sums and 237 orbit sums.
+After sharing and discarding zero sums, the proof has 126, 140 and
+58 rows of widths 4, 8 and 16 respectively.
+
+For each signed term t, add the unsigned nine-bit number 256 + t.
+All carries are kept. After padding by signed zeros the highest bit
+tests whether the original sum is nonnegative. Readback checks the
+designated wires on all 1,024 inputs to each circuit. Both checkers
+accept the proof and reject a strict inequality at equality and a
+broken join. The combined proof takes 1,765,241 instructions,
+24,069,418 bytes and 12,949,990 bytes at Zstandard level 3.
+
+The checked Micromath theorem covers the sums in the challenge.
+Enumeration, grouping and the interpretation as graph statements
+are outside its kernel. Lean proves the word and orbit inequalities
+directly and supplies their geometric use.
+
+From this directory run
+
+```sh
+python3 -B orbit_prices.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT" \
+  ../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortPriceData.lean
+```
+
+SHA-256 digests
+
+```text
+challenge.umd  62726dbcec3d32fd04bdc4f91c0f3fbb69602ed7d3e0309ee582b70bac238a59
+all.ump        e34330ed037b31bd765822c6ff1c78a94ed1ccfceaab5fa3cbd638cfaa63c57e
 ```

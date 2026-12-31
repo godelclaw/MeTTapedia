@@ -197,6 +197,7 @@ import MettapediaFourColor.ShortBoundaryRidge
 import MettapediaFourColor.StraightRidgeResidual
 import MettapediaFourColor.ShortBoundaryExcess
 import MettapediaFourColor.StraightExcessResidual
+import MettapediaFourColor.StraightPriceResidual
 import MettapediaFourColor.StraightEdgeTurn
 import MettapediaFourColor.EdgeTurnPacking
 import MettapediaFourColor.EdgeTurnVacancy
@@ -17023,6 +17024,176 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing excess dependency {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
+run_cmd do
+  checkRepairRoots "A compatible fault gain in both orientations of a five, six, five sector"
+    [``Port.Dual.PlanarCuts.Measure.positive_choices,
+     ``Port.Dual.PlanarCuts.Measure.reindex_mask,
+     ``Port.Dual.PlanarCuts.Measure.sum_choices,
+     ``Port.Dual.PlanarCuts.Measure.OrbitPrice.part_nonneg,
+     ``Port.Dual.PlanarCuts.Measure.OrbitPrice.split_nonneg,
+     ``Port.Dual.PlanarCuts.Measure.OrbitPrice.nonneg,
+     ``Port.Dual.Rolling.Pricing.relative_diagram,
+     ``Port.Dual.Rolling.Pricing.relative_paint,
+     ``Port.Dual.Rolling.Pricing.on_window,
+     ``Port.Dual.Rolling.Pricing.visible_blank,
+     ``Port.Dual.Rolling.Pricing.comparison,
+     ``Port.Dual.Rolling.Pricing.gain,
+     ``Port.Dual.PlanarCuts.Measure.add_mem,
+     ``Port.Dual.PlanarCuts.Measure.commute,
+     ``Port.Dual.PlanarCuts.Measure.roll_invariant,
+     ``Port.Dual.PlanarCuts.Measure.negative_seed,
+     ``Port.Dual.PlanarCuts.Measure.translate_sum,
+     ``Port.Dual.PlanarCuts.Measure.roll_sum,
+     ``Port.Dual.PlanarCuts.Measure.by_negative,
+     ``Port.Dual.PlanarCuts.Measure.split_closed,
+     ``Port.Dual.PlanarCuts.Measure.listed,
+     ``Port.Dual.PlanarCuts.Measure.at_turns,
+     ``Port.Dual.PlanarCuts.Measure.Nine.bijective,
+     ``Port.Dual.PlanarCuts.Measure.Nine.pack_lt,
+     ``Port.Dual.PlanarCuts.Measure.Nine.read_pack,
+     ``Port.Dual.PlanarCuts.Measure.Nine.pack_read,
+     ``Port.Dual.PlanarCuts.Measure.Nine.xor_lt,
+     ``Port.Dual.PlanarCuts.Measure.Nine.arc_lt,
+     ``Port.Dual.PlanarCuts.Measure.Nine.xor_read,
+     ``Port.Dual.PlanarCuts.Measure.Nine.arc_read,
+     ``Port.Dual.PlanarCuts.Measure.Nine.pack_arc,
+     ``Port.Dual.PlanarCuts.Measure.Nine.at_key,
+     ``Port.Dual.PlanarCuts.Measure.Nine.rowOK,
+     ``Port.Dual.PlanarCuts.Measure.Nine.assignment,
+     ``Port.Dual.PlanarCuts.Measure.Nine.sum_eq,
+     ``Port.Dual.PlanarCuts.Measure.Nine.check_price,
+     ``Port.Dual.PlanarCuts.Measure.Nine.columnsOK,
+     ``Port.Dual.PlanarCuts.Measure.Nine.bit_change,
+     ``Port.Dual.PlanarCuts.Measure.Nine.word_mask,
+     ``Port.Dual.PlanarCuts.Measure.Nine.quote_sum,
+     ``Port.Dual.PlanarCuts.Measure.Nine.bounded,
+     ``Port.Dual.Rolling.FiveSixFive.all_links,
+     ``Port.Dual.Rolling.FiveSixFive.agree,
+     ``Port.Dual.Rolling.FiveSixFive.finish,
+     ``Port.Dual.Rolling.FiveSixFive.missX,
+     ``Port.Dual.Rolling.FiveSixFive.missU,
+     ``Port.Dual.Rolling.FiveSixFive.missV,
+     ``Port.Dual.Rolling.FiveSixFive.four_eq,
+     ``Port.Dual.Rolling.FiveSixFive.cell_eq,
+     ``Port.Dual.Rolling.FiveSixFive.total,
+     ``Port.Dual.Rolling.FiveSixFive.budget,
+     ``Port.Dual.Rolling.FiveSixFive.names,
+     ``Port.Dual.Rolling.FiveSixFive.nine_four,
+     ``Port.Dual.Rolling.FiveSixFive.advance,
+     ``Port.Dual.Rolling.FiveSixFive.read_rows,
+     ``Port.Dual.Rolling.FiveSixFive.row_edges,
+     ``Port.Dual.Rolling.FiveSixFive.outside_steps,
+     ``Port.Dual.Rolling.FiveSixFive.all_steps,
+     ``Port.Dual.Rolling.FiveSixFive.Rows.row,
+     ``Port.Dual.Rolling.FiveSixFive.Rows.sectors,
+     ``Port.Dual.Rolling.FiveSixFive.Rows.account,
+     ``Port.Dual.Rolling.FiveSixFive.Rows.adjacent,
+     ``Port.Dual.Rolling.FiveSixFive.Rows.link,
+     ``Port.Dual.Rolling.FiveSixFive.Rows.star,
+     ``Port.Dual.Rolling.FiveSixFive.Rows.local_unique,
+     ``Port.Dual.Rolling.FiveSixFive.site_pairs,
+     ``Port.Dual.Rolling.FiveSixFive.Rows.invisible,
+     ``Port.Dual.Rolling.FiveSixFive.Rows.ends_ne,
+     ``Port.Dual.Rolling.FiveSixFive.Rows.injective,
+     ``Port.Dual.Rolling.FiveSixFive.rev_link,
+     ``Port.Dual.Rolling.FiveSixFive.rename,
+     ``Port.Dual.Rolling.FiveSixFive.reflected,
+     ``Port.Dual.Rolling.FiveSixFive.Rows.far,
+     ``Port.Dual.Rolling.FiveSixFive.Rows.ext,
+     ``Port.Dual.Rolling.FiveSixFive.Rows.real,
+     ``Straight.Sphere.sector_disk,
+     ``Straight.Sphere.sector_prices,
+     ``Straight.Sphere.sector_advance]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Port.Dual.Rolling.Pricing.comparison,
+      [``Port.Dual.Rolling.Pricing.on_window,
+       ``Port.Dual.PlanarCuts.Measure.OrbitPrice.nonneg,
+       ``Port.Dual.Rolling.Pricing.visible_blank]),
+    (``Port.Dual.Rolling.FiveSixFive.nine_four,
+      [``Port.Dual.Rolling.FiveSixFive.law,
+       ``Port.Dual.Rolling.Pricing.comparison,
+       ``Port.Dual.Rolling.FiveSixFive.budget,
+       ``Port.Dual.PlanarCuts.Measure.Nine.bounded,
+       ``Port.Dual.Rolling.FiveSixFive.total,
+       ``Port.Dual.PlanarCuts.Measure.Nine.columnsOK,
+       ``Port.Dual.PlanarCuts.Measure.Nine.check_price,
+       ``Port.Dual.PlanarCuts.Measure.from_negative,
+       ``Port.Dual.PlanarCuts.Measure.by_negative,
+       ``Port.Dual.PlanarCuts.Measure.at_turns,
+       ``Port.Dual.PlanarCuts.Measure.Nine.rowOK,
+       ``Port.Dual.PlanarCuts.Measure.Nine.at_key,
+       ``Port.Dual.PlanarCuts.Measure.Nine.pack_arc]),
+    (``Port.Dual.Rolling.FiveSixFive.advance,
+      [``Port.Dual.Rolling.FiveSixFive.law,
+       ``Port.Dual.Rolling.Pricing.gain]),
+    (``Straight.Sphere.sector_disk,
+      [``Port.Dual.Rolling.FiveSixFive.Rows.account,
+       ``Port.Dual.Rolling.FiveSixFive.Rows.sectors,
+       ``Port.Dual.Rolling.FiveSixFive.Rows.injective,
+       ``Port.Dual.Rolling.FiveSixFive.Rows.ends_ne,
+       ``Straight.Sphere.planar_disk]),
+    (``Straight.Sphere.sector_prices,
+      [``Port.Dual.Rolling.FiveSixFive.nine_four,
+       ``Port.Dual.Rolling.FiveSixFive.read_rows,
+       ``Port.Dual.Rolling.FiveSixFive.Rows.real,
+       ``Port.Dual.Rolling.FiveSixFive.reflected,
+       ``Straight.Sphere.sector_disk]),
+    (``Straight.Sphere.sector_advance,
+      [``Port.Dual.Rolling.FiveSixFive.advance,
+       ``Port.Dual.Rolling.FiveSixFive.read_rows,
+       ``Port.Dual.Rolling.FiveSixFive.Rows.real,
+       ``Straight.Sphere.sector_disk]),
+    (``Straight.Sphere.priced_contacts_iff,
+      [``Straight.Sphere.excess_contacts_iff,
+       ``Straight.Sphere.sector_bounds,
+       ``Straight.Sphere.sector_prices,
+       ``Straight.Sphere.opening_loads]),
+    (``Straight.Sphere.fourColor_of_priced_contacts,
+      [``Straight.Sphere.priced_contacts_iff,
+       ``fourColor_of_residual,
+       ``onePair_of_residual]),
+    (``Straight.Sphere.drawing_of_priced_contacts,
+      [``Straight.Sphere.priced_contacts_iff,
+       ``drawing_of_residual,
+       ``onePair_of_residual])]
+  let blocked := [`Lean.ofReduceBool, `sorryAx,
+    `FourColor.fourColorTheorem, `FourColor.BasicFourColor,
+    `FourColor.CompositionalComplete, `FourColor.Bulk, `FourColor.Discharge,
+    `FourColor.Present, `FourColor.Configurations, `FourColor.Reduce,
+    `FourColor.ClassicalAssembly, `FourColor.TriangleChainComplete,
+    `FourColor.theConfigs, `FourColor.theDrules, `FourColor.reducible_all,
+    `FourColor.theRedpart, `FourColor.redpartSound_theRedpart, `FourColor.P2Replay62,
+    `FourColor.P2Conditional, `FourColor.WheelRepairData, `FourColor.ExceptionalRepairData]
+  for (root,required) in checks do
+    for ax in (← liftCoreM <| collectAxioms root) do
+      unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
+        throwError m!"Unexpected axiom in {root}: {ax}"
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if blocked.any (·.isPrefixOf (privateToUserName n)) then
+          throwError m!"Unexpected dependency in {root}: {n}"
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing orbit price dependency {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in

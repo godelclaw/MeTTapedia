@@ -16,6 +16,9 @@ lake exe cache get
 lake build
 ```
 
+[A strict increase along a five six five sector](#a-strict-increase-along-a-five-six-five-sector)
+moves a single fault to a spoke with strictly more available colourings.
+
 [Six centres forced by Euler](#six-centres-forced-by-euler)
 forces six distinct high vertices touching both another high vertex and a pentagon.
 
@@ -23172,3 +23175,64 @@ hand-checkable. The kernel checks the underlying finite wheel and
 low-edge tests, marking, and the rim transitions. [Micromath](../../../tools/fourcolor/micromath/embedded#two-accounts-on-one-rim)
 separately verifies the three one-step inequalities after grouping
 readings by their heights. The complete classical proof is unchanged.
+
+## A strict increase along a five six five sector
+
+Let a vertex H of degree seven have neighbours X, Y, Z, U, V, S, T
+in that cyclic order. Suppose X, Y, Z have degrees 5, 6, 5.
+There is no degree restriction on U, V, S, T beyond the ambient
+hypotheses. Erase the edges incident to H, X, Y, Z. Keep a single
+class of assignments on the exterior, closed under exchanges on
+actual two-colour components. Write N(A) for the number of complete
+assignments in this class whose only conflict is HA.
+
+If the class has no full colouring, then
+
+```text
+9 N(X) ≤ 4 (N(U) + N(V))
+9 N(Z) ≤ 4 (N(T) + N(S)).
+```
+
+Given one fault at HX, at least one of HU and HV therefore has at
+least 9/8 as many openings. The class can be taken to be the one
+reachable from the starting assignment. The
+[geometric theorem](../MettapediaFourColor/StraightFiveSixFive.lean)
+constructs the disk from the residual spherical map. Its
+`sector_advance` gives a full colouring or a named new fault
+reachable by exterior exchanges, with strictly larger count.
+
+### Why the counts can be compared
+
+There are nine ordered boundary sites. The first five touch X, XY,
+Y, YZ, Z respectively, followed by U, V, S, T. For a fixed exterior
+colouring count all ways to restore the four erased vertices, keeping
+track of the unique bad edge. These are simultaneous assignments.
+
+Assign each boundary word three signed prices, one per division
+of the colours into two pairs. The sum of the three prices is at
+most the number of HU and HV completions taken with coefficient
+16, less 36 times the number of HX completions. A price can be
+negative. For its division, take all independent exchanges on the
+components meeting the boundary. The **whole orbit** has nonnegative
+total price. Each exchange can be undone and the resulting assignments
+have the same components for this division. Summing over the
+[actual class](../MettapediaFourColor/LocalPortOrbitPrice.lean)
+therefore gives the inequality after division by four. Reflection
+gives the other inequality in the same class.
+
+The [local calculation](../MettapediaFourColor/LocalPortFiveSixFiveGain.lean)
+uses noncrossing diagrams in the disk. In particular a pair of boundary
+positions cannot choose their changes independently when they lie on
+the same component. The [residual statement](../MettapediaFourColor/StraightPriceResidual.lean)
+uses all exterior assignments and retains the resulting constraints
+on **one common count for every edge**. It is equivalent to
+`ResidualGain`. This rules out a largest spoke count at either
+specified five in such a sector. It remains to force progress when
+the new edge has no such sector.
+
+**Computer checks.** The orbit summation and the strict increase are
+short arguments. Lean checks the finite price table, the budget for
+every word and all noncrossing returns needed at negative prices.
+[Micromath](../../../tools/fourcolor/micromath/embedded#whole-kempe-orbits)
+checks a separate collection of integer sums. The classical catalogue
+and the complete proof do not enter the local argument.
