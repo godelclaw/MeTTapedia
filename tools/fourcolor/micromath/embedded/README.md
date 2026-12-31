@@ -1,5 +1,9 @@
 # A colouring from ten short schedules
 
+[Two opposite openings](#two-opposite-openings)
+use one colour pair per reply. Exchanging the two arms and renaming
+colours leaves just 90 support variables.
+
 [Choosing a short arc](#choosing-a-short-arc)
 gives an explicit position and direction for the local counting argument.
 
@@ -8549,4 +8553,61 @@ SHA-256 digests
 challenge.umd   690f8f5712979fcd7bb4c381523bce88c5a904680fb04200dc97e809797a0e23
 direct/all.ump  ddf6d268b9d98963ee42c49f108cc535438a8806965d0dc294910e04a4361e24
 shared/all.ump  e2dcf474948cba2f4ef13d7ff1513bb5044723e91d81e657475cad86d77e9da6
+```
+
+## Two opposite openings
+
+[Opposite pairs](opposite_pairs.py) treats the eight-site boundary of
+a six with two opposite pentagon pairs, each extended by a pentagon.
+For colours a,b,c,d,e on one half of the rim, keep h when
+
+* h differs from a and e,
+* three distinct colours x,y,t can be chosen with x avoiding a,b,h,
+  y avoiding d,e,h and t avoiding b,c,d.
+
+The other half uses the same test. A filling exists exactly when the
+two answers share a colour h. This is a joint condition on the arms.
+
+Anchor the first and last boundary colours to 0 and 1. Of 547 proper
+words, 222 fill immediately. To handle the remaining 325, a support
+bit records that a word occurs in a putative closed family avoiding
+all fillings. Request a partner at the gap following site 4 or 0.
+At each possible partner, choose one of the two colour pairs whose
+exchange gives a filling or reaches a previously handled word. A
+support containing the source must therefore contain one of the
+listed nonfilling replies. An empty list rules out the source.
+
+The second encoding identifies words related by a half-turn and a
+permutation of the palette. A bit then means that **some** word in
+the class occurs. The two gaps are preserved as a set. Readback
+recovers the implications from the emitted challenge and checks the
+partner condition for every individual word, including all members
+of each class. It independently fills the seven interior vertices
+using their full adjacency. The proof checker verifies that the
+implications admit no nonempty support. Deleting the first implication
+admits the singleton on its source. Both checkers reject this altered
+challenge.
+
+| Local encoding | Bits used | Instructions | Bytes | Zstandard bytes |
+|---|---:|---:|---:|---:|
+| Fixed anchor | 325 | 49,941 | 468,180 | 361,297 |
+| Half-turn and palette | 90 | 15,681 | 145,956 | 103,151 |
+
+These are two different Boolean challenges for the same disk.
+The 68.6% instruction reduction is local. The exterior interpretation,
+geometric supply and induction are
+[proved in Lean](../../../../lean/fourcolor-classical/compositional#fourteen-unrestricted-high-vertices).
+This comparison makes no change to the full classical proof stream.
+
+```sh
+python3 -B opposite_pairs.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"
+```
+
+SHA-256 digests
+
+```text
+direct/challenge.umd  47b9441db6812c5f475e272abbac9166494d19e368d6d5d0808af28f50bced7b
+direct/all.ump        a2f9a5177123bd4c1f6dedd39c7fbe83dc396c24266d7c481039652786deb3d9
+shared/challenge.umd  8e62f03aa5e7a4131fbfe9fa234d436334e5865686b1c00233f0420cb5c5f878
+shared/all.ump        a38e7d5d683b1024125c21a765a60ba459eaa9ae73b411795841c16170ab8cd8
 ```

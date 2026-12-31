@@ -16,6 +16,10 @@ lake exe cache get
 lake build
 ```
 
+[Fourteen unrestricted high vertices](#fourteen-unrestricted-high-vertices)
+uses opposite pairs on a six to colour a larger class of spherical
+triangulations by induction on the number of darts.
+
 [Three steps around the rim](#three-steps-around-the-rim)
 suffice for each of six pairs, with one common assignment of the
 indirect requests.
@@ -23606,3 +23610,106 @@ conditions still enter the geometric supply. This bounds the span
 of a pair of directions. An exterior colour exchange can still run
 arbitrarily far from the hub. Proving that some such opportunity
 leads to strict improvement remains open.
+
+## Fourteen unrestricted high vertices
+
+[Theorem](../MettapediaFourColor/ShortBoundaryFourteen.lean).
+A finite connected simple graph with a spherical triangulation is
+four-colourable if at most **fourteen** vertices have degree above
+six. The degrees of those vertices, the total number of vertices
+and the arrangement of the faces are unrestricted. Fifteen are
+also allowed if one of them has at least six neighbours among the
+fifteen.
+
+The original graph may have small degrees or separating cycles.
+Induct on the number of darts using the existing small-degree,
+separation and cap reductions. Inside the resulting minimum-degree-five
+piece, write H for any degree at least seven. The issue is how much
+charge can accumulate at H if none of the available repairs succeeds.
+
+### Two arms, one colour
+
+Consider a six with neighbours of types `5 5 H 5 5 H`.
+Take the triangle on the far side of the edge in each 5,5 pair.
+If both far tips are pentagons there is a
+[reducible disk](../MettapediaFourColor/StraightCrownPair.lean).
+Its eight boundary positions are numbered from zero. The first
+arm meets positions 0 through 4, the second meets 4 through 7
+and 0. For a fixed boundary each arm allows a set of colours for
+the six. Intersect the two sets. The same colour must serve both.
+
+If the intersection is empty, the
+[exchange law](../MettapediaFourColor/LocalPortSingleSide.lean)
+only needs requests at gaps 4 and 0, where gap i follows position i.
+Alternate the gaps and cycle the three ways to split the four colours
+into pairs. For each request allow **every** possible partner gap of
+the exterior. For each such partner use one of the two colour pairs.
+The induction goes through already repaired boundary words. In this
+calculation five passes of six requests suffice. This bounds requests
+in the finite closure calculation. It places no bound on the size of
+a component in the exterior.
+
+[Reconstruction](../MettapediaFourColor/StraightCrownErase.lean)
+starts from an actual exterior colouring supplied by erasing the
+low centre next to H under the smaller-map hypothesis. It uses
+the disk separation theorem, real colour exchanges and one joint
+interior assignment. The separate
+[Micromath comparison](../../../tools/fourcolor/micromath/embedded#two-opposite-openings)
+tests the same repair with a smaller set of support variables.
+
+### How the surplus forces a repair
+
+The [rates](../MettapediaFourColor/StraightRebateRates.lean) include
+a difference of consecutive corner transfers. It cancels around
+every low vertex. At the six just described an extra term is
+−276 for an extended pair and +276 otherwise, entered once at each
+of its two spokes. Both pairs cannot be extended in a failed
+induction. Their combined contribution is therefore nonnegative.
+This is the step that would be lost by pricing the spokes separately.
+
+[Balancing the low ends](../MettapediaFourColor/StraightRebateBalance.lean)
+forces the high vertices to receive at least 3,840 per pentagon
+in total. At a high vertex of degree d, with t high neighbours,
+the [two bounds](../MettapediaFourColor/StraightRebateBound.lean)
+are
+
+```text
+received ≤ 3,840 (d − 6) + 3,288
+received ≤ 2,040 (d − t).
+```
+
+The second bound takes over automatically from degree eleven.
+At degree seven a private pentagon is one whose only high neighbour
+is the centre. There is at most one. Charging that pentagon
+differently and excluding the consecutive sector 55665 in either
+direction controls the seven. The four additional sectors used at
+an eight are 55555, 555565, 555655 and 555665.
+
+By [Euler's identity](../MettapediaFourColor/StraightRebateEuler.lean)
+the number of pentagons is twelve plus the sum of d − 6 over the high
+vertices. Cancel that sum. Fourteen vertices fall short.
+
+```text
+required      12 × 3,840 = 46,080
+available     14 × 3,288 = 46,032
+shortfall                      48
+```
+
+More generally, on any subset of the high vertices count only its
+internal neighbours t and give each vertex at most
+`min(3288, 10440 − 2040 t)`. If every subset falls short of
+46,080 the induction works. The [inheritance proof](../MettapediaFourColor/StraightRebateCapacity.lean)
+uses the preserved high edges and the decreasing allowance. Each
+subset with at most fourteen vertices falls short. On a set of
+fifteen, one vertex with t at least six lowers its own allowance to at
+most −1,800, which suffices.
+
+**Computer checks.** Lean evaluates exact integer inequalities on
+the legal low rows, joined edges, projections and short high rows.
+It verifies the disk boundaries and finite exchange sweeps, including
+the five sector repairs and earlier wheel repairs. The price search
+plays no role in the proofs. The argument still uses those finite
+checks. The [remaining obligation](../MettapediaFourColor/StraightRebateResidual.lean)
+keeps the previous geometric contacts and requires capacity at least
+46,080 on the reduced map. A universal improvement from those
+hypotheses remains open.
