@@ -198,6 +198,7 @@ import MettapediaFourColor.StraightRidgeResidual
 import MettapediaFourColor.ShortBoundaryExcess
 import MettapediaFourColor.StraightExcessResidual
 import MettapediaFourColor.StraightPriceResidual
+import MettapediaFourColor.StraightPivotResidual
 import MettapediaFourColor.StraightEdgeTurn
 import MettapediaFourColor.EdgeTurnPacking
 import MettapediaFourColor.EdgeTurnVacancy
@@ -17132,7 +17133,7 @@ run_cmd do
        ``Port.Dual.PlanarCuts.Measure.by_negative,
        ``Port.Dual.PlanarCuts.Measure.at_turns,
        ``Port.Dual.PlanarCuts.Measure.Nine.rowOK,
-       ``Port.Dual.PlanarCuts.Measure.Nine.at_key,
+       ``Port.Dual.PlanarCuts.Measure.Nine.Schedule.at_key,
        ``Port.Dual.PlanarCuts.Measure.Nine.pack_arc]),
     (``Port.Dual.Rolling.FiveSixFive.advance,
       [``Port.Dual.Rolling.FiveSixFive.law,
@@ -17194,6 +17195,127 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing orbit price dependency {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
+run_cmd do
+  checkRepairRoots "A forced exterior pivot or a complete repair at a five six five sector"
+    [``Port.Dual.PlanarCuts.Measure.Nine.Schedule.at_key,
+     ``Port.Dual.PlanarCuts.Measure.Nine.Schedule.assignment,
+     ``Port.Dual.PlanarCuts.Measure.Nine.Schedule.sum_eq,
+     ``Port.Dual.PlanarCuts.Measure.Nine.Schedule.check_price,
+     ``Port.Dual.PlanarCuts.Measure.Nine.Schedule.quote_sum,
+     ``Port.Dual.PlanarCuts.Measure.Nine.Pivot.checked,
+     ``Port.Dual.PlanarCuts.Measure.Nine.Pivot.valid,
+     ``Port.Dual.PlanarCuts.Measure.Nine.Pivot.balanceOK,
+     ``Port.Dual.PlanarCuts.Measure.Nine.Pivot.balance,
+     ``Port.Dual.Rolling.FiveSixFive.missZ,
+     ``Port.Dual.Rolling.FiveSixFive.pivot_score,
+     ``Port.Dual.Rolling.FiveSixFive.pivot_account,
+     ``Port.Dual.Rolling.FiveSixFive.fibre_balance,
+     ``Port.Dual.Rolling.FiveSixFive.spare,
+     ``Port.Dual.Rolling.FiveSixFive.base_eq,
+     ``Port.Dual.Rolling.FiveSixFive.same_ask,
+     ``Port.Dual.Rolling.FiveSixFive.picked,
+     ``Port.Dual.Rolling.FiveSixFive.one_choice,
+     ``Port.Dual.Rolling.FiveSixFive.weight_bound,
+     ``Port.Dual.Rolling.FiveSixFive.charged,
+     ``Port.Dual.Rolling.FiveSixFive.compensate,
+     ``Port.Dual.Rolling.FiveSixFive.signal_mass,
+     ``Port.Dual.Rolling.FiveSixFive.Pattern.matches,
+     ``Port.Dual.Rolling.FiveSixFive.pattern,
+     ``Port.Dual.Rolling.FiveSixFive.exposed,
+     ``Port.Dual.Rolling.FiveSixFive.Exposed.six,
+     ``Port.Dual.Rolling.FiveSixFive.exposed_or_finish,
+     ``Straight.Sphere.pivot_finish,
+     ``Straight.Sphere.pivot_sector_gain,
+     ``Straight.Sphere.block_at,
+     ``Straight.Sphere.pivot_sides]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Port.Dual.Rolling.FiveSixFive.pricePivot,
+      [``Port.Dual.Rolling.FiveSixFive.pivot_score,
+       ``Port.Dual.Rolling.FiveSixFive.missZ,
+       ``Port.Dual.Rolling.FiveSixFive.transfer,
+       ``Port.Dual.PlanarCuts.Measure.Nine.Pivot.balanceOK,
+       ``Port.Dual.PlanarCuts.Measure.Nine.Pivot.checked,
+       ``Port.Dual.PlanarCuts.Measure.Nine.Schedule.at_key,
+       ``Port.Dual.PlanarCuts.Measure.Nine.Schedule.quote_sum,
+       ``Port.Dual.PlanarCuts.Measure.Nine.Schedule.check_price,
+       ``Port.Dual.PlanarCuts.Measure.from_negative]),
+    (``Port.Dual.Rolling.FiveSixFive.signal_mass,
+      [``Port.Dual.Rolling.FiveSixFive.fibre_balance,
+       ``Port.Dual.Rolling.FiveSixFive.one_choice,
+       ``Port.Dual.Rolling.FiveSixFive.compensate,
+       ``Port.Dual.Rolling.FiveSixFive.spare,
+       ``Port.Dual.Rolling.FiveSixFive.pivot_account,
+       ``Port.Dual.Rolling.FiveSixFive.pricePivot,
+       ``Port.Dual.Rolling.Pricing.on_window,
+       ``Port.Dual.Rolling.Pricing.visible_blank]),
+    (``Port.Dual.Rolling.FiveSixFive.exposed_or_finish,
+      [``Port.Dual.Rolling.FiveSixFive.signal_mass,
+       ``Port.Dual.Rolling.FiveSixFive.exposed,
+       ``Port.Dual.Rolling.FiveSixFive.pattern]),
+    (``Straight.Sphere.pivot_sector_gain,
+      [``Straight.Sphere.pivot_finish,
+       ``Port.Dual.Rolling.FiveSixFive.exposed_or_finish,
+       ``Port.Dual.Rolling.FiveSixFive.Exposed.six,
+       ``Straight.Sphere.sector_disk,
+       ``Straight.Sphere.open_edge,
+       ``Straight.Sphere.from_colour]),
+    (``Straight.Sphere.pivot_sides,
+      [``Port.Dual.Rolling.FiveSixFive.reflected,
+       ``Straight.Sphere.block_at,
+       ``Port.Dual.Rolling.FiveSixFive.read_rows,
+       ``Port.Dual.Rolling.FiveSixFive.Rows.ext,
+       ``Straight.Sphere.sector_disk,
+       ``Port.Dual.Rolling.FiveSixFive.exposed_or_finish]),
+    (``Straight.Sphere.fixed_contacts_iff,
+      [``Straight.Sphere.pivot_sides,
+       ``Straight.Sphere.priced_contacts_iff,
+       ``Straight.Sphere.sector_prices]),
+    (``Straight.Sphere.fourColor_of_fixed_contacts,
+      [``Straight.Sphere.fixed_contacts_iff,
+       ``fourColor_of_residual,
+       ``onePair_of_residual]),
+    (``Straight.Sphere.drawing_of_fixed_contacts,
+      [``Straight.Sphere.fixed_contacts_iff,
+       ``drawing_of_residual,
+       ``onePair_of_residual])]
+  let blocked := [`Lean.ofReduceBool, `sorryAx,
+    `FourColor.fourColorTheorem, `FourColor.BasicFourColor,
+    `FourColor.CompositionalComplete, `FourColor.Bulk, `FourColor.Discharge,
+    `FourColor.Present, `FourColor.Configurations, `FourColor.Reduce,
+    `FourColor.ClassicalAssembly, `FourColor.TriangleChainComplete,
+    `FourColor.theConfigs, `FourColor.theDrules, `FourColor.reducible_all,
+    `FourColor.theRedpart, `FourColor.redpartSound_theRedpart, `FourColor.P2Replay62,
+    `FourColor.P2Conditional, `FourColor.WheelRepairData, `FourColor.ExceptionalRepairData]
+  for (root,required) in checks do
+    for ax in (← liftCoreM <| collectAxioms root) do
+      unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
+        throwError m!"Unexpected axiom in {root}: {ax}"
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if blocked.any (·.isPrefixOf (privateToUserName n)) then
+          throwError m!"Unexpected dependency in {root}: {n}"
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing pivot dependency {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in

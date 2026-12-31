@@ -1,5 +1,8 @@
 # A colouring from ten short schedules
 
+[Two laws on one sector](#two-laws-on-one-sector)
+shares arithmetic between the growth and pivot arguments and checks the local choice of colour.
+
 [Whole Kempe orbits](#whole-kempe-orbits)
 checks the signed sums for a strict increase across a seven-wheel.
 
@@ -8356,4 +8359,57 @@ SHA-256 digests
 ```text
 challenge.umd  62726dbcec3d32fd04bdc4f91c0f3fbb69602ed7d3e0309ee582b70bac238a59
 all.ump        e34330ed037b31bd765822c6ff1c78a94ed1ccfceaab5fa3cbd638cfaa63c57e
+```
+
+## Two laws on one sector
+
+The [pivot argument](../../../../lean/fourcolor-classical/compositional#a-forced-pivot-or-a-full-repair)
+uses a second price schedule on the same nine sites. This time the
+budget counts conflicts at HZ and a signed charge at U. The price
+check still acts on whole orbits. The [joint builder](pivot_prices.py)
+uses the five displayed boundary words to define the charges and
+checks the sign change for every alternative. The other eight names
+determine the selected colour. They already use the full palette.
+
+A fourth Boolean theorem handles the single-site choice. Name the
+currently selected colour zero. Use four bits for the available colours,
+three for the nonzero colours on the repeated flank and three for those
+on all other exterior neighbours. Assume zero is available, the flank
+contributes at most one colour and each missing colour occurs on a
+neighbour. Either another colour is available or the remaining neighbours
+supply at least two distinct colours. The reader checks the hypotheses
+and conclusion on all 1,024 inputs.
+
+The pivot calculation has 46 distinct word sums and 104 orbit sums
+after normalization. There are 148 nontrivial sums, 21 shared with the
+growth calculation. The union has 451 rows in groups of 166, 208 and
+77. Both checkers accept the combined challenge and reject a strict
+inequality at equality and a broken join.
+
+| Challenge | Instructions | Bytes | Zstandard level 3 |
+|---|---:|---:|---:|
+| Growth | 1,765,241 | 24,069,418 | 12,949,990 |
+| Pivot with the choice rule | 905,634 | 10,776,906 | 6,813,667 |
+| Both together | 2,448,977 | 33,576,299 | 18,182,621 |
+| Saved by the joint proof | 221,898 | 1,270,025 | 1,581,036 |
+
+These savings compare the two separate finite proofs with one combined
+challenge. They include changes to the selector and the proof search.
+The graph interpretation, enumeration and grouping remain external
+to Micromath. The complete classical stream is unchanged.
+
+From this directory run
+
+```sh
+d=../../../../lean/fourcolor-classical/MettapediaFourColor
+python3 -B pivot_prices.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT" \
+  "$d/LocalPortPriceData.lean" "$d/LocalPortPivotData.lean"
+```
+
+Use a fresh output directory and add `--pivot-only` for the separate
+control. SHA-256 digests for the combined run
+
+```text
+challenge.umd  fc761cd9106c1d8fc65b1fedc815e618c5c57dd349adcebd8ca1a697ee344f1a
+all.ump        535efdff89a5a8f9afb3868cd2ee8fad4ff1b34bee73c79e8d90148de9af498e
 ```

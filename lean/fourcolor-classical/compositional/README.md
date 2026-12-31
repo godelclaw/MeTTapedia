@@ -16,6 +16,9 @@ lake exe cache get
 lake build
 ```
 
+[A forced pivot or a full repair](#a-forced-pivot-or-a-full-repair)
+gives five necessary boundary patterns and a repair from every specified opening when the pivot has degree five.
+
 [A strict increase along a five six five sector](#a-strict-increase-along-a-five-six-five-sector)
 moves a single fault to a spoke with strictly more available colourings.
 
@@ -23236,3 +23239,83 @@ every word and all noncrossing returns needed at negative prices.
 [Micromath](../../../tools/fourcolor/micromath/embedded#whole-kempe-orbits)
 checks a separate collection of integer sums. The classical catalogue
 and the complete proof do not enter the local argument.
+
+## A forced pivot or a full repair
+
+Keep the same seven neighbours X, Y, Z, U, V, S, T of H in cyclic
+order. X, Y, Z have degrees 5, 6, 5. Start with **any** complete
+assignment whose only conflict is HZ. Erase the edges at H, X, Y, Z
+and permit exchanges on actual two-colour components of the remaining
+graph. Call U the pivot.
+
+* If U has degree five, a proper colouring of the original graph
+  is reachable by these exchanges and restoration of the four vertices.
+* For arbitrary U, if no such colouring is reachable, some assignment
+  in this same class has one of the following five readings. At this
+  assignment U sees all three other colours in the exterior.
+
+The boundary below is read in its geometric order. The first five sites
+touch X, XY, Y, YZ, Z respectively. A digit means the same colour in
+every column of a row. A common permutation of the four names is allowed.
+
+```text
+a b c d e U V S T       charge magnitude
+0 1 0 1 2 0 2 1 3              6
+0 1 0 1 2 0 2 3 1             12
+0 1 0 2 0 1 0 2 3             12
+0 1 0 2 3 0 3 1 3             66
+0 1 0 2 3 1 3 2 1             12
+```
+
+In particular **a = c and e = V together**, using equality of colours.
+U has the same colour as a or b. Read the diagram at U. Two neighbours
+are the erased vertices H and Z. Two more are e and V, which contribute
+only one colour. Blocking U requires two further neighbours carrying
+the remaining two colours. This proves the degree-six lower bound.
+
+### The counting argument
+
+The [second price schedule](../MettapediaFourColor/LocalPortPivotData.lean)
+uses the [same orbit proof](../MettapediaFourColor/LocalPortOrbitSchedule.lean)
+as the strict increase. Fix the colours of all exterior vertices except U.
+In each displayed context the indicated colour of U receives the negative
+of the listed magnitude. Every alternative receives the positive magnitude.
+Other contexts receive zero. Denote the signed charge by D.
+
+The three split prices plus D are at most the negative of the number
+of HZ openings above the word if there is no proper completion. Sum over
+the class. Each split has nonnegative total. Since the erased vertices
+are isolated, every exterior assignment occurs with all 256 choices
+of their four names. Writing N for the number of openings at HZ and
+summing D over assignments including these free names gives
+
+```text
+                    256 N + sum D ≤ 0.
+```
+
+In a fixed context only one value at U can have negative charge. Any
+available alternative balances it. The [exchange proof](../MettapediaFourColor/LocalPortPivotExchange.lean)
+uses the singleton component at U for these two colours. It retains
+every other assigned colour, including the free names. Thus any
+uncancelled negative charge requires a fixed pivot. Its magnitude is
+at most 66. If L counts assignments with negative charge and fixed
+pivot, [the resulting bound](../MettapediaFourColor/LocalPortPivotMass.lean)
+is `128 N ≤ 33 L`. Even one opening forces an actual witness.
+
+### Geometric use and limits
+
+[The spherical consumer](../MettapediaFourColor/StraightPivotSector.lean)
+proves `pivot_finish` and `pivot_sector_gain`. It also reads the same
+erased graph backwards. The two orientations can have different
+witnesses. [The residual formulation](../MettapediaFourColor/StraightPivotResidual.lean)
+requires both observations, each reachable from every corresponding
+single-fault start. It remains to rule out coexistence of the
+obstructions or to supply another improvement. No new classical
+certificate removal is claimed.
+
+**Computer checks.** Lean verifies the word and orbit inequalities,
+then proves the grouping by all colours except U, reconstruction and
+the geometric implications. [Micromath](../../../tools/fourcolor/micromath/embedded#two-laws-on-one-sector)
+shares signed sums with the previous law and checks the Boolean rule
+for alternatives and neighbours. Neither local argument invokes the
+complete Four Colour theorem.

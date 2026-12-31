@@ -57,33 +57,24 @@ theorem rowOK {b : ℕ} (hb : b < 256) : checkRow b = true := by
   have y := List.all_eq_true.mp h (b % 16) (List.mem_range.mpr (by omega))
   simpa only [Nat.mod_add_div] using y
 
+theorem valid : Schedule.Valid row := ⟨widths, rowOK⟩
+
 theorem assignment {b x : ℕ} (hb : b < 256) (neg : fee b x < 0)
     (ps : Arcs 9) (hp : ps ∈ lists (read b) 4 (turns (read b))) :
-    0 ≤ sumCode b ps x := by
-  have yes := at_key hb (rowOK hb) neg
-  rw [audit, ite_eq_left neg] at yes
-  exact of_decide_eq_true (List.all_eq_true.mp yes ps hp)
+    0 ≤ sumCode b ps x :=
+  Schedule.assignment row valid hb neg ps hp
 
-noncomputable def quotePrice (a : Ink) (v : Rim) :=
-  fee (pack (bit a ∘ v)) (pack (track a ∘ v))
+noncomputable abbrev quotePrice := Schedule.quotePrice row
 
 theorem sum_eq (a : Ink) (nz : a ≠ 0) (v : Rim) (ps : Arcs 9) :
     roll (quotePrice a) a ps v =
-      sumCode (pack (bit a ∘ v)) ps (pack (track a ∘ v)) := by
-  induction ps generalizing v with
-  | nil => rfl
-  | cons ij ps ih =>
-    obtain ⟨i,j⟩ := ij
-    have same : bit a ∘ paint v a (arcBit i j) = bit a ∘ v := funext fun _ => paint_bit _
-    rw [roll, sumCode, ih, ih, same, pack_arc v a nz]
+      sumCode (pack (bit a ∘ v)) ps (pack (track a ∘ v)) :=
+  Schedule.sum_eq row a nz v ps
 
 theorem check_price (w : Rim) (zero : w 0 = 0) (a : Ink) (nz : a ≠ 0)
     (neg : quotePrice a w < 0) (ps : Arcs 9)
     (hp : ps ∈ lists (bit a ∘ w) 4 (turns (bit a ∘ w))) :
-    0 ≤ roll (quotePrice a) a ps w := by
-  rw [sum_eq _ nz]
-  apply assignment (pack_lt _) neg
-  have z : (bit a ∘ w) 0 = 0 := by simp [zero,bit]
-  rwa [read_pack z]
+    0 ≤ roll (quotePrice a) a ps w :=
+  Schedule.check_price row valid w zero a nz neg ps hp
 
 end FourColor.Augment.Local.Port.Dual.PlanarCuts.Measure.Nine

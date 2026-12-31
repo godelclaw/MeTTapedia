@@ -14,8 +14,6 @@ open SimpleGraph Mettapedia.GraphTheory.FourColor RimWord Moment
 set_option backward.isDefEq.respectTransparency false
 set_option synthInstance.maxSize 4096
 
-def word (x y : ℕ) : Rim := fun i => (read x i, read y i)
-
 def change (x : ℕ) := x ^^^ (x <<< 1)
 
 def four (f : Ink → ℤ) := f (0,0) + f (1,0) + f (0,1) + f (1,1)

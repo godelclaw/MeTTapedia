@@ -100,7 +100,8 @@ def reduce_sum(row):
     return short
 
 
-def accounts(source):
+def primitive(source, cost):
+    """Signed word and orbit rows before padding for the adder."""
     data = prices(source)
     raw = set()
     for w in rings(9):
@@ -114,9 +115,7 @@ def accounts(source):
     words, orbits = set(), set()
     diagrams = live = 0
     for w in sorted(raw):
-        n = fillings(w)
-        cost = 16*(n[3]+n[4]) - 36*n[0]
-        words.add(reduce_sum([cost] + [-fee(data, w, a) for a in range(1, 4)]))
+        words.add(reduce_sum(cost(w) + [-fee(data, w, a) for a in range(1, 4)]))
         for a in range(1, 4):
             for masks in choices(w, a):
                 diagrams += 1
@@ -132,6 +131,15 @@ def accounts(source):
     require((len(raw), diagrams, live, len(orbits)) == (652, 12492, 6372, 1545),
             "complete normalised domain")
     bills = {reduce_sum([fee(data, u, b) for u, b in terms]) for terms in orbits}
+    return words, bills
+
+
+def accounts(source):
+    def growth(w):
+        n = fillings(w)
+        return [16*(n[3]+n[4]) - 36*n[0]]
+
+    words, bills = primitive(source, growth)
     require((len(words), len(bills)) == (89, 237), "primitive rows")
     groups = {4: [], 8: [], 16: []}
     for terms in sorted(words | bills):
@@ -199,7 +207,11 @@ def sample(rows, i):
 
 
 def readback(raw, cases):
-    read, neg, parts, full = decode(raw, cases)
+    inspect_sums(decode(raw, cases), cases)
+
+
+def inspect_sums(reader, cases):
+    read, neg, parts, full = reader
     for case in cases:
         samples = [sample(case.rows, i) for i in range(1024)]
         expected = zip(*(row for row, _ in samples), strict=True)

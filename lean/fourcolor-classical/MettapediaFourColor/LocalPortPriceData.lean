@@ -1,4 +1,4 @@
-import MettapediaFourColor.LocalPortPriceBits
+import MettapediaFourColor.LocalPortOrbitSchedule
 
 /-!
 # Prices for the path of degrees five, six, five
@@ -527,59 +527,19 @@ def row (b : ℕ) : ℕ :=
     1 else
     1))))))))
 
-/-- Each slot holds an eight-bit key and a nine-bit price. The
-multiplier and the number of slots occupy the first 18 bits.
-An absent key costs zero. Neither successful hits nor good hashing
-are proof assumptions. -/
-def fee (b x : ℕ) : ℤ :=
-  let w := row b
-  let k := min x (x ^^^ b)
-  let i := (k * ((w >>> 9) % 512) % 257) % (w % 512)
-  let e := (w >>> (18 + 17 * i)) % 131072
-  let p := e >>> 8
-  if e % 256 != k then 0
-  else if p == 255 then 4096
-  else if p < 256 then (p : ℤ) else 256 - (p : ℤ)
+/-- The first schedule proves the two-sided growth inequality. -/
+abbrev fee := Schedule.fee row
+abbrev sumCode := Schedule.sumCode row
+abbrev audit := Schedule.audit row
+abbrev keyAt := Schedule.keyAt
+abbrev checkRow := Schedule.checkRow row
 
-def sumCode (b : ℕ) : Arcs 9 → ℕ → ℤ
-  | [], x => fee b x
-  | (i,j) :: ps, x => sumCode b ps x + sumCode b ps (x ^^^ xorArc i j)
-
-def audit (b x : ℕ) : Bool :=
-  if fee b x < 0 then
-    (lists (read b) 4 (turns (read b))).all fun ps => decide (0 ≤ sumCode b ps x)
-  else true
-
-def keyAt (w j : ℕ) := (w >>> (18 + 17 * j)) % 256
-
-def checkRow (b : ℕ) :=
-  let w := row b
-  (List.range (w % 512)).all fun i =>
-    let k := keyAt w i
-    audit b k && audit b (k ^^^ b)
+theorem widths (b : ℕ) (hb : b < 256) : 0 < row b % 512 := by
+  have e : (List.range 256).all (fun n => decide (0 < row n % 512)) = true := by decide +kernel
+  exact of_decide_eq_true (List.all_eq_true.mp e b (List.mem_range.mpr hb))
 
 theorem at_key {b x : ℕ} (hb : b < 256) (ok : checkRow b = true) (neg : fee b x < 0) :
-    audit b x = true := by
-  let w := row b
-  let k := min x (x ^^^ b)
-  let i := (k * ((w >>> 9) % 512) % 257) % (w % 512)
-  have size : 0 < w % 512 := by
-    have e : (List.range 256).all (fun n => decide (0 < row n % 512)) = true := by decide +kernel
-    exact of_decide_eq_true (List.all_eq_true.mp e b (List.mem_range.mpr hb))
-  have ih : i < w % 512 := Nat.mod_lt _ size
-  have H := Bool.and_eq_true_iff.mp (List.all_eq_true.mp ok i (List.mem_range.mpr ih))
-  have agree : keyAt w i = k := by
-    by_contra bad
-    have z : ((w >>> (18 + 17*i)) % 131072) % 256 ≠ k := by
-      rwa [Nat.mod_mod_of_dvd _ (show 256 ∣ 131072 by decide)]
-    have eq : fee b x = 0 := ite_eq_left (bne_iff_ne.mpr z)
-    omega
-  rw [agree] at H
-  rcases min_choice x (x ^^^ b) with h|h
-  · rw [← h]
-    exact H.1
-  · have done : k ^^^ b = x := by rw [show k = _ from h, Nat.xor_assoc, Nat.xor_self, Nat.xor_zero]
-    rw [done] at H
-    exact H.2
+    audit b x = true :=
+  Schedule.at_key row widths hb ok neg
 
 end FourColor.Augment.Local.Port.Dual.PlanarCuts.Measure.Nine

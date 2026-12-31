@@ -42,21 +42,8 @@ theorem word_mask {x y : ℕ} (hx : x < 256) (hy : y < 256)
 
 theorem quote_sum {x y : ℕ} (hx : x < 256) (hy : y < 256) :
     (∑ a ∈ splits, quotePrice a (word x y)) =
-      fee y x + fee x y + fee (x ^^^ y) x := by
-  have sp : splits = {((1,0) : Ink), (0,1), (1,1)} := by decide +kernel
-  have p : bit (1,0) ∘ word x y = read y := by
-    exact funext fun _ => (show ∀ u v, bit (1,0) (u,v) = v by decide +kernel) _ _
-  have q : bit (0,1) ∘ word x y = read x := by
-    exact funext fun _ => (show ∀ u v, bit (0,1) (u,v) = u by decide +kernel) _ _
-  have r : bit (1,1) ∘ word x y = read (x ^^^ y) := by
-    rw [xor_read]
-    exact funext fun _ => (show ∀ u v, bit (1,1) (u,v) = u + v by decide +kernel) _ _
-  have t : track (1,0) ∘ word x y = read x := rfl
-  have u : track (0,1) ∘ word x y = read y := rfl
-  have v : track (1,1) ∘ word x y = read x := rfl
-  rw [sp, Finset.sum_insert (by decide +kernel), Finset.sum_insert (by decide +kernel),
-    Finset.sum_singleton]
-  simp only [quotePrice,p,q,r,t,u,v,pack_read hx,pack_read hy,pack_read (xor_lt hx hy), add_assoc]
+      fee y x + fee x y + fee (x ^^^ y) x :=
+  Schedule.quote_sum row hx hy
 
 theorem bounded (w : Rim) (zero : w 0 = 0) (ok : RimWord.Proper w) :
     (∑ a ∈ splits, quotePrice a w) ≤ income w := by
