@@ -1,5 +1,8 @@
 # A colouring from ten short schedules
 
+[Choosing a short arc](#choosing-a-short-arc)
+gives an explicit position and direction for the local counting argument.
+
 [Clockwise assignment on a triangle](#clockwise-assignment-on-a-triangle)
 checks a rule for choosing together and the converse for every proposed assignment.
 
@@ -8506,4 +8509,44 @@ SHA-256 digests
 challenge.umd   424360020e61d68f7e64a20c926359f953dac507f3fcf7e48c6e70a14be8758d
 direct/all.ump  280eb25cb43d0a11b11da552477c119b87886414fdcf223c4e84356c74cd60f2
 shared/all.ump  9d3bdff71b65ffd624b683a04e6f78d0e952ce2fc465a71d41303ac60ea29d75
+```
+
+## Choosing a short arc
+
+[The selector](short_arcs.py) takes eight marks and two control bits.
+One mode asks for two marks at distance two or three among five
+consecutive positions if at least three are marked. The other modes
+read a circle of seven or eight positions. The origin is marked,
+has a nonadjacent marked partner and there are at most five blanks.
+Test the origin first. Only the opposite position on an eight
+can escape these tests, and then one of its two distance-three
+partners must work. The selector takes the first successful test.
+
+The proof checks that some output is selected under the stated
+guards. Readback compares the guards, candidates and selected
+indices to the explicit position arithmetic for all 1,024 inputs
+at each of eight origins. Two marks at positions zero and three
+of a seven defeat the version restricted to distance two.
+Both checkers reject this altered goal and a broken projection.
+
+| Same challenge | Instructions | Bytes | Zstandard bytes |
+|---|---:|---:|---:|
+| Eight separate proofs | 147,711 | 1,414,462 | 686,705 |
+| One proof with seven substitutions | 20,240 | 191,619 | 140,150 |
+
+These are local costs. The assignment to high vertices, the sum over
+windows of an arbitrary circle and the geometry of the indirect arm
+are [proved in Lean](../../../../lean/fourcolor-classical/compositional#three-steps-around-the-rim).
+The full classical stream is unchanged by this example.
+
+```sh
+python3 -B short_arcs.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"
+```
+
+SHA-256 digests
+
+```text
+challenge.umd   690f8f5712979fcd7bb4c381523bce88c5a904680fb04200dc97e809797a0e23
+direct/all.ump  ddf6d268b9d98963ee42c49f108cc535438a8806965d0dc294910e04a4361e24
+shared/all.ump  e2dcf474948cba2f4ef13d7ff1513bb5044723e91d81e657475cad86d77e9da6
 ```

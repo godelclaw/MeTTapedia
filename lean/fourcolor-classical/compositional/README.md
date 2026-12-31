@@ -16,6 +16,10 @@ lake exe cache get
 lake build
 ```
 
+[Three steps around the rim](#three-steps-around-the-rim)
+suffice for each of six pairs, with one common assignment of the
+indirect requests.
+
 [Six disjoint pairs of pentagons](#six-disjoint-pairs-of-pentagons)
 follow from a joint choice on triangles and a minimal counting argument.
 
@@ -23501,3 +23505,104 @@ The matching here allocates units of degree excess. It does not choose
 colours. The six pairs may share a high vertex and actual exterior
 components. A compatible improvement from the supplied contacts is
 still required. The classical ledger is unchanged.
+
+## Three steps around the rim
+
+The preceding six pairs can be chosen much closer together.
+Mark a spoke when its endpoint is a pentagon still available.
+In a surviving obstruction, even after omitting **any eleven**
+pentagons, a high vertex H with at most six unmarked spokes
+has one of these two arcs.
+
+```text
+             P --- o --- Q          P --- o --- o --- X --- B
+              \    |    /            \    |     |    /
+               \   |   /              \   |     |   /
+                   H                        H
+
+          two steps on the rim      three steps on the rim
+```
+
+In either drawing the arc around H can have length two or three.
+Its first endpoint P is a marked pentagon. Its other endpoint is
+either another marked pentagon Q or a six X adjacent to an available
+bare pentagon B. Here bare means having no high neighbour.
+In the latter case H can be taken to have degree at most ten.
+The endpoints **on the rim** are nonadjacent. So are the two
+pentagons. H faces more requests than its degree minus six.
+
+### One assignment before the omissions
+
+Every bare pentagon has at least three different high vertices
+two steps away. For a high vertex of degree d, let A count all bare
+pentagons that can reach it. At most half the rim positions can
+represent these arrivals. Indeed, mark the last neighbour on the rim
+touching each such pentagon. These positions are distinct and never
+consecutive by the earlier spacing results. Reserve one slot per
+three arrivals, rounding up. Since `2A ≤ d` and `d ≥ 7`, this uses
+at most `d − 6` slots.
+
+Choose **one** destination per bare pentagon. Any single assignment
+can be prescribed before solving the rest. To see this, keep only
+the prescribed offer at that pentagon, leaving the other rows intact.
+Any set of k rows still has at least `3k − 2` offers. A set of
+destinations with only `k − 1` slots would have at most `3k − 3`
+offers, an impossibility. [Hall's theorem on the individual slots](../MettapediaFourColor/LocalPortAssignment.lean)
+now supplies the [whole assignment](../MettapediaFourColor/StraightBareAssignment.lean).
+It stays fixed when requests are omitted.
+
+The other pentagons keep all their direct offers. Look at the hubs
+receiving a surviving bare request. If one is overloaded, at least
+one requester is direct. It cannot touch a bare pentagon by the
+covering rule. Otherwise set aside those hubs and all their requesters.
+They fit within the capacity set aside. The remaining requests are
+direct and go to disjoint capacity. If none of these produces a
+separated pair, the [earlier small-set argument](../MettapediaFourColor/StraightDemandSupply.lean)
+pays for all of them. The [sum](../MettapediaFourColor/StraightRouteSupply.lean)
+contradicts Euler.
+
+### Why the arc is short
+
+The predecessor of each last contact is also a non-pentagon. Thus
+if D marked spokes remain at the overloaded hub, `2A + D ≤ d`.
+The [overload](../MettapediaFourColor/StraightRouteSpacing.lean) gives
+
+```text
+   d − 6 < D + ceil(A/3)       so       d − D ≤ 6  and  ceil(A/3) ≤ 1.
+```
+
+Suppose no two marks are two or three positions apart. Every
+window of five consecutive positions then has at most two marks.
+[Sum around the circle](../MettapediaFourColor/StraightRouteWindow.lean).
+Each mark appears five times, giving `5D ≤ 2d`. Hence `d ≤ 10`.
+
+* If the requests at H are all direct, at most **five** positions
+  are unmarked. So `d ≤ 8`. On a seven any nonadjacent pair works.
+  On an eight the only possible failure is a pair at opposite
+  positions. A third mark is required and works with one of them.
+* Otherwise take the six X carrying a bare request. A mark occurs
+  among the three positions on either side of X, since X itself
+  is unmarked and seven blanks are impossible. If the mark is next
+  to X, the other triangle on HX supplies a [second carrier](../MettapediaFourColor/StraightRouteCarrier.lean)
+  two steps from the mark. This uses the opposite positions of
+  the two pentagons around the first carrier.
+
+The [six successive choices](../MettapediaFourColor/StraightRouteBatch.lean)
+use twelve different pentagons. The hubs used for indirect arms
+are distinct since a selected hub has at most one reserved slot.
+Direct pairs can still share a hub. The
+[original-map consequence](../MettapediaFourColor/ShortBoundaryArcs.lean)
+uses the same core, cap and uncrowdedness assumptions as the
+preceding result. The [native version](../MettapediaFourColor/StraightRouteEscape.lean)
+also works from the single-fault starts. The
+[residual implication](../MettapediaFourColor/StraightRouteResidual.lean)
+keeps the common assignment and remains equivalent to `ResidualGain`.
+
+**Computer checks and scope.** The short-circle cases on seven and
+eight positions use finite index checks. Hall's theorem and the
+window sum are general. [Micromath](../../../tools/fourcolor/micromath/embedded#choosing-a-short-arc)
+checks the finite selector. The previously checked local disk
+conditions still enter the geometric supply. This bounds the span
+of a pair of directions. An exterior colour exchange can still run
+arbitrarily far from the hub. Proving that some such opportunity
+leads to strict improvement remains open.

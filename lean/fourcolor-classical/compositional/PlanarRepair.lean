@@ -203,6 +203,8 @@ import MettapediaFourColor.StraightSoleResidual
 import MettapediaFourColor.ShortBoundarySingles
 import MettapediaFourColor.StraightDemandResidual
 import MettapediaFourColor.ShortBoundaryDemand
+import MettapediaFourColor.StraightRouteResidual
+import MettapediaFourColor.ShortBoundaryArcs
 import MettapediaFourColor.StraightEdgeTurn
 import MettapediaFourColor.EdgeTurnPacking
 import MettapediaFourColor.EdgeTurnVacancy
@@ -17589,6 +17591,173 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing separated request dependency {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
+run_cmd do
+  checkRepairRoots "Joint routing and six short arcs on the sphere"
+    [``Port.Assignment.seats,
+     ``Port.Assignment.bound,
+     ``Port.Assignment.assign,
+     ``Port.Assignment.pin,
+     ``Straight.Surround.Pay.Singles.destination_iff,
+     ``Straight.Surround.Pay.Singles.Routed.fit,
+     ``Straight.Surround.Pay.Singles.triple_capacity,
+     ``Straight.Surround.Pay.Singles.assign_slots,
+     ``Straight.Surround.Pay.Singles.route_pin,
+     ``Straight.Surround.Pay.Singles.route_all,
+     ``Straight.Surround.Pay.Singles.route_any,
+     ``Straight.Surround.Pay.Singles.Routed.path,
+     ``Straight.Surround.Pay.Singles.Routed.inside,
+     ``Straight.Surround.Pay.Singles.Routed.has_first,
+     ``Straight.Surround.Pay.Singles.Routed.mixed,
+     ``Straight.Surround.Pay.Singles.Routed.monotone,
+     ``Straight.Surround.Pay.Singles.Routed.as_conflict,
+     ``Straight.Surround.Pay.Singles.Routed.direct,
+     ``Straight.Surround.Pay.Singles.gets_edge,
+     ``Straight.Surround.Pay.Singles.Routed.disjoint,
+     ``Straight.Surround.Pay.Singles.direct_part,
+     ``Straight.Surround.Pay.Singles.Routed.arrivals_fit,
+     ``Straight.Surround.Pay.Singles.Routed.within,
+     ``Straight.Surround.Pay.Singles.Routed.supplied,
+     ``Straight.Surround.Pay.Singles.arrival_space,
+     ``Straight.Surround.Pay.Singles.direct_subset,
+     ``Straight.Surround.Pay.Singles.Routed.add,
+     ``Straight.Surround.Pay.Singles.Routed.dense,
+     ``Straight.Surround.Pay.Singles.Window.thin,
+     ``Straight.Surround.Pay.Singles.Window.small,
+     ``Straight.Surround.Pay.Singles.Window.nearby,
+     ``Straight.Surround.Pay.Singles.ShortArc.symm,
+     ``Straight.Surround.Pay.Singles.Window.distinct,
+     ``Straight.Surround.Pay.Singles.Window.arc,
+     ``Straight.Surround.Pay.Singles.Window.around,
+     ``Straight.Surround.Pay.Singles.turn_carrier,
+     ``Straight.Surround.Pay.Singles.Window.spoke_count,
+     ``Straight.Surround.Pay.Singles.find_carrier,
+     ``Straight.Surround.Pay.Singles.Window.no_short,
+     ``Straight.Surround.Pay.Singles.six_blanks,
+     ``Straight.Surround.Pay.Singles.Routed.indirect,
+     ``Straight.Surround.Pay.Singles.Routed.short_pair,
+     ``Straight.Surround.Pay.Singles.LocalPair.forget,
+     ``Straight.Surround.Pay.Singles.Close.separated,
+     ``Straight.Surround.Pay.Singles.Plan.supply,
+     ``Straight.Surround.Pay.Singles.Routed.plan,
+     ``Straight.Surround.Pay.Singles.Reserved.supply,
+     ``Straight.Surround.Pay.Singles.reserve,
+     ``Straight.Surround.Pay.Singles.LocalPair.at_hub,
+     ``Straight.Surround.Pay.Singles.Routed.unique_head,
+     ``Straight.Surround.Pay.Singles.Picks.high,
+     ``Straight.Surround.Pay.Singles.Places.different,
+     ``Straight.Surround.Pay.Singles.Plan.choose_pairs,
+     ``Straight.Surround.Pay.Singles.Reserved.six,
+     ``Straight.Sphere.all_routed,
+     ``Straight.Sphere.arc_tait,
+     ``Straight.Sphere.arc_gain,
+     ``FourColor.ShortBoundary.arc_map,
+     ``FourColor.ShortBoundary.arcs_original,
+     ``FourColor.ShortBoundary.no_arcs_original]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Straight.Surround.Pay.Singles.route_any,
+      [``Straight.Surround.Pay.Singles.route_pin,
+       ``Straight.Surround.Pay.Singles.assign_slots,
+       ``Port.Assignment.pin,
+       ``Port.Assignment.assign,
+       ``Port.Assignment.bound,
+       ``Finset.all_card_le_biUnion_card_iff_existsInjective',
+       ``Straight.Surround.Pay.Singles.triple_capacity,
+       ``Straight.Surround.lower_three,
+       ``Straight.Surround.Incidence.packed]),
+    (``Straight.Surround.Pay.Singles.Routed.within,
+      [``Straight.Surround.Pay.Singles.Routed.mixed,
+       ``Straight.Surround.Pay.Singles.Routed.disjoint,
+       ``Straight.Surround.Pay.Singles.Routed.arrivals_fit,
+       ``Straight.Surround.Pay.Singles.feasible,
+       ``Straight.Surround.Pay.Singles.direct_part]),
+    (``Straight.Surround.Pay.Singles.Routed.dense,
+      [``Straight.Surround.Pay.Singles.arrival_space,
+       ``Straight.Surround.Incidence.before_last,
+       ``Straight.Surround.last_spaced,
+       ``Straight.Surround.Pay.Singles.Routed.add]),
+    (``Straight.Surround.Pay.Singles.Routed.short_pair,
+      [``Straight.Surround.Pay.Singles.Routed.indirect,
+       ``Straight.Surround.Pay.Singles.Routed.dense,
+       ``Straight.Surround.Pay.Singles.six_blanks,
+       ``Straight.Surround.Pay.Singles.Window.small,
+       ``Straight.Surround.Pay.Singles.Window.thin,
+       ``Straight.Surround.Pay.Singles.find_carrier,
+       ``Straight.Surround.Pay.Singles.Window.nearby,
+       ``Straight.Surround.Pay.Singles.turn_carrier,
+       ``Straight.Surround.opposite_tips,
+       ``Straight.Surround.Pay.Singles.Window.arc]),
+    (``Straight.Surround.Pay.Singles.Reserved.six,
+      [``Straight.Surround.Pay.Singles.Plan.choose_pairs,
+       ``Straight.Surround.Pay.Singles.Places.different,
+       ``Straight.Surround.Pay.Singles.Routed.unique_head,
+       ``Straight.Surround.Pay.Singles.Picks.fresh]),
+    (``Straight.Sphere.arc_gain,
+      [``Straight.Sphere.arc_tait,
+       ``Straight.Sphere.all_routed,
+       ``Straight.Sphere.three_selection,
+       ``Straight.Sphere.private_spacing,
+       ``Straight.Surround.Pay.Singles.reserve,
+       ``Straight.Surround.Pay.Singles.route_any,
+       ``Straight.Surround.Pay.Singles.Routed.plan,
+       ``Straight.Surround.Pay.Singles.Routed.short_pair,
+       ``Straight.Surround.Pay.Singles.Routed.within]),
+    (``FourColor.ShortBoundary.no_arcs_original,
+      [``FourColor.ShortBoundary.arcs_original,
+       ``FourColor.ShortBoundary.arc_map,
+       ``FourColor.ShortBoundary.stars_onto,
+       ``FourColor.ShortBoundary.project_faces,
+       ``Straight.Sphere.all_routed,
+       ``Straight.Surround.Pay.Singles.Reserved.supply]),
+    (``Straight.Sphere.routed_contacts_iff,
+      [``Straight.Sphere.demand_contacts_iff,
+       ``Straight.Sphere.all_routed,
+       ``Straight.Surround.Pay.Singles.Reserved.six]),
+    (``Straight.Sphere.fourColor_of_routed_contacts,
+      [``Straight.Sphere.routed_contacts_iff,
+       ``fourColor_of_residual,
+       ``onePair_of_residual]),
+    (``Straight.Sphere.drawing_of_routed_contacts,
+      [``Straight.Sphere.routed_contacts_iff,
+       ``drawing_of_residual,
+       ``onePair_of_residual])]
+  let blocked := [`Lean.ofReduceBool, `sorryAx,
+    `FourColor.fourColorTheorem, `FourColor.BasicFourColor,
+    `FourColor.CompositionalComplete, `FourColor.Bulk, `FourColor.Discharge,
+    `FourColor.Present, `FourColor.Configurations, `FourColor.Reduce,
+    `FourColor.ClassicalAssembly, `FourColor.TriangleChainComplete,
+    `FourColor.theConfigs, `FourColor.theDrules, `FourColor.reducible_all,
+    `FourColor.theRedpart, `FourColor.redpartSound_theRedpart, `FourColor.P2Replay62,
+    `FourColor.P2Conditional, `FourColor.WheelRepairData, `FourColor.ExceptionalRepairData]
+  for (root,required) in checks do
+    for ax in (← liftCoreM <| collectAxioms root) do
+      unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
+        throwError m!"Unexpected axiom in {root}: {ax}"
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if blocked.any (·.isPrefixOf (privateToUserName n)) then
+          throwError m!"Unexpected dependency in {root}: {n}"
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing routing dependency {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
