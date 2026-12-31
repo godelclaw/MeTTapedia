@@ -171,6 +171,8 @@ import MettapediaFourColor.ShortBoundaryTwelve
 import MettapediaFourColor.ShortBoundaryAngle
 import MettapediaFourColor.StraightAngleRead
 import MettapediaFourColor.StraightAngleResidual
+import MettapediaFourColor.TriangleInkSign
+import MettapediaFourColor.LocalSignObstruction
 import MettapediaFourColor.StraightEdgeTurn
 import MettapediaFourColor.EdgeTurnPacking
 import MettapediaFourColor.EdgeTurnVacancy
@@ -14764,6 +14766,123 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing palette dependency {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
+run_cmd do
+  checkRepairRoots "Sign equations at openings and around closed walks"
+    [``FourColor.TriangleInk.corner,
+     ``FourColor.TriangleInk.bits,
+     ``FourColor.TriangleInk.edge_sum,
+     ``FourColor.TriangleInk.triangle_sum,
+     ``FourColor.TriangleInk.one_position,
+     ``FourColor.TriangleInk.balance,
+     ``FourColor.TriangleInk.across,
+     ``FourColor.TriangleInk.around,
+     ``FourColor.TriangleInk.parity_from_bits,
+     ``FourColor.TriangleInk.common_sign,
+     ``Sign.flip,
+     ``Sign.boundary,
+     ``Sign.conserved,
+     ``Sign.single,
+     ``Sign.genuine,
+     ``Sign.even,
+     ``Sign.odd,
+     ``Sign.reverse_at,
+     ``Sign.twice,
+     ``Sign.base_twice,
+     ``Sign.tip_twice,
+     ``Sign.gauge,
+     ``Sign.common,
+     ``Sign.Along.append,
+     ``Sign.Along.back,
+     ``Sign.exist_walk,
+     ``Sign.transport,
+     ``Sign.Potential.closes,
+     ``Sign.Consistent.potential,
+     ``Sign.spherical,
+     ``Sign.triangle,
+     ``Sign.in_chart,
+     ``Sign.sum_tips,
+     ``Sign.fits,
+     ``Sign.Chart.Fits.uniform,
+     ``Sign.paired,
+     ``Sign.planar,
+     ``Sign.gain_of_sign,
+     ``Sign.onePair_of_sign]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``FourColor.TriangleInk.common_sign,
+    [``FourColor.TriangleInk.balance,
+     ``FourColor.TriangleInk.parity_from_bits,
+     ``FourColor.TriangleInk.bits,
+     ``FourColor.EdgeTurn.lift]),
+    (``Sign.gauge,
+    [``Sign.reverse_at]),
+    (``Sign.spherical,
+    [``Sign.single,
+     ``Sign.gauge,
+     ``Sign.Potential.closes,
+     ``Sign.conserved]),
+    (``Sign.Consistent.potential,
+    [``Sign.exist_walk,
+     ``Sign.Along.back]),
+    (``Sign.fits,
+    [``Sign.in_chart,
+     ``Sign.gauge,
+     ``Sign.sum_tips,
+     ``Sign.boundary,
+     ``Sign.conserved,
+     ``FaceCut.integrate]),
+    (``Sign.planar,
+    [``Sign.fits]),
+    (``Sign.gain_of_sign,
+    [``Sign.planar,
+     ``gain_of_tait]),
+    (``Sign.drawing_of_sign,
+    [``Sign.gain_of_sign,
+     ``Sign.onePair_of_sign,
+     ``drawing_of_onePair,
+     ``fourColor_of_onePair]),
+    (``Sign.fourColor_of_sign,
+    [``Sign.onePair_of_sign,
+     ``Sign.planar,
+     ``Sign.in_chart,
+     ``FaceCut.integrate,
+     ``fourColor_of_onePair])]
+  let blocked := [`FourColor.fourColorTheorem, `FourColor.BasicFourColor,
+    `FourColor.CompositionalComplete, `FourColor.Bulk, `FourColor.Discharge,
+    `FourColor.Present, `FourColor.Configurations, `FourColor.Reduce,
+    `FourColor.ClassicalAssembly, `FourColor.TriangleChainComplete,
+    `FourColor.theConfigs, `FourColor.theDrules, `FourColor.reducible_all,
+    `FourColor.theRedpart, `FourColor.redpartSound_theRedpart, `FourColor.P2Replay62,
+    `FourColor.P2Conditional, `FourColor.WheelRepairData, `FourColor.ExceptionalRepairData]
+  for (root,required) in checks do
+    for ax in (← liftCoreM <| collectAxioms root) do
+      unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
+        throwError m!"Unexpected axiom in {root}: {ax}"
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if blocked.any (·.isPrefixOf (privateToUserName n)) then
+          throwError m!"Unexpected dependency in {root}: {n}"
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing sign dependency {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in

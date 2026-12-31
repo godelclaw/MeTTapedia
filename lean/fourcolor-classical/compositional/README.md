@@ -22102,3 +22102,119 @@ lake env lean --run "$tools/AngleWords.lean" > "$words"
 python3 -I -B "$tools/angle_labels.py" --lean "$words"
 rm "$words"
 ```
+
+## Signs of openings have to agree
+
+In a cubic graph, give the edges the values 0, 1, 2, 3. Combine them
+by bitwise exclusive-or. Require the three values at each vertex to sum
+to zero in this sense. An **opening** at xy is such an assignment with
+just the edge xy zero. At an ordinary vertex all three names occur. At
+an end of the opening the other two names coincide. These repeated
+names can differ at the two ends.
+
+Here is a test for many openings at once. Choose a neighbour order at
+each vertex, for example by increasing vertex number. Give a turn from
+1 to 2, 2 to 3, or 3 to 1 the value +1, the reverse turn −1, and any
+turn involving a zero or a repetition the value 0. Read all three turns
+at each vertex cyclically, and add over the graph modulo four. Call the
+result S. The endpoints contribute zero.
+
+For every spherical cubic map in the [geometric domain](../MettapediaFourColor/AugmentSupply.lean)
+the [sign equation](../MettapediaFourColor/LocalSignEquation.lean)
+gives **one** choice of labels t(v) in {0, 2} such that every opening
+f at every edge xy satisfies
+
+    S(f) = sum_v t(v) + t(x) + t(y)    mod 4.
+
+In particular, take an even number of openings so that each vertex is
+an end an even number of times. Their scores sum to zero. The assignments
+may be completely different, even when an edge is repeated.
+The [converse for a fixed offset](../MettapediaFourColor/LocalSignTransport.lean)
+recovers labels by adding along paths when every edge admits an opening
+and all closed walks give zero after subtracting the offset. The spherical
+equation also specifies the offset as the sum of the labels.
+
+### Why it works
+
+In the surface order integrate the edge values to four face values.
+The [identity](../MettapediaFourColor/LocalSignTurn.lean) for three
+successive face values around a vertex is
+
+    turn(a XOR b, b XOR c) = −turn(a,b) − turn(b,c) − turn(c,a)   mod 4.
+
+It is easy to check by hand. If two entries agree both sides vanish.
+For three distinct entries, rotate them cyclically to put zero first
+when present. A nonzero triple uses all three names and three equal
+turns on the right. Reversing the order negates both sides. Every
+oriented face step in the sum cancels its reverse on the other side
+of an edge. This gives score zero in the surface order, including for
+flows with many zeros. Now [reverse the order](../MettapediaFourColor/LocalSignGauge.lean)
+at any chosen vertices. Each reversal adds two except at an end of
+the opening. This is exactly the equation above. The
+[chart argument](../MettapediaFourColor/LocalSignChart.lean) handles
+any given ordering, so the test itself needs no drawing.
+
+A [related ternary form](../MettapediaFourColor/TriangleInkSign.lean)
+on a triangulation allows a collection of marked edges. Each ordinary
+triangle has three distinct labels. A collapsed triangle has three
+zero labels and exactly one marked edge. The parity of reversed
+ordinary triangles is half the number of triangles minus the number
+of marks, modulo two. The proof integrates the nonzero edge indicator
+and counts its two sides.
+
+The use of local signs follows the Penrose sign principle. See
+[Norine and Thomas](https://www.math.mcgill.ca/snorin/papers/signs.pdf)
+on edge-colouring signs and Pfaffian labellings, and
+[Bradley](https://www.sciencedirect.com/science/article/pii/S0166218X15001298)
+on snarks and the two deleted endpoints. Here the comparison runs
+across different opened edges and uses the same local order throughout.
+
+### Six edges that fail together
+
+Label the Petersen graph with the outer five-cycle 0,1,2,3,4, spokes
+from i to i+5, and inner edges at distance two modulo five.
+Use increasing neighbour order. In each row read the fifteen edge
+values from left to right in the following order.
+
+    edge     01 04 05 12 16 23 27 34 38 49 57 58 68 69 79
+    opening                                           score
+    04       1  0  1  2  3  3  1  1  2  1  2  3  1  2  3   0
+    05       1  1  0  2  3  1  3  2  3  3  1  1  2  1  2   0
+    23       2  3  1  1  3  0  1  1  1  2  2  3  2  1  3   0
+    27       2  1  3  1  3  1  0  2  3  3  1  2  1  2  1   0
+    34       2  1  3  3  1  1  2  0  1  1  1  2  3  2  3   2
+    57       2  3  1  3  1  2  1  1  3  2  0  1  2  3  1   0
+
+The openings form the cycle 0,4,3,2,7,5,0. Each label occurs twice
+and the offset occurs six times. The observed total is two.
+This is a test of the equation on a nonplanar graph. It uses no size
+assumption from the minimal-counterexample reduction.
+
+**External calculation.** The [replay](../../../tools/fourcolor/classical/sign_cycles.py)
+uses only openings where all four edges leaving the pair have colour
+1. Among the 294 entries in the eight
+[Carneiro, da Silva and McKay graph6 files](https://www.servidores.ufscar.br/candida/publications/critical-snarks/)
+through order 32, two different scores at the same edge suffice for
+265 entries. For the other 29 each edge has a unique score in this
+restricted search. Combining edges refutes both possible offsets.
+The program verifies each actual assignment and the final cancellation
+conditions. No classification of all critical cubic graphs is inferred.
+
+From this directory, the first invocation prints the six rows above.
+The optional second invocation reads the eight files named
+`4_edge_critical_snarks.N.g6` from the directory in `GRAPHS` and
+checks their hashes. Both use Python 3.10 or later with NetworkX.
+
+```sh
+tool=../../../tools/fourcolor/classical/sign_cycles.py
+python3 -I -B "$tool"
+python3 -I -B "$tool" "$GRAPHS"
+```
+
+**Open.** [SignObstruction](../MettapediaFourColor/LocalSignObstruction.lean)
+asks whether any uncolourable abstract cubic graph with the stated
+size, connectivity, girth and opening supply has incompatible signs.
+The Lean implications from this conjecture to residual gain, the
+Four Colour Theorem and plane drawings are checked. The conjecture
+omits the embedding and could be stronger than needed. A graph that
+survives the sign test would require a further idea.
