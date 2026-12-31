@@ -31,8 +31,8 @@ include geo apart h
 
 omit apart in
 include num high in
-theorem rim_bill_local (u : Index n → View)
-    (alone : ¬Touch G d.fst) (sizes : ∀ i, (u i).size = G.degree (places R d i))
+theorem conservative_bill (u : Index n → View)
+    (alone : ¬Touch G d.fst) (sizes : ∀ i, (u i).size = 5 → G.degree (places R d i) = 5)
     (mem : ∀ i, u i ∈ View.states) (walking : ∀ i, View.Link (u i) (u (i + 1))) :
     (∑ i, View.bill (u i) (u (i+1))) + 216 ≤ 36 * ((n:ℤ)+5) := by
   by_cases large : 13 ≤ n + 5
@@ -55,6 +55,15 @@ theorem rim_bill_local (u : Index n → View)
       (not_covered geo h d num high u alone sizes book11)
   · exact Transfer.branch Transfer.done12 lower upper u mem walking
       (not_covered geo h d num high u alone sizes book12)
+
+omit apart in
+include num high in
+theorem rim_bill_local (u : Index n → View)
+    (alone : ¬Touch G d.fst) (sizes : ∀ i, (u i).size = G.degree (places R d i))
+    (mem : ∀ i, u i ∈ View.states) (walking : ∀ i, View.Link (u i) (u (i + 1))) :
+    (∑ i, View.bill (u i) (u (i+1))) + 216 ≤ 36 * ((n:ℤ)+5) :=
+  conservative_bill geo h d num high u alone
+    (fun i e => (sizes i).symm.trans e) mem walking
 
 include num high in
 theorem rim_bill (u : Index n → View)

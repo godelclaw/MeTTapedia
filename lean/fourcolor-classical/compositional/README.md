@@ -16,6 +16,9 @@ lake exe cache get
 lake build
 ```
 
+[Six centres forced by Euler](#six-centres-forced-by-euler)
+forces six distinct high vertices touching both another high vertex and a pentagon.
+
 [A pentagon next to a high edge](#a-pentagon-next-to-a-high-edge)
 locates a pentagon at an endpoint of such an edge.
 
@@ -23095,3 +23098,77 @@ single-edge witnesses in the residual problem. The
 [direct triangulation statement](../MettapediaFourColor/ShortBoundaryRidge.lean)
 requires the reduced core, cap condition and absence of a crowded
 set of high vertices. The classical proof is unchanged.
+
+## Six centres forced by Euler
+
+A single edge between high vertices can offer many ways to choose a
+nearby pentagon. How many different middle vertices are necessary?
+
+The [answer in a residual obstruction](../MettapediaFourColor/StraightExcessResidual.lean)
+is **at least six**. Each middle vertex has degree d between 7 and 11,
+at least one high neighbour and at least d − 6 neighbours of degree
+five. Here a high vertex has degree at least seven. These centres can
+share neighbours. The proof makes no independence assumption about
+the available colourings.
+
+### Two upper bounds on the same rotation
+
+At a high vertex let t count high neighbours and m count neighbours
+whose degree differs from five. A five touching a high vertex needs
+36 units across its contacts. A five with no such neighbour needs
+12 units at each of at least three distinct destinations. Mark the
+latter through their common neighbours so that adjacent readings agree
+about which five is being counted. See the [link](../MettapediaFourColor/StraightExcessLink.lean)
+and the [sum over the actual neighbours](../MettapediaFourColor/StraightExcessDebit.lean).
+
+A centre of degree d can pay `36(d − 6)`. When t is positive, read
+the rim from one high neighbour. Let W be the charge on this rim.
+There are two ways to bound the very same sum.
+
+* A high neighbour costs zero. For the other steps the charge is at
+  most 19 plus a change in height. Summing cancels all height changes
+  and gives `W ≤ 19(d − t)`.
+* Start in the even phase. Each step costs at most 36 at a five
+  and 6 elsewhere, plus the change in a second height. The phase
+  changes only at a non-five. On return the height is six lower
+  exactly when m is odd. Thus `W ≤ 36d − 30m − 6(m mod 2)`.
+
+Both inequalities use the [same edge prices](../MettapediaFourColor/StraightExcessRates.lean).
+The [finite checks](../MettapediaFourColor/StraightExcessCheck.lean)
+compare successive readings. The [circuit proof](../MettapediaFourColor/StraightExcessCircuit.lean)
+works for every length. With t zero the earlier wheel argument pays
+the entire bill. This comparison can count a five with two large
+neighbours opposite the centre as a six. Its two adjacent readings
+have to change too. The [reserve at a site](../MettapediaFourColor/StraightExcessLift.lean)
+accounts for this change in both orientations. Transfers of that
+reserve cancel [around the wheel](../MettapediaFourColor/StraightExcessCalm.lean).
+
+### What the surplus forces
+
+By Euler the total excess is at least `12 × 36 = 432`. At a centre
+with t positive, the positive part of its excess is at most
+
+```text
+max(0, min(216 − 17d − 19t, 216 − 30m − 6(m mod 2))).
+```
+
+The first term is at most 78. It is nonpositive when d is at least
+12. The second term is nonpositive for m at least seven, with exact
+equality at seven. Five centres can therefore account for at most
+390 units. Lean proves the [full weighted inequality](../MettapediaFourColor/StraightExcessLocal.lean)
+and the [six distinct centres](../MettapediaFourColor/StraightExcessSupply.lean).
+
+**Scope.** The [triangulation theorem](../MettapediaFourColor/ShortBoundaryExcess.lean)
+colours a reduced spherical triangulation satisfying the core, cap and
+uncrowded hypotheses when the sum of those upper bounds is below 432.
+The [cubic theorem](../MettapediaFourColor/StraightExcessEscape.lean)
+uses internal connectivity and either the low-vertex deletion colouring
+condition or the uncrowded hypothesis. The deletion colourings follow
+from the actual single-edge states in the residual problem. The
+remaining implication requires a gain even when the sum reaches 432.
+
+**Computer checks.** The count after the two upper bounds is
+hand-checkable. The kernel checks the underlying finite wheel and
+low-edge tests, marking, and the rim transitions. [Micromath](../../../tools/fourcolor/micromath/embedded#two-accounts-on-one-rim)
+separately verifies the three one-step inequalities after grouping
+readings by their heights. The complete classical proof is unchanged.

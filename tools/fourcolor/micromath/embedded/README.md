@@ -1,5 +1,8 @@
 # A colouring from ten short schedules
 
+[Two accounts on one rim](#two-accounts-on-one-rim)
+checks the joint charge bound for arbitrary high neighbours.
+
 [Starting at a high neighbour](#starting-at-a-high-neighbour)
 composes two successive charges through the same intermediate state.
 
@@ -8256,4 +8259,51 @@ SHA-256 digests
 ```text
 challenge.umd  d6e173e06ecd4220af8b5c33fdc62adfe93deaf21c6f7f91be569b620d1e3067
 all.ump        f62b7e3b9208b420a6e399d2f6dd563e6c4109b1bc66d4704cce202b4ec2c3cd
+```
+
+## Two accounts on one rim
+
+The [Lean circuit argument](../../../../lean/fourcolor-classical/compositional#six-centres-forced-by-euler)
+needs three one-step inequalities. The input to each step is an
+ordered pair of modes. A mode keeps the two flags for a high vertex
+and for a degree other than five, two phase heights, and a third
+height independent of phase.
+
+[ExcessExport.lean](ExcessExport.lean) reads all 3,388 allowed
+transitions. The [challenge builder](excess_accounts.py) keeps the
+largest charge for each ordered pair. There are 30 modes and 222
+such pairs. Replacing a charge by this upper bound is sound because
+the flags and both endpoint heights remain fixed.
+
+For either initial phase, a step at a five keeps the phase and costs
+at most 36 plus the change in phase height. Every other step switches
+phase and costs at most 6 plus that change. In the third account the
+bound is the change in height alone at a high vertex and 19 plus that
+change elsewhere. A phase change depends on the **source** of the
+transition, so the two accounts cannot choose their endpoint flags
+separately.
+
+Readback checks the designated wires on all 1,024 binary inputs
+for each law. Both checkers accept the joint proof and reject the
+incorrect fixed-phase rule and the broken join. The combined proof
+takes 2,060,686 instructions, 26,094,240 bytes and 15,113,093 bytes at
+Zstandard level 3. This is a separate finite proof. Lean verifies the
+underlying transitions directly and proves their actual geometric
+supply and summation. The exporter and the grouping code are outside
+both kernels.
+
+From this directory, with the compositional package built, run
+
+```sh
+here=$PWD
+(cd ../../../../lean/fourcolor-classical/compositional &&
+  lake env lean "$here/ExcessExport.lean") > "$EXPORT"
+python3 -B excess_accounts.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT" "$EXPORT"
+```
+
+SHA-256 digests
+
+```text
+challenge.umd  7bd631c22ab91b0e73cd3a564dec303ee87858881743603135167acc243fb86b
+all.ump        2168216a9b1e469d60ebbaac34611482868048206b6f78a0fef1027792bc2f13
 ```

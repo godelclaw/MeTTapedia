@@ -53,7 +53,7 @@ theorem true_size [Finite W] (i : Index n) : (u i).size = G.degree (z i) := by
   exact (rim_read geo apart d high i).1
 
 omit apart ok
-variable (alone : ¬Touch G d.fst) (sizes : ∀ i, (u i).size = G.degree (places R d i))
+variable (alone : ¬Touch G d.fst) (sizes : ∀ i, (u i).size = 5 → G.degree (places R d i) = 5)
 include num h alone sizes
 
 theorem not_crowded (small : n + 5 ≤ 9) (j : Index n) :
@@ -66,16 +66,19 @@ theorem not_crowded (small : n + 5 ≤ 9) (j : Index n) :
     unfold c
     rw [← Finset.sum_filter,Finset.sum_const,smul_eq_mul,mul_one]
     rfl
-  have r : (∑ i, if Transfer.ring (Transfer.offset u j) i then 0 else 1) =
+  have r : (∑ i, if Transfer.ring (Transfer.offset u j) i then 0 else 1) ≤
       ∑ i : Index n, c (petal R d i) := by
-    have e (i : Index n) : (if Transfer.ring (Transfer.offset u j) i then 0 else 1) =
-        c (petal R d (-(j+i))) := by
-      change _ = c (places R d (j+i))
-      simp [Transfer.ring,Transfer.offset,sizes,c]
-    simp_rw [e]
-    exact Equiv.sum_comp ((Equiv.addLeft j).trans (Equiv.neg _)) (fun k => c (petal R d k))
+    refine le_trans ?_ (Equiv.sum_comp ((Equiv.addLeft j).trans (Equiv.neg _))
+      (fun k => c (petal R d k))).le
+    apply Finset.sum_le_sum
+    intro i _
+    change _ ≤ c (places R d (j+i))
+    by_cases q : (u (j+i)).size = 5
+    · simp [c,sizes _ q,Transfer.ring, Transfer.offset,q]
+    simp [Transfer.ring, Transfer.offset,q]
   rw [m,num] at t
-  simp [Transfer.crowded,r,not_lt.mpr t]
+  unfold Transfer.crowded
+  exact decide_eq_false (by omega)
 
 theorem not_covered {w : ℕ} [NeZero w] (cs : List (Template n w)) (j : Index n) :
     Transfer.covered cs (Transfer.ring (Transfer.offset u j)) = false := by
@@ -92,7 +95,8 @@ theorem not_covered {w : ℕ} [NeZero w] (cs : List (Template n w)) (j : Index n
     rw [show -(j+k)-i = -(j+(k+i)) by abel]
     refine Finset.mem_filter.mpr ⟨Finset.mem_univ _,?_⟩
     change G.degree (places R d (j+(k+i))) = 5
-    simpa [Transfer.ring,Transfer.offset,sizes] using hit i hi
+    apply sizes
+    simpa [Transfer.ring,Transfer.offset] using hit i hi
   apply Bool.eq_false_iff.mpr
   intro hit
   obtain ⟨c,_,b⟩ := List.any_eq_true.mp hit

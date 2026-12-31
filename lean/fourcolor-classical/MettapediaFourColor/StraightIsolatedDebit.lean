@@ -25,16 +25,21 @@ private theorem each :
       (if x.start then (1:ℤ) else 0) + tab x.r) := by
   decide +kernel
 
-theorem balance {n : ℕ} (u : Index n → View)
-    (mem : ∀ i, u i ∈ states) (travel : ∀ i, Link (u i) (u (i + 1))) :
+theorem balance_marks {n : ℕ} (u : Index n → View)
+    (mem : ∀ i, u i ∈ states) (travel : ∀ i, (u i).l = 4 ↔ (u (i + 1)).r = 4) :
     (∑ i, if (u i).stop then (1:ℤ) else 0) = ∑ i, if (u i).start then 1 else 0 := by
   have move : (∑ i, tab (u i).l) = ∑ i, tab (u i).r := by
-    conv_lhs => arg 2; ext i; rw [(travel i).2.2.1]
+    conv_lhs => arg 2; ext i; simp only [tab,travel i]
     exact Equiv.sum_comp (Equiv.addRight (1 : Index n)) (fun i => tab (u i).r)
   have f := Finset.sum_congr (s₁ := Finset.univ) rfl
     (fun i _ => of_decide_eq_true (List.all_eq_true.mp each _ (mem i)))
   rw [Finset.sum_add_distrib,Finset.sum_add_distrib,move] at f
   exact add_right_cancel f
+
+theorem balance {n : ℕ} (u : Index n → View)
+    (mem : ∀ i, u i ∈ states) (travel : ∀ i, Link (u i) (u (i + 1))) :
+    (∑ i, if (u i).stop then (1:ℤ) else 0) = ∑ i, if (u i).start then 1 else 0 :=
+  balance_marks u mem (by intro i; rw [(travel i).2.2.1])
 
 theorem long_bound {n : ℕ} (u : Index n → View) (large : 13 ≤ n + 5)
     (mem : ∀ i, u i ∈ states) (travel : ∀ i, Link (u i) (u (i + 1))) :
@@ -59,9 +64,9 @@ variable (apart : Independent G) (h : StripRules R)
 local notation "z" => (places R d : Index n → W)
 
 include geo h num high in
-theorem arrival_stops (v u : Index n → View)
+theorem count_marks (v u : Index n → View)
     (ok : ∀ i, Named G (z i) (z (i - 1)) (z (i + 1)) (v i) (u i))
-    (link : ∀ i, View.Link (u i) (u (i + 1))) :
+    (link : ∀ i, (u i).l = 4 ↔ (u (i + 1)).r = 4) :
     (arrivals G d.fst : ℤ) ≤ ∑ i, if (u i).stop then 1 else 0 := by
   classical
   let f (i : Index n) := LastSite G (petal R d i) (petal R d (i + 1))
@@ -74,8 +79,15 @@ theorem arrival_stops (v u : Index n → View)
       Equiv.sum_comp (Equiv.neg _) (fun i => if f i then (1:ℤ) else 0)
     rw [re,Finset.sum_boole]
     exact_mod_cast last_count geo h.toLastRules d num high
-  rw [View.balance u (fun i => (ok i).mem) link]
+  rw [View.balance_marks u (fun i => (ok i).mem) link]
   exact count
+
+include geo h num high in
+theorem arrival_stops (v u : Index n → View)
+    (ok : ∀ i, Named G (z i) (z (i - 1)) (z (i + 1)) (v i) (u i))
+    (link : ∀ i, View.Link (u i) (u (i + 1))) :
+    (arrivals G d.fst : ℤ) ≤ ∑ i, if (u i).stop then 1 else 0 :=
+  count_marks geo h d num high v u ok (by intro i; rw [(link i).2.2.1])
 
 include geo apart h num high in
 theorem debit (u : Index n → View)

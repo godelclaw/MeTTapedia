@@ -47,16 +47,17 @@ theorem arrivals_bill :
   omega
 
 include h in
-theorem shortage_of_payments (flow : W → ℤ)
+theorem necessary_surplus (flow : W → ℤ) (allow : W → ℕ)
     (enough : 0 ≤ ∑ v, flow v)
     (low : ∀ v, G.degree v ≤ 6 → flow v + unpaid G v ≤ 0)
-    (paid : ∀ a, 7 ≤ G.degree a → flow a + 12 * arrivals G a + 216 ≤ 36 * G.degree a) :
-    False := by
+    (paid : ∀ a, 7 ≤ G.degree a → flow a + 12 * arrivals G a + 216 ≤ 36 * G.degree a + allow a) :
+    432 ≤ ∑ a ∈ LargeFaces G, allow a := by
   classical
   have local_bound (v : W) :
       flow v + (if G.degree v = 5 then 36 else 0) -
         (if G.degree v = 5 ∧ ¬ Touch G v then 36 else 0) ≤
-          if 7 ≤ G.degree v then 36 * ((G.degree v : ℤ) - 6) - 12 * arrivals G v else 0 := by
+          if 7 ≤ G.degree v then
+            36 * ((G.degree v : ℤ) - 6) - 12 * arrivals G v + allow v else 0 := by
     by_cases large : 7 ≤ G.degree v
     · have := paid v large
       split_ifs <;> omega
@@ -72,13 +73,23 @@ theorem shortage_of_payments (flow : W → ℤ)
   have dirs : (Directions G).card = ∑ p ∈ LargeFaces G, G.degree p := by
     rw [Directions,Finset.card_sigma]
     exact Finset.sum_congr rfl fun p _ => card_neighborFinset_eq_degree G p
-  simp only [Finset.sum_sub_distrib,← Finset.mul_sum,Finset.sum_const,nsmul_eq_mul,
+  simp only [Finset.sum_add_distrib,Finset.sum_sub_distrib,← Finset.mul_sum,
+    Finset.sum_const,nsmul_eq_mul,
     ← Nat.cast_sum,← dirs] at t
   have := h.balance
   have := arrivals_bill geo h
   omega
 
 
+include h in
+theorem shortage_of_payments (flow : W → ℤ)
+    (enough : 0 ≤ ∑ v, flow v)
+    (low : ∀ v, G.degree v ≤ 6 → flow v + unpaid G v ≤ 0)
+    (paid : ∀ a, 7 ≤ G.degree a → flow a + 12 * arrivals G a + 216 ≤ 36 * G.degree a) :
+    False := by
+  have t := necessary_surplus geo h flow (fun _ => 0) enough low
+    (by simpa only [Nat.cast_zero,add_zero] using paid)
+  simp at t
 
 variable (apart : Independent G) (safe : PairChecks R)
 

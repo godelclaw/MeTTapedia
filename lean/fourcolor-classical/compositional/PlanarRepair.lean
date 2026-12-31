@@ -195,6 +195,8 @@ import MettapediaFourColor.ShortBoundaryIndependent
 import MettapediaFourColor.StraightTouchingResidual
 import MettapediaFourColor.ShortBoundaryRidge
 import MettapediaFourColor.StraightRidgeResidual
+import MettapediaFourColor.ShortBoundaryExcess
+import MettapediaFourColor.StraightExcessResidual
 import MettapediaFourColor.StraightEdgeTurn
 import MettapediaFourColor.EdgeTurnPacking
 import MettapediaFourColor.EdgeTurnVacancy
@@ -16656,7 +16658,9 @@ run_cmd do
        ``Straight.Surround.Pay.Angle.Isolated.no_overlap,
        ``Straight.Surround.Pay.Angle.Isolated.read_high,
        ``Straight.Surround.Incidence.last_count,
-       ``Straight.Surround.Pay.Angle.Isolated.View.balance]),
+       ``Straight.Surround.Pay.Angle.Isolated.arrival_stops,
+       ``Straight.Surround.Pay.Angle.Isolated.count_marks,
+       ``Straight.Surround.Pay.Angle.Isolated.View.balance_marks]),
     (``Straight.Surround.Pay.Angle.Isolated.rim_bill,
       [``Straight.Surround.Pay.Angle.Isolated.Transfer.branch,
        ``Straight.Surround.Pay.Angle.Isolated.Transfer.surveyed,
@@ -16880,6 +16884,145 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing ridge dependency {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
+run_cmd do
+  checkRepairRoots "Six clustered centres forced by the two rim accounts"
+    [``Straight.Surround.Pay.Angle.Isolated.Excess.at_five,
+     ``Straight.Surround.Pay.Angle.Isolated.Excess.at_six,
+     ``Straight.Surround.Pay.Angle.Isolated.Excess.low_pairs,
+     ``Straight.Surround.Pay.Angle.Isolated.Excess.low_edge,
+     ``Straight.Surround.Pay.Angle.Isolated.Excess.distribute,
+     ``Straight.Surround.Pay.Angle.Isolated.Excess.reading,
+     ``Straight.Surround.Pay.Angle.Isolated.Excess.read_mark,
+     ``Straight.Surround.Pay.Angle.Isolated.Excess.image_ok,
+     ``Straight.Surround.Pay.Angle.Isolated.Excess.blank_mem,
+     ``Straight.Surround.Pay.Angle.Isolated.Excess.step,
+     ``Straight.Surround.Pay.Angle.Isolated.Excess.flat_bound,
+     ``Straight.Surround.Pay.Angle.Isolated.Excess.phase_bound,
+     ``Straight.Surround.Pay.Angle.Isolated.Excess.moving,
+     ``Straight.Surround.Pay.Angle.Isolated.Excess.cross_load,
+     ``Straight.Surround.Pay.Angle.Isolated.Excess.balanced,
+     ``Straight.Surround.Pay.Angle.Isolated.Excess.edge,
+     ``Straight.Surround.Pay.Angle.Isolated.Excess.nonnegative,
+     ``Straight.Surround.Pay.Angle.Isolated.Excess.paid,
+     ``Straight.Surround.Pay.Angle.Isolated.Excess.payment,
+     ``Straight.Surround.Pay.Angle.Isolated.Excess.billed,
+     ``Straight.Surround.Pay.Angle.Isolated.Excess.entry_at,
+     ``Straight.Surround.Pay.Angle.Isolated.Excess.member,
+     ``Straight.Surround.Pay.Angle.Isolated.Excess.pair,
+     ``Straight.Surround.Pay.Angle.Isolated.Excess.mark,
+     ``Straight.Surround.Pay.Angle.Isolated.Excess.rim_mark,
+     ``Straight.Surround.Pay.Angle.Isolated.Excess.marking,
+     ``Straight.Surround.Pay.Angle.Isolated.Excess.in_slots,
+     ``Straight.Surround.Pay.Angle.Isolated.Excess.width,
+     ``Straight.Surround.Pay.Angle.Isolated.Excess.previous_and_next,
+     ``Straight.Surround.Pay.Angle.Isolated.Excess.chain,
+     ``Straight.Surround.Pay.Angle.Isolated.Excess.legal_steps,
+     ``Straight.Surround.Pay.Angle.Isolated.Excess.actual,
+     ``Straight.Surround.Pay.Angle.Isolated.Excess.estimate,
+     ``Straight.Surround.Pay.Angle.Isolated.Excess.calm,
+     ``Straight.Surround.Pay.Angle.Isolated.Excess.upper_pos,
+     ``Straight.Surround.Pay.Angle.Isolated.Excess.count_degrees,
+     ``Straight.Surround.Pay.Angle.Isolated.Excess.gaps,
+     ``Straight.Surround.Pay.Angle.Isolated.Excess.others,
+     ``Straight.Surround.Pay.Angle.Isolated.Excess.paid_high,
+     ``Straight.Surround.Pay.Angle.Isolated.Excess.paid_vertex,
+     ``Straight.Surround.Pay.Angle.Isolated.Excess.surplus,
+     ``Straight.Surround.Pay.Angle.Isolated.Excess.mem_centres,
+     ``Straight.Surround.Pay.Angle.Isolated.Excess.centre_contact,
+     ``Straight.Surround.Pay.Angle.Isolated.Excess.cost_bound,
+     ``Straight.Surround.Pay.Angle.Isolated.Excess.six_centres,
+     ``Straight.Surround.Pay.Angle.Isolated.Excess.supply,
+     ``Straight.Sphere.excess_tait,
+     ``Straight.Sphere.excess_gain,
+     ``FourColor.ShortBoundary.excess_map,
+     ``FourColor.ShortBoundary.excess_original,
+     ``FourColor.ShortBoundary.few_centres_original]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Straight.Surround.Pay.Angle.Isolated.Excess.estimate,
+      [``Straight.Surround.Pay.Angle.Isolated.Excess.actual,
+       ``Straight.Surround.Pay.Angle.Isolated.count_marks,
+       ``Straight.Surround.Pay.Angle.Isolated.Excess.marking]),
+    (``Straight.Surround.Pay.Angle.Isolated.Excess.calm,
+      [``Straight.Surround.Pay.Angle.Isolated.Excess.pair,
+       ``Straight.Surround.Pay.Angle.Isolated.Excess.member,
+       ``Straight.Surround.Pay.Angle.Isolated.conservative_bill,
+       ``Straight.Surround.Pay.Angle.Isolated.Excess.estimate,
+       ``Straight.Surround.Pay.Angle.Isolated.Excess.chain]),
+    (``Straight.Surround.Pay.Angle.Isolated.Excess.paid_high,
+      [``Straight.Surround.Pay.Angle.Isolated.Excess.calm,
+       ``Straight.Surround.Pay.Angle.Isolated.Excess.phase_bound,
+       ``Straight.Surround.Pay.Angle.Isolated.Excess.flat_bound,
+       ``Straight.Surround.Pay.Angle.Isolated.Excess.step,
+       ``Straight.Surround.Pay.Angle.Isolated.Excess.gaps,
+       ``Straight.Surround.Pay.Angle.Isolated.Excess.others,
+       ``Straight.Surround.Pay.Angle.Isolated.Excess.legal_steps,
+       ``Straight.Surround.Pay.Angle.Isolated.Excess.rim_mark]),
+    (``Straight.Surround.Pay.Angle.Isolated.Excess.surplus,
+      [``Straight.Surround.Pay.Angle.Isolated.Excess.paid_high,
+       ``Straight.Surround.Pay.Angle.Isolated.necessary_surplus,
+       ``Straight.Surround.Pay.Angle.Isolated.Excess.nonnegative,
+       ``Straight.Surround.Pay.Angle.Isolated.Excess.payment,
+       ``Straight.Surround.Pay.Angle.Isolated.Excess.low_edge]),
+    (``FourColor.ShortBoundary.excess_original,
+      [``Straight.Sphere.excess_tait,
+       ``FourColor.ShortBoundary.excess_map,
+       ``Straight.Sphere.pair_checks,
+       ``Straight.Surround.Pay.Angle.Isolated.Excess.surplus]),
+    (``FourColor.ShortBoundary.few_centres_original,
+      [``FourColor.ShortBoundary.excess_original,
+       ``Straight.Surround.Pay.Angle.Isolated.Excess.six_centres]),
+    (``Straight.Sphere.excess_contacts_iff,
+      [``Straight.Sphere.ridge_contacts_iff,
+       ``Straight.Sphere.excess_gain,
+       ``Straight.Surround.Pay.Angle.Isolated.Excess.surplus,
+       ``Straight.Surround.Pay.Angle.Isolated.Excess.six_centres,
+       ``Straight.Surround.Pay.Angle.Isolated.Excess.centre_contact]),
+    (``Straight.Sphere.fourColor_of_excess_contacts,
+      [``Straight.Sphere.excess_contacts_iff,
+       ``fourColor_of_residual,
+       ``onePair_of_residual]),
+    (``Straight.Sphere.drawing_of_excess_contacts,
+      [``Straight.Sphere.excess_contacts_iff,
+       ``drawing_of_residual,
+       ``onePair_of_residual])]
+  let blocked := [`Lean.ofReduceBool, `sorryAx,
+    `FourColor.fourColorTheorem, `FourColor.BasicFourColor,
+    `FourColor.CompositionalComplete, `FourColor.Bulk, `FourColor.Discharge,
+    `FourColor.Present, `FourColor.Configurations, `FourColor.Reduce,
+    `FourColor.ClassicalAssembly, `FourColor.TriangleChainComplete,
+    `FourColor.theConfigs, `FourColor.theDrules, `FourColor.reducible_all,
+    `FourColor.theRedpart, `FourColor.redpartSound_theRedpart, `FourColor.P2Replay62,
+    `FourColor.P2Conditional, `FourColor.WheelRepairData, `FourColor.ExceptionalRepairData]
+  for (root,required) in checks do
+    for ax in (← liftCoreM <| collectAxioms root) do
+      unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
+        throwError m!"Unexpected axiom in {root}: {ax}"
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if blocked.any (·.isPrefixOf (privateToUserName n)) then
+          throwError m!"Unexpected dependency in {root}: {n}"
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing excess dependency {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
