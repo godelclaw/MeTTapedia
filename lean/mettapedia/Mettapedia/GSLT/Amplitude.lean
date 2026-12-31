@@ -6,6 +6,7 @@ public import Mettapedia.GSLT.Amplitude.Completion
 public import Mettapedia.GSLT.Amplitude.Interleavings
 public import Mettapedia.GSLT.Amplitude.HaltTagging
 public import Mettapedia.GSLT.Amplitude.GradedDenotation
+public import Mettapedia.GSLT.Amplitude.WaysAndSums
 public import Mettapedia.GSLT.Amplitude.Configurations
 public import Mettapedia.GSLT.Amplitude.DualRail
 public import Mettapedia.GSLT.Amplitude.NormAlongRuns
@@ -30,6 +31,8 @@ the one-step operator on configurations and when it is an isometry.
 * `HaltTagging`: absorption (Proposition 39.3) and its repair.
 * `GradedDenotation`: the transfer operator, the graded modality, the budgeted denotation,
   support adequacy and conservativity (Section 14.7).
+* `WaysAndSums`: a run lists every way to an answer; adding equal answers up early changes no
+  later sum, and the steps of a run sum up to the budgeted denotation.
 * `Configurations`: configurations with their candidates; columns as graded matches.
 * `DualRail`: the dual-rail gadget; Conjecture 39.2 refuted and corrected.
 * `QuantumSafeFragment`: the fragment's conditions as predicates on configurations; the
