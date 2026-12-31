@@ -12,6 +12,8 @@ from branches import CHARTS, GOALS, PARENT, PROOFS
 from check_chart import trace_passes
 from check_intern import HERE, TRIANGLE, check, digest, opened, require
 from check_join import module
+from check_marks import marked_rows, parent_slice
+from marks import CHILD
 from marks import in_host
 
 
@@ -89,7 +91,7 @@ def identify(tmp, stock, folder, challenge, separate):
                                   TRACK[i][1:], strict=True)), "triangle transfer")
 
 
-def separate_rows(log, rows):
+def separate_rows(log, rows, extra=()):
     common, parent, a, left, b, right = rows
     expected = [
         f"input row 130333830 becomes row {common}",
@@ -101,10 +103,10 @@ def separate_rows(log, rows):
         f"cut 110600995 becomes row {right}",
     ]
     actual = [line for line in log if line.startswith(("input row ", "cut "))]
-    require(sorted(actual) == sorted(expected), "separate repairs")
+    require(sorted(actual) == sorted([*expected, *extra]), "separate repairs")
 
 
-def join_rows(log, rows):
+def join_rows(log, rows, extra=()):
     common, parent, transfer, guard, first, left, second, right = rows
     expected = [
         "input row 101815907 pruned", "input row 110600845 pruned",
@@ -120,21 +122,32 @@ def join_rows(log, rows):
             expected.append(f"cut {cut} row {src} becomes row {dst}")
         expected.append(f"cut {cut} becomes row {child}")
     actual = [line for line in log if line.startswith(("input row ", "cut "))]
-    require(sorted(actual) == sorted(expected), "joined proofs and removed guards")
+    require(sorted(actual) == sorted([*expected, *extra]), "joined proofs and removed guards")
 
 
-def consumers(reaches, proof, rows, separate):
+def consumers(reaches, proof, rows, separate, five=False):
+    base = rows[:-4] if five else rows
     if separate:
-        common, parent, a, left, b, right = rows
+        common, parent, a, left, b, right = base
         dependencies = {common: [], parent: [common], a: [], left: [a], b: [], right: [b]}
     else:
-        common, parent, transfer, guard, first, left, second, right = rows
+        common, parent, transfer, guard, first, left, second, right = base
         dependencies = {
             common: [], parent: [common], transfer: [], guard: [transfer],
             first: [transfer, guard], left: [common, transfer, guard, first],
             second: [transfer, guard], right: [common, transfer, guard, second],
         }
     cuts = [parent, left, right]
+    if five:
+        shared, large, chart, small = rows[-4:]
+        dependencies.update({shared: [], large: [shared]})
+        if separate:
+            dependencies.update({chart: [], small: [chart]})
+        else:
+            dependencies.update({chart: [transfer, guard], small: [transfer, guard, shared, chart]})
+        cuts.extend((large, small))
+    require(len(dependencies) == len(rows) and list(dependencies) == sorted(rows),
+            "distinct tracked rows in order")
     for cut in (False, True):
         opts = [s for c in cuts for s in ("--cut", str(c))] if cut else []
         with opened(proof) as stream:
@@ -146,10 +159,38 @@ def consumers(reaches, proof, rows, separate):
             uses.append(" ".join([str(r), "uses", *map(str, items)]))
             live.append(f"{r} " + ("unused" if cut and r not in cuts else "reaches"))
         require(actual.splitlines() == uses + live, "dependency mismatch")
+    if five:
+        print("Five exclusions, five repairs." if separate else
+              "Five exclusions, two repairs, one shared transfer.", flush=True)
+        return
     if separate:
         print("Three exclusions use separate repairs.", flush=True)
         return
     print("One repair feeds three exclusions. Both children use the same transfer.", flush=True)
+
+
+def extension(tmp, stock, host, producer, work, logs, rows, separate):
+    """Follow cf293 and cf269 through the same join, or verify separate original slices."""
+    shared, large, chart, small = rows[-4:]
+    if not separate:
+        transfer, guard = rows[2:4]
+        return marked_rows(tmp, stock, producer, work, host, True, transfer, guard, shared,
+                           large, chart, small)
+    parent_slice(tmp, stock, work, host)
+    goal = work / "module2/challenge.umd"
+    require(digest(goal)[0] == CHILD, "cf269 exclusion")
+    data = (logs / "p269.umd").read_bytes()
+    require(data == in_host(goal.read_bytes(), host), "cf269 expansion")
+    proof = logs / "p269.ump"
+    require(digest(proof)[0] ==
+            "2415fd1e3f77ce961466af14aa029a622f7cde5c3308855abf9ba844c65436bd",
+            "cf269 stock slice")
+    check(stock, tmp, data, proof, True)
+    return [f"cut 190453201 row 20179868 becomes row {shared}",
+            f"input row 190453041 becomes row {shared}",
+            f"cut 190453201 becomes row {large}",
+            f"input row 163561975 becomes row {chart}",
+            f"cut 163562151 becomes row {small}"]
 
 
 def main():
@@ -157,9 +198,12 @@ def main():
     for name in ("stock", "folder", "logs", "proof"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--separate", action="store_true", help="Check the same-order control")
+    parser.add_argument("--five", type=Path, nargs=2, metavar=("PRODUCER", "MARKED"),
+                        help="Also include cf293 and cf269 using the reverse orientation law")
     args = parser.parse_args()
     stock = args.stock.resolve()
-    record = "branches_separate.json" if args.separate else "branches.json"
+    stem = "five" if args.five else "branches"
+    record = stem + ("_separate.json" if args.separate else ".json")
     receipt = json.loads((HERE / record).read_text())
     rev = sp.check_output(["git", "-C", stock, "rev-parse", "HEAD"], text=True).strip()
     require(rev == receipt["stock_revision"], "stock revision")
@@ -171,7 +215,15 @@ def main():
     require(digest(args.proof) == (receipt["sha256"], last["stats"]["output_bytes"]), "proof")
     join = (args.logs / "combined.join").read_text().splitlines()
     trace = separate_rows if args.separate else join_rows
-    trace(join, receipt["passes"][0]["trace"])
+    initial = receipt["passes"][0]["trace"]
+    if args.five:
+        producer, work = (p.resolve() for p in args.five)
+        with TemporaryDirectory() as d:
+            extra = extension(Path(d), stock, challenge, producer, work, args.logs.resolve(),
+                              initial, args.separate)
+        trace(join, initial[:-4], extra)
+    else:
+        trace(join, initial)
     axis = {"attempts": receipt["attempts"], "pass": last}
     rows = trace_passes(join, args.logs, axis, receipt=receipt, prefix="comb")
     with TemporaryDirectory() as d:
@@ -179,7 +231,7 @@ def main():
         identify(tmp, stock, args.folder.resolve(), challenge, args.separate)
         reaches = tmp / "reaches"
         sp.run(["c++", "-std=c++17", "-O3", HERE / "reaches.cpp", "-o", reaches], check=True)
-        consumers(reaches, args.proof, rows, args.separate)
+        consumers(reaches, args.proof, rows, args.separate, bool(args.five))
         check(stock, tmp, challenge, args.proof, True)
         mutation = runpy.run_path(str(TRIANGLE / "replay.py"))["negative"](challenge)
         check(stock, tmp, mutation, args.proof, False)

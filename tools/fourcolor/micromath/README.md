@@ -30,11 +30,11 @@ arbitrary height and width at least five. Micromath checks the local
 transfer. Lean proves the geometric construction, the exact cut
 criterion for a fixed pairing, and reconstruction.
 
-[One repair for three exclusions](full/#one-repair-for-three-exclusions)
-supplies cf182 and cf192 from cf219 in a complete proof of Mirek
-Olšák’s unchanged challenge. The new stream uses **564,761,018
-instructions** and retains Josef Urban’s coverage. It saves 152,598
-instructions compared with the same order and three separate repairs.
+[Five exclusions from two repairs](full/#five-exclusions-from-two-repairs)
+supplies cf182 and cf192 from cf219, and cf269 from cf293, in a complete
+proof of Mirek Olšák’s unchanged challenge. The stream uses **564,519,866
+instructions** and retains Josef Urban’s coverage. It saves 391,387
+instructions compared with the same order and five separate repairs.
 The [first transfer](triangle/stock/) from cf035 to cf027 explains
 the triangle theorem on a smaller example.
 

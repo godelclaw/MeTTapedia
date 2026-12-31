@@ -13,14 +13,9 @@ from check_join import EXPECTED, module
 from marks import CHILD, PARENT, child_proof, in_host
 
 
-def second(tmp, stock, producer, work, rows, host, reverse):
-    """Match both occurrences of the three-mark predicate using a stock dictionary."""
+def parent_slice(tmp, stock, work, host):
+    """Check the host expansion before tracking a use of cf293."""
     parent = work / "parent.umd"
-    child = work / "module2"
-    module(child, "cf269", {
-        "challenge_sha256": CHILD,
-        "proof_sha256": child_proof(reverse),
-    })
     proof = work / "p293.ump"
     require(digest(parent)[0] == PARENT, "original three-mark goal")
     data = (work / "p293.umd").read_bytes()
@@ -32,6 +27,18 @@ def second(tmp, stock, producer, work, rows, host, reverse):
     pos = 24 + struct.unpack_from("<Q", data, 16)[0] * 32
     changed = data[:pos - 24] + struct.pack("<3Q", 3, 7, 7) + data[pos:]
     check(stock, tmp, changed, proof, False)
+    return proof
+
+
+def marked_rows(tmp, stock, producer, work, host, reverse, transfer, guard, shared, large,
+                chart, small):
+    """Match both occurrences of the three-mark predicate using a stock dictionary."""
+    child = work / "module2"
+    module(child, "cf269", {
+        "challenge_sha256": CHILD,
+        "proof_sha256": child_proof(reverse),
+    })
+    proof = parent_slice(tmp, stock, work, host)
     dictionary = work / "dictionary/proof.umd"
     require(digest(dictionary)[0] ==
             "001c1238d5bf7ec31a18019c968b0dcf64d8b447c838d351bf70982a10d8c4aa",
@@ -58,14 +65,12 @@ def second(tmp, stock, producer, work, rows, host, reverse):
         known[law] = {"challenge_sha256": checksum}
     laws = locate(tmp, stock, producer, child, known)
     last = 38316058 if reverse else 38398112
-    host_row = 466459846 if reverse else 466513075
     require(laws == {
         "triangle-stock-graphs": 37284356,
         "diagram-triangle-repair": 37620602,
         "diagram-triangle-guard": 37636451,
         "triangle-stock-guard": last,
     }, "three-mark transfer")
-    _, transfer, guard, _, _, _, shared, large, chart, small = rows
     return [
         "cut 163562151 row 37284356 pruned",
         "input row 163561975 pruned",
@@ -77,8 +82,15 @@ def second(tmp, stock, producer, work, rows, host, reverse):
         f"cut 190453201 becomes row {large}",
         f"cut 163562151 row {last} becomes row {chart}",
         f"cut 163562151 becomes row {small}",
-        f"input row 474058392 becomes row {host_row}",
     ]
+
+
+def second(tmp, stock, producer, work, rows, host, reverse):
+    _, transfer, guard, _, _, _, shared, large, chart, small = rows
+    host_row = 466459846 if reverse else 466513075
+    extra = marked_rows(tmp, stock, producer, work, host, reverse, transfer, guard, shared,
+                        large, chart, small)
+    return [*extra, f"input row 474058392 becomes row {host_row}"]
 
 
 def consumers(executable, proof, rows):

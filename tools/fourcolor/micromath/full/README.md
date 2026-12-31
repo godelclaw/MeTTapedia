@@ -6,10 +6,10 @@ meeting only at common endpoints has chromatic number at most four.
 The starting dump is the published one-universe challenge. The final
 equation is still `true = challenge(X,Y)`.
 
-[One repair for three exclusions](#one-repair-for-three-exclusions)
-gives a complete proof in **564,761,018 instructions**. Replacing two
+[Five exclusions from two repairs](#five-exclusions-from-two-repairs)
+gives a complete proof in **564,519,866 instructions**. Replacing three
 separate repairs by instances of the same triangle theorem saves
-152,598 instructions against three independent repairs in the same order.
+391,387 instructions against five original repairs in the same order.
 The original coverage and final challenge are unchanged.
 
 ## Sharing equations across the entire proof
@@ -745,6 +745,121 @@ Both replays check the row dependencies at the original equations and
 in the final stream. Both checkers accept the unchanged challenge and
 reject the changed goal. The intermediate files can be regenerated
 from the indicated inputs.
+
+## Five exclusions from two repairs
+
+Two different starting repairs now use **one and the same transfer
+theorem in the complete proof**. The first is the marked repair of
+cf219. Its two new consumers are cf182 and cf192. The second is cf293
+and the additional consumer is cf269. In each transfer the concrete
+chart identifies the retained triangle and the images of the marked
+edges. The common law transports a joint witness. The three charts
+remain separate.
+
+```text
+   cf219 repair ----+--------------------------- cf219
+                    |       +-- chart 182 ------ cf182
+                    +-------+-- chart 192 ------ cf192
+    common law + guard -----^-------+
+                                    |
+   cf293 repair ----+---------------+-- chart 269 -- cf269
+                    +------------------------------- cf293
+```
+
+[The audit](check_branches.py) checks the source equations and follows
+the 12 proof rows across both scheduling passes, slot overwrites and
+the final substitutions. The common law and its guard end at rows
+19,226,739 and 19,237,784. The two retained repairs are rows
+16,881,550 and 22,374,153. The conclusions at rows 16,881,655,
+19,506,236, 19,765,417, 22,374,261 and 23,888,950 all reach the
+final challenge. Cutting those five conclusions in the dependency
+trace makes the other seven rows unused. The control restores all five
+original repairs in the same insertion order and uses the same subsequent
+passes. In that run each of the five conclusions uses only its own repair
+among the tracked rows.
+
+| Complete proof of the same challenge | Instructions | Raw bytes | Zstandard bytes |
+|---|---:|---:|---:|
+| [Olšák and Urban, distributed frames](https://github.com/JUrban/Micromath/blob/6ee24dcc66d56c195cfbcc19f0dcd5ae007fc340/prover/four-color/README.md) | 599,155,587 | 10,485,894,858 | 3,675,545,862 |
+| [General optimizations, original order](#using-one-coordinate-of-an-equation) | 564,872,238 | 6,562,146,432 | 3,440,110,544 |
+| [Five separate original repairs](five_separate.json) | 564,911,253 | 6,563,465,202 | 3,451,637,824 |
+| [Two repairs and three transfers](five.json) | **564,519,866** | **6,559,798,648** | 3,442,944,000 |
+
+The same-order saving from the transfers is **391,387 instructions**,
+3,666,554 raw bytes and 8,693,824 compressed bytes. Against the general
+optimizations in the original order this saves 352,372 instructions
+and 2,347,784 raw bytes. The single compressed file grows by 2,833,456
+bytes on that comparison. The distributed reference uses separate frames.
+
+The total decrease of 34,635,721 instructions from the distributed
+proof includes general optimizations. This remains a proof with
+classical coverage. The pattern changes three local derivations in
+the Micromath stream. All five exclusions are still present. Neither
+the Lean certificate ledger nor the coverage theorem changes here.
+
+### Replay five exclusions
+
+Use [the three-exclusion preparation](#replay-the-three-exclusions)
+through the three calls to `slice`. Keep the same `t`, `p`, `full`,
+`work`, `challenge`, `UM` and binaries. Follow the marked producer
+portion of [the reverse-orientation preparation](#replay-the-two-measurements)
+to obtain `second` and `marked` through the call to
+`marks.py ... generate ... --reverse`. Define
+[schedule_pass](#replay-the-two-passes) in the same shell.
+
+```sh
+set -euo pipefail
+a="$t/182/module2"
+b="$t/192/module2"
+d="$marked/module2"
+for variant in shared separate; do
+  out="$work/five-$variant"
+  mkdir "$out"
+  opts=()
+  if [[ "$variant" = shared ]]; then
+    children=(
+      --join "$a/challenge.umd" "$a/proof.ump" 101816085 35007357 35921636 36257495 36273279 36990889
+      --join "$b/challenge.umd" "$b/proof.ump" 110600995 34974303 35892978 36229284 36245158 36977338
+    )
+    last=(--join "$d/challenge.umd" "$d/proof.ump" 163562151 36350393 37284356 37620602 37636451 38316058)
+  else
+    python3 -B - "$d/challenge.umd" "$challenge" "$out/p269.umd" <<'PY'
+from pathlib import Path
+import sys
+from marks import CHILD, digest, in_host, require
+goal, host, statement = map(Path, sys.argv[1:])
+require(digest(goal)[0] == CHILD, "cf269")
+statement.write_bytes(in_host(goal.read_bytes(), host.read_bytes()))
+PY
+    ./slice 163562151 "$out/p269.umd" < small.ump > "$out/p269.ump"
+    children=(
+      --join "$p/p182.umd" "$p/p182.ump" 101816085
+      --join "$p/p192.umd" "$p/p192.ump" 110600995
+    )
+    last=(--join "$out/p269.umd" "$out/p269.ump" 163562151)
+    opts=(--separate)
+  fi
+  ./compose "$challenge" 28 --join "$p/p219.umd" "$p/p219.ump" 130333982 20103825 \
+    "${children[@]}" --join "$marked/p293.umd" "$marked/p293.ump" 190453201 20179868 \
+    "${last[@]}" --host 101815907 110600845 130333830 163561975 190453041 \
+    < small.ump 2>"$out/combined.join" |
+    zstd -q --single-thread -3 -o "$out/combined.ump.zst"
+  mapfile -t rows < <(awk '/^(cut|input) .*becomes/{print $NF}' "$out/combined.join" | sort -nu)
+  schedule_pass "$out/combined" "$out/comb1" "${rows[@]}"
+  mapfile -t rows < <(awk '/^input row/{print $6}' "$out/comb1.compose")
+  schedule_pass "$out/comb1" "$out/comb2" "${rows[@]}"
+  mapfile -t rows < <(awk '/^input row/{print $6}' "$out/comb2.compose")
+  zstd -qdc "$out/comb2.ump.zst" |
+    ./compose "$challenge" 28 --axis "${rows[@]}" 2>"$out/comb3.compose" |
+    zstd -q --single-thread -3 -o "$out/comb3.ump.zst"
+  python3 -B check_branches.py "$UM" "$t" "$out" "$out/comb3.ump.zst" \
+    --five "$second" "$marked" "${opts[@]}"
+done
+```
+
+Both complete streams passed the stock and independent checkers.
+Both checkers also rejected the changed goal. The recorded raw digests
+are independent of the Zstandard encoder.
 
 ## One repair for three exclusions
 
