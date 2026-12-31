@@ -22314,3 +22314,113 @@ Its implications for residual gain, the Four Colour Theorem and plane
 drawings are checked in Lean. The [four local Micromath laws](../../../tools/fourcolor/micromath/embedded#two-requests-on-a-pentagon)
 cover the arithmetic of the argument. Each system checks its own
 statements.
+
+## Paying for overlap on alternating circuits
+
+What has to travel together when we repair an opening? Here is an
+exact answer for two binary changes followed by circuit shifts. We work
+on the actual finite simple cubic graph under the
+[geometric hypotheses](../MettapediaFourColor/AugmentSupply.lean).
+A Tait colouring uses all three nonzero two-bit values at each
+vertex. Equivalently, the incident values have XOR zero and no edge
+has value 00.
+
+Start with two perfect matchings F and H sharing just one edge, the
+**mark**. Draw both. Outside the mark the drawing consists of
+disjoint even circuits with alternating owners. Call the undrawn
+edges **gaps**. Give F-only edges 01, H-only edges 10, the mark 00,
+and gaps 11. Call this field X. Its incident values XOR to zero,
+including at the two ends of the mark.
+
+### The short argument
+
+Choose two sets of edges of even incidence at every vertex, both
+through the mark. A gap may belong to at most one set. Record their
+membership in the two bits of a field W. This gives a trial X XOR W.
+The mark has become 11 and all gaps are nonzero.
+
+1. Walk around an alternating circuit. You may add a constant by XOR
+   to every trial value on this circuit. At each vertex the two changes
+   cancel.
+2. Keep the gaps fixed. Every other filling with zero incident sums
+   differs by such a constant. Indeed at each ordinary vertex the gap
+   difference is zero, so the two circuit differences agree. At either
+   tip both other differences are zero, so the mark cannot change.
+3. Exactly one shift is forbidden by each edge, namely its trial value.
+   A circuit can finish precisely when it misses at least one of the
+   four values. Pick a missing value on each circuit. The choices
+   reconstruct one complete colouring with those same gap values.
+
+[Lean proves the filling law](../MettapediaFourColor/LocalSupportSafe.lean)
+also for paths interspersed with circuits, with the shift pinned to zero
+on every component containing a tip. The
+[direct two-return test](../MettapediaFourColor/LocalSupportNormal.lean)
+is exact. Given a complete colouring Z, rename its colours to put
+11 on the mark. Take W = X XOR Z. Each bit has even incidence
+everywhere. Both bits are set on the mark and no gap has both bits
+set. This direction explains why **finding** the right trial is the
+substantial remaining problem.
+
+### How many edges must both changes use?
+
+Fix Z including the names of its colours. Write X XOR Z on each edge.
+In each circuit count the four values, including ones with count zero.
+**The smallest count is the least possible number of doubly used edges
+on that circuit. All these minima are attained together.** The mark
+always costs one further edge.
+
+Indeed a different W with the same gaps adds one constant per circuit.
+Adding a constant permutes the four counts. Translate the least frequent
+entry to 11, then use the inverse shift to reconstruct Z. XOR is its
+own inverse. This also explains why immediately demanding the final
+colouring can cost more. The shift minimizing the overlap and the shift
+finishing the colouring serve different purposes.
+
+The [frequency argument](../MettapediaFourColor/LocalSupportHistogram.lean)
+counts undirected edges once. The
+[simultaneous construction](../MettapediaFourColor/LocalSupportCheapest.lean)
+and the [budget theorem](../MettapediaFourColor/LocalSupportPrice.lean)
+work for any circuit sizes. The budget theorem imposes no connectedness
+on either binary system.
+
+### What two exit colours can buy
+
+Suppose a finished colouring uses at most two colours on the gaps
+incident with each circuit. The missing colour may vary. Each circuit
+vertex must use that colour on the circuit, so it selects an alternating
+half. Use the mark itself at the tips. This gives a perfect matching K.
+To get a second matching disjoint from K, choose a colour different
+from the one on the mark. Where this colour selected K, use the other
+alternating half instead. Elsewhere take the edges of the chosen colour.
+No edge of that colour crosses the border of the replacement region.
+
+Conversely, if swapping the owners on whole circuits gives a matching
+that extends to a Tait colouring, colour it uniformly. All gaps then
+avoid one global colour. The
+[phase equivalence](../MettapediaFourColor/LocalSupportPartner.lean)
+explains exactly what separate missing colours achieve. The
+[paired insertion law](../MettapediaFourColor/LocalSupportGap.lean)
+and [its converse](../MettapediaFourColor/LocalSupportRestriction.lean)
+also characterize extensions constant on each F half when there are
+several common edges. The use of paired omissions and a spare colour
+per circuit was suggested by Lemma 5.1 in N. Ulyanov's
+[Graph Puzzles IV.8-preview](https://hexagonmath.org/pdf/2612.10532v1).
+The cycle permutation graph hypotheses and classification in that work
+are not assumed here.
+
+### The geometric question
+
+At an opening in the residual spherical map the boundaries of the two
+faces incident with the mark [supply two actual even
+systems](../MettapediaFourColor/LocalSupportFaces.lean). They share only
+the mark by cyclic connectivity. In a failed trial some alternating
+circuit sees all four trial values. With a single binary system the
+[corresponding obstruction](../MettapediaFourColor/LocalSupportMixed.lean)
+is a circuit on which each owner has both used and unused edges.
+
+The [residual statement](../MettapediaFourColor/StraightSupportResidual.lean)
+still requires geometric progress when all available pairs of returns
+meet a saturated circuit. This statement remains open. The
+[physical examples and Micromath laws](../../../tools/fourcolor/micromath/embedded#two-returns-and-their-overlap)
+show why insisting on disjoint returns or two exit colours at a
+prescribed opening would lose solutions.

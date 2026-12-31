@@ -175,6 +175,9 @@ import MettapediaFourColor.TriangleInkSign
 import MettapediaFourColor.LocalSignObstruction
 import MettapediaFourColor.LocalSignGate
 import MettapediaFourColor.LocalSignWire
+import MettapediaFourColor.LocalSupportRestriction
+import MettapediaFourColor.LocalSupportPrice
+import MettapediaFourColor.StraightSupportResidual
 import MettapediaFourColor.StraightEdgeTurn
 import MettapediaFourColor.EdgeTurnPacking
 import MettapediaFourColor.EdgeTurnVacancy
@@ -15080,6 +15083,188 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing sign dependency {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
+run_cmd do
+  checkRepairRoots "Common edges, whole circuits and joint returns"
+    [``Port.Dual.Moment.Phase.Support.swap,
+     ``Port.Dual.Moment.Phase.Support.erase_pairs,
+     ``Port.Dual.Moment.Phase.Support.parity,
+     ``Port.Dual.Moment.Phase.Support.complete_iff,
+     ``Port.Dual.Moment.Phase.Support.switch_iff,
+     ``Port.Dual.Moment.Phase.Support.switch,
+     ``Port.Dual.Moment.Phase.Support.put_at,
+     ``Port.Dual.Moment.Phase.Support.put_load,
+     ``Port.Dual.Moment.Phase.Support.lift,
+     ``Port.Dual.Moment.Phase.Support.finish,
+     ``Port.Dual.Moment.Phase.Support.restrict,
+     ``Port.Dual.Moment.Phase.Support.exact_lift,
+     ``Port.Dual.Moment.Phase.Support.Thin.gap,
+     ``Port.Dual.Moment.Phase.Support.Thin.place,
+     ``Port.Dual.Moment.Phase.Support.Thin.same,
+     ``Port.Dual.Moment.Phase.Support.Thin.split,
+     ``Port.Dual.Moment.Phase.Support.uniform,
+     ``Port.Dual.Moment.Phase.Support.Safe.collect,
+     ``Port.Dual.Moment.Phase.Support.Thin.necessary,
+     ``Port.Dual.Moment.Phase.Support.Thin.sufficient,
+     ``Port.Dual.Moment.Phase.Support.Thin.criterion,
+     ``Port.Dual.Moment.Phase.Support.Extends.finish,
+     ``Port.Dual.Moment.Phase.Support.Omitted.choose,
+     ``Port.Dual.Moment.Phase.Support.Choice.phase,
+     ``Port.Dual.Moment.Phase.Support.disjoin,
+     ``Port.Dual.Moment.Phase.Support.sufficient,
+     ``Port.Dual.Moment.Phase.Support.exact_switch,
+     ``Port.Dual.Moment.Phase.Support.shared_spare,
+     ``Port.Dual.Moment.Phase.Support.mark_iff,
+     ``Port.Dual.Moment.Phase.Support.same_mark,
+     ``Port.Dual.Moment.Phase.Support.tip_iff,
+     ``Port.Dual.Moment.Phase.Support.pair_thin,
+     ``Port.Dual.Moment.Phase.Support.pair_palette,
+     ``Port.Dual.Moment.Phase.Support.pressure,
+     ``Port.Dual.Moment.Phase.Support.Trial.safe,
+     ``Port.Dual.Moment.Phase.Support.Trial.exact,
+     ``Port.Dual.Moment.Phase.Support.Trial.obstruction,
+     ``Port.Dual.Moment.Phase.Support.Crossing.outside,
+     ``Port.Dual.Moment.Phase.Support.Crossing.trial,
+     ``Port.Dual.Moment.Phase.Support.one_colour,
+     ``Port.Dual.Moment.Phase.Support.Crossing.sufficient,
+     ``Port.Dual.Moment.Phase.Support.solve_bit,
+     ``Port.Dual.Moment.Phase.Support.Saturated.mixed,
+     ``Port.Dual.Moment.Phase.Support.exact_crossing,
+     ``Port.Dual.Moment.Phase.Support.flip_boundary,
+     ``Port.Dual.Moment.Phase.Support.Joint.at_mark,
+     ``Port.Dual.Moment.Phase.Support.Joint.trial,
+     ``Port.Dual.Moment.Phase.Support.Joint.finish,
+     ``Port.Dual.Moment.Phase.Support.crossing_at,
+     ``Port.Dual.Moment.Phase.Support.first_flow,
+     ``Port.Dual.Moment.Phase.Support.second_flow,
+     ``Port.Dual.Moment.Phase.Support.both_bits,
+     ``Port.Dual.Moment.Phase.Support.encode,
+     ``Port.Dual.Moment.Phase.Support.frame,
+     ``Port.Dual.Moment.Phase.Support.pair_criterion,
+     ``Port.Dual.Moment.Phase.Support.rim_read,
+     ``Port.Dual.Moment.Phase.Support.rim_cross,
+     ``Port.Dual.Moment.Phase.Support.rim_joint,
+     ``Port.Dual.Moment.Phase.Support.Delta.decode,
+     ``Port.Dual.Moment.Phase.Support.Joint.pack,
+     ``Port.Dual.Moment.Phase.Support.Joint.overlap,
+     ``Port.Dual.Moment.Phase.Support.Delta.shift,
+     ``Port.Dual.Moment.Phase.Support.Delta.trial,
+     ``Port.Dual.Moment.Phase.Support.frequency_move,
+     ``Port.Dual.Moment.Phase.Support.frequency_zero,
+     ``Port.Dual.Moment.Phase.Support.frequency_add,
+     ``Port.Dual.Moment.Phase.Support.frequency_put,
+     ``Port.Dual.Moment.Phase.Support.frequency_orbit,
+     ``Port.Dual.Moment.Phase.Support.Compatible.change,
+     ``Port.Dual.Moment.Phase.Support.Compatible.same,
+     ``Port.Dual.Moment.Phase.Support.Compatible.optimal,
+     ``Port.Dual.Moment.Phase.Support.calibrated,
+     ``Port.Dual.Moment.Phase.Support.budget,
+     ``Port.Dual.Moment.Phase.Support.separate,
+     ``Port.Dual.Moment.Phase.Support.obstruction,
+     ``Port.Dual.Moment.Phase.Support.Pressure.impossible,
+     ``Port.Dual.Moment.Phase.Support.facial_pressure,
+     ``Port.Dual.Moment.Phase.Support.gain,
+     ``Straight.Sphere.support_iff]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Port.Dual.Moment.Phase.Support.switch_iff,
+    [``Port.Dual.Moment.Phase.Support.swap,
+     ``Port.Dual.Moment.Phase.Support.complete_iff,
+     ``Port.Dual.Moment.Phase.Support.erase_pairs]),
+    (``Port.Dual.Moment.Phase.Support.exact_lift,
+    [``Port.Dual.Moment.Phase.Support.lift,
+     ``Port.Dual.Moment.Phase.Support.restrict]),
+    (``Port.Dual.Moment.Phase.Support.Thin.criterion,
+    [``Port.Dual.Moment.Phase.Support.Thin.necessary,
+     ``Port.Dual.Moment.Phase.Support.Thin.sufficient,
+     ``Port.Dual.Moment.Phase.Support.Thin.split,
+     ``Port.Dual.Moment.Phase.Support.Thin.place]),
+    (``Port.Dual.Moment.Phase.Support.pair_palette,
+    [``Port.Dual.Moment.Phase.Support.disjoin,
+     ``Port.Dual.Moment.Phase.Support.Choice.phase,
+     ``Port.Dual.Moment.Phase.Support.exact_switch,
+     ``Port.Dual.Moment.Phase.Support.shared_spare]),
+    (``Port.Dual.Moment.Phase.Support.pressure,
+    [``Port.Dual.Moment.Phase.Support.pair_palette]),
+    (``Port.Dual.Moment.Phase.Support.exact_crossing,
+    [``Port.Dual.Moment.Phase.Support.Saturated.mixed,
+     ``Port.Dual.Moment.Phase.Support.Crossing.sufficient,
+     ``Port.Dual.Moment.Phase.Support.one_colour,
+     ``Port.Dual.Moment.Phase.Support.Thin.sufficient]),
+    (``Port.Dual.Moment.Phase.Support.pair_criterion,
+    [``Port.Dual.Moment.Phase.Support.encode,
+     ``Port.Dual.Moment.Phase.Support.frame,
+     ``Port.Dual.Moment.Phase.Support.Joint.finish,
+     ``Port.Dual.Moment.Phase.Support.Trial.exact,
+     ``Port.Dual.Moment.Phase.Support.Thin.split,
+     ``Port.Dual.Moment.Phase.Support.Thin.place]),
+    (``Port.Dual.Moment.Phase.Support.rim_joint,
+    [``Port.Dual.Moment.Phase.Support.rim_cross,
+     ``Port.Height.Flood.unique_edges,
+     ``Port.Height.Flood.wire_inj]),
+    (``Port.Dual.Moment.Phase.Support.budget,
+    [``Port.Dual.Moment.Phase.Support.calibrated,
+     ``Port.Dual.Moment.Phase.Support.Compatible.optimal,
+     ``Port.Dual.Moment.Phase.Support.frequency_orbit,
+     ``Port.Dual.Moment.Phase.Support.Delta.decode]),
+    (``Port.Dual.Moment.Phase.Support.separate,
+    [``Port.Dual.Moment.Phase.Support.budget,
+     ``Port.Dual.Moment.Phase.Support.frequency_zero]),
+    (``Port.Dual.Moment.Phase.Support.obstruction,
+    [``Port.Dual.Moment.Phase.Support.exact_crossing,
+     ``Port.Dual.Moment.Phase.Support.Trial.obstruction,
+     ``Single.equalize]),
+    (``Port.Dual.Moment.Phase.Support.facial_pressure,
+    [``Port.Dual.Moment.Phase.Support.rim_joint]),
+    (``Port.Dual.Moment.Phase.Support.gain,
+    [``Port.Dual.Moment.Phase.Support.Joint.finish,
+     ``gain_of_tait]),
+    (``Straight.Sphere.support_iff,
+    [``Port.Dual.Moment.Phase.Support.facial_pressure,
+     ``Port.Dual.Moment.Phase.Support.obstruction,
+     ``Straight.Sphere.angle_remaining]),
+    (``Straight.Sphere.fourColor_of_support,
+    [``Straight.Sphere.support_iff,
+     ``fourColor_of_onePair]),
+    (``Straight.Sphere.drawing_of_support,
+    [``Straight.Sphere.support_iff,
+     ``drawing_of_residual,
+     ``onePair_of_residual])]
+  let blocked := [`FourColor.fourColorTheorem, `FourColor.BasicFourColor,
+    `FourColor.CompositionalComplete, `FourColor.Bulk, `FourColor.Discharge,
+    `FourColor.Present, `FourColor.Configurations, `FourColor.Reduce,
+    `FourColor.ClassicalAssembly, `FourColor.TriangleChainComplete,
+    `FourColor.theConfigs, `FourColor.theDrules, `FourColor.reducible_all,
+    `FourColor.theRedpart, `FourColor.redpartSound_theRedpart, `FourColor.P2Replay62,
+    `FourColor.P2Conditional, `FourColor.WheelRepairData, `FourColor.ExceptionalRepairData]
+  for (root,required) in checks do
+    for ax in (← liftCoreM <| collectAxioms root) do
+      unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
+        throwError m!"Unexpected axiom in {root}: {ax}"
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if blocked.any (·.isPrefixOf (privateToUserName n)) then
+          throwError m!"Unexpected dependency in {root}: {n}"
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing support dependency {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in

@@ -7735,3 +7735,60 @@ SHA-256 digests
 challenge.umd  39cbccb2b8c33a143437726bf2ef87998cb7a803a86f38b6ab49815bb06465a9
 all.ump        0c159f2bb72e96780230f6261c995fcabf61dc8b2e99fac125d30e94a1e2d24a
 ```
+
+## Two returns and their overlap
+
+[The Lean argument](../../../lean/fourcolor-classical/compositional#paying-for-overlap-on-alternating-circuits)
+uses two binary systems of even degree and one constant shift per
+alternating circuit. These examples test two restrictions on that
+argument. Each graph is a cubic dual of a triangulated sphere, with
+54 vertices in the cubic graph.
+
+* [Exit colours](port_pressure.py). At a 5/7 contact there are two
+  openings at the same edge. In one, every one of the 748 complete
+  colourings up to global permutation uses all three colours at the
+  exits of **both** 26-circuits. In the other, exactly one orbit uses
+  just two exit colours on the single 52-circuit. Thus a change of
+  opening matters even when the mark stays put.
+* [Overlap](return_prices.py). At two openings of a different sphere,
+  fix the marked colour to 11. Try both remaining colour orders in
+  each of 951 orbits. For each colouring the minimum overlap from the
+  four frequencies agrees with explicit circuit shifts. A separate
+  connectedness test counts circuits in each binary system.
+
+| Mark | Direct change | With shifts | With shifts and one circuit per bit |
+|---|---:|---:|---:|
+| 28–34 | 4 | 1 | 1 |
+| 17–31 | 4 | 1 | 2 |
+
+The numbers count extra edges used by **both** systems beyond the mark.
+For the second row, three circuits in total attain the middle entry.
+At every vertex the script checks even incidence and the reconstructed
+colouring. These are exhaustive program checks on the specified openings.
+Alternative openings and longer sequences are unrestricted by these
+lower bounds. The [intermediate zero test](phase_overlap.py) measures
+a different cost.
+
+[Four Micromath laws](support_bits.py) check propagation of the shift
+at a cubic junction, reversal of a mask join after changing coordinates,
+the overlap indicator under XOR translation, and the distinction
+between a common shift and independently available shifts. The false
+converse is a negative control on arbitrary masks. All challenge wires
+are compared with direct evaluation on 1,024 binary inputs per law.
+The combined proof has 67,504 instructions, 639,947 bytes before
+compression and 447,984 bytes with Zstandard. The arbitrary graph
+induction and optimization are proved in Lean. The local Micromath
+checks do not include either sphere search.
+
+```sh
+python3 port_pressure.py
+python3 return_prices.py
+python3 support_bits.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"
+```
+
+SHA-256 digests
+
+```text
+challenge.umd  3f839234335e45c40b80603d4a4c997ba23dbbc010d85826814d950bbc8cf535
+all.ump        4900e55a762aa731d402aa903022a93365ad1fec8fc7165ebd091d03540401c4
+```
