@@ -295,7 +295,10 @@ Definition Truth_Rev_f : set -> set -> set -> set -> set :=
 Definition Truth_Rev_c : set -> set -> set :=
   fun c1 c2 => Truth_w2c (Truth_Rev_w c1 c2).
 
-(** Tool reliability single-observation update from lib_reliability.metta:63-67 *)
+(** Exact single-observation update before rel:round in lib_reliability.metta.
+    The strict inequalities below concern real numbers. At four decimal
+    places a confidence of 0.993 can stay at 0.993 after another observation.
+    See check_reference.sh for the executable boundary. *)
 Definition Rel_Revise_f : set -> set -> set -> set :=
   fun f c obs => (Truth_c2w c * f + obs) :/: (Truth_c2w c + 1).
 Definition Rel_Revise_c : set -> set :=

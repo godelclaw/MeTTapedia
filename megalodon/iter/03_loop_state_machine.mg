@@ -606,11 +606,10 @@ Definition next_auto : set -> set -> set -> set :=
     else if MAX_FAST_STEPS <= auto + 1 then 0
     else auto + 1.
 
+(** Input clears the old burst at poll time. The retained batch sets the
+    next burst at the end of the turn, including on a new user's task. *)
 Definition next_new_burst : set -> set -> set :=
-  fun has_input called_nop =>
-    if has_input = 1 then 0
-    else if called_nop = 1 then 1
-    else 0.
+  fun has_input called_nop => if called_nop = 1 then 1 else 0.
 
 Definition next_post_task : set -> set -> set -> set :=
   fun new_burst post_task has_input =>
@@ -620,8 +619,8 @@ Definition next_post_task : set -> set -> set -> set :=
 
 Definition did_slow_wait : set -> set -> set -> set :=
   fun auto has_input called_nop =>
-    if has_input = 1 then 0
-    else if called_nop = 1 then 1
+    if called_nop = 1 then 1
+    else if has_input = 1 then 0
     else if MAX_FAST_STEPS <= auto + 1 then 1
     else 0.
 
@@ -662,36 +661,37 @@ Qed.
 
 Theorem user_input_resets_autonomy : forall auto nb pt called_nop,
   next_auto auto 1 called_nop = 0 /\
-  next_new_burst 1 called_nop = 0 /\
+  next_new_burst 1 called_nop = (if called_nop = 1 then 1 else 0) /\
   next_post_task nb pt 1 = 0 /\
-  did_slow_wait auto 1 called_nop = 0.
+  did_slow_wait auto 1 called_nop = (if called_nop = 1 then 1 else 0).
 let auto nb pt called_nop.
 claim Href1 : 1 = 1. { reflexivity. }
 apply andI.
 - apply andI.
   + apply andI.
     * exact If_i_1 (1 = 1) 0 (if called_nop = 1 then 0 else if MAX_FAST_STEPS <= auto + 1 then 0 else auto + 1) Href1.
-    * exact If_i_1 (1 = 1) 0 (if called_nop = 1 then 1 else 0) Href1.
+    * reflexivity.
   + exact If_i_1 (1 = 1) 0 (if nb = 1 then 1 else pt) Href1.
-- exact If_i_1 (1 = 1) 0 (if called_nop = 1 then 1 else if MAX_FAST_STEPS <= auto + 1 then 1 else 0) Href1.
+- prove (if called_nop = 1 then 1 else if 1 = 1 then 0 else if MAX_FAST_STEPS <= auto + 1 then 1 else 0)
+    = (if called_nop = 1 then 1 else 0).
+  rewrite If_i_1 (1 = 1) 0 (if MAX_FAST_STEPS <= auto + 1 then 1 else 0) Href1.
+  reflexivity.
 Qed.
 
-Theorem nop_forces_slow_wait_and_burst : forall auto,
-  next_auto auto 0 1 = 0 /\
-  next_new_burst 0 1 = 1 /\
-  did_slow_wait auto 0 1 = 1.
-let auto.
+Theorem nop_forces_slow_wait_and_burst : forall auto has_input,
+  next_auto auto has_input 1 = 0 /\
+  next_new_burst has_input 1 = 1 /\
+  did_slow_wait auto has_input 1 = 1.
+let auto has_input.
 claim Href1 : 1 = 1. { reflexivity. }
 apply and3I.
-- prove (if 0 = 1 then 0 else if 1 = 1 then 0 else if MAX_FAST_STEPS <= auto + 1 then 0 else auto + 1) = 0.
-  rewrite If_i_0 (0 = 1) 0 (if 1 = 1 then 0 else if MAX_FAST_STEPS <= auto + 1 then 0 else auto + 1) nat_0_neq_1.
-  exact If_i_1 (1 = 1) 0 (if MAX_FAST_STEPS <= auto + 1 then 0 else auto + 1) Href1.
-- prove (if 0 = 1 then 0 else if 1 = 1 then 1 else 0) = 1.
-  rewrite If_i_0 (0 = 1) 0 (if 1 = 1 then 1 else 0) nat_0_neq_1.
-  exact If_i_1 (1 = 1) 1 0 Href1.
-- prove (if 0 = 1 then 0 else if 1 = 1 then 1 else if MAX_FAST_STEPS <= auto + 1 then 1 else 0) = 1.
-  rewrite If_i_0 (0 = 1) 0 (if 1 = 1 then 1 else if MAX_FAST_STEPS <= auto + 1 then 1 else 0) nat_0_neq_1.
-  exact If_i_1 (1 = 1) 1 (if MAX_FAST_STEPS <= auto + 1 then 1 else 0) Href1.
+- prove (if has_input = 1 then 0 else if 1 = 1 then 0 else if MAX_FAST_STEPS <= auto + 1 then 0 else auto + 1) = 0.
+  rewrite If_i_1 (1 = 1) 0 (if MAX_FAST_STEPS <= auto + 1 then 0 else auto + 1) Href1.
+  apply xm (has_input = 1).
+  + assume H : has_input = 1. exact If_i_1 (has_input = 1) 0 0 H.
+  + assume H : has_input <> 1. exact If_i_0 (has_input = 1) 0 0 H.
+- exact If_i_1 (1 = 1) 1 0 Href1.
+- exact If_i_1 (1 = 1) 1 (if has_input = 1 then 0 else if MAX_FAST_STEPS <= auto + 1 then 1 else 0) Href1.
 Qed.
 
 (** Iterated autonomous non-nop steps starting from auto *)
@@ -792,9 +792,9 @@ witness k. apply andI.
 - apply and3I.
   + exact Hk_lt.
   + rewrite Hrun.
-    prove (if 0 = 1 then 0 else if 0 = 1 then 1 else if MAX_FAST_STEPS <= (auto + k) + 1 then 1 else 0) = 1.
-    rewrite If_i_0 (0 = 1) 0 (if 0 = 1 then 1 else if MAX_FAST_STEPS <= (auto + k) + 1 then 1 else 0) nat_0_neq_1.
-    rewrite If_i_0 (0 = 1) 1 (if MAX_FAST_STEPS <= (auto + k) + 1 then 1 else 0) nat_0_neq_1.
+    prove (if 0 = 1 then 1 else if 0 = 1 then 0 else if MAX_FAST_STEPS <= (auto + k) + 1 then 1 else 0) = 1.
+    rewrite If_i_0 (0 = 1) 1 (if 0 = 1 then 0 else if MAX_FAST_STEPS <= (auto + k) + 1 then 1 else 0) nat_0_neq_1.
+    rewrite If_i_0 (0 = 1) 0 (if MAX_FAST_STEPS <= (auto + k) + 1 then 1 else 0) nat_0_neq_1.
     rewrite Hsum.
     exact If_i_1 (MAX_FAST_STEPS <= MAX_FAST_STEPS) 1 0 (SNoLe_ref MAX_FAST_STEPS).
   + rewrite Hrun.

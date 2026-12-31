@@ -767,6 +767,8 @@ Qed.
 
 (** ---- Theorem Group 3: Iter Windowing Bound (MAX=100, RETAIN=80) ---------- *)
 
+(** At R = 0 the mathematical count cut drops every row. The Python
+    branch's slice from index -R agrees for positive R only. *)
 Definition window_trim : set -> set -> set -> set :=
   fun M R s => if M <= seq_len s then seq_drop (seq_len s + - R) s else s.
 
