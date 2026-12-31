@@ -35,6 +35,8 @@ public import Mettapedia.GSLT.Coordination.InteractionLaws
 public import Mettapedia.GSLT.Coordination.StandingAnswers
 public import Mettapedia.GSLT.Coordination.WhoDecides
 public import Mettapedia.GSLT.Coordination.Deeds
+public import Mettapedia.GSLT.Coordination.HearOrGoOn
+public import Mettapedia.GSLT.Coordination.ToldOrCurrent
 
 /-!
 # Coordination across locations
@@ -86,6 +88,12 @@ and how a region declares the coordination it needs.
   deeds that rest on and write to the same, at most one is ever done; one that falls falls to
   another that got on; names do not matter. What a deed does not name is not protected, and a slow
   planner can fall every time.
+* `HearOrGoOn`: a rule that holds a worker back when something came can hear every warning in time and
+  still go on among courtesies exactly when the two can be told apart unread. No limited number of
+  pauses takes the place of that.
+* `ToldOrCurrent`: nobody is held off a file. A session goes on and is told once when what it saw has
+  changed. Its picture is never old without its knowing, it is held up at most as often as it looks and
+  is written to, and when nobody else does anything the rule does nothing either.
 
 ## Mechanisms, each a refinement
 
