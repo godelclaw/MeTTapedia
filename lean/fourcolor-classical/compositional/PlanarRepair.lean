@@ -173,6 +173,8 @@ import MettapediaFourColor.StraightAngleRead
 import MettapediaFourColor.StraightAngleResidual
 import MettapediaFourColor.TriangleInkSign
 import MettapediaFourColor.LocalSignObstruction
+import MettapediaFourColor.LocalSignGate
+import MettapediaFourColor.LocalSignWire
 import MettapediaFourColor.StraightEdgeTurn
 import MettapediaFourColor.EdgeTurnPacking
 import MettapediaFourColor.EdgeTurnVacancy
@@ -14857,6 +14859,201 @@ run_cmd do
      ``Sign.in_chart,
      ``FaceCut.integrate,
      ``fourColor_of_onePair])]
+  let blocked := [`FourColor.fourColorTheorem, `FourColor.BasicFourColor,
+    `FourColor.CompositionalComplete, `FourColor.Bulk, `FourColor.Discharge,
+    `FourColor.Present, `FourColor.Configurations, `FourColor.Reduce,
+    `FourColor.ClassicalAssembly, `FourColor.TriangleChainComplete,
+    `FourColor.theConfigs, `FourColor.theDrules, `FourColor.reducible_all,
+    `FourColor.theRedpart, `FourColor.redpartSound_theRedpart, `FourColor.P2Replay62,
+    `FourColor.P2Conditional, `FourColor.WheelRepairData, `FourColor.ExceptionalRepairData]
+  for (root,required) in checks do
+    for ax in (← liftCoreM <| collectAxioms root) do
+      unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
+        throwError m!"Unexpected axiom in {root}: {ax}"
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if blocked.any (·.isPrefixOf (privateToUserName n)) then
+          throwError m!"Unexpected dependency in {root}: {n}"
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing sign dependency {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
+run_cmd do
+  checkRepairRoots "Ternary signs and two subset targets"
+    [``Sign.combine,
+     ``Sign.collapse,
+     ``Sign.repeated,
+     ``Sign.reading,
+     ``Sign.flat,
+     ``Sign.equal,
+     ``Sign.separated,
+     ``Sign.recover,
+     ``Sign.multiple,
+     ``Sign.away,
+     ``Sign.punched,
+     ``Sign.adjacent_tint,
+     ``Sign.tint_triple,
+     ``Sign.level,
+     ``Sign.off,
+     ``Sign.extend,
+     ``Sign.exposed,
+     ``Sign.supply,
+     ``Sign.turn_digit,
+     ``Sign.turn_hole,
+     ``Sign.phase_law,
+     ``Sign.constraints,
+     ``Sign.dye_inj,
+     ``Sign.same_label,
+     ``Sign.three_separate,
+     ``Sign.closure,
+     ``Sign.surface,
+     ``Sign.unmarked,
+     ``Sign.clear,
+     ``Sign.phase_zero,
+     ``Sign.second,
+     ``Sign.kept,
+     ``Sign.add,
+     ``Sign.pivot_options,
+     ``Sign.finish_at_either,
+     ``Sign.complete_zero,
+     ``Sign.opened_zero,
+     ``Sign.phase_count,
+     ``Sign.times_three,
+     ``Sign.to_sites,
+     ``Sign.point,
+     ``Sign.total_change,
+     ``Sign.pivot_law,
+     ``Sign.odd_iff,
+     ``Sign.finish_by_parity,
+     ``Sign.complete,
+     ``Sign.subtract,
+     ``Sign.odd_update_iff,
+     ``Sign.trit_step,
+     ``Sign.aligned,
+     ``Sign.face_sum,
+     ``Sign.two_pairs,
+     ``Sign.two_contacts,
+     ``Sign.Net.across,
+     ``Sign.Net.travel,
+     ``Sign.Net.kernel_left,
+     ``Sign.Net.kernel_right,
+     ``Sign.Net.difference,
+     ``Sign.Net.flux,
+     ``Sign.Net.collect,
+     ``Sign.Net.read_face,
+     ``Sign.Net.lift,
+     ``Sign.zero_site,
+     ``Sign.one_site,
+     ``Sign.minus_twice,
+     ``Sign.read_next,
+     ``Sign.install,
+     ``Sign.face_data,
+     ``Sign.face_image,
+     ``Sign.Net.mass_use,
+     ``Sign.Net.zero_mass,
+     ``Sign.Net.query,
+     ``Sign.proposal,
+     ``Sign.normalize,
+     ``Sign.unpack,
+     ``Sign.requested,
+     ``Sign.two_targets,
+     ``Sign.pair_input,
+     ``Sign.picked_iff,
+     ``Sign.no_target,
+     ``Sign.blocked_iff,
+     ``Sign.gain_of_selection,
+     ``Sign.incidence,
+     ``Sign.count_colour,
+     ``Sign.count_active,
+     ``Sign.pin_odd,
+     ``Sign.junction_law,
+     ``Sign.delta,
+     ``Sign.wire]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Sign.separated,
+    [``Sign.flat,
+     ``Sign.equal,
+     ``Sign.reading]),
+    (``Sign.constraints,
+    [``Sign.supply,
+     ``Sign.multiple,
+     ``Sign.phase_law,
+     ``Sign.punched,
+     ``Sign.recover]),
+    (``Sign.phase_zero,
+    [``Sign.clear,
+     ``Sign.turn_digit]),
+    (``Sign.finish_by_parity,
+    [``Sign.pivot_law,
+     ``Sign.pivot_options,
+     ``Sign.opened_zero,
+     ``Sign.complete_zero,
+     ``Sign.recover]),
+    (``Sign.junction_law,
+    [``Sign.odd_iff,
+     ``Sign.count_active,
+     ``Sign.incidence,
+     ``Sign.count_colour]),
+    (``Sign.wire,
+    [``Sign.delta,``Sign.flat]),
+    (``Sign.face_image,
+    [``Sign.Net.lift,
+     ``Sign.Net.read_face,
+     ``Sign.Net.kernel_left,
+     ``Sign.Net.kernel_right,
+     ``FourColor.HexTurn.Net.realize,
+     ``Sign.install]),
+    (``Sign.two_targets,
+    [``Sign.two_contacts,
+     ``Sign.two_pairs,
+     ``Sign.odd_update_iff,
+     ``Sign.face_sum,
+     ``Sign.requested,
+     ``Sign.Net.mass_use,
+     ``Sign.face_image,
+     ``Sign.finish_by_parity,
+     ``Sign.subtract,
+     ``Sign.complete]),
+    (``Sign.blocked_iff,
+    [``has_rim,
+     ``Sign.two_targets,
+     ``Sign.no_target,
+     ``Sign.pair_input,
+     ``Sign.supply]),
+    (``Sign.gain_of_selection,
+    [``Sign.no_target,
+     ``Sign.requested,
+     ``gain_of_tait,
+     ``Sign.supply,
+     ``Sign.face_image]),
+    (``Sign.fourColor_of_selection,
+    [``Sign.gain_of_selection,
+     ``Sign.face_image,
+     ``Sign.finish_by_parity,
+     ``fourColor_of_onePair]),
+    (``Sign.drawing_of_selection,
+    [``Sign.gain_of_selection,
+     ``drawing_of_residual,
+     ``fourColor_of_onePair,
+     ``onePair_of_residual])]
   let blocked := [`FourColor.fourColorTheorem, `FourColor.BasicFourColor,
     `FourColor.CompositionalComplete, `FourColor.Bulk, `FourColor.Discharge,
     `FourColor.Present, `FourColor.Configurations, `FourColor.Reduce,

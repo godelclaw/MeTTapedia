@@ -22218,3 +22218,99 @@ The Lean implications from this conjecture to residual gain, the
 Four Colour Theorem and plane drawings are checked. The conjecture
 omits the embedding and could be stronger than needed. A graph that
 survives the sign test would require a further idea.
+
+## Two subset sums on a pentagon
+
+Work in a bridgeless spherical cubic map with the
+[geometric hypotheses](../MettapediaFourColor/AugmentSupply.lean).
+Write 0, 1, −1 on edges and add modulo three. Require the three
+entries at each vertex to add to zero. A star then has either one
+value repeated three times or all three values once each.
+
+Walk around a vertex v in the surface order. Subtract the first edge
+value from the second. The three successive differences agree, so the
+result x(v) is independent of the starting edge. A zero records the
+first kind of star. Either sign records the second. A row of nonzero
+signs is the classical Heawood description of a Tait colouring.
+See [Lerner](https://arxiv.org/abs/2411.15992) on this correspondence.
+
+### A column for each vertex
+
+Let C(v) count the occurrences of v in each face boundary, modulo
+three. A row x with zeros allowed comes from edge values exactly when
+
+    sum_v x(v) C(v) = 0.
+
+The forward direction telescopes. For the other direction, prescribe
+the three offsets 0, x(v), −x(v) around each star. Choose the value at
+one edge and propagate using these offsets. To check path independence,
+subdivide each edge at its midpoint. The jumps from old vertices to
+midpoints are the offsets. Around a face their signed sum is zero.
+On the sphere the face boundaries span the cycle space, so these jumps
+integrate. The values at the midpoints are the requested edge values.
+The [rank proof](../MettapediaFourColor/LocalSignIntegrate.lean) and
+[reconstruction](../MettapediaFourColor/LocalSignChartNet.lean)
+include the actual edge assignment.
+
+An exposed edge ij has a supplied row x vanishing exactly at i and j.
+If the graph were uncolourable, the opening at ij would give such a
+row by [equalizing the two ends](../MettapediaFourColor/LocalSignSupply.lean).
+For this edge ask whether some set S of ordinary vertices satisfies
+
+    sum_{v in S} x(v) C(v) = −C(i) − C(j).
+
+This is a subset problem. Each vertex contributes its whole column
+or nothing, with the same decision at every incident face. A solution
+reverses x at S and writes +1 at both tips. Indeed, reversing a sign
+adds that very sign modulo three. The new row has no zero and satisfies
+every face. Conversely any full row with equal tip signs can be negated
+to put +1 at both tips. Take the ordinary vertices where it differs
+from x. This gives S, regardless of which exposed row we started with.
+
+Now pick **two disjoint edges on one facial pentagon**. Supply an
+exposed row at each, chosen independently. In a full row, if both
+pairs had opposite signs then the fifth sign would be zero. Thus
+[one of the two targets is attainable exactly when the graph is
+Tait colourable](../MettapediaFourColor/LocalSignTarget.lean).
+This gives a way to combine two openings without assuming that a
+particular edge works or that the two starting rows are related by
+Kempe moves.
+
+### Counting branching points
+
+Both the full and exposed rows have sign sum zero modulo four in
+surface order, reading each nonzero trit as the integer +1 or −1.
+For the exposed row one erases the common edge to apply the
+[sign argument](../MettapediaFourColor/LocalSignParity.lean).
+Hence a successful change at both tips satisfies
+
+    2 |S| + new sign at i + new sign at j = 0   mod 4.
+
+Equal signs correspond to [an odd number of reversals](../MettapediaFourColor/LocalSignPivotCost.lean).
+Consider the increment on **edges**. At a changed ordinary star
+it is a translate of the original triple. At an unchanged star
+it is constant. At both tips it is a permutation of the three trits.
+For each trit, count incident edges carrying that increment, once
+at each end. The answer is even. Each of the |S|+2 permutation
+stars contributes one. Each constant star contributes zero or three.
+Thus when |S| is odd, [each of the three constants occurs at an odd
+number of stars](../MettapediaFourColor/LocalSignJunction.lean).
+In the support of the increment, the stars constant at +1 and −1
+are branching points. There must be at least one of each.
+
+**Computer-only test.** On [one sphere with 54 cubic vertices](../../../tools/fourcolor/micromath/embedded/sign_subsets.py)
+there are two fixed starts on disjoint edges of the same pentagon.
+For each, even allowing unequal final tip signs, at most three
+branching points never suffice. Four work. The displayed assignments
+in the script yield subsets of sizes 21 and 15. This restricts a
+bound for prescribed starts. The choice of another starting row
+or another contact remains available.
+
+**Open.** [Selection](../MettapediaFourColor/LocalSignGate.lean)
+excludes a spherical map with internal six-connectivity in the dual
+sense, at least 20 cubic vertices and the stated geometry where every
+edge is exposed and every target fails. This is the existence step.
+Its implications for residual gain, the Four Colour Theorem and plane
+drawings are checked in Lean. The [four local Micromath laws](../../../tools/fourcolor/micromath/embedded#two-requests-on-a-pentagon)
+cover the arithmetic of the argument. Each system checks its own
+statements.

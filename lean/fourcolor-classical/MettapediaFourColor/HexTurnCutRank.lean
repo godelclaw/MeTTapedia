@@ -3,7 +3,7 @@ import Mathlib.LinearAlgebra.Matrix.Dual
 import Mathlib.LinearAlgebra.Dual.Lemmas
 
 /-!
-# Binary stresses and the two constant fields
+# Linear stresses and the two constant fields
 -/
 namespace FourColor.HexTurn.Net
 open SimpleGraph Finset Mettapedia.GraphTheory.FourColor
@@ -17,17 +17,20 @@ open Module
 
 variable {X Y J : Type} [Fintype X] [Fintype Y] [Fintype J]
 
-/-- At most one constant bit is lost by taking differences. -/
-private theorem count {Z : Type} [AddCommGroup Z] [Module F2 Z]
-    (T : (X → F2) →ₗ[F2] Z)
+section FieldRank
+variable {K : Type} [Field K]
+
+/-- At most one constant scalar is lost by taking differences. -/
+private theorem count {Z : Type} [AddCommGroup Z] [Module K Z]
+    (T : (X → K) →ₗ[K] Z)
     (ker : ∀ f, T f = 0 → ∀ u v, f u = f v) :
-    Fintype.card X ≤ finrank F2 (LinearMap.range T) + 1 := by
+    Fintype.card X ≤ finrank K (LinearMap.range T) + 1 := by
   classical
   cases isEmpty_or_nonempty X with
   | inl h => simp
   | inr h =>
     obtain ⟨x⟩ := h
-    let atX : (X → F2) →ₗ[F2] F2 := LinearMap.proj x
+    let atX : (X → K) →ₗ[K] K := LinearMap.proj x
     let read := atX.comp (LinearMap.ker T).subtype
     have inj : Function.Injective read := by
       intro a b eq
@@ -43,15 +46,15 @@ private theorem count {Z : Type} [AddCommGroup Z] [Module F2 Z]
 
 /-- At the spherical count, orthogonality leaves no missing equations.
 Every admissible vector is realized by a common field on X. -/
-theorem realize (P : (X → F2) →ₗ[F2] (J → F2))
-    (Q : (Y → F2) →ₗ[F2] (J → F2))
+theorem realize (P : (X → K) →ₗ[K] (J → K))
+    (Q : (Y → K) →ₗ[K] (J → K))
     (kp : ∀ f, P f = 0 → ∀ u v, f u = f v)
     (kq : ∀ f, Q f = 0 → ∀ u v, f u = f v)
     (size : Fintype.card J + 2 ≤ Fintype.card X + Fintype.card Y)
     (perp : ∀ f g, P f ⬝ᵥ Q g = 0)
-    (d : J → F2) (ok : ∀ g, d ⬝ᵥ Q g = 0) : ∃ f, P f = d := by
+    (d : J → K) (ok : ∀ g, d ⬝ᵥ Q g = 0) : ∃ f, P f = d := by
   classical
-  let L := dotProductEquiv F2 J
+  let L := dotProductEquiv K J
   let T := L.toLinearMap.comp P
   have sub : T.range ≤ Q.range.dualAnnihilator := by
     rintro _ ⟨f,rfl⟩
@@ -69,6 +72,8 @@ theorem realize (P : (X → F2) →ₗ[F2] (J → F2))
     exact ok g
   obtain ⟨f,h⟩ := incl
   exact ⟨f,L.injective h⟩
+
+end FieldRank
 
 omit [Fintype X] in
 /-- Prescribing one bit either succeeds or has an explicit parity witness. -/

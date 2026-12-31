@@ -7678,3 +7678,60 @@ SHA-256 digests
 challenge.umd  88523d4fac59cd7bea4c2ae7997af1a4cf60f0ffeef1e6bfc466bfc49e764072
 all.ump        0f9f83a2b94c69e3871aa98ad17ced4f16b96689da5ed1e0e29099277fdb3c9f
 ```
+
+## Two requests on a pentagon
+
+Read a trit as the first bit minus the second, modulo three. Use
+binary for residues modulo four. Four [Micromath proofs](sign_corners.py)
+give the arithmetic for the [subset construction](../../../../lean/fourcolor-classical/compositional#two-subset-sums-on-a-pentagon).
+
+* In a balanced triple the parity of the number of copies of a
+  chosen trit is one for a permutation. For a constant triple it
+  is one exactly when that value was chosen.
+* An update adds zero, adds the old sign to itself, or fills a
+  zero. On an already nonzero site, changing sign adds two modulo
+  four. The updated support is the union.
+* If the two tip digits and twice a bit add to zero modulo four,
+  the bit is one exactly for two equal nonzero digits.
+* Among five nonzero trits summing to zero, at least one of two
+  prescribed disjoint pairs agrees.
+
+The four modules take 34,141, 21,102, 10,883 and 16,296 instructions
+before export. Together with the join they use 82,437 instructions,
+782,269 bytes and 558,149 bytes with Zstandard level three. Readback
+compares each wire and hypothesis with direct arithmetic on all 1,024
+bit strings. The broken conclusion claiming agreement at the first
+pair alone fails. Both checkers accept the intended stream. The
+integration of face sums and the proof reconstructing a colouring
+from a subset are in Lean. No subset existence claim is assumed in
+these four modules.
+
+```sh
+python3 sign_corners.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"
+python3 sign_subsets.py
+```
+
+The second command is an **external** test with NetworkX. On the
+sphere with pentagon 28,34,31,17,16, start at edges 28–34 and
+17–31 with the respective assignments in the script. The search
+tries all pairs of permutations of the tip triples consistent
+on the common edge. From an entered nonzero edge the rest of a
+star is forced once we choose a constant or a translate of the
+starting triple. A component of nonzero increments disjoint from
+the two tips can be erased. This justifies stopping once no further
+star is reached. The minimum number of nonzero constant stars is
+four for each start. The explicit repairs also solve the signed
+subset problems with 21 and 15 sign reversals.
+
+A separate 12-coordinate linear example satisfies the score
+equations at all 18 edges of a nonplanar cubic graph and has no
+full row. Its columns are artificial. In particular two holes can
+have a common neighbour. This rules out a relaxation that forgets
+the local incidence equations.
+
+SHA-256 digests
+
+```text
+challenge.umd  39cbccb2b8c33a143437726bf2ef87998cb7a803a86f38b6ab49815bb06465a9
+all.ump        0c159f2bb72e96780230f6261c995fcabf61dc8b2e99fac125d30e94a1e2d24a
+```
