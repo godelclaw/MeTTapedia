@@ -16,6 +16,9 @@ lake exe cache get
 lake build
 ```
 
+[A nonagon with three pentagons](#a-nonagon-with-three-pentagons)
+shows how one joint switch law rules out seven types of obstruction.
+
 [Twelve unrestricted large vertices](#the-joint-choice-closes-the-equality-case)
 gives an independent colouring theorem, including a further case with
 thirteen large vertices. The same section explains the remaining
@@ -22886,3 +22889,84 @@ checks the latter as a Boolean theorem. Exposing just two sites
 allows disjoint abstract supports even with all the directed
 return tests. The argument applies when the specified separating
 cycle exists. It supplies no such cycle in a general obstruction.
+
+## A nonagon with three pentagons
+
+Imagine walking around a vertex of degree nine in a spherical
+triangulation. Every neighbour has degree five or six. Mark three
+of degree five. Count the unmarked neighbours between marks.
+Up to going round and reversing, these counts are an unordered
+partition of six into three nonnegative parts. There are seven.
+**All seven admit the same type of repair.** Extra marks are harmless.
+
+| Gaps | 006 | 015 | 024 | 033 | 114 | 123 | 222 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Verified rounds | 14 | 15 | 16 | 16 | 19 | 21 | 25 |
+
+The [recognition proof](../MettapediaFourColor/StraightPoleThree.lean)
+counts the neighbours in the actual rotation. It identifies three
+positions, chooses an orientation and transports the repair, including
+the order of attachment. See the [reflection](../MettapediaFourColor/LocalPortBandMirror.lean)
+and the [general template theorem](../MettapediaFourColor/StraightPoleTemplates.lean).
+
+### What an exchange remembers
+
+Consider an interval bounded by two cuts away from the reference site.
+Partition the four colours into two pairs. The two inner ends have
+pair indicators L and R. Each pair has a switch, A or B. Track three
+changes to edge differences, at the left cut X, throughout the middle Y,
+and at the right cut Z. A change interchanges the two differences
+transverse to this partition.
+
+* At each cut, use the switch of the pair at its inner end.
+* In the middle, a change occurs exactly when A and B differ.
+* So X xor Z equals Y AND (L xor R). Conversely every triple
+  obeying this relation can be made by the two switches.
+
+For example, if the two ends lie in the same pair, changing the
+left cut alone is impossible even if each change looks possible
+separately. For any acceptance test on the **whole** effect we need
+only four evaluations. Keep the word, change both cuts, or change
+the middle with one of two complementary choices of ends. The
+[parity proof](../MettapediaFourColor/LocalPortBandParity.lean)
+works for an arbitrary predicate. The [interval proof](../MettapediaFourColor/LocalPortBandLaw.lean)
+identifies the reads with the existing Kempe test on actual words.
+The exceptional return through the reference site uses the original
+two-cut calculation.
+
+**Computer-assisted step.** For each row the kernel starts with direct
+extensions on a boundary of length fifteen. A round makes a pass over
+each of the three colour partitions. A request at one cut succeeds
+only when *every* possible return has a joint answer using previously
+accepted words. The [layer theorem](../MettapediaFourColor/LocalPortBandLayer.lean)
+justifies the recursion. [One example](../MettapediaFourColor/LocalPortBand006.lean)
+specifies the positions and round count. Lean computes the masks and
+checks the final coverage. The seven finite closures are still
+needed. [Micromath](../../../tools/fourcolor/micromath/embedded#two-switches-and-three-marks)
+checks the effect identity, the arbitrary predicate law and recognition.
+
+### Consequence for escape
+
+Count only vertices of degree d at least seven. Let f count their
+degree-five neighbours. A vertex contributes zero if it shares no
+neighbour with another large vertex, or if d is at most nine and it
+has no large neighbour. Otherwise it contributes the part of
+f + 7 − d between zero and six, clipped at both ends.
+
+[Lean proves](../MettapediaFourColor/StraightPoleNineResidual.lean)
+that it suffices to obtain gain when this sum is at least twelve,
+along with the earlier restrictions, including at least thirteen large
+vertices. Indeed, after excluding the seven repairs a nine with no
+large neighbour has at most two five-neighbours. Its old contribution
+was therefore already zero. The same argument for seven and eight
+was available earlier.
+
+This eliminates from the escape problem **any number of pairwise
+nonadjacent large vertices of degrees seven through nine**. Here
+the needed exterior colourings come from the single-edge witnesses
+in the residual problem. The [direct graph result](../MettapediaFourColor/ShortBoundaryNineOverlap.lean)
+uses the reduced core, the cap condition on induced five-cycles and
+the absence of a crowded set of large vertices instead. In a crowded
+set each vertex has two other members within distance two and two
+neighbours shared with other members. The unrestricted escape problem
+and closure of these structural conditions under induction remain open.

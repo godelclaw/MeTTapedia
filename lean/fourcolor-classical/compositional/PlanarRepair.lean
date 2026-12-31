@@ -188,6 +188,9 @@ import MettapediaFourColor.HexEarCoverage
 import MettapediaFourColor.HexLayerTwenty
 import MettapediaFourColor.ShortBoundaryRings
 import MettapediaFourColor.StraightAngleThirteen
+import MettapediaFourColor.LocalPortBandParity
+import MettapediaFourColor.ShortBoundaryNineOverlap
+import MettapediaFourColor.StraightPoleNineResidual
 import MettapediaFourColor.StraightEdgeTurn
 import MettapediaFourColor.EdgeTurnPacking
 import MettapediaFourColor.EdgeTurnVacancy
@@ -16371,6 +16374,152 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing ring dependency {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
+run_cmd do
+  checkRepairRoots "Simultaneous shore effects and recognition of three fives around a nine"
+    [``Port.Wheel.Parallel.Ternary.Band.healthy,
+     ``Port.Wheel.Parallel.Ternary.Band.twice,
+     ``Port.Wheel.Parallel.Ternary.Band.read_pull,
+     ``Port.Wheel.Parallel.Ternary.Band.shore_inside,
+     ``Port.Wheel.Parallel.Ternary.Band.unchanged,
+     ``Port.Wheel.Parallel.Ternary.Band.on_edge,
+     ``Port.Wheel.Parallel.Ternary.Band.on_interval,
+     ``Port.Wheel.Parallel.Ternary.Band.off_axis,
+     ``Port.Wheel.Parallel.Ternary.Band.on_axis,
+     ``Port.Wheel.Parallel.Ternary.Band.both,
+     ``Port.Wheel.Parallel.Ternary.Band.read_select,
+     ``Port.Wheel.Parallel.Ternary.Band.read_half,
+     ``Port.Wheel.Parallel.Ternary.Band.read_joint,
+     ``Port.Wheel.Parallel.Ternary.Band.switches,
+     ``Port.Wheel.Parallel.Ternary.Band.four_choices,
+     ``Port.Wheel.Parallel.Ternary.Band.read_effect,
+     ``Port.Wheel.Parallel.Ternary.Band.pass_symm,
+     ``Port.Wheel.Parallel.Ternary.Band.answer_symm,
+     ``Port.Wheel.Parallel.Ternary.Band.read_ordered,
+     ``Port.Wheel.Parallel.Ternary.Band.read_reply,
+     ``Port.Wheel.Parallel.Ternary.Band.read_choose,
+     ``Port.Wheel.Parallel.Ternary.Band.layer_sound,
+     ``Port.Wheel.Parallel.Ternary.Band.round_sound,
+     ``Port.Wheel.Parallel.Ternary.Band.next_layer,
+     ``Port.Wheel.Parallel.Ternary.Band.finish,
+     ``Port.Wheel.Parallel.Ternary.Band.numbering,
+     ``Port.Wheel.Parallel.Ternary.Band.reflect_numbered,
+     ``Port.Wheel.Parallel.Ternary.Band.reflect_ready,
+     ``Port.Wheel.Parallel.Ternary.Band.reflect_repair,
+     ``Port.Wheel.Parallel.Ternary.at006_order,
+     ``Port.Wheel.Parallel.Ternary.at006_repair,
+     ``Port.Wheel.Parallel.Ternary.at015_order,
+     ``Port.Wheel.Parallel.Ternary.at015_repair,
+     ``Port.Wheel.Parallel.Ternary.at024_order,
+     ``Port.Wheel.Parallel.Ternary.at024_repair,
+     ``Port.Wheel.Parallel.Ternary.at033_order,
+     ``Port.Wheel.Parallel.Ternary.at033_repair,
+     ``Port.Wheel.Parallel.Ternary.at114_order,
+     ``Port.Wheel.Parallel.Ternary.at114_repair,
+     ``Port.Wheel.Parallel.Ternary.at123_order,
+     ``Port.Wheel.Parallel.Ternary.at123_repair,
+     ``Port.Wheel.Parallel.Ternary.at222_order,
+     ``Port.Wheel.Parallel.Ternary.at222_repair,
+     ``Straight.Surround.Incidence.Template.choose,
+     ``Straight.Surround.Incidence.Template.recognise,
+     ``Straight.Surround.Incidence.Template.limit,
+     ``Straight.Surround.Incidence.debit_of_room,
+     ``Straight.Surround.Incidence.outstanding_zero,
+     ``Straight.Surround.Incidence.debit_map,
+     ``Straight.Surround.Incidence.outstanding_map,
+     ``Straight.Surround.Incidence.all_triples,
+     ``Straight.Surround.Incidence.three_at_nine,
+     ``Straight.Surround.Incidence.small_lone,
+     ``Straight.Surround.Incidence.outstanding_bound,
+     ``Straight.Sphere.outstanding_tait,
+     ``Straight.Sphere.outstanding_gain,
+     ``FourColor.ShortBoundary.outstanding_original,
+     ``FourColor.ShortBoundary.sparse_nine_original]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Port.Wheel.Parallel.Ternary.Band.read_effect,
+      [``Port.Wheel.Parallel.Ternary.Band.four_choices,
+       ``Port.Wheel.Parallel.Ternary.Band.read_select,
+       ``Port.Wheel.Parallel.Ternary.Band.on_interval,
+       ``Port.Wheel.Parallel.Ternary.Band.both,
+       ``Port.Wheel.Parallel.Ternary.Band.read_pull]),
+    (``Port.Wheel.Parallel.Ternary.Band.round_sound,
+      [``Port.Wheel.Parallel.Ternary.Band.read_joint,
+       ``Port.Wheel.Parallel.Ternary.Band.read_select,
+       ``Port.Wheel.Parallel.Ternary.Band.read_reply,
+       ``Port.Wheel.Parallel.Ternary.Band.layer_sound]),
+    (``Straight.Surround.Incidence.three_at_nine,
+      [``Straight.Surround.Incidence.all_triples,
+       ``Straight.Surround.Incidence.Template.recognise,
+       ``Port.Wheel.Parallel.Ternary.Band.reflect_numbered,
+       ``Port.Wheel.Parallel.Ternary.Band.reflect_repair,
+       ``Port.Wheel.Parallel.Ternary.Band.next_layer,
+       ``Port.Wheel.Parallel.Ternary.Band.finish,
+       ``Port.Wheel.Parallel.Ternary.at006_repair,
+       ``Port.Wheel.Parallel.Ternary.at015_repair,
+       ``Port.Wheel.Parallel.Ternary.at024_repair,
+       ``Port.Wheel.Parallel.Ternary.at033_repair,
+       ``Port.Wheel.Parallel.Ternary.at114_repair,
+       ``Port.Wheel.Parallel.Ternary.at123_repair,
+       ``Port.Wheel.Parallel.Ternary.at222_repair]),
+    (``Straight.Surround.Incidence.outstanding_bound,
+      [``Straight.Surround.Incidence.small_lone,
+       ``Straight.Surround.Incidence.shared_twelve,
+       ``Straight.Surround.Incidence.all_triples,
+       ``Straight.Surround.Incidence.Template.limit]),
+    (``FourColor.ShortBoundary.sparse_nine_original,
+      [``FourColor.ShortBoundary.outstanding_original,
+       ``Straight.Surround.Incidence.outstanding_map,
+       ``Straight.Sphere.outstanding_tait,
+       ``Straight.Surround.Incidence.outstanding_bound]),
+    (``Straight.Sphere.overlapping_stars_iff,
+      [``Straight.Sphere.thirteen_iff,
+       ``Straight.Sphere.outstanding_gain,
+       ``Straight.Surround.Incidence.outstanding_bound]),
+    (``Straight.Sphere.fourColor_of_overlapping_stars,
+      [``Straight.Sphere.overlapping_stars_iff,
+       ``fourColor_of_residual,
+       ``onePair_of_residual]),
+    (``Straight.Sphere.drawing_of_overlapping_stars,
+      [``Straight.Sphere.overlapping_stars_iff,
+       ``drawing_of_residual,
+       ``onePair_of_residual])]
+  let blocked := [`Lean.ofReduceBool, `sorryAx,
+    `FourColor.fourColorTheorem, `FourColor.BasicFourColor,
+    `FourColor.CompositionalComplete, `FourColor.Bulk, `FourColor.Discharge,
+    `FourColor.Present, `FourColor.Configurations, `FourColor.Reduce,
+    `FourColor.ClassicalAssembly, `FourColor.TriangleChainComplete,
+    `FourColor.theConfigs, `FourColor.theDrules, `FourColor.reducible_all,
+    `FourColor.theRedpart, `FourColor.redpartSound_theRedpart, `FourColor.P2Replay62,
+    `FourColor.P2Conditional, `FourColor.WheelRepairData, `FourColor.ExceptionalRepairData]
+  for (root,required) in checks do
+    for ax in (← liftCoreM <| collectAxioms root) do
+      unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
+        throwError m!"Unexpected axiom in {root}: {ax}"
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if blocked.any (·.isPrefixOf (privateToUserName n)) then
+          throwError m!"Unexpected dependency in {root}: {n}"
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing interval dependency {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in

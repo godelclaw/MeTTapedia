@@ -1,5 +1,8 @@
 # A colouring from ten short schedules
 
+[Two switches and three marks](#two-switches-and-three-marks)
+connects joint choices to the recognition of a nonagon.
+
 [Two choices at one six-spoke neighbourhood](#two-choices-at-one-six-spoke-neighbourhood)
 shows why a single clipped record can lose information on three actual
 spheres. A common rule on the pair of endpoint records restores it.
@@ -8109,4 +8112,40 @@ SHA-256 digests
 ```text
 challenge.umd  7a0a24deff43118f0216644f6182c79d67bf142036c109a516839687f7c32be5
 all.ump        2a492ba67fc7298be3e40021da7835c990aa1e91484b89a96b5bfd4301f9e4be
+```
+
+## Two switches and three marks
+
+[Three Boolean laws](band_effects.py) isolate the joint choice in
+the [nonagon repair](../../../../lean/fourcolor-classical/compositional#a-nonagon-with-three-pentagons).
+Two switches act on the two colour pairs. Write X and Z for the
+switches at the ends of the interval and Y for their middle effect.
+Let L and R indicate the pairs of the inner endpoints.
+
+1. A triple is attainable exactly when X xor Z = (L xor R) AND Y.
+2. Take eight arbitrary bits, one for each possible triple. Bit
+   X + 2Y + 4Z says whether the whole result is useful. Some attainable
+   result is useful exactly when bit 0 or 5 is set, or one of a further
+   pair is set. Use 2 and 7 for equal ends, 3 and 6 for unequal ends.
+3. At least three marks on nine cyclic sites occur exactly when the
+   marks contain one of the seven gap patterns 006, 015, 024, 033,
+   114, 123 or 222 under rotation or reflection.
+
+Readback checks the gates against a direct evaluation of all 1,024
+inputs. The altered claim that any nonempty acceptance set works fails
+already for equal ends and only bit 3 set. Both checkers reject that
+claim and a broken proof join. The accepted stream has 181,975
+instructions, 1,748,752 bytes or 1,360,678 bytes with Zstandard at
+level 3. These laws are separate from the complete stream. Lean
+supplies the graph interpretation and checks the seven closures.
+
+```sh
+python3 -B band_effects.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"
+```
+
+SHA-256 digests
+
+```text
+challenge.umd  f30acebb81545a6b4bc6182c67dba2fad837d3f46fed4765ee84ad4ba7d879ef
+all.ump        d17915899bfb177734aa7642a8ea2fd4bd4a621065f3adc92c332250c66a67ed
 ```
