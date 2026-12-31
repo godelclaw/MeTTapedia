@@ -6,10 +6,10 @@ meeting only at common endpoints has chromatic number at most four.
 The starting dump is the published one-universe challenge. The final
 equation is still `true = challenge(X,Y)`.
 
-[Five exclusions from two repairs](#five-exclusions-from-two-repairs)
-gives a complete proof in **564,519,866 instructions**. Replacing three
+[Seven exclusions from three repairs](#seven-exclusions-from-three-repairs)
+gives a complete proof in **564,291,779 instructions**. Replacing four
 separate repairs by instances of the same triangle theorem saves
-391,387 instructions against five original repairs in the same order.
+626,292 instructions against seven original repairs in the same order.
 The original coverage and final challenge are unchanged.
 
 ## Sharing equations across the entire proof
@@ -746,6 +746,82 @@ in the final stream. Both checkers accept the unchanged challenge and
 reject the changed goal. The intermediate files can be regenerated
 from the indicated inputs.
 
+## Seven exclusions from three repairs
+
+A fourth application of the same triangle theorem adds a third
+independent parent. In the [ordered chart](branches.py), the triangle
+in cf252 is at positions 8, 9 and 5. Map its disk by
+`0 1 2 3 6 4 5 7 8 9 11 ... 21`. Replace edge (8,9) by a new rim
+vertex 10 joined to the three images. This gives cf281. The marks
+are the pairs (2,8), (2,3) and (0,2). The proof transports one
+compatible witness back to cf252.
+
+```text
+parent repair      direct exclusion       consumers of the triangle law
+    cf219  ----------> cf219                cf182, cf192
+    cf293  ----------> cf293                cf269
+    cf281  ----------> cf281                cf252
+```
+
+[The audit](check_branches.py) finds the same cf281 repair at
+instruction 20,894,605 of the original slice and 35,091,068 of the
+derived module. In the complete proof both resolve to row 26,049,277.
+The general law and guard are rows 19,225,182 and 19,236,227. The
+instantiated guard at 26,720,561 and the shared repair feed cf252
+at 26,720,705. All seven exclusions reach the final equation. Cutting
+them from the dependency trace removes the other nine tracked rows.
+
+| Complete proof of the same one-universe challenge | Instructions | Raw bytes | Zstandard bytes |
+|---|---:|---:|---:|
+| [Olšák and Urban, distributed frames](https://github.com/JUrban/Micromath/blob/6ee24dcc66d56c195cfbcc19f0dcd5ae007fc340/prover/four-color/README.md) | 599,155,587 | 10,485,894,858 | 3,675,545,862 |
+| [Seven original repairs in the same order](seven_separate.json) | 564,918,071 | 6,566,189,607 | 3,453,227,553 |
+| [Three repairs and four transfers](seven.json) | **564,291,779** | **6,559,131,271** | 3,443,087,922 |
+
+The same-order control isolates a saving of **626,292 instructions**,
+7,058,336 raw bytes and 10,139,631 compressed bytes. The two runs use
+the same passes and one Zstandard stream each. Against the previous
+[five-exclusion proof](#five-exclusions-from-two-repairs) this saves
+228,087 instructions and 667,377 raw bytes. The compressed file
+grows by 143,922 bytes.
+
+The total decrease of 34,863,808 instructions from the distributed
+proof includes general optimizations. The seven conclusions and all
+classical coverage obligations remain. The Lean ledger is unchanged.
+
+### Replay seven exclusions
+
+Use the setup for [five exclusions](#replay-five-exclusions). Before
+its shell block, prepare one more marked producer, keeping the
+same stock checkout and the same original proof.
+
+```sh
+set -euo pipefail
+scope=seven
+q="$work/pair"
+mkdir -p "$q/um"
+git -C "$UM" archive HEAD | tar -xf - -C "$q/um"
+(
+  cd "$q/um"
+  git apply --unidiff-zero --whitespace=error "$full/../triangle/producer.patch"
+  cp "$full"/../triangle/*.inc prover/four-color/
+  git apply --unidiff-zero --whitespace=error "$full/../triangle/stock/producer-stock.patch"
+  cp "$full"/../triangle/stock/*.inc prover/four-color/
+  for patch in chart marks reverse; do
+    git apply --unidiff-zero --whitespace=error "$full/$patch.patch"
+  done
+)
+python3 -B branches.py "$UM" "$q" prepare --pair
+make -C "$q/um" definitions/build-four-color-finitary-challenge \
+  prover/prove-four-color-finitary build/four-color/flip-certificate
+python3 -B branches.py "$UM" "$q" modules --pair
+./slice 172406256 "$q/proof/p281.umd" < small.ump > "$q/proof/p281.ump"
+./slice 151968618 "$q/proof/p252.umd" < small.ump > "$q/proof/p252.ump"
+```
+
+Now run [the shared replay block](#replay-five-exclusions) with
+`scope=seven`. It checks both the transferred and separate repairs
+against the original challenge and tests a changed goal.
+
 ## Five exclusions from two repairs
 
 Two different starting repairs now use **one and the same transfer
@@ -806,14 +882,17 @@ portion of [the reverse-orientation preparation](#replay-the-two-measurements)
 to obtain `second` and `marked` through the call to
 `marks.py ... generate ... --reverse`. Define
 [schedule_pass](#replay-the-two-passes) in the same shell.
+Leave `scope` unset for the five exclusions alone.
 
 ```sh
 set -euo pipefail
 a="$t/182/module2"
 b="$t/192/module2"
 d="$marked/module2"
+scope=${scope:-five}
+[[ $scope = five || $scope = seven ]]
 for variant in shared separate; do
-  out="$work/five-$variant"
+  out="$work/$scope-$variant"
   mkdir "$out"
   opts=()
   if [[ "$variant" = shared ]]; then
@@ -839,9 +918,22 @@ PY
     last=(--join "$out/p269.umd" "$out/p269.ump" 163562151)
     opts=(--separate)
   fi
+  more=()
+  hosts=(101815907 110600845 130333830 163561975 190453041)
+  if [[ $scope = seven ]]; then
+    opts+=(--seven "$q")
+    hosts+=(151968441 172406106)
+    more=(--join "$q/proof/p281.umd" "$q/proof/p281.ump" 172406256 20894755)
+    if [[ $variant = shared ]]; then
+      u="$q/module/module2"
+      more+=(--join "$u/challenge.umd" "$u/proof.ump" 151968618 35091068 36013068 36349490 36365285 37140446)
+    else
+      more+=(--join "$q/proof/p252.umd" "$q/proof/p252.ump" 151968618)
+    fi
+  fi
   ./compose "$challenge" 28 --join "$p/p219.umd" "$p/p219.ump" 130333982 20103825 \
     "${children[@]}" --join "$marked/p293.umd" "$marked/p293.ump" 190453201 20179868 \
-    "${last[@]}" --host 101815907 110600845 130333830 163561975 190453041 \
+    "${last[@]}" "${more[@]}" --host "${hosts[@]}" \
     < small.ump 2>"$out/combined.join" |
     zstd -q --single-thread -3 -o "$out/combined.ump.zst"
   mapfile -t rows < <(awk '/^(cut|input) .*becomes/{print $NF}' "$out/combined.join" | sort -nu)

@@ -1,4 +1,4 @@
-"""Trace one parent repair through three exclusions in the complete proof."""
+"""Track shared repairs and compare the same-order separate repairs in the complete proof."""
 
 from argparse import ArgumentParser
 import json
@@ -125,8 +125,9 @@ def join_rows(log, rows, extra=()):
     require(sorted(actual) == sorted([*expected, *extra]), "joined proofs and removed guards")
 
 
-def consumers(reaches, proof, rows, separate, five=False):
-    base = rows[:-4] if five else rows
+def consumers(reaches, proof, rows, separate, five=False, seven=False):
+    prefix = 6 if separate else 8
+    base = rows[:prefix]
     if separate:
         common, parent, a, left, b, right = base
         dependencies = {common: [], parent: [common], a: [], left: [a], b: [], right: [b]}
@@ -138,8 +139,8 @@ def consumers(reaches, proof, rows, separate, five=False):
             second: [transfer, guard], right: [common, transfer, guard, second],
         }
     cuts = [parent, left, right]
-    if five:
-        shared, large, chart, small = rows[-4:]
+    for start in range(prefix, len(rows), 4):
+        shared, large, chart, small = rows[start:start+4]
         dependencies.update({shared: [], large: [shared]})
         if separate:
             dependencies.update({chart: [], small: [chart]})
@@ -159,6 +160,10 @@ def consumers(reaches, proof, rows, separate, five=False):
             uses.append(" ".join([str(r), "uses", *map(str, items)]))
             live.append(f"{r} " + ("unused" if cut and r not in cuts else "reaches"))
         require(actual.splitlines() == uses + live, "dependency mismatch")
+    if seven:
+        print("Seven exclusions, seven repairs." if separate else
+              "Seven exclusions, three repairs, one shared transfer.", flush=True)
+        return
     if five:
         print("Five exclusions, five repairs." if separate else
               "Five exclusions, two repairs, one shared transfer.", flush=True)
@@ -193,6 +198,71 @@ def extension(tmp, stock, host, producer, work, logs, rows, separate):
             f"cut 163562151 becomes row {small}"]
 
 
+def pair_rows(tmp, stock, host, folder, rows, separate):
+    """Match the third parent repair and the fourth use of the transfer."""
+    shared, large, chart, small = rows[-4:]
+    geom = folder / "proof"
+
+    def expanded(i, checksum):
+        data = (geom / f"p{i}.umd").read_bytes()
+        original = geom / f"{i}.umd"
+        require(digest(original)[0] == GOALS[i], f"original cf{i} goal")
+        require(data == in_host(original.read_bytes(), host), f"expanded cf{i} goal")
+        proof = geom / f"p{i}.ump"
+        require(digest(proof)[0] == checksum, f"original cf{i} slice")
+        check(stock, tmp, data, proof, True)
+        return proof
+
+    parent = expanded(281, "706c7364c54930eeaa083bfd29b8f16f3ecf1304846653874c2fb8bfac717de2")
+    expect = [
+        f"input row 172406106 becomes row {shared}",
+        f"cut 172406256 becomes row {large}",
+        f"cut 151968618 becomes row {small}",
+    ]
+    if separate:
+        expanded(252, "b845f3a55eba45f983b430612ab03b4fbaaef200e362cb39a5dcbd043c2a6d59")
+        return [*expect, f"cut 172406256 row 20894755 becomes row {large}",
+                f"input row 151968441 becomes row {chart}"]
+
+    transfer, guard = rows[2:4]
+    work = folder / "module/module2"
+    module(work, "cf252", {"challenge_sha256": GOALS[252], "proof_sha256": PROOFS[252]})
+    dictionary = folder / "dictionary/proof.umd"
+    require(digest(dictionary)[0] ==
+            "4e358dd978c4aa7436ac835e3884e13bb613c786dae2590d77dbff4dcb6031c3",
+            "cf281 symbol dictionary")
+    scan = tmp / "scan"
+    sp.run(["c++", "-std=c++17", "-O3", HERE.parent / "embedded/urban_scan.cpp",
+            "-o", scan], check=True)
+    for proof, spec, pos in ((parent, geom / "p281.umd", 20894605),
+                             (work / "proof.ump", work / "challenge.umd", 35091068)):
+        with proof.open("rb") as f:
+            found = sp.check_output([scan, dictionary, spec, "289630"], stdin=f, text=True)
+        require(found.split()[-2:] == ["proof", str(pos)], "same cf281 repair")
+    locate = runpy.run_path(str(TRIANGLE / "stock/check_use.py"))["locate"]
+    known = json.loads((TRIANGLE / "receipt.json").read_text())["fresh"]
+    for law, checksum in (
+        ("triangle-stock-graphs",
+         "8eaf90bb86263d94b0fb836db5c1a796429b0f0a95c84fa1b5986867adc4ec57"),
+        ("triangle-stock-guard",
+         "af565ac9dc1d739a698bfaa4c00ebded1f352d57f3d0fb98a74267b4265f0426"),
+    ):
+        known[law] = {"challenge_sha256": checksum}
+    laws = locate(tmp, stock, folder / "um", work, known)
+    require(laws == {
+        "triangle-stock-graphs": 36013068,
+        "diagram-triangle-repair": 36349490,
+        "diagram-triangle-guard": 36365285,
+        "triangle-stock-guard": 37140446,
+    }, "cf281 to cf252")
+    return [*expect, "cut 151968618 row 36013068 pruned", "input row 151968441 pruned",
+            f"cut 172406256 row 20894755 becomes row {large}",
+            f"cut 151968618 row 35091068 becomes row {shared}",
+            f"cut 151968618 row 36349490 becomes row {transfer}",
+            f"cut 151968618 row 36365285 becomes row {guard}",
+            f"cut 151968618 row 37140446 becomes row {chart}"]
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     for name in ("stock", "folder", "logs", "proof"):
@@ -200,11 +270,14 @@ def main():
     parser.add_argument("--separate", action="store_true", help="Check the same-order control")
     parser.add_argument("--five", type=Path, nargs=2, metavar=("PRODUCER", "MARKED"),
                         help="Also include cf293 and cf269 using the reverse orientation law")
+    parser.add_argument("--seven", type=Path, metavar="PAIR",
+                        help="With --five, also use cf281 and cf252")
     args = parser.parse_args()
+    require(not args.seven or args.five, "--seven needs --five")
     stock = args.stock.resolve()
-    stem = "five" if args.five else "branches"
+    stem = "seven" if args.seven else "five" if args.five else "branches"
     record = stem + ("_separate.json" if args.separate else ".json")
-    receipt = json.loads((HERE / record).read_text())
+    receipt = json.loads(Path(__file__).with_name(record).read_text())
     rev = sp.check_output(["git", "-C", stock, "rev-parse", "HEAD"], text=True).strip()
     require(rev == receipt["stock_revision"], "stock revision")
     sp.run(["git", "-C", stock, "diff", "--exit-code", "HEAD", "--"], check=True)
@@ -216,12 +289,17 @@ def main():
     join = (args.logs / "combined.join").read_text().splitlines()
     trace = separate_rows if args.separate else join_rows
     initial = receipt["passes"][0]["trace"]
+    more = []
+    if args.seven:
+        with TemporaryDirectory() as d:
+            more = pair_rows(Path(d), stock, challenge, args.seven.resolve(), initial, args.separate)
+        initial = initial[:-4]
     if args.five:
         producer, work = (p.resolve() for p in args.five)
         with TemporaryDirectory() as d:
             extra = extension(Path(d), stock, challenge, producer, work, args.logs.resolve(),
                               initial, args.separate)
-        trace(join, initial[:-4], extra)
+        trace(join, initial[:-4], [*extra, *more])
     else:
         trace(join, initial)
     axis = {"attempts": receipt["attempts"], "pass": last}
@@ -231,7 +309,7 @@ def main():
         identify(tmp, stock, args.folder.resolve(), challenge, args.separate)
         reaches = tmp / "reaches"
         sp.run(["c++", "-std=c++17", "-O3", HERE / "reaches.cpp", "-o", reaches], check=True)
-        consumers(reaches, args.proof, rows, args.separate, bool(args.five))
+        consumers(reaches, args.proof, rows, args.separate, bool(args.five), bool(args.seven))
         check(stock, tmp, challenge, args.proof, True)
         mutation = runpy.run_path(str(TRIANGLE / "replay.py"))["negative"](challenge)
         check(stock, tmp, mutation, args.proof, False)

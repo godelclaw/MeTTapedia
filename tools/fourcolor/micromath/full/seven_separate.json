@@ -1,0 +1,233 @@
+{
+  "stock_revision": "a0be60c64bb4f63d30dc090b81d2820c3cb2d764",
+  "challenge_sha256": "5d09e0b08ebd1b2378d0f4221a9f8b5cbd2e676a8ac06746f5f70df3a55d052c",
+  "attempts": [
+    2451724,
+    854711,
+    54596,
+    104953
+  ],
+  "passes": [
+    {
+      "stats": {
+        "input_steps": 599155587,
+        "definition_reuses": 6553158,
+        "from_substitution": 2909396,
+        "equation_reuses": 32252997,
+        "direct_rules": 1226600,
+        "working_nodes": 589297140,
+        "output_steps": 587078595,
+        "output_bytes": 6763296058,
+        "highest_destination": 14044958,
+        "used_remapped_definition_operands": 113246381,
+        "of_these_from_substitution": 5423767,
+        "used_shared_equation_operands": 203740930,
+        "retained_direct_rules": 677043,
+        "opcodes": [
+          846,
+          46022995,
+          32716998,
+          34038196,
+          7149477,
+          130797583,
+          336352500
+        ]
+      },
+      "trace": [
+        19169417,
+        19169569,
+        20486726,
+        20486876,
+        21324660,
+        21324810,
+        24167708,
+        24167868,
+        25122676,
+        25122824,
+        27743261,
+        27743411,
+        28683916,
+        28684066
+      ]
+    },
+    {
+      "stats": {
+        "input_steps": 585885784,
+        "definition_reuses": 615958,
+        "from_substitution": 130778,
+        "equation_reuses": 7041827,
+        "direct_rules": 910122,
+        "working_nodes": 578227999,
+        "output_steps": 576054844,
+        "output_bytes": 6648173746,
+        "highest_destination": 14019062,
+        "used_remapped_definition_operands": 6325559,
+        "of_these_from_substitution": 691703,
+        "used_shared_equation_operands": 24001638,
+        "retained_direct_rules": 95651,
+        "opcodes": [
+          833,
+          44166284,
+          32134830,
+          33531141,
+          6097050,
+          127063656,
+          333061050
+        ]
+      },
+      "schedule": {
+        "input": 587078595,
+        "out": 585885784,
+        "hits": 13649026,
+        "trials": 1224678,
+        "replaced": 1192811,
+        "moved": 16417802,
+        "limited": 13241
+      },
+      "scheduled": [
+        18959866,
+        18960013,
+        20276315,
+        20276460,
+        21113759,
+        21113904,
+        23951403,
+        23951558,
+        24905256,
+        24905399,
+        27519330,
+        27519475,
+        28458466,
+        28458611
+      ],
+      "trace": [
+        17894149,
+        17894277,
+        19199302,
+        19199428,
+        20028318,
+        20028444,
+        22835983,
+        22836119,
+        23778785,
+        23778909,
+        26357148,
+        26357274,
+        27283846,
+        27283972
+      ]
+    },
+    {
+      "stats": {
+        "input_steps": 575860079,
+        "definition_reuses": 76168,
+        "from_substitution": 5574,
+        "equation_reuses": 814076,
+        "direct_rules": 115399,
+        "working_nodes": 574969835,
+        "output_steps": 574497932,
+        "output_bytes": 6628895424,
+        "highest_destination": 14017080,
+        "used_remapped_definition_operands": 240987,
+        "of_these_from_substitution": 11067,
+        "used_shared_equation_operands": 1072807,
+        "retained_direct_rules": 11191,
+        "opcodes": [
+          819,
+          43884019,
+          32106402,
+          33502554,
+          5794142,
+          126631101,
+          332578895
+        ]
+      },
+      "schedule": {
+        "input": 576054844,
+        "out": 575860079,
+        "hits": 12053948,
+        "trials": 234414,
+        "replaced": 194765,
+        "moved": 2553561,
+        "limited": 14279
+      },
+      "scheduled": [
+        17864065,
+        17864192,
+        19169092,
+        19169217,
+        19997941,
+        19998066,
+        22801929,
+        22802064,
+        23744638,
+        23744761,
+        26317418,
+        26317543,
+        27243006,
+        27243131
+      ],
+      "trace": [
+        17538763,
+        17538888,
+        18842442,
+        18842565,
+        19669772,
+        19669895,
+        22455645,
+        22455778,
+        23397675,
+        23397796,
+        25943506,
+        25943629,
+        26863627,
+        26863750
+      ]
+    },
+    {
+      "stats": {
+        "input_steps": 574497932,
+        "definition_reuses": 96332,
+        "from_substitution": 32587,
+        "equation_reuses": 519040,
+        "direct_rules": 2758,
+        "working_nodes": 577222004,
+        "output_steps": 564918071,
+        "output_bytes": 6566189607,
+        "highest_destination": 13970680,
+        "used_remapped_definition_operands": 631361,
+        "of_these_from_substitution": 78071,
+        "used_shared_equation_operands": 1673615,
+        "retained_direct_rules": 1219,
+        "opcodes": [
+          0,
+          43265768,
+          31197339,
+          32317598,
+          3488945,
+          125917746,
+          328730675
+        ]
+      },
+      "trace": [
+        16881242,
+        16881370,
+        18173631,
+        18173753,
+        18993501,
+        18993623,
+        21756693,
+        21756823,
+        22688027,
+        22688147,
+        25205333,
+        25205457,
+        26116985,
+        26117105
+      ]
+    }
+  ],
+  "zstd_bytes": 3453227553,
+  "zstd_sha256": "cb096242e964913b222b9056d2bb8288c7f0d6588c76364a1c4e0ebf45b8d00f",
+  "sha256": "548159be3674733e3410aa1c1812635571548183d6377aee9f5c6ccd5717edb0"
+}
