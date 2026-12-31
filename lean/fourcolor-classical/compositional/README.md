@@ -22514,3 +22514,72 @@ rows and the induction over arbitrary Kempe histories are in Lean.
 These examples have separating quadrilaterals when the edge is restored.
 They establish a difference between two move sets. The universal problem
 still requires an escape on the internally six-connected residual maps.
+
+## A single circuit for two openings
+
+Take the face graph of a bridgeless cubic map on the sphere. Give it
+two assignments `p,q`, each proper except at one specified edge. The bad
+edges may coincide or lie far apart. We can choose one global renaming
+of `q` and select between the two assignments separately at each face.
+
+[The single circuit criterion](../MettapediaFourColor/LocalCrossRepair.lean)
+says exactly when the result can be proper.
+
+1. Choose one endpoint of the bad edge of `p` to take from `q` and one
+   endpoint of the bad edge of `q` to keep from `p`.
+2. Separate those two faces by one simple directed circuit of the cubic
+   map. Keep the first on the left. At each crossing, record the pair
+   `(q on the left, p on the right)`.
+3. Look at the resulting four by four table. A repair exists precisely
+   when some choice in steps 1 and 2 gives a table containing no full
+   rectangle with row count plus column count five.
+
+The rectangle test is Hall's theorem. For each new name avoid all the
+old names it faces. In particular a full two by three rectangle leaves
+two new names competing for one available name. A passing table gives
+one permutation for the entire left side. Under the signed matching
+hypotheses, `Bypass.strict` gives a strict improvement and
+`Bypass.obstruction` describes what failure forces for every pair.
+
+Why is one circuit enough? In any successful splice, an endpoint has
+to change at the first fault and an endpoint has to stay at the
+second. Give the changed region height one and its complement height
+zero. Choose a separating binary height with an inclusion-minimal set
+of positive drops among those using only original directed crossings.
+The oriented boundary balances at every vertex.
+
+[The minimal boundary](../MettapediaFourColor/LocalCrossCircuit.lean)
+has a return path for each dart. If such a circuit omits another
+boundary dart, integrate its net traversal into face heights using
+sphericity. Threshold at the original dart to get a nonempty binary
+drop set strictly inside the boundary. If it separates the chosen faces
+in the desired order, use it. Otherwise subtract its height from the
+original and threshold again. That still separates the faces and deletes
+at least one dart. Both contradict minimality. The remaining circuit
+has a unique entrance and exit at every visited vertex.
+[Trimming](../MettapediaFourColor/LocalCrossSingle.lean)
+keeps the original renaming and introduces no new directed crossing.
+
+### Why keep the old assignment?
+
+For the open diamond above, put a band on each end, of lengths
+`2m+2` and `2n+2` with arbitrary natural `m,n`. In
+[`Twins.two_rows`](../MettapediaFourColor/LocalCrossWin.lean)
+two specific inputs, one Kempe component swap apart, each have the
+following properties.
+
+* No sequence of ordinary Kempe swaps separates the terminals.
+* Even allowing any permutation on any subset, one round cannot
+  separate them while preserving a proper assignment.
+
+Together they separate the terminals in a single splice. Keep some
+sites from the first input and take the other sites from the second
+with names `0,1,2,3` changed to `1,2,0,3`. The two rows are given
+[explicitly](../../../tools/fourcolor/micromath/embedded#two-inputs-for-one-diamond).
+A forced path at a proposed permutation propagates the change across
+each edge where the new name equals the next old name.
+[Six pairs of paths](../MettapediaFourColor/LocalCrossDigits.lean)
+handle the non-involutions up to reversal. The interior folds by parity
+while keeping the last site separate. This proves a difference between
+the operations on an unbounded family of graphs. It leaves open whether
+every residual map supplies some pair and circuit passing the test.

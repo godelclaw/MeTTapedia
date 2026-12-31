@@ -179,6 +179,8 @@ import MettapediaFourColor.LocalSupportRestriction
 import MettapediaFourColor.LocalSupportPrice
 import MettapediaFourColor.StraightSupportResidual
 import MettapediaFourColor.LocalDoorPath
+import MettapediaFourColor.LocalCrossRepair
+import MettapediaFourColor.LocalCrossWin
 import MettapediaFourColor.StraightEdgeTurn
 import MettapediaFourColor.EdgeTurnPacking
 import MettapediaFourColor.EdgeTurnVacancy
@@ -15410,6 +15412,175 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing cap dependency {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
+run_cmd do
+  checkRepairRoots "Single-circuit mixing of two openings"
+    [``Sign.Net.Crossing.measure,
+     ``Sign.Net.Crossing.transit,
+     ``Sign.Net.Crossing.integrate,
+     ``Sign.Net.Crossing.height,
+     ``Sign.Net.Crossing.cancel,
+     ``Sign.Net.Crossing.no_junction,
+     ``Sign.Net.Crossing.one,
+     ``Sign.Net.Crossing.exclusive,
+     ``Sign.Net.Crossing.bypass_iff,
+     ``Sign.Net.Crossing.slice,
+     ``Sign.Net.Crossing.unit,
+     ``Sign.Net.Crossing.least,
+     ``Sign.Net.Crossing.difference_support,
+     ``Sign.Net.Crossing.indivisible,
+     ``Sign.Net.Crossing.live,
+     ``Sign.Net.Crossing.lap,
+     ``Sign.Net.Crossing.circuit,
+     ``Sign.Net.Crossing.Circuit.first,
+     ``Sign.Net.Crossing.Circuit.exit,
+     ``Sign.Net.Crossing.Circuit.enter,
+     ``Sign.Net.Crossing.Circuit.connected,
+     ``Port.Dual.Moment.Bypass.travel,
+     ``Port.Dual.Moment.Bypass.recover,
+     ``Port.Dual.Moment.Bypass.rotate,
+     ``Port.Dual.Moment.Bypass.hall,
+     ``Port.Dual.Moment.Bypass.partition,
+     ``Port.Dual.Moment.Bypass.mono,
+     ``Port.Dual.Moment.Bypass.pass_iff,
+     ``Port.Dual.Moment.Bypass.repair,
+     ``Port.Dual.Moment.Bypass.gain,
+     ``Port.Dual.Moment.Bypass.loop,
+     ``Port.Dual.Moment.Bypass.pressure,
+     ``Port.Dual.Moment.Bypass.test,
+     ``Port.Dual.Moment.Bypass.join_iff,
+     ``Port.Dual.Moment.Bypass.between,
+     ``Port.Dual.Moment.Bypass.trim,
+     ``Port.Dual.Moment.Bypass.boundary,
+     ``Port.Dual.Moment.Bypass.splice_iff,
+     ``Port.Dual.Moment.Bypass.single,
+     ``Port.Dual.Moment.Bypass.clear_iff,
+     ``Port.Dual.Moment.Bypass.single_iff,
+     ``Port.Dual.Moment.Bypass.realize,
+     ``Port.Dual.Moment.Bypass.strict,
+     ``Port.Dual.Moment.Bypass.obstruction,
+     ``Port.Door.Twins.force,
+     ``Port.Door.Twins.confirm,
+     ``Port.Door.Twins.possibilities_of,
+     ``Port.Door.Twins.stuck₁,
+     ``Port.Door.Twins.stuck₂,
+     ``Port.Door.Twins.apart,
+     ``Port.Door.Twins.point,
+     ``Port.Door.Twins.hold_all,
+     ``Port.Door.Twins.Row.ready,
+     ``Port.Door.Twins.found,
+     ``Port.Door.Twins.legal,
+     ``Port.Door.Twins.stuck₀,
+     ``Port.Door.Twins.stuck₃,
+     ``Port.Door.Twins.flip_of,
+     ``Port.Door.Twins.bridge,
+     ``Port.Door.Twins.connector,
+     ``Port.Door.Twins.linked,
+     ``Port.Door.Twins.describe,
+     ``Port.Door.Twins.switch,
+     ``Port.Door.Twins.real,
+     ``Port.Door.Twins.proper,
+     ``Port.Door.Twins.sealed_of,
+     ``Port.Door.Twins.mixed,
+     ``Port.Door.Twins.win,
+     ``Port.Door.Twins.two_rows]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Sign.Net.Crossing.exclusive,
+      [``Sign.Net.Crossing.height,
+       ``Sign.Net.Crossing.integrate,
+       ``Sign.Net.kernel_left,
+       ``Sign.Net.kernel_right]),
+    (``Sign.Net.Crossing.circuit,
+      [``Sign.Net.Crossing.height,
+       ``Sign.Net.Crossing.indivisible,
+       ``Sign.Net.Crossing.difference_support,
+       ``Sign.Net.Crossing.lap,
+       ``Sign.Net.Crossing.one]),
+    (``Sign.Net.Crossing.Circuit.exit,
+      [``Sign.Net.Crossing.Circuit.first]),
+    (``Sign.Net.Crossing.Circuit.connected,
+      [``Sign.Net.Crossing.Circuit.first]),
+    (``Port.Dual.Moment.Bypass.gain,
+      [``Port.Dual.Moment.Bypass.recover,
+       ``Port.Dual.Moment.Bypass.pass_iff,
+       ``Sign.Net.Crossing.exclusive,
+       ``Port.Dual.Moment.Bypass.travel,
+       ``Port.Dual.Moment.Push.align,
+       ``gain_of_tait]),
+    (``Port.Dual.Moment.Bypass.pressure,
+      [``Port.Dual.Moment.Bypass.partition,
+       ``Port.Dual.Moment.Bypass.loop]),
+    (``Port.Dual.Moment.Bypass.single,
+      [``Port.Dual.Moment.Bypass.trim,
+       ``Sign.Net.Crossing.least,
+       ``Sign.Net.Crossing.circuit,
+       ``Port.Dual.Moment.Bypass.splice_iff]),
+    (``Port.Dual.Moment.Bypass.single_iff,
+      [``Port.Dual.Moment.Bypass.between,
+       ``Port.Dual.Moment.Bypass.clear_iff,
+       ``Port.Dual.Moment.Bypass.join_iff,
+       ``Sign.Net.Crossing.circuit,
+       ``Port.Dual.Moment.Push.copy_iff,
+       ``Sign.Net.Crossing.integrate]),
+    (``Port.Dual.Moment.Bypass.obstruction,
+      [``Port.Dual.Moment.Bypass.strict,
+       ``Port.Dual.Moment.Bypass.realize,
+       ``Port.Dual.Moment.ReadsGraph.colour,
+       ``gain_of_tait]),
+    (``Port.Door.Twins.switch,
+      [``Port.Door.Twins.linked,
+       ``Port.Door.Twins.describe,
+       ``Port.Door.Twins.flip_of]),
+    (``Port.Door.Twins.hold_all,
+      [``Port.Door.Twins.possibilities_of,
+       ``Port.Door.hold,
+       ``Port.Door.Twins.apart]),
+    (``Port.Door.Twins.two_rows,
+      [``Port.Door.Twins.win,
+       ``Port.Door.Twins.switch,
+       ``Port.Door.Twins.stuck₁,
+       ``Port.Door.Twins.stuck₂,
+       ``Port.Door.Twins.hold_all,
+       ``Port.Door.Twins.found,
+       ``Port.Door.Twins.mixed,
+       ``Port.Door.locked,
+       ``Port.Door.distribute])]
+  let blocked := [`FourColor.fourColorTheorem, `FourColor.BasicFourColor,
+    `FourColor.CompositionalComplete, `FourColor.Bulk, `FourColor.Discharge,
+    `FourColor.Present, `FourColor.Configurations, `FourColor.Reduce,
+    `FourColor.ClassicalAssembly, `FourColor.TriangleChainComplete,
+    `FourColor.theConfigs, `FourColor.theDrules, `FourColor.reducible_all,
+    `FourColor.theRedpart, `FourColor.redpartSound_theRedpart, `FourColor.P2Replay62,
+    `FourColor.P2Conditional, `FourColor.WheelRepairData, `FourColor.ExceptionalRepairData]
+  for (root,required) in checks do
+    for ax in (← liftCoreM <| collectAxioms root) do
+      unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
+        throwError m!"Unexpected axiom in {root}: {ax}"
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if blocked.any (·.isPrefixOf (privateToUserName n)) then
+          throwError m!"Unexpected dependency in {root}: {n}"
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing mixing dependency {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in

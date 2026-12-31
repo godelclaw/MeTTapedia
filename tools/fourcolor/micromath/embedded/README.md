@@ -7841,3 +7841,54 @@ SHA-256 digests of the shared-frame version
 challenge.umd  49407e2bb8e8ef7af7dbbe08bd56951ef4a7ec854077304875d9f87e1ff3255e
 all.ump        620b6880fb5a9439fb7eac6f82dc569438e2c802e213ff22b9845aebf4d6ac95
 ```
+
+## Two inputs for one diamond
+
+On the same diamond with two band caps, consider these three rows.
+After the core, each six-site block uses the order above. Slot zero
+of each block is an inactive pole.
+
+```text
+        core        north   south
+P       0012121203  021303  021303
+Q       0012131203  031202  021303
+R       0112132003  022013  022303
+```
+
+[The three finite checks](pair_law.py) show why keeping both inputs
+helps. For each of P and Q, a single permutation on any subset fails
+to separate sites 0 and 1 while preserving a proper assignment. In
+contrast R separates them, is proper, and takes at every site either P
+or Q renamed by the cycle `(0 1 2)`. The same cycle applies to all
+sites. [The Lean proof](../../../lean/fourcolor-classical/compositional#a-single-circuit-for-two-openings)
+lifts the three assignments to arbitrary positive even lengths and
+shows P and Q are one actual Kempe exchange apart.
+
+For each negative check, keep the first terminal and move the second.
+The other direction follows by inverting the permutation and renaming
+the output. Six bits encode the first three images, which must be
+distinct. Their bitwise sum modulo two gives the fourth image. Fourteen
+bits choose the remaining sites. These sixteen sites and their 38 edges
+are present for every length. They include the first two path sites
+and the far end of the north band, with no requirement that the second
+site see the far end. The positive check uses both complete folded bands
+and checks every palette frame. Readback tests the Boolean constraints
+on all 2^20 inputs. The controls reverse the terminal test and break
+the proof join.
+
+| Local encoding | Instructions | Stream bytes | Zstd bytes |
+|---|---:|---:|---:|
+| Compare all resulting names directly | 207,498 | 2,005,372 | 1,507,892 |
+| Compare only across a change of side | 154,316 | 1,467,768 | 1,085,917 |
+
+```sh
+python3 pair_law.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"
+python3 pair_law.py "$UM" "$CURRICULUM" "$DK" "$DIRECT_OUTPUT" --direct
+```
+
+SHA-256 digests of the second encoding
+
+```text
+challenge.umd  f8f6aaf77b2e77b8ceb26f3e9abc1196430ee4691d44faa090572bfaf88d5a28
+all.ump        3aebd85e66fc81d82805bd13a8647b3d15405bf1b15d9a6fe4ee4b97b05c6865
+```
