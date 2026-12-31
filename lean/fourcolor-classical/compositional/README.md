@@ -22424,3 +22424,93 @@ meet a saturated circuit. This statement remains open. The
 [physical examples and Micromath laws](../../../tools/fourcolor/micromath/embedded#two-returns-and-their-overlap)
 show why insisting on disjoint returns or two exit colours at a
 prescribed opening would lose solutions.
+
+## A permanent Kempe lock and a five-round escape
+
+Start with the open diamond in
+[James A. Tilley, *The Birkhoff Diamond as Double Agent*, Figures 4 and 5](https://arxiv.org/pdf/1809.02807#page=5).
+Use vertex labels 0 and 1 for the ends of the deleted edge. In the following diagram, 0 and 1 are
+each joined to the whole adjacent column of three vertices. Inside the
+diamond, 8 sees 2,3,5,6 and 9 sees 3,4,6,7. Vertices 8 and 9 are adjacent.
+
+```text
+        2 ------- 5
+      / |    8    | \
+     0--3    |    6--1
+      \ |    9    | /
+        4 ------- 7
+```
+
+On each end, independently, put a cap against the four terminals
+`x,y,a,b`, where `x,y` are 0,1 and `a,b` are 2,5 or 4,7.
+One option is a single pole adjacent to all four. The other has
+two rails and a path of positive even length. The left rail sees
+`x,a`, the right sees `y,b`, and both see every path vertex.
+The near end sees `a,b` and the far end sees `x,y`. Replacing
+the missing edge gives a spherical triangulation by the two fans
+on the sides of each path. The path lengths may grow independently.
+
+[The graph theorem](../MettapediaFourColor/LocalDoorPath.lean) gives an
+equal-endpoint proper colouring and addresses **every** such start.
+No sequence of ordinary two-colour component swaps can separate 0 and 1.
+At most five rounds of partial palette permutations suffice. In each
+round, one permutation acts on a subset and the resulting assignment
+is proper. A round can change arbitrarily many vertices. The input and
+all intermediate colourings are on the graph with the edge removed.
+The final assignment is proper with the edge back in place.
+
+### Why the swaps are trapped
+
+Call the common colour 0. Vertices 3 and 6 have different colours.
+If they agreed, the upper pair 2,5 together with 3 would exhaust the
+nonzero colours and force 8 to have colour 0. The lower pair would
+force the same colour at 9. Name the colours of 3 and 6 as 2 and 1.
+Now 8 and 9 are 0 and 3 in some order. Reflect to put 0 at 8.
+The lower rim pair 4,7 is forced to be 1,2. The upper pair 2,5
+can be 1,2 or 1,3 or 3,2.
+
+For each cap let c be the nonzero colour missing at its four terminals.
+There is an alternating 0,c path from x to y. A pole has colour c.
+For different rails the middle path has only two colours available,
+so its ends agree by parity. They must have colour c. For equal rails
+both rails have colour c and the near end has colour 0. These give
+a four-edge path via the rails.
+
+Thus the lower cap locks colour 3. If vertex 2 has colour 1,
+the path 0,2,8,6,1 locks colour 1. Otherwise the upper cap does.
+The path 0,3,8,5,1 and the upper cap do the same for colour 2.
+This argument applies again after every swap. Lean also proves the
+invariant when two disjoint colour pairs can swap simultaneously.
+See [the invariant](../MettapediaFourColor/LocalDoorLock.lean)
+and [the component semantics](../MettapediaFourColor/LocalDoorNative.lean).
+
+### Why the larger moves work
+
+1. If needed, interchange colour 3 with the missing member of {1,2} on
+   the whole upper cap including 2,5. Both rim pairs now read 1,2.
+2. With different rails, fold the row to a path of length two.
+   Map its final vertex to the far end, the remaining 3s to the near
+   end and all zeros to the middle. With equal rails, fold by colour
+   onto a triangle. Its near end is 0 and its far end is 1 or 2.
+   Interchanging 1 and 2 on either or both rows aligns both triangles
+   in one round. The pole occupies its own slot in the equal case.
+3. [Four short scripts](../MettapediaFourColor/LocalDoorScripts.lean)
+   finish the four pairs of rail types in 2, 2, 3 and 2 rounds.
+   The vectors in a row give the ten core colours and the two sets of
+   six cap colours. Check each edge and check that every changed colour
+   follows the displayed permutation. The [fold](../MettapediaFourColor/LocalDoorFold.lean)
+   pulls the **same complete row** back to every original vertex.
+   A change of colour names conjugates each permutation and costs no round.
+
+The fold uses only a distinguished even walk with distinct ends in the
+row graph. [The abstract theorem](../MettapediaFourColor/LocalDoorEscape.lean)
+therefore applies beyond paths. The planar interpretation above is
+for paths. The Lean results use actual simple graphs, with the drawing
+argument given here separately. The [finite Micromath laws](../../../tools/fourcolor/micromath/embedded#four-folded-cap-repairs)
+check the two-colour invariant along a four-edge path, the two-edge
+parity step, the fold cases and the four repairs. The proof on arbitrary
+rows and the induction over arbitrary Kempe histories are in Lean.
+
+These examples have separating quadrilaterals when the edge is restored.
+They establish a difference between two move sets. The universal problem
+still requires an escape on the internally six-connected residual maps.

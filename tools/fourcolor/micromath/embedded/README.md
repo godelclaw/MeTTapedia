@@ -7792,3 +7792,52 @@ SHA-256 digests
 challenge.umd  3f839234335e45c40b80603d4a4c997ba23dbbc010d85826814d950bbc8cf535
 all.ump        4900e55a762aa731d402aa903022a93365ad1fec8fc7165ebd091d03540401c4
 ```
+
+## Four folded cap repairs
+
+[The Lean graph construction](../../../lean/fourcolor-classical/compositional#a-permanent-kempe-lock-and-a-five-round-escape)
+extends the open diamonds in Figures 4 and 5 of
+[Tilley's paper](https://arxiv.org/abs/1809.02807). The graph has a permanent
+two-colour lock. A different move applies a permutation on a subset of
+vertices, with a proper complete colouring after every round.
+
+[cap_moves.py](cap_moves.py) proves four finite laws. A two-edge walk
+between different rail colours returns to the same colour. A four-edge
+walk in two colours locks its endpoints. At a cap, the rail colours,
+the near and far colours and one arbitrary row colour obey the two
+fold cases. Finally a common palette frame and two cap bits select an
+entire sequence on the folded graph. The last assertion checks all
+edges of every row, each permutation and every changed site. It
+requires different colours at the two endpoints in the final row.
+
+The first ten sites use the vertex order in the graph construction.
+Each additional block of six uses pole, left rail, right rail, near end,
+middle and far end. The pole and the extra near-to-far edge are active
+only for equal rails. A two-round script is padded with one identity.
+The two cap bits choose among four scripts. The first eight input bits
+name four colours, subject to injectivity in the last assertion. Readback
+compares the truth columns of the constraints, images and full colour
+assignments against direct evaluation at all 1,024 inputs, including
+noninjective frames. The test also reverses the final endpoint comparison
+and breaks the join.
+
+| Boolean formulation | Instructions | Stream bytes | Zstd bytes |
+|---|---:|---:|---:|
+| Compare after choosing the cap pair at each site | 1,070,234 | 14,737,001 | 7,704,921 |
+| Share one frame per branch and choose the branch once | 168,061 | 1,608,589 | 1,151,808 |
+
+These are two encodings of the same four finite laws. The saving is local.
+The general graph proof including all lifts, unlimited Kempe histories
+and the two preliminary alignment rounds remains in Lean.
+
+```sh
+python3 cap_moves.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"
+python3 cap_moves.py "$UM" "$CURRICULUM" "$DK" "$DIRECT_OUTPUT" --direct
+```
+
+SHA-256 digests of the shared-frame version
+
+```text
+challenge.umd  49407e2bb8e8ef7af7dbbe08bd56951ef4a7ec854077304875d9f87e1ff3255e
+all.ump        620b6880fb5a9439fb7eac6f82dc569438e2c802e213ff22b9845aebf4d6ac95
+```

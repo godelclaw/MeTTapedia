@@ -178,6 +178,7 @@ import MettapediaFourColor.LocalSignWire
 import MettapediaFourColor.LocalSupportRestriction
 import MettapediaFourColor.LocalSupportPrice
 import MettapediaFourColor.StraightSupportResidual
+import MettapediaFourColor.LocalDoorPath
 import MettapediaFourColor.StraightEdgeTurn
 import MettapediaFourColor.EdgeTurnPacking
 import MettapediaFourColor.EdgeTurnVacancy
@@ -15265,6 +15266,150 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing support dependency {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
+run_cmd do
+  checkRepairRoots "A permanent Kempe lock and a five-round escape"
+    [``Port.Door.Escape.mono,
+     ``Port.Door.Escape.pull,
+     ``Port.Door.Valid.paint,
+     ``Port.Door.Changes.paint,
+     ``Port.Door.Escape.paint,
+     ``Port.Door.Valid.mirror,
+     ``Port.Door.Changes.mirror,
+     ``Port.Door.Escape.mirror,
+     ``Port.Door.band_stable,
+     ``Port.Door.even_end,
+     ``Port.Door.types,
+     ``Port.Door.scripts,
+     ``Port.Door.pole_fits,
+     ``Port.Door.distribute,
+     ``Port.Door.band_fits,
+     ``Port.Door.ready,
+     ``Port.Door.Core.triple,
+     ``Port.Door.frame_spec,
+     ``Port.Door.Core.normal,
+     ``Port.Door.orient,
+     ``Port.Door.normalise,
+     ``Port.Door.pole_mobile,
+     ``Port.Door.band_mobile,
+     ``Port.Door.front,
+     ``Port.Door.escape,
+     ``Port.Door.pair_move,
+     ``Port.Door.two,
+     ``Port.Door.four,
+     ``Port.Door.pole_held,
+     ``Port.Door.band_held,
+     ``Port.Door.Involution.paint,
+     ``Port.Door.Involution.mirror,
+     ``Port.Door.normal_hold,
+     ``Port.Door.pole,
+     ``Port.Door.band,
+     ``Port.Door.hold,
+     ``Port.Door.permanent,
+     ``Port.Door.separation,
+     ``Port.Door.diamond_iff,
+     ``Port.Door.layout_iff,
+     ``Port.Door.legal_iff,
+     ``Port.Door.read_iff,
+     ``Port.Door.lift_step,
+     ``Port.Door.locked,
+     ``Port.Door.Escape.run,
+     ``Port.Door.unlock,
+     ``Port.Door.plain,
+     ``Port.Door.bipartite,
+     ``Port.Door.walk_even,
+     ``Port.Door.strip,
+     ``Port.Door.breaks,
+     ``Port.Door.two_poles,
+     ``Port.Door.one_strip,
+     ``Port.Door.two_strips,
+     ``Port.Door.Field.mirror_twice,
+     ``Port.Door.Field.repaint,
+     ``Port.Door.Field.read_all,
+     ``Port.Door.all_read,
+     ``Port.Door.Field.encode]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Port.Door.ready,
+      [``Port.Door.scripts,
+       ``Port.Door.Escape.pull]),
+    (``Port.Door.escape,
+      [``Port.Door.normalise,
+       ``Port.Door.front,
+       ``Port.Door.ready,
+       ``Port.Door.Escape.mirror,
+       ``Port.Door.Escape.paint]),
+    (``Port.Door.band_fits,
+      [``Port.Door.types,
+       ``Port.Door.distribute,
+       ``Port.Door.even_end]),
+    (``Port.Door.permanent,
+      [``Port.Door.hold,
+       ``Port.Door.normal_hold,
+       ``Port.Door.normalise]),
+    (``Port.Door.separation,
+      [``Port.Door.permanent,
+       ``Port.Door.escape]),
+    (``Port.Door.locked,
+      [``Port.Door.lift_step,
+       ``Port.Door.hold]),
+    (``Port.Door.breaks,
+      [``Port.Door.locked,
+       ``Port.Door.unlock,
+       ``Port.Door.Escape.run,
+       ``Port.Door.layout_iff]),
+    (``Port.Door.two_poles,
+      [``Port.Door.pole_fits,
+       ``Port.Door.pole_held,
+       ``Port.Door.breaks]),
+    (``Port.Door.one_strip,
+      [``Port.Door.band_fits,
+       ``Port.Door.band_held,
+       ``Port.Door.walk_even,
+       ``Port.Door.breaks,
+       ``Port.Door.pole_fits]),
+    (``Port.Door.two_strips,
+      [``Port.Door.band_fits,
+       ``Port.Door.band_held,
+       ``Port.Door.walk_even,
+       ``Port.Door.breaks,
+       ``Port.Door.normal_hold,
+       ``Port.Door.scripts])]
+  let blocked := [`FourColor.fourColorTheorem, `FourColor.BasicFourColor,
+    `FourColor.CompositionalComplete, `FourColor.Bulk, `FourColor.Discharge,
+    `FourColor.Present, `FourColor.Configurations, `FourColor.Reduce,
+    `FourColor.ClassicalAssembly, `FourColor.TriangleChainComplete,
+    `FourColor.theConfigs, `FourColor.theDrules, `FourColor.reducible_all,
+    `FourColor.theRedpart, `FourColor.redpartSound_theRedpart, `FourColor.P2Replay62,
+    `FourColor.P2Conditional, `FourColor.WheelRepairData, `FourColor.ExceptionalRepairData]
+  for (root,required) in checks do
+    for ax in (← liftCoreM <| collectAxioms root) do
+      unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
+        throwError m!"Unexpected axiom in {root}: {ax}"
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if blocked.any (·.isPrefixOf (privateToUserName n)) then
+          throwError m!"Unexpected dependency in {root}: {n}"
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing cap dependency {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
