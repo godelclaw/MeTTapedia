@@ -1,5 +1,8 @@
 # A colouring from ten short schedules
 
+[Clockwise assignment on a triangle](#clockwise-assignment-on-a-triangle)
+checks a rule for choosing together and the converse for every proposed assignment.
+
 [One proof around a seven](#one-proof-around-a-seven)
 uses a single origin and six checked substitutions to cover all 21 pairs.
 
@@ -8455,4 +8458,52 @@ SHA-256 digests
 challenge.umd   47a3fce440aa2d43d8578c4ddd07809636864cc15bdbde394503502c1307d6e8
 direct/all.ump  dca681d3d6865f4717a16cb9e85a8a88531989af24a62314c8d08636142aa8ac
 shared/all.ump  cae98c516a29cc6c93e2d3b365d078879709502b9321455e6ee1ad0f8b29f3ee
+```
+
+## Clockwise assignment on a triangle
+
+[The geometric argument](../../../../lean/fourcolor-classical/compositional#six-disjoint-pairs-of-pentagons)
+assigns high neighbours to three adjacent pentagons. A single
+pentagon can use a tip opposite its two partners. Each side
+also has an offer shared by its endpoints. A tip contributes zero
+or one unit. A side contributes zero, one or two, since only its
+two endpoints can use it.
+
+[The checked rule](triangle_accounts.py) is the same at each corner.
+Take the tip when present. Otherwise take the clockwise side if
+possible, leaving it to the next corner if that corner has no other
+option, the side has just one unit and the anticlockwise side is
+available.
+
+All three choices fit together if each corner has an option, each
+pair has two units between them and the three together have three.
+The converse checks **any** proposed choices. Two one-unit sides
+and nothing else pass all the singleton and pair tests while
+violating the joint condition. Removing the three-way checks
+therefore gives a false goal.
+
+| Same challenge | Instructions | Bytes | Zstandard bytes |
+|---|---:|---:|---:|
+| Three separate proofs | 83,598 | 790,456 | 449,552 |
+| One proof with two rotations | 29,663 | 280,187 | 202,647 |
+
+A bit chooses which implication to prove. Readback checks both
+directions, including the derived choices and the arithmetic meaning
+of the guards. The two checkers reject the weakened goal and a
+misrouted projection. These proofs concern the abstract offers.
+Lean proves existence geometrically, including why a surviving map
+cannot contain the three-way shortage. The two arguments use
+different representations. This comparison does not change the full
+classical proof size.
+
+```sh
+python3 -B triangle_accounts.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"
+```
+
+SHA-256 digests
+
+```text
+challenge.umd   424360020e61d68f7e64a20c926359f953dac507f3fcf7e48c6e70a14be8758d
+direct/all.ump  280eb25cb43d0a11b11da552477c119b87886414fdcf223c4e84356c74cd60f2
+shared/all.ump  9d3bdff71b65ffd624b683a04e6f78d0e952ce2fc465a71d41303ac60ea29d75
 ```

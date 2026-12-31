@@ -201,6 +201,8 @@ import MettapediaFourColor.StraightPriceResidual
 import MettapediaFourColor.StraightPivotResidual
 import MettapediaFourColor.StraightSoleResidual
 import MettapediaFourColor.ShortBoundarySingles
+import MettapediaFourColor.StraightDemandResidual
+import MettapediaFourColor.ShortBoundaryDemand
 import MettapediaFourColor.StraightEdgeTurn
 import MettapediaFourColor.EdgeTurnPacking
 import MettapediaFourColor.EdgeTurnVacancy
@@ -17437,6 +17439,156 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing private contact dependency {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
+run_cmd do
+  checkRepairRoots "Joint choice on a pentagon triangle and six pairs on the sphere"
+    [``Port.Wheel.Parallel.Junction.PentagonTrio.room,
+     ``Port.Wheel.Parallel.Junction.PentagonTrio.connected,
+     ``Port.Wheel.Parallel.Junction.PentagonTrio.mirrors,
+     ``Port.Wheel.Parallel.Junction.PentagonTrio.backRoom,
+     ``Port.Wheel.Parallel.Junction.PentagonTrio.backConnected,
+     ``Port.Wheel.Parallel.Junction.PentagonTrio.cover,
+     ``Port.Wheel.Parallel.Junction.PentagonTrio.reach,
+     ``Port.Wheel.Parallel.Junction.PentagonTrio.contract,
+     ``Port.Wheel.Parallel.Junction.PentagonTrio.free,
+     ``Straight.Surround.Pay.Singles.nextSeven,
+     ``Straight.Surround.Pay.Singles.three_degrees,
+     ``Straight.Surround.Pay.Singles.triangle_disk,
+     ``Straight.Surround.Pay.Singles.no_four,
+     ``Straight.Surround.Pay.Singles.facing,
+     ``Straight.Surround.Pay.Singles.high_arc,
+     ``Straight.Surround.Pay.Singles.Select.rotate,
+     ``Straight.Surround.Pay.Singles.forced,
+     ``Straight.Surround.Pay.Singles.pay_two,
+     ``Straight.Surround.Pay.Singles.choose_joint,
+     ``Straight.Surround.Pay.Singles.select_three,
+     ``Straight.Surround.Pay.Singles.member,
+     ``Straight.Surround.Pay.Singles.accounts_mono,
+     ``Straight.Surround.Pay.Singles.least_exists,
+     ``Straight.Surround.Pay.Singles.Least.one,
+     ``Straight.Surround.Pay.Singles.Least.over,
+     ``Straight.Surround.Pay.Singles.Least.crossing,
+     ``Straight.Surround.Pay.Singles.between,
+     ``Straight.Surround.Pay.Singles.Least.clique,
+     ``Straight.Surround.Pay.Singles.one_unit,
+     ``Straight.Surround.Pay.Singles.two_units,
+     ``Straight.Surround.Pay.Singles.three_units,
+     ``Straight.Surround.Pay.Singles.offered,
+     ``Straight.Surround.Pay.Singles.single_account,
+     ``Straight.Surround.Pay.Singles.triple_pay,
+     ``Straight.Surround.Pay.Singles.clique_pay,
+     ``Straight.Surround.Pay.Singles.Least.clash,
+     ``Straight.Surround.Pay.Singles.Conflict.mono,
+     ``Straight.Surround.Pay.Singles.limit,
+     ``Straight.Surround.Pay.Singles.feasible,
+     ``Straight.Surround.Pay.Singles.separated_supply,
+     ``Straight.Surround.Pay.Singles.surviving,
+     ``Straight.Surround.Pay.Singles.endpoints_length,
+     ``Straight.Surround.Pay.Singles.Picks.fresh,
+     ``Straight.Surround.Pay.Singles.pick_pairs,
+     ``Straight.Surround.Pay.Singles.six_pairs,
+     ``Straight.Sphere.three_selection,
+     ``Straight.Sphere.demand_supply,
+     ``Straight.Sphere.demand_tait,
+     ``Straight.Sphere.demand_gain,
+     ``FourColor.ShortBoundary.demand_map,
+     ``FourColor.ShortBoundary.demand_original,
+     ``FourColor.ShortBoundary.no_separated_original,
+     ``FourColor.ShortBoundary.six_pairs_original]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Straight.Surround.Pay.Singles.select_three,
+      [``Straight.Surround.Pay.Singles.pay_two,
+       ``Straight.Surround.Pay.Singles.choose_joint,
+       ``Straight.Surround.Pay.Singles.high_arc,
+       ``Straight.Surround.Pay.Singles.facing,
+       ``Straight.Surround.Pay.Singles.triangle_disk,
+       ``Straight.Surround.Pay.Singles.three_degrees,
+       ``Port.Wheel.Parallel.Junction.PentagonTrio.reach,
+       ``Port.Wheel.Parallel.Junction.PentagonTrio.free]),
+    (``Straight.Surround.Pay.Singles.separated_supply,
+      [``Straight.Surround.Pay.Singles.limit,
+       ``Straight.Surround.Pay.Singles.feasible,
+       ``Straight.Surround.Pay.Singles.least_exists,
+       ``Straight.Surround.Pay.Singles.Least.clash,
+       ``Straight.Surround.Pay.Singles.Least.over,
+       ``Straight.Surround.Pay.Singles.Least.crossing,
+       ``Straight.Surround.Pay.Singles.Least.clique,
+       ``Straight.Surround.Pay.Singles.between,
+       ``Straight.Surround.Pay.Singles.triple_pay,
+       ``Straight.Surround.Pay.Singles.three_units,
+       ``Straight.Surround.Pay.Singles.single_account]),
+    (``Straight.Surround.Pay.Singles.six_pairs,
+      [``Straight.Surround.Pay.Singles.Picks.fresh,
+       ``Straight.Surround.Pay.Singles.surviving,
+       ``Straight.Surround.Pay.Singles.pick_pairs,
+       ``Straight.Surround.Pay.Singles.endpoints_length]),
+    (``Straight.Sphere.demand_gain,
+      [``Straight.Sphere.demand_tait,
+       ``Straight.Sphere.demand_supply,
+       ``Straight.Sphere.three_selection,
+       ``Straight.Sphere.private_spacing,
+       ``Straight.Surround.Pay.Singles.select_three,
+       ``Straight.Surround.Pay.Singles.separated_supply]),
+    (``FourColor.ShortBoundary.no_separated_original,
+      [``FourColor.ShortBoundary.demand_original,
+       ``FourColor.ShortBoundary.demand_map,
+       ``FourColor.ShortBoundary.stars_onto,
+       ``FourColor.ShortBoundary.project_faces,
+       ``Straight.Sphere.demand_supply,
+       ``Straight.Surround.Pay.Singles.surviving]),
+    (``FourColor.ShortBoundary.six_pairs_original,
+      [``FourColor.ShortBoundary.demand_original,
+       ``Straight.Sphere.demand_supply,
+       ``Straight.Surround.Pay.Singles.six_pairs]),
+    (``Straight.Sphere.demand_contacts_iff,
+      [``Straight.Sphere.sole_contacts_iff,
+       ``Straight.Sphere.demand_supply,
+       ``Straight.Surround.Pay.Singles.six_pairs]),
+    (``Straight.Sphere.fourColor_of_demand_contacts,
+      [``Straight.Sphere.demand_contacts_iff,
+       ``fourColor_of_residual,
+       ``onePair_of_residual]),
+    (``Straight.Sphere.drawing_of_demand_contacts,
+      [``Straight.Sphere.demand_contacts_iff,
+       ``drawing_of_residual,
+       ``onePair_of_residual])]
+  let blocked := [`Lean.ofReduceBool, `sorryAx,
+    `FourColor.fourColorTheorem, `FourColor.BasicFourColor,
+    `FourColor.CompositionalComplete, `FourColor.Bulk, `FourColor.Discharge,
+    `FourColor.Present, `FourColor.Configurations, `FourColor.Reduce,
+    `FourColor.ClassicalAssembly, `FourColor.TriangleChainComplete,
+    `FourColor.theConfigs, `FourColor.theDrules, `FourColor.reducible_all,
+    `FourColor.theRedpart, `FourColor.redpartSound_theRedpart, `FourColor.P2Replay62,
+    `FourColor.P2Conditional, `FourColor.WheelRepairData, `FourColor.ExceptionalRepairData]
+  for (root,required) in checks do
+    for ax in (← liftCoreM <| collectAxioms root) do
+      unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
+        throwError m!"Unexpected axiom in {root}: {ax}"
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if blocked.any (·.isPrefixOf (privateToUserName n)) then
+          throwError m!"Unexpected dependency in {root}: {n}"
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing separated request dependency {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in

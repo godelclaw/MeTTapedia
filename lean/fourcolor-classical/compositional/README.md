@@ -16,6 +16,9 @@ lake exe cache get
 lake build
 ```
 
+[Six disjoint pairs of pentagons](#six-disjoint-pairs-of-pentagons)
+follow from a joint choice on triangles and a minimal counting argument.
+
 [One private pentagon per seven](#one-private-pentagon-per-seven)
 cancels matched curvature and identifies which pentagons must remain.
 
@@ -23396,3 +23399,105 @@ checks. The [Micromath comparison](../../../tools/fourcolor/micromath/embedded#o
 isolates the cyclic deduction. The repair arguments remain in Lean.
 This restriction does not establish a contradiction for all remaining
 maps or remove a classical coverage entry.
+
+## Six disjoint pairs of pentagons
+
+In the same reduced setting as the [private pentagon
+argument](#one-private-pentagon-per-seven), a surviving obstruction
+must supply six pairs of distinct nonadjacent pentagons. Each pair
+makes requests of the same high vertex. All twelve pentagons are
+distinct. Demand at the high vertex still exceeds its capacity after
+removing the endpoints of every preceding pair from the count.
+
+### How to find a pair
+
+A vertex of degree d above six has capacity d − 6. A pentagon
+requests all its high neighbours. If it has none, it requests all
+high vertices two steps away. The covering rule supplies at least
+one such vertex. Count a high vertex just once, however many ways
+a pentagon reaches it.
+
+Omit **any eleven** pentagons, or fewer. Euler leaves more requests
+(counting one unit per remaining pentagon) than total capacity.
+Among the remaining pentagons choose a smallest group T whose size
+exceeds the sum of capacities of its possible destinations. This is
+the usual deficient-set argument behind Hall's marriage theorem.
+
+1. [T is short by exactly one unit](../MettapediaFourColor/StraightDemandMinimal.lean).
+   Every destination of T faces more requests in T than it can serve.
+   Otherwise remove all its requesters. Also, every proper split into
+   two nonempty parts shares a destination, or one part would already
+   have a shortfall.
+2. Suppose no destination sees two nonadjacent pentagons in T.
+   Then T is a [clique](../MettapediaFourColor/StraightDemandClique.lean).
+   Indeed, two nonadjacent pentagons next to a third lie two steps
+   apart on its five-cycle. The intervening vertex is high by the
+   pair rule, and they both request it. This proves transitivity of
+   adjacency on T. The shared destination across each split then
+   proves the claim.
+3. At most three pentagons can be mutually adjacent. The five-cycle
+   around any one of them has no chords. A singleton has a
+   destination. Two adjacent pentagons can make compatible choices
+   by the private pentagon result. The triangle argument below
+   handles three. Thus [even a clique can pay](../MettapediaFourColor/StraightDemandTriangle.lean),
+   contradicting the choice of T.
+
+So a [separated pair exists](../MettapediaFourColor/StraightDemandSupply.lean).
+Remove its two endpoints from the count and repeat. After five choices
+only ten pentagons have been removed, so [the sixth choice is still
+available](../MettapediaFourColor/StraightDemandPairs.lean).
+There is no bound here on the size of the map or on the largest degree.
+
+### Why three pairwise choices need a joint argument
+
+Consider three mutually adjacent pentagons A, B and P. Each touches
+a high vertex by the covering rule. If all three are private, no
+seven gets two requests and no vertex can touch all three. Otherwise
+let P have at least two high neighbours. Make compatible choices H
+and K for A and B. If P has a third choice, take it.
+
+If the choice fails, P must see exactly H and K. Both are sevens,
+since an eight or higher could serve two. A cannot also see K, for
+that would give a four-clique. Any other option for A frees H for P.
+The same reasoning applies to B. The [only possible
+failure](../MettapediaFourColor/StraightThreeChoice.lean) would
+therefore have A and B private and this cyclic order around P
+
+```text
+              A-----B
+             / \   / \
+            /   \ /   \
+           H-----P-----K
+            \    |    /
+             \---X---/
+```
+
+[The rotation determines the two sides](../MettapediaFourColor/StraightThreeAccess.lean).
+X cannot be a five because it is two steps from A on the rim of H.
+If X is a six, the other three outer degrees are also six by the
+pair rule. The [resulting nine-cell disk](../MettapediaFourColor/StraightThreeDisk.lean)
+admits a repair from every exterior word. Consequently X is high,
+giving P the missing choice. This also proves a separate geometric
+fact. Whenever P touches both owners of A and B, those owners have
+a common high neighbour adjacent to P.
+
+### Scope and computer checks
+
+The [native map proof](../MettapediaFourColor/StraightDemandEscape.lean)
+allows either the deletion field or an uncrowded core. The
+[original triangulation](../MettapediaFourColor/ShortBoundaryDemand.lean)
+has the same hypotheses as the preceding original-map result.
+Finding a set of at most eleven omissions with no separated pair at
+an overloaded vertex suffices to colour it. The
+[remaining implication](../MettapediaFourColor/StraightDemandResidual.lean)
+also retains all previous restrictions.
+
+The new [disk check](../MettapediaFourColor/LocalPortPentagonTrio.lean)
+uses two passes over the colour splits on an eleven-position boundary.
+Earlier finite field, turn, pair and spacing arguments also enter.
+[Micromath](../../../tools/fourcolor/micromath/embedded#clockwise-assignment-on-a-triangle)
+checks a constructive rule on the six possible outer offers.
+The matching here allocates units of degree excess. It does not choose
+colours. The six pairs may share a high vertex and actual exterior
+components. A compatible improvement from the supplied contacts is
+still required. The classical ledger is unchanged.
