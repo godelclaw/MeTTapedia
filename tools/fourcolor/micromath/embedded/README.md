@@ -1,5 +1,8 @@
 # A colouring from ten short schedules
 
+[The price of an odd return](#the-price-of-an-odd-return) checks
+the four inequalities used to bound odd circuits of arbitrary length.
+
 [Two switches and three marks](#two-switches-and-three-marks)
 connects joint choices to the recognition of a nonagon.
 
@@ -8148,4 +8151,63 @@ SHA-256 digests
 ```text
 challenge.umd  f30acebb81545a6b4bc6182c67dba2fad837d3f46fed4765ee84ad4ba7d879ef
 all.ump        d17915899bfb177734aa7642a8ea2fd4bd4a621065f3adc92c332250c66a67ed
+```
+
+## The price of an odd return
+
+On a rim where all the neighbours have degree six, the local data
+for the charge calculation admit seven modes. A step from mode
+`i` to mode `j` has an upper cost `2w` in
+[the Lean table](../../../../lean/fourcolor-classical/MettapediaFourColor/StraightIsolatedMachines.lean).
+The bound needed on a seven-cycle is 120. Charging 18 per step
+gives 126. Where can the missing six come from?
+
+Use half units of the table, so the target saving is three.
+Define the debt of a step by `D = 9 + p[j] - p[i] - w`.
+
+```text
+mode          0  1  2  3  4  5  6
+p             4  7  6  6  3  0  6
+A even        0  3  2  2  3  3  3
+A odd         3  2  3  3  3  3  0
+B even        0  0  1  1  0  3  0
+B odd         0  1  0  0  3  0  0
+r             0  1  2  0  0  0  0
+```
+
+* For either A or B, the increase from the old mode and phase to
+  the new mode and **opposite** phase is at most D. These are the
+  first two laws.
+* Within modes 1, 2 and 3, the third law says
+  `3D ≥ 1 + r[j] - r[i]`.
+* The last law checks the split. Exactly the modes outside 1, 2 and
+  3 have a pair of A or B values three apart.
+
+Start at any such separated mode, in the phase with the smaller
+value. An odd return raises the value by three. Otherwise the entire
+circuit lies in the middle three modes. At length at least seven
+the third law forces a total integer debt of at least three. In
+both cases summing cancels p. Even length can fail, as the steps
+0 to 6 and back have total weight 18.
+
+[The executable proof](rim_accounts.py) checks the inequalities
+on the 36 permitted steps. Readback tests every input vector on
+every designated arithmetic wire. Using the same phase on both
+sides of a step gives a false claim. Both checkers reject that
+challenge and a stream with a broken final join. Both accept the
+342,864-instruction proof, 3,379,360 bytes or 2,596,407 bytes
+compressed at Zstandard level 3. This is a separate proof. The
+[Lean circuit theorem](../../../../lean/fourcolor-classical/MettapediaFourColor/StraightIsolatedOdd.lean)
+also proves the summation argument and feeds the actual seven-sided
+charge bound.
+
+```sh
+python3 -B rim_accounts.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"
+```
+
+SHA-256 digests
+
+```text
+challenge.umd  23d1a2009c63b10dc8ae1ad5b9c8bfd73300d2d63ab357651f5e8fbdb25214b0
+all.ump        b48ed1bcc330ee2675f19fde50aa904aa250c57f417598fa379d222c0f075db8
 ```

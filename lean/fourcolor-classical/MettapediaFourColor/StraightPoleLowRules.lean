@@ -40,11 +40,28 @@ include geo in
 theorem Guards.checks (h : Guards R) : FiveChecks R :=
   ⟨h.cov,h.guard,fun {_} d deg f w _ j hit => h.shut (rotate_window geo d deg f w j hit)⟩
 
+/-- The low-degree accounts only need windows with two deleted
+neighbours. In that case the omitted region contains a connected
+triple, so a field can also be supplied by the geometry of the exterior. -/
+structure PairChecks (R : Data G) : Prop where
+  cov : Covered G
+  guard : Protected G
+  stop : ∀ {n : ℕ} (d : G.Dart), G.degree d.fst = n + 5 →
+    ∀ (f : Index n → ℕ), Works f → f 1 = 5 → keeps f 2 = false → ∀ j : Index n,
+      Matches f (fun i => G.degree (petal R d (-(j + i)))) → False
+
+omit [Fintype W] in
+theorem FiveChecks.paired (h : FiveChecks R) : PairChecks R :=
+  ⟨h.cov,h.guard,fun {_} d deg f w a _ => h.stop d deg f w a⟩
+
 section
-variable {n : ℕ} (h : FiveChecks R) (d : G.Dart) (deg : G.degree d.fst = n + 5)
+variable {n : ℕ} (h : PairChecks R) (d : G.Dart) (deg : G.degree d.fst = n + 5)
 include geo h deg
 
-theorem FiveChecks.small_rules (low : G.degree d.fst ≤ 6) : LowRules (n := n) (rowTier R d) := by
+omit [Fintype W] in
+theorem PairChecks.small_rules [Finite W] (low : G.degree d.fst ≤ 6) :
+    LowRules (n := n) (rowTier R d) := by
+  let _ := Fintype.ofFinite W
   let z : Index n → W := places R d
   have adj (i) : G.Adj d.fst (z i) := petal_adjacent R d _
   have pent (i) := (tier_of (geo.minimum_degree (z i))).1
@@ -64,12 +81,43 @@ theorem FiveChecks.small_rules (low : G.degree d.fst ≤ 6) : LowRules (n := n) 
   have w := (pent _).mp c
   clear a b c
   rcases show n = 0 ∨ n = 1 by omega with rfl|rfl
-  · apply h.stop d deg crownFive crownFive_works rfl j
+  · apply h.stop d deg crownFive crownFive_works rfl rfl j
     intro i
     fin_cases i <;> first | exact .inl rfl | exact .inr x | exact .inr y | exact .inr w
-  apply h.stop d deg shortFan shortFan_works rfl j
+  apply h.stop d deg shortFan shortFan_works rfl rfl j
   intro i
   fin_cases i <;> first | exact .inl rfl | exact .inr x | exact .inr y | exact .inr w
+
+omit deg [Fintype W] in
+theorem PairChecks.no_bends (six : G.degree d.fst = 6) : Bends (rowTier R d) := by
+  intro j a b h'
+  have p (i : Index 1) := tier_of (geo.minimum_degree (places R d i))
+  have x := (p _).1.mp a
+  have y := (p _).1.mp b
+  rcases h' with ⟨l,r⟩|⟨l,r⟩
+  · have u := (p _).1.mp l
+    have v := (p _).2.1.mp r
+    apply h.stop d six bendFive bendFive_works rfl rfl j
+    intro i
+    fin_cases i <;>
+      first | exact .inl rfl | exact .inr x | exact .inr y | exact .inr u | exact .inr v
+  have u := (p _).2.1.mp l
+  have v := (p _).1.mp r
+  apply h.stop d six turnBackFive turnBackFive_works rfl rfl j
+  intro i
+  fin_cases i <;>
+      first | exact .inl rfl | exact .inr x | exact .inr y | exact .inr u | exact .inr v
+
+end
+
+section
+variable {n : ℕ} (h : FiveChecks R) (d : G.Dart) (deg : G.degree d.fst = n + 5)
+include geo h deg
+
+omit [Fintype W] in
+theorem FiveChecks.small_rules [Finite W] (low : G.degree d.fst ≤ 6) :
+    LowRules (n := n) (rowTier R d) :=
+  PairChecks.small_rules geo h.paired d deg low
 
 end
 
@@ -80,23 +128,8 @@ theorem small_rules (low : G.degree d.fst ≤ 6) : LowRules (n := n) (rowTier R 
   FiveChecks.small_rules geo (h.checks geo) d deg low
 
 omit deg in
-theorem no_bends (six : G.degree d.fst = 6) : Bends (rowTier R d) := by
-  intro j a b h'
-  apply h.shut
-  have p (i : Index 1) := tier_of (geo.minimum_degree (places R d i))
-  have x := (p _).1.mp a
-  have y := (p _).1.mp b
-  rcases h' with ⟨l,r⟩|⟨l,r⟩
-  · have u := (p _).1.mp l
-    have v := (p _).2.1.mp r
-    apply rotate_window geo d six bendFive bendFive_works j
-    intro i
-    fin_cases i <;> first | exact .inl rfl | exact .inr x | exact .inr y | exact .inr u | exact .inr v
-  have u := (p _).2.1.mp l
-  have v := (p _).1.mp r
-  apply rotate_window geo d six turnBackFive turnBackFive_works j
-  intro i
-  fin_cases i <;> first | exact .inl rfl | exact .inr x | exact .inr y | exact .inr u | exact .inr v
+theorem no_bends (six : G.degree d.fst = 6) : Bends (rowTier R d) :=
+  PairChecks.no_bends geo (h.checks geo).paired d six
 
 end
 end FourColor.Augment.Local.Straight.Surround

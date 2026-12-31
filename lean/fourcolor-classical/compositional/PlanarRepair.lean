@@ -191,6 +191,8 @@ import MettapediaFourColor.StraightAngleThirteen
 import MettapediaFourColor.LocalPortBandParity
 import MettapediaFourColor.ShortBoundaryNineOverlap
 import MettapediaFourColor.StraightPoleNineResidual
+import MettapediaFourColor.ShortBoundaryIndependent
+import MettapediaFourColor.StraightTouchingResidual
 import MettapediaFourColor.StraightEdgeTurn
 import MettapediaFourColor.EdgeTurnPacking
 import MettapediaFourColor.EdgeTurnVacancy
@@ -16520,6 +16522,232 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing interval dependency {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
+run_cmd do
+  checkRepairRoots "Opposite returns and independent high vertices"
+    [``Port.Wheel.Parallel.Ternary.Band.through_last,
+     ``Port.Wheel.Parallel.Ternary.Band.on_seam,
+     ``Port.Wheel.Parallel.Ternary.Band.cross_member,
+     ``Port.Wheel.Parallel.Ternary.Band.join_cut,
+     ``Port.Wheel.Parallel.Ternary.Band.read_cut,
+     ``Port.Wheel.Parallel.Ternary.Band.read_seam,
+     ``Port.Dual.pair_edge,
+     ``Port.Dual.Divides.next_visit,
+     ``Port.Dual.Return.separates,
+     ``Port.Dual.Return.opposite,
+     ``Port.Dual.Return.first,
+     ``Port.Wheel.Parallel.Ternary.Band.Returning.read_sorted,
+     ``Port.Wheel.Parallel.Ternary.Band.Returning.read_reply,
+     ``Port.Wheel.Parallel.Ternary.Band.Returning.read_opposite,
+     ``Port.Wheel.Parallel.Ternary.Band.Returning.request_sound,
+     ``Port.Wheel.Parallel.Ternary.Band.Returning.batch_sound,
+     ``Port.Wheel.Parallel.Ternary.Band.Returning.more,
+     ``Port.Wheel.Parallel.Ternary.Band.Returning.update_sound,
+     ``Port.Wheel.Parallel.Ternary.Band.Returning.cycle_sound,
+     ``Port.Wheel.Parallel.Ternary.Band.Returning.next_layer,
+     ``Port.Wheel.Parallel.Ternary.Band.Returning.finish,
+     ``Straight.Surround.Pay.Angle.Isolated.View.five,
+     ``Straight.Surround.Pay.Angle.Isolated.View.six,
+     ``Straight.Surround.Pay.Angle.Isolated.View.low_pairs,
+     ``Straight.Surround.Pay.Angle.Isolated.View.low_edge,
+     ``Straight.Surround.Pay.Angle.Isolated.live,
+     ``Straight.Surround.Pay.Angle.Isolated.size,
+     ``Straight.Surround.Pay.Angle.Isolated.observe,
+     ``Straight.Surround.Pay.Angle.Isolated.observe_zero,
+     ``Straight.Surround.Pay.Angle.Isolated.swivel,
+     ``Straight.Surround.Pay.Angle.Isolated.triangle,
+     ``Straight.Surround.Pay.Angle.Isolated.rim_apart,
+     ``Straight.Surround.Pay.Angle.Isolated.distribute,
+     ``Straight.Surround.Pay.Angle.Isolated.reading,
+     ``Straight.Surround.Pay.Angle.Isolated.no_corner,
+     ``Straight.Surround.Pay.Angle.Isolated.cross_load,
+     ``Straight.Surround.Pay.Angle.Isolated.size_code,
+     ``Straight.Surround.Pay.Angle.Isolated.balanced,
+     ``Straight.Surround.Pay.Angle.Isolated.edge,
+     ``Straight.Surround.Pay.Angle.Isolated.nonnegative,
+     ``Straight.Surround.Pay.Angle.Isolated.paid,
+     ``Straight.Surround.Pay.Angle.Isolated.payment,
+     ``Straight.Surround.Pay.Angle.Isolated.low_snd,
+     ``Straight.Surround.Pay.Angle.Isolated.adjacent_prices,
+     ``Straight.Surround.Pay.Angle.Isolated.small_spoke,
+     ``Straight.Surround.Pay.Angle.Isolated.entry_at,
+     ``Straight.Surround.Pay.Angle.Isolated.read_high,
+     ``Straight.Surround.Pay.Angle.Isolated.View.classified,
+     ``Straight.Surround.Pay.Angle.Isolated.View.read_label,
+     ``Straight.Surround.Pay.Angle.Isolated.View.amortised,
+     ``Straight.Surround.Pay.Angle.Isolated.View.step_bound,
+     ``Straight.Surround.Pay.Angle.Isolated.agree,
+     ``Straight.Surround.Pay.Angle.Isolated.at_zero,
+     ``Straight.Surround.Pay.Angle.Isolated.around_adj,
+     ``Straight.Surround.Pay.Angle.Isolated.flank,
+     ``Straight.Surround.Pay.Angle.Isolated.diagonal,
+     ``Straight.Surround.Pay.Angle.Isolated.position,
+     ``Straight.Surround.Pay.Angle.Isolated.name,
+     ``Straight.Surround.Pay.Angle.Isolated.no_overlap,
+     ``Straight.Surround.Pay.Angle.Isolated.sides_at,
+     ``Straight.Surround.Pay.Angle.Isolated.spaced,
+     ``Straight.Surround.Pay.Angle.Isolated.View.size_plain,
+     ``Straight.Surround.Pay.Angle.Isolated.rim_read,
+     ``Straight.Surround.Pay.Angle.Isolated.named_rim,
+     ``Straight.Surround.Pay.Angle.Isolated.linked,
+     ``Straight.Surround.Pay.Angle.Isolated.View.balance,
+     ``Straight.Surround.Pay.Angle.Isolated.View.long_bound,
+     ``Straight.Surround.Pay.Angle.Isolated.debit,
+     ``Straight.Surround.Pay.Angle.Isolated.arrivals_sum,
+     ``Straight.Surround.Pay.Angle.Isolated.arrivals_bill,
+     ``Straight.Surround.Pay.Angle.Isolated.shortage,
+     ``Straight.Surround.Pay.Angle.Isolated.Transfer.slot_pin,
+     ``Straight.Surround.Pay.Angle.Isolated.Transfer.low,
+     ``Straight.Surround.Pay.Angle.Isolated.Transfer.rest,
+     ``Straight.Surround.Pay.Angle.Isolated.Transfer.read_row,
+     ``Straight.Surround.Pay.Angle.Isolated.Transfer.take_edge,
+     ``Straight.Surround.Pay.Angle.Isolated.Transfer.Machine.advance,
+     ``Straight.Surround.Pay.Angle.Isolated.Transfer.Machine.reached,
+     ``Straight.Surround.Pay.Angle.Isolated.Transfer.Machine.circuit,
+     ``Straight.Surround.Pay.Angle.Isolated.Transfer.limit,
+     ``Straight.Surround.Pay.Angle.Isolated.Transfer.decode,
+     ``Straight.Surround.Pay.Angle.Isolated.Transfer.slots,
+     ``Straight.Surround.Pay.Angle.Isolated.Transfer.close_ring,
+     ``Straight.Surround.Pay.Angle.Isolated.Transfer.bit,
+     ``Straight.Surround.Pay.Angle.Isolated.Transfer.reading,
+     ``Straight.Surround.Pay.Angle.Isolated.Transfer.pick,
+     ``Straight.Surround.Pay.Angle.Isolated.Transfer.surveyed,
+     ``Straight.Surround.Pay.Angle.Isolated.Transfer.charges,
+     ``Straight.Surround.Pay.Angle.Isolated.true_size,
+     ``Straight.Surround.Pay.Angle.Isolated.not_crowded,
+     ``Straight.Surround.Pay.Angle.Isolated.not_covered,
+     ``Straight.Surround.Pay.Angle.Isolated.Transfer.Alternating.step,
+     ``Straight.Surround.Pay.Angle.Isolated.Transfer.Alternating.circuit,
+     ``Straight.Surround.Pay.Angle.Isolated.Transfer.seven_walk,
+     ``Straight.Surround.Pay.Angle.Isolated.Transfer.branch,
+     ``Straight.Surround.Pay.Angle.Isolated.Transfer.done8,
+     ``Straight.Surround.Pay.Angle.Isolated.Transfer.done9,
+     ``Straight.Surround.Pay.Angle.Isolated.Transfer.done10,
+     ``Straight.Surround.Pay.Angle.Isolated.Transfer.done11,
+     ``Straight.Surround.Pay.Angle.Isolated.Transfer.done12,
+     ``Straight.Surround.Pay.Angle.Isolated.rim_bill,
+     ``Straight.Surround.Pay.Angle.Isolated.balanced_high,
+     ``Straight.Surround.Pay.Angle.Isolated.impossible,
+     ``Straight.Surround.Pay.Angle.Isolated.touching,
+     ``Straight.Sphere.pair_checks,
+     ``Straight.Sphere.independent_high_tait,
+     ``Straight.Sphere.independent_high_gain,
+     ``FourColor.ShortBoundary.independent_high_original]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Port.Wheel.Parallel.Ternary.Band.Returning.request_sound,
+      [``Port.Dual.Divides.next_visit,
+       ``Port.Dual.Return.opposite,
+       ``Port.Wheel.Parallel.Ternary.Band.Returning.read_opposite,
+       ``Port.Wheel.Parallel.Ternary.Band.read_cut]),
+    (``Straight.Surround.Pay.Angle.Isolated.debit,
+      [``Straight.Surround.Pay.Angle.Isolated.linked,
+       ``Straight.Surround.Pay.Angle.Isolated.no_overlap,
+       ``Straight.Surround.Pay.Angle.Isolated.read_high,
+       ``Straight.Surround.Incidence.last_count,
+       ``Straight.Surround.Pay.Angle.Isolated.View.balance]),
+    (``Straight.Surround.Pay.Angle.Isolated.rim_bill,
+      [``Straight.Surround.Pay.Angle.Isolated.Transfer.branch,
+       ``Straight.Surround.Pay.Angle.Isolated.Transfer.surveyed,
+       ``Straight.Surround.Pay.Angle.Isolated.Transfer.Machine.circuit,
+       ``Straight.Surround.Pay.Angle.Isolated.Transfer.Alternating.step,
+       ``Straight.Surround.Pay.Angle.Isolated.Transfer.Alternating.circuit,
+       ``Straight.Surround.Pay.Angle.Isolated.Transfer.seven_walk,
+       ``Straight.Surround.Pay.Angle.Isolated.Transfer.charges,
+       ``Straight.Surround.Pay.Angle.Isolated.View.step_bound,
+       ``Straight.Surround.Pay.Angle.Isolated.not_covered,
+       ``Straight.Surround.Pay.Angle.Isolated.not_crowded,
+       ``Straight.Surround.Pay.Angle.Isolated.Transfer.done8,
+       ``Straight.Surround.Pay.Angle.Isolated.Transfer.done9,
+       ``Straight.Surround.Pay.Angle.Isolated.Transfer.done10,
+       ``Straight.Surround.Pay.Angle.Isolated.Transfer.done11,
+       ``Straight.Surround.Pay.Angle.Isolated.Transfer.done12,
+       ``Straight.Surround.Incidence.row56666666_repair,
+       ``Straight.Surround.Incidence.row555555665566_repair,
+       ``Straight.Surround.Incidence.row55555566666_repair,
+       ``Straight.Surround.Incidence.row555565565566_repair,
+       ``Straight.Surround.Incidence.row555565566556_repair,
+       ``Straight.Surround.Incidence.row55556565666_repair,
+       ``Straight.Surround.Incidence.row555566555566_repair,
+       ``Straight.Surround.Incidence.row55556655666_repair,
+       ``Straight.Surround.Incidence.row55556656566_repair,
+       ``Straight.Surround.Incidence.row55565655666_repair,
+       ``Straight.Surround.Incidence.row55565656566_repair,
+       ``Straight.Surround.Incidence.row55565665566_repair,
+       ``Straight.Surround.Incidence.row556556556556_repair,
+       ``Straight.Surround.Incidence.row55655655666_repair,
+       ``Straight.Surround.Incidence.row55655656566_repair,
+       ``Straight.Surround.Incidence.row55655665566_repair,
+       ``Straight.Surround.Incidence.row5565566666_repair,
+       ``Straight.Surround.Incidence.row55656565566_repair,
+       ``Straight.Surround.Incidence.row55656565656_repair,
+       ``Straight.Surround.Incidence.row5565656666_repair,
+       ``Straight.Surround.Incidence.row5565665666_repair,
+       ``Straight.Surround.Incidence.row5566556666_repair,
+       ``Straight.Surround.Incidence.row5566565666_repair,
+       ``Straight.Surround.Incidence.row5566655666_repair,
+       ``Straight.Surround.Incidence.row5656565666_repair]),
+    (``Straight.Surround.Pay.Angle.Isolated.touching,
+      [``Straight.Surround.Pay.Angle.Isolated.rim_bill,
+       ``Straight.Surround.Pay.Angle.Isolated.nonnegative,
+       ``Straight.Surround.Pay.Angle.Isolated.payment,
+       ``Straight.Surround.Pay.Angle.Isolated.arrivals_bill,
+       ``Straight.Surround.Pay.Angle.Isolated.shortage,
+       ``Port.Wheel.Parallel.Ternary.Band.Returning.finish,
+       ``Port.Wheel.Parallel.Ternary.Band.Returning.next_layer]),
+    (``FourColor.ShortBoundary.independent_high_original,
+      [``Straight.Sphere.independent_high_tait,
+       ``Straight.Sphere.pair_checks,
+       ``Straight.Surround.Pay.Angle.Isolated.impossible,
+       ``Straight.Surround.Pay.Angle.Isolated.balanced_high]),
+    (``Straight.Sphere.touching_stars_iff,
+      [``Straight.Sphere.overlapping_stars_iff,
+       ``Straight.Sphere.independent_high_gain,
+       ``Straight.Surround.Pay.Angle.Isolated.impossible]),
+    (``Straight.Sphere.fourColor_of_touching_stars,
+      [``Straight.Sphere.touching_stars_iff,
+       ``fourColor_of_residual,
+       ``onePair_of_residual]),
+    (``Straight.Sphere.drawing_of_touching_stars,
+      [``Straight.Sphere.touching_stars_iff,
+       ``drawing_of_residual,
+       ``onePair_of_residual])]
+  let blocked := [`Lean.ofReduceBool, `sorryAx,
+    `FourColor.fourColorTheorem, `FourColor.BasicFourColor,
+    `FourColor.CompositionalComplete, `FourColor.Bulk, `FourColor.Discharge,
+    `FourColor.Present, `FourColor.Configurations, `FourColor.Reduce,
+    `FourColor.ClassicalAssembly, `FourColor.TriangleChainComplete,
+    `FourColor.theConfigs, `FourColor.theDrules, `FourColor.reducible_all,
+    `FourColor.theRedpart, `FourColor.redpartSound_theRedpart, `FourColor.P2Replay62,
+    `FourColor.P2Conditional, `FourColor.WheelRepairData, `FourColor.ExceptionalRepairData]
+  for (root,required) in checks do
+    for ax in (← liftCoreM <| collectAxioms root) do
+      unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
+        throwError m!"Unexpected axiom in {root}: {ax}"
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if blocked.any (·.isPrefixOf (privateToUserName n)) then
+          throwError m!"Unexpected dependency in {root}: {n}"
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing transfer dependency {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in

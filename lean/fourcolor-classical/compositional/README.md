@@ -16,6 +16,9 @@ lake exe cache get
 lake build
 ```
 
+[A necessary high edge](#a-necessary-high-edge) removes the upper
+degree restriction when the large vertices are independent.
+
 [A nonagon with three pentagons](#a-nonagon-with-three-pentagons)
 shows how one joint switch law rules out seven types of obstruction.
 
@@ -22970,3 +22973,62 @@ the absence of a crowded set of large vertices instead. In a crowded
 set each vertex has two other members within distance two and two
 neighbours shared with other members. The unrestricted escape problem
 and closure of these structural conditions under induction remain open.
+
+## A necessary high edge
+
+Suppose no two vertices of degree at least seven are adjacent in
+the reduced triangulation. The number of these vertices and their
+degrees are unrestricted. Under the exterior hypotheses below,
+the smaller colouring problems now suffice. Equivalently, to prove
+`ResidualGain` it suffices to handle
+[`TouchingStars`](../MettapediaFourColor/StraightTouchingResidual.lean).
+This keeps the earlier obstruction hypotheses and asks for an
+actual edge between two large vertices.
+
+**Why the boundary remembers a return.** Start at a change of side
+on a two-colour component. Mark just the component reached from the
+first endpoint, and mark all other vertices on the other side.
+Separation on the traced disk gives a first return of this actual
+component. Its direction is opposite to that of the initial change.
+The [return lemma](../MettapediaFourColor/LocalPortGapReturn.lean)
+and [switch rule](../MettapediaFourColor/LocalPortGapRequest.lean)
+let the search use this fact while retaining the shared choices on
+the two shores. Twenty-five additional wheel templates use this
+calculation, one at degree eight and 24 at degrees ten through twelve.
+A required five is exact. A slot marked six allows either low degree.
+
+**Why the charges cannot balance.** Use 36 units per pentagon.
+Those with a large neighbour divide their demand between their
+large neighbours. A pentagon without one has at least three large
+vertices at distance two. Each such incidence contributes another
+12 to the appropriate bill. Signed corrections on the low edges
+and at corners preserve the total inequality. At every large
+vertex of degree d, total receipts including these marks are at
+most `36(d − 6)`. Summing would pay for every pentagon. Euler
+leaves exactly 12 of them, a deficit of 432 units.
+
+* For d at least 13, a single potential telescopes to give at
+  most `252d/13`, within budget.
+* At seven the rim must consist of sixes. An
+  [alternating potential](../MettapediaFourColor/StraightIsolatedOdd.lean)
+  loses at least three half-cost units on every odd circuit of
+  length at least seven. The [four local inequalities](../../../tools/fourcolor/micromath/embedded#the-price-of-an-odd-return)
+  also have a Micromath proof.
+* At eight through twelve the other
+  [weighted transition system](../MettapediaFourColor/StraightIsolatedMachines.lean)
+  uses 18 modes in total. Keep the three neighbouring degrees
+  and the mode. Costs of successive steps may be added only
+  when their intermediate modes agree and the final mode equals
+  the starting mode. The Lean kernel checks the local price
+  comparisons, bounded rim surveys and finite switch closures.
+  These finite checks remain computer-assisted.
+
+**Scope.** The [Tait colouring theorem](../MettapediaFourColor/StraightIsolatedEscape.lean)
+uses the spherical and internal connectivity data, and requires
+either exterior colourings after deleting each low neighbour of
+a large vertex or the absence of a crowded set of large vertices.
+The single-edge witnesses in the residual problem supply the first
+alternative. The [direct triangulation theorem](../MettapediaFourColor/ShortBoundaryIndependent.lean)
+uses the reduced core, the cap condition and the second alternative.
+This result leaves open the case of adjacent large vertices and
+makes no change to the classical catalogue.
