@@ -28,7 +28,7 @@ open WilsonBlockElimination
 open CompactTransferGap.IntegralKernel (integrable_continuous_fun)
 
 variable {k : ℕ} (D : Scheme k) {β t : ℝ} (n : Axis → ℕ) [∀ i, NeZero (n i)]
-    (test : ℕ → Bool) (rank : ∀ (a : Axis → ℕ) [∀ i, NeZero (a i)], Box a ↪ ℕ)
+    (test : ℕ → Bool)
     (r : List ℝ)
 
 /-- The input price applies only to the initial window. Later prices
@@ -37,16 +37,16 @@ def compensated (β t : ℝ) (window : ∀ a : Axis → ℕ, Finset (Box a)) :=
   let a := periods n (schedule k r)
   Real.exp (-(#(window a) * 6 * squarePrice)) *
     expectation volume (wilson (unit a) β)
-      (D.track test rank window t n r (D.finalMark (window n) t))
+      (D.track test window t n r (D.finalMark (window n) t))
 
 theorem compensated_le (hβ : 0 < β) (ht : 0 ≤ t) (ht' : 16*t ≤ β)
     (hs : ∀ s ∈ r, t * noisePrice k ≤ s/4) (hn : ∀ i, 2*D.m < dilate k n i)
     (he : ∀ i, Even (n i)) (window : ∀ a : Axis → ℕ, Finset (Box a)) :
-    D.compensated n test rank r β t window ≤ 1 := by
+    D.compensated n test r β t window ≤ 1 := by
   let a := periods n (schedule k r)
   let W := wilson (unit a) β
   let F := D.finalMark (window n) t
-  let J := D.track test rank window t n r F
+  let J := D.track test window t n r F
   have hh (V) : F V ≤ Real.exp (t * budget k D.q V (window n)) := by
     apply Real.exp_le_exp.mpr
     rw [mul_assoc]
@@ -62,7 +62,7 @@ theorem compensated_le (hβ : 0 < β) (ht : 0 ≤ t) (ht' : 16*t ≤ β)
   refine integral_mono (integrable_continuous_fun _ (W.continuous.mul J.continuous))
     (integrable_continuous_fun _ (W.continuous.mul
       ((continuous_const.mul (continuous_budget D.q (window a) k)).rexp))) ?_
-  exact fun U => mul_le_mul_of_nonneg_left (D.track_bound F test rank window ht r hs hn hh U)
+  exact fun U => mul_le_mul_of_nonneg_left (D.track_bound F test window ht r hs hn hh U)
     (hw U).le
 
 /-- All sizes up to any cutoff. Taking the number of vertices as cutoff
@@ -75,7 +75,7 @@ theorem anchored {V : Type} [Fintype V] [DecidableEq V]
     (he : ∀ i, Even (n i)) :
     let w := 1 / (2 * ((Δ:ℝ)+1)^2)
     ∑ j ∈ range M, ∑ S ∈ rootedConnectedSets G root (j+1),
-      w^S.card * D.compensated n test rank r β t (window S) ≤ 1 := by
+      w^S.card * D.compensated n test r β t (window S) ≤ 1 := by
   intro w
   have hw : 0 ≤ w := by unfold w; positivity
   have hv : ((Δ:ℝ)+1)^2 * w = 1/2 := by
@@ -83,10 +83,10 @@ theorem anchored {V : Type} [Fintype V] [DecidableEq V]
     have hh : (Δ:ℝ)+1 ≠ 0 := by positivity
     field_simp
   have h (S : Finset V) :
-      w^S.card * D.compensated n test rank r β t (window S) ≤ 1 * w^S.card := by
+      w^S.card * D.compensated n test r β t (window S) ≤ 1 * w^S.card := by
     rw [one_mul]
     exact mul_le_of_le_one_right (pow_nonneg hw _)
-      (D.compensated_le n test rank r hβ ht ht' hs hn he (window S))
+      (D.compensated_le n test r hβ ht ht' hs hn he (window S))
   have hg (j : ℕ) : ∑ i ∈ range j, ((1:ℝ)/2)^(i+1) = 1-(1/2)^j := by
     induction j with
     | zero => simp

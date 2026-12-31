@@ -1,9 +1,10 @@
+import Mettapedia.QuantumTheory.YangMills.RepairMixture
 import Mettapedia.QuantumTheory.YangMills.RepairDissipation
 
 /-!
 # Full cubic payment on any schedule of repaired and ordinary steps
 
-Choose the test and the packing budget before the volume or depth.
+Choose the test and the packing budget before the volume, depth or signed frames.
 A repaired step pays for the cube of every input plaquette chord
 and for every replacement. The bound telescopes through intervening
 ordinary centered steps with the same quadratic and noise constants.
@@ -104,28 +105,28 @@ theorem coefficient_pos : 0 < D.coefficient := D.T.rate_pos D.base_pos D.positiv
 
 variable {n : Axis → ℕ} [∀ i, NeZero (n i)]
 
-def replaced (rank : Box n ↪ ℕ) (A : Box n → Bool) :=
-  replaceAt D.m D.R (D.T.chosen rank A)
+def replaced (choice : Test.Draw n) (A : Box n → Bool) :=
+  LocalAxes.assemble D.m D.R (D.T.chosen (Test.priority choice) A) choice.2
 
-def charge (rank : Box n ↪ ℕ) (A : Box n → Bool) (U : Field (Box n) SU2) :=
-  faces U univ 3 + #(D.T.chosen rank A)
+def charge (choice : Test.Draw n) (A : Box n → Bool) (U : Field (Box n) SU2) :=
+  faces U univ 3 + #(D.T.chosen (Test.priority choice) A)
 
 /-- A pointwise comparison for the actual prediction and any output. -/
 theorem one [∀ i, NeZero (dilate k n i)] (hn : ∀ i, 2*D.m < dilate k n i)
-    (rank : Box (dilate k n) ↪ ℕ) (A : Box (dilate k n) → Bool)
+    (choice : Test.Draw (dilate k n)) (A : Box (dilate k n) → Bool)
     (U : Field (Box (dilate k n)) SU2) (V : Field (Box n) SU2)
     (hp : D.T.prob U A ≠ 0) :
-    budget k D.q V univ + D.coefficient * D.charge rank A U ≤
-      budget k D.q U univ + noisePrice k * patchNoise k n (D.replaced rank A U) V univ := by
-  let W := D.replaced rank A U
-  have he := D.T.local_cost (rank := rank) (W := W)
+    budget k D.q V univ + D.coefficient * D.charge choice A U ≤
+      budget k D.q U univ + noisePrice k * patchNoise k n (D.replaced choice A U) V univ := by
+  let W := D.replaced choice A U
+  have he := D.T.local_cost (rank := Test.priority choice) (p := choice.2) (W := W)
     (I := univ) (H := univ) hp D.fill D.collar D.separate hn
     D.inner D.crowd D.paid D.base_le D.cut rfl (fun _ _ => subset_univ _)
-    (Subset.refl univ) (subset_univ _) (Subset.refl (D.T.chosen rank A))
+    (Subset.refl univ) (subset_univ _) (Subset.refl (D.T.chosen (Test.priority choice) A))
     (fun _ _ _ ho _ => ho) k
   have hb := budget_step D.q D.q V univ W univ D.odd D.small
     (follows_self _) D.deep (fun _ _ => subset_univ _)
-  change budget k D.q V univ + D.T.rate D.q D.l * (faces U univ 3 + #(D.T.chosen rank A)) ≤
+  change budget k D.q V univ + D.T.rate D.q D.l * (faces U univ 3 + #(D.T.chosen (Test.priority choice) A)) ≤
       budget k D.q U univ + noisePrice k * patchNoise k n W V univ
   linarith only [hb,he]
 
@@ -135,11 +136,11 @@ inductive Move : Layer → Layer → ℝ → ℝ → Prop where
   | ordinary {x y N} (h : Transition k x y N) : Move x y N 0
   | repair {a : Axis → ℕ} (ha : ∀ i, NeZero (a i)) (hb : ∀ i, NeZero (dilate k a i))
       (hn : ∀ i, 2*D.m < dilate k a i)
-      (rank : Box (dilate k a) ↪ ℕ) (A : Box (dilate k a) → Bool)
+      (choice : Test.Draw (dilate k a)) (A : Box (dilate k a) → Bool)
       (U : Field (Box (dilate k a)) SU2) (V : Field (Box a) SU2)
       (hp : D.T.prob U A ≠ 0) :
       Move ⟨_,hb,U,univ⟩ ⟨_,ha,V,univ⟩
-        (patchNoise k a (D.replaced rank A U) V univ) (D.charge rank A U)
+        (patchNoise k a (D.replaced choice A U) V univ) (D.charge choice A U)
 
 theorem step {x y : Layer} {N c : ℝ} (h : D.Move x y N c) :
     layerCost k D.q y + D.coefficient * c ≤ layerCost k D.q x + noisePrice k * N := by
@@ -148,10 +149,10 @@ theorem step {x y : Layer} {N c : ℝ} (h : D.Move x y N c) :
     simp only [mul_zero,add_zero]
     exact (le_add_of_nonneg_right (gain_nn k D.l D.q x)).trans
       (h.pay D.odd D.small (follows_self _) D.deep)
-  | repair ha hb hn rank A U V hp =>
+  | repair ha hb hn choice A U V hp =>
     let := ha
     let := hb
-    exact D.one hn rank A U V hp
+    exact D.one hn choice A U V hp
 
 /-- The constants are fixed for the entire history. Every use of the
 test pays the full cubic even on a branch with no replacement. -/

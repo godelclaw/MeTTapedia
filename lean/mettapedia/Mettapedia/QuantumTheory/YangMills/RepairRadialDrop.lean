@@ -64,18 +64,18 @@ theorem exposed {q : Budget} (hq : 8*q.base ≤ (Radial.radius k)^2)
   apply le_of_sq_le_sq _ (Radial.radius_pos _).le
   linarith only [hh,hq,lower_site hf k W x i j]
 
-variable {D : Scheme k} {A : Box n → Bool} {rank : Box n ↪ ℕ}
+variable {D : Scheme k} {A : Box n → Bool} {choice : Test.Draw n}
 
 theorem changed (hp : D.T.prob U A ≠ 0) (hn : ∀ i, 2*D.m < n i)
-    (hc : S ⊆ D.T.chosen rank A) :
-    (∑ x ∈ S.biUnion (box (D.R+16)), site f k (D.replaced rank A U) x) ≤
+    (hc : S ⊆ D.T.chosen (Test.priority choice) A) :
+    (∑ x ∈ S.biUnion (box (D.R+16)), site f k (D.replaced choice A U) x) ≤
       #S * (Scheme.linearFill D.m * D.T.ε) := by
-  let W := D.replaced rank A U
+  let W := D.replaced choice A U
   refine (sum_biUnion_le_of_nonneg S (box (D.R+16)) _ (site_nn f k W)).trans ?_
   rw [← nsmul_eq_mul,← sum_const]
   refine sum_le_sum fun o ho => ?_
   have hh := D.collar
-  have he := Test.selected_control hp (hc ho) D.fill (by omega) D.separate hn
+  have he := Test.assembled_control hp (hc ho) D.fill (by omega) D.separate hn choice.2
   have h₁ := sum_le_sum (s := box (D.R+16) o) fun x hx =>
     small_site hf k W (x := x) (small_front he (by omega) hx)
   rw [sum_const,nsmul_eq_mul] at h₁
@@ -87,11 +87,11 @@ theorem changed (hp : D.T.prob U A ≠ 0) (hn : ∀ i, 2*D.m < n i)
   unfold Scheme.linearFill
   linarith only [h₁,mul_le_mul_of_nonneg_right h₂ (mul_nonneg ht hε.le)]
 
-theorem witness (hD : D.Prepared) (hp : D.T.prob U A ≠ 0) (hn : ∀ i, 2*D.m < n i)
+theorem witness (hD : D.Prepared) (hp : D.T.prob U A ≠ 0)
     (he : D.q.reserve (2*k+1) 7 H (site f k W) = D.q.expense (2*k+1) 7 H (site f k W) Z)
-    (hW : W = D.replaced rank A U)
+    (hW : W = D.replaced choice A U)
     (hH : box D.l z ⊆ H) (hz : z ∈ Z) (hc : z ∉ crowded D.l Z)
-    (hfar : z ∉ (D.T.chosen rank A).biUnion (box D.l)) :
+    (hfar : z ∉ (D.T.chosen (Test.priority choice) A).biUnion (box D.l)) :
     z ∈ (peaks W (CoverBox.outside 7 H Z) (D.T.ε/2)).biUnion (box D.l) := by
   obtain ⟨x,hx,i,j,hij⟩ := strong hf D.T.θ_pos.le hD.paid he hz
   have hl := D.crowd
@@ -99,11 +99,11 @@ theorem witness (hD : D.Prepared) (hp : D.T.prob U A ≠ 0) (hn : ∀ i, 2*D.m <
   have hg (y : Box n) (hy : y ∈ box (7+D.T.outer+2) z) (a b : Axis) :
       front W y a b = front U y a b := by
     rw [hW]
-    exact front_off (R := D.R) hn a b (far_boxes (by omega) hy hfar)
+    exact front_off (R := D.R) a b (far_boxes (by omega) hy hfar)
   have he' := hg x (CoverBox.mono (by omega) _ hx) i j
   have hp' : D.T.θ ≤ peak U x := (hij.trans_eq he').trans
     (curve_le_peak U x (i,false) (j,false))
-  rcases Test.repair_dichotomy rank hp hp' with ⟨y,hy,hy'⟩|⟨w,hw,hw'⟩
+  rcases Test.repair_dichotomy (Test.priority choice) hp hp' with ⟨y,hy,hy'⟩|⟨w,hw,hw'⟩
   · have := D.T.wide
     exact (hfar (mem_biUnion.mpr ⟨y,hy,near_symmetric (by omega) hx hy'⟩)).elim
   obtain ⟨hwo,hwi⟩ := mem_sdiff.mp hw
@@ -119,17 +119,17 @@ theorem witness (hD : D.Prepared) (hp : D.T.prob U A ≠ 0) (hn : ∀ i, 2*D.m <
 /-- All representatives are used to predict. Only those in S enter the
 saving, with a radius-two witness in the enlarged input window P. -/
 theorem reduction (hD : D.Prepared) (hp : D.T.prob U A ≠ 0) (hn : ∀ i, 2*D.m < n i)
-    (hH : H ⊆ P) (hs : S.biUnion (box 2) ⊆ P) (hc : S ⊆ D.T.chosen rank A)
-    (hnear : ∀ x ∈ H, ∀ o ∈ D.T.chosen rank A, o ∈ box (D.R+2) x → o ∈ S) :
-    price f k D.q (D.replaced rank A U) H + f.val 1 * (D.T.payment D.q/2 * #S) ≤
+    (hH : H ⊆ P) (hs : S.biUnion (box 2) ⊆ P) (hc : S ⊆ D.T.chosen (Test.priority choice) A)
+    (hnear : ∀ x ∈ H, ∀ o ∈ D.T.chosen (Test.priority choice) A, o ∈ box (D.R+2) x → o ∈ S) :
+    price f k D.q (D.replaced choice A U) H + f.val 1 * (D.T.payment D.q/2 * #S) ≤
       price f k D.q U P := by
-  let W := D.replaced rank A U
+  let W := D.replaced choice A U
   let B := H \ S.biUnion (box (D.R+16))
   let J := S.biUnion (box 2)
   have hsep : ∀ x ∈ B, ∀ y ∈ J, y ∉ box (7+7) x :=
     fun _ hx _ hy => apart_boxes (show 2+(7+7) ≤ D.R+16 by omega) (mem_sdiff.mp hx).2 hy
   have he (x) (hx : x ∈ B) (i j : Axis) : front W x i j = front U x i j := by
-    apply front_off hn
+    apply front_off
     intro hh
     obtain ⟨o,ht,hxo⟩ := mem_biUnion.mp hh
     exact (mem_sdiff.mp hx).2 (mem_biUnion.mpr

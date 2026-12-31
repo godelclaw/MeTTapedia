@@ -25,7 +25,7 @@ open Mettapedia.Analysis (RadialCost)
 
 variable {k : ℕ} {n : Axis → ℕ} {D : Scheme k} {g : RadialCost}
     {U W : Field (Box n) SU2} {Z I H S : Finset (Box n)}
-    {A : Box n → Bool} {rank : Box n ↪ ℕ}
+    {A : Box n → Bool}
 
 def volume (D : Scheme k) := (2*((D.l:ℝ)+7)+1)^4
 
@@ -58,25 +58,25 @@ theorem covered_by (D : Scheme k) (W : Field (Box n) SU2) (H Z S : Finset (Box n
   dsimp only [B] at hc
   linarith only [hc,he,mul_le_mul_of_nonneg_right (volume_ge D) (sub_nonneg.mpr hh)]
 
-variable [∀ i, NeZero (n i)]
-    (hD : D.Prepared) (hg : 0 < g.val 1) (hp : D.T.prob U A ≠ 0) (hn : ∀ i, 2*D.m < n i)
+variable [∀ i, NeZero (n i)] {choice : Test.Draw n}
+    (hD : D.Prepared) (hg : 0 < g.val 1) (hp : D.T.prob U A ≠ 0)
     (he : D.q.reserve (2*k+1) 7 H (site g k W) = D.q.expense (2*k+1) 7 H (site g k W) Z)
-    (hW : W = D.replaced rank A U)
-    (hnear : ∀ x ∈ H, ∀ o ∈ D.T.chosen rank A, o ∈ box (D.R+2) x → o ∈ S)
+    (hW : W = D.replaced choice A U)
+    (hnear : ∀ x ∈ H, ∀ o ∈ D.T.chosen (Test.priority choice) A, o ∈ box (D.R+2) x → o ∈ S)
 
-include hD hg hp hn he hW hnear in
+include hD hg hp he hW hnear in
 theorem center_witness :
     interior D.l H Z ⊆ (witnesses D W H Z S).biUnion (box D.l) := by
   intro z hz
   obtain ⟨hz',hh⟩ := mem_filter.mp hz
   by_cases hc : z ∈ crowded D.l Z
   · exact mem_biUnion.mpr ⟨z,mem_union_left _ (mem_union_right _ hc),CoverBox.center _ _⟩
-  by_cases hf : z ∈ (D.T.chosen rank A).biUnion (box D.l)
+  by_cases hf : z ∈ (D.T.chosen (Test.priority choice) A).biUnion (box D.l)
   · obtain ⟨y,hy,hy'⟩ := mem_biUnion.mp hf
     have hyh := hh (CoverBox.symm hy')
     have hys := hnear y hyh y hy (CoverBox.center _ _)
     exact mem_biUnion.mpr ⟨y,mem_union_left _ (mem_union_left _ hys),hy'⟩
-  obtain ⟨y,hy,hy'⟩ := mem_biUnion.mp (witness hg hD hp hn he hW hh hz' hc hf)
+  obtain ⟨y,hy,hy'⟩ := mem_biUnion.mp (witness hg hD hp he hW hh hz' hc hf)
   exact mem_biUnion.mpr ⟨y,mem_union_right _ hy,hy'⟩
 
 omit [∀ i, NeZero (n i)] in
@@ -90,7 +90,7 @@ theorem count (hi : interior D.l H Z ⊆ (witnesses D W H Z S).biUnion (box D.l)
   have hh := Nat.cast_le (α := ℝ) |>.mpr (card_le_card hs)
   linarith only [hh,covered_by D W H Z S]
 
-include hn hW hnear in
+include hW hnear in
 theorem preserved (hi : interior D.l H Z ⊆ (witnesses D W H Z S).biUnion (box D.l))
     (hI : ∀ x ∈ I, box (D.l+7) x ⊆ H)
     {x : Box n} (hx : x ∈ I) (ho : x ∉ (witnesses D W H Z S).biUnion (box (D.l+7))) :
@@ -111,7 +111,7 @@ theorem preserved (hi : interior D.l H Z ⊆ (witnesses D W H Z S).biUnion (box 
   · intro i j
     rw [hW]
     symm
-    apply front_off hn
+    apply front_off
     intro hv
     obtain ⟨o,hc,hxo⟩ := mem_biUnion.mp hv
     have hos := hnear x hxh o hc (CoverBox.symm hxo)

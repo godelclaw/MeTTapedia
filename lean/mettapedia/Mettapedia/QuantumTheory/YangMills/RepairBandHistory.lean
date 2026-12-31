@@ -84,11 +84,11 @@ inductive BandMove : ℕ → ℕ → Layer → Layer → ℝ → ℝ → Prop wh
   | repair {n : Axis → ℕ} (a : ∀ i, NeZero (n i)) (b : ∀ i, NeZero (dilate k n i))
       (I : Finset (Box (dilate k n))) (G : Finset (Box n))
       (hn : ∀ i, 2*D.m < dilate k n i)
-      (rank : Box (dilate k n) ↪ ℕ) (A : Box (dilate k n) → Bool)
+      (choice : Test.Draw (dilate k n)) (A : Box (dilate k n) → Bool)
       (U : Field (Box (dilate k n)) SU2) (V : Field (Box n) SU2)
       (hp : D.T.prob U A ≠ 0) (j : ℕ) :
       BandMove 0 j ⟨_,b,U,I⟩ ⟨_,a,V,G⟩
-        (faces U (D.incoming G true \ I) 2) (patchNoise k n (D.replaced rank A U) V G)
+        (faces U (D.incoming G true \ I) 2) (patchNoise k n (D.replaced choice A U) V G)
 
 theorem advance {x y : Layer} {E N : ℝ} (h : D.BandMove i j x y E N)
     (hj : j ≤ m) (ht : 0 ≤ t) :
@@ -99,10 +99,10 @@ theorem advance {x y : Layer} {E N : ℝ} (h : D.BandMove i j x y E N)
     let := ha
     let := hb
     exact D.ordinary_band I G hj ht U V
-  | repair ha hb I G hn rank A U V hp _ =>
+  | repair ha hb I G hn choice A U V hp _ =>
     let := ha
     let := hb
-    exact D.repaired_band I G hj ht hn rank A U V hp
+    exact D.repaired_band I G hj ht hn choice A U V hp
 
 theorem enter_bound (x : Layer) (t : ℝ) :
     chargeAt t x ≤ squared x / 4 := by

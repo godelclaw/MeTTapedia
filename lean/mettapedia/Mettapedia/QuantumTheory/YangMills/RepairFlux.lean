@@ -51,15 +51,15 @@ theorem enlarge (U : Field (Box (dilate k n)) SU2) (P : Finset (Box (dilate k n)
   exact hh.trans (add_le_add le_rfl (energy_sandwich U _ k).2)
 
 theorem guarded (hn : ∀ i, 2*D.m < dilate k n i)
-    (rank : Box (dilate k n) ↪ ℕ) (A : Box (dilate k n) → Bool)
+    (choice : Test.Draw (dilate k n)) (A : Box (dilate k n) → Bool)
     (U : Field (Box (dilate k n)) SU2) (V : Field (Box n) SU2)
     (hp : D.T.prob U A ≠ 0) :
     budget k D.q V G + D.coefficient * faces U I 3 ≤
-      budget k D.q U (D.guard I G) + noisePrice k * patchNoise k n (D.replaced rank A U) V G := by
-  let W := D.replaced rank A U
+      budget k D.q U (D.guard I G) + noisePrice k * patchNoise k n (D.replaced choice A U) V G := by
+  let W := D.replaced choice A U
   let H := D.buffer I G
   let P := D.guard I G
-  let S := D.T.chosen rank A ∩ H.biUnion (box (D.R+2))
+  let S := D.T.chosen (Test.priority choice) A ∩ H.biUnion (box (D.R+2))
   have hi (x) (hx : x ∈ I) : box (D.l+7) x ⊆ H :=
     fun _ hy => mem_union_left _ (mem_biUnion.mpr ⟨x,hx,hy⟩)
   have ht : H ⊆ P := fun x hx => mem_biUnion.mpr ⟨x,hx,CoverBox.center _ _⟩
@@ -70,7 +70,7 @@ theorem guarded (hn : ∀ i, 2*D.m < dilate k n i)
     have hyx := @CoverBox.add 4 (dilate k n) (D.R+2) 2 y o x hoy hxo
     rw [show D.R+2+2 = D.R+4 by omega] at hyx
     exact mem_biUnion.mpr ⟨y,hy,hyx⟩
-  have he := D.T.local_cost (rank := rank) (W := W)
+  have he := D.T.local_cost (rank := Test.priority choice) (p := choice.2) (W := W)
     hp D.fill D.collar D.separate hn D.inner D.crowd D.paid D.base_le D.cut rfl
     hi ht hs inter_subset_left
     (fun x hx o ho hox => mem_inter.mpr ⟨ho,mem_biUnion.mpr ⟨x,hx,hox⟩⟩) k
@@ -85,11 +85,11 @@ theorem guarded (hn : ∀ i, 2*D.m < dilate k n i)
 /-- Use the same draw twice. A narrow comparison frees the quadratic
 energy of the exits. A wide one pays every cubic in the inner region. -/
 theorem repair_flux (hn : ∀ i, 2*D.m < dilate k n i)
-    (rank : Box (dilate k n) ↪ ℕ) (A : Box (dilate k n) → Bool)
+    (choice : Test.Draw (dilate k n)) (A : Box (dilate k n) → Bool)
     (U : Field (Box (dilate k n)) SU2) (V : Field (Box n) SU2)
     (hp : D.T.prob U A ≠ 0) :
     budget k D.q V G + D.flux I G true U ≤
-      budget k D.q U I + noisePrice k * patchNoise k n (D.replaced rank A U) V G := by
+      budget k D.q U I + noisePrice k * patchNoise k n (D.replaced choice A U) V G := by
   let P := D.guard (D.near G) G
   let L := D.guard ∅ G
   let J := D.near G
@@ -105,8 +105,8 @@ theorem repair_flux (hn : ∀ i, 2*D.m < dilate k n i)
   have hq := budget_lower D.q U (I \ J) D.base_le k
   have hv := D.enlarge I U (P ∪ I)
   rw [show (P ∪ I) \ I = P \ I by ext; simp; tauto] at hv
-  have h0 := D.guarded ∅ G hn rank A U V hp
-  have h1 := D.guarded J G hn rank A U V hp
+  have h0 := D.guarded ∅ G hn choice A U V hp
+  have h1 := D.guarded J G hn choice A U V hp
   change budget k D.q V G + (D.coefficient/2 * faces U J 3 +
     ratio D.q/4 * faces U (I \ J) 2 - faces U (P \ I) 2) ≤ _
   dsimp only [L,J,P] at *
@@ -158,18 +158,18 @@ theorem ordinary_flux (U : Field (Box (dilate k n)) SU2) (V : Field (Box n) SU2)
 variable {s t : ℝ} (F : C(Field (Box n) SU2,ℝ))
 
 /-- The compensator charges the selected output links only. -/
-def weighted (b : Bool) (rank : Box (dilate k n) ↪ ℕ) (s t : ℝ) :
+def weighted (b : Bool) (choice : Test.Draw (dilate k n)) (s t : ℝ) :
     C(Field (Box (dilate k n)) SU2,ℝ) :=
-  ⟨fun U => Real.exp (t * D.flux I G b U - logPrice G) * D.transfer F b rank s 0 U, by
-    refine Continuous.mul ?_ (D.transfer F b rank s 0).continuous
+  ⟨fun U => Real.exp (t * D.flux I G b U - logPrice G) * D.transfer F b choice s 0 U, by
+    refine Continuous.mul ?_ (D.transfer F b choice s 0).continuous
     unfold flux recovered faces
     cases b <;> simp only [Bool.false_eq_true,↓reduceIte] <;> fun_prop⟩
 
 theorem weighted_bound (ht : 0 ≤ t) (hs : t * noisePrice k ≤ s/4)
-    (b : Bool) (rank : Box (dilate k n) ↪ ℕ) (hn : ∀ i, 2*D.m < dilate k n i)
+    (b : Bool) (choice : Test.Draw (dilate k n)) (hn : ∀ i, 2*D.m < dilate k n i)
     (hF : ∀ V, F V ≤ Real.exp (t * budget k D.q V G))
     (U : Field (Box (dilate k n)) SU2) :
-    D.weighted I G F b rank s t U ≤ Real.exp (t * budget k D.q U I) := by
+    D.weighted I G F b choice s t U ≤ Real.exp (t * budget k D.q U I) := by
   let B := SU2CenteredBlock.rectangle k n
   let a := Real.exp (t * budget k D.q U I)
   have he (W : Field (Box (dilate k n)) SU2)
@@ -196,10 +196,10 @@ theorem weighted_bound (ht : 0 ≤ t) (hs : t * noisePrice k ≤ s/4)
     rw [mul_left_comm]
     by_cases hp : D.T.prob U A = 0
     · simp [hp]
-    exact mul_le_mul_of_nonneg_left (he _ fun V => D.repair_flux I G hn rank A U V hp)
+    exact mul_le_mul_of_nonneg_left (he _ fun V => D.repair_flux I G hn choice A U V hp)
       (D.T.prob_nonneg U A)
 
-variable (test : ℕ → Bool) (rank : ∀ (a : Axis → ℕ) [∀ i, NeZero (a i)], Box a ↪ ℕ)
+variable (test : ℕ → Bool)
     (window : ∀ a : Axis → ℕ, Finset (Box a))
 
 /-- Each lattice has its own window, possibly empty. The windows are
@@ -208,14 +208,13 @@ def track (t : ℝ) : (n : Axis → ℕ) → [∀ i, NeZero (n i)] → (r : List
     C(Field (Box n) SU2,ℝ) → C(Field (Box (periods n (schedule k r))) SU2,ℝ)
   | _, _, [], F => F
   | n, _, s::r, F => track t (dilate k n) r
-      (D.weighted (window (dilate k n)) (window n) F (test r.length)
-        (rank (dilate k n)) s t)
+      (drawAverage fun c => D.weighted (window (dilate k n)) (window n) F (test r.length) c s t)
 
 theorem track_bound (ht : 0 ≤ t) (r : List ℝ) (hs : ∀ s ∈ r, t * noisePrice k ≤ s/4)
     (hn : ∀ i, 2*D.m < dilate k n i)
     (hF : ∀ V, F V ≤ Real.exp (t * budget k D.q V (window n)))
     (U : Field (Box (periods n (schedule k r))) SU2) :
-    D.track test rank window t n r F U ≤
+    D.track test window t n r F U ≤
       Real.exp (t * budget k D.q U (window (periods n (schedule k r)))) := by
   induction r generalizing n with
   | nil => exact hF U
@@ -224,7 +223,7 @@ theorem track_bound (ht : 0 ≤ t) (r : List ℝ) (hs : ∀ s ∈ r, t * noisePr
     have hn' (i) := lt_of_lt_of_le (hn i) (Nat.le_mul_of_pos_left (dilate k n i)
       (Nat.succ_pos (2*k)))
     exact ih _ (fun u hu => hs u (List.mem_cons_of_mem _ hu)) hn'
-      (D.weighted_bound _ _ F ht (hs s List.mem_cons_self) _ _ hn hF) U
+      (fun W => drawAverage_le fun c => D.weighted_bound _ _ F ht (hs s List.mem_cons_self) _ c hn hF W) U
 
 def finalMark (G : Finset (Box n)) (t : ℝ) : C(Field (Box n) SU2,ℝ) :=
   ⟨fun V => Real.exp (t * ratio D.q * faces V G 2), by unfold faces; fun_prop⟩
@@ -235,12 +234,12 @@ theorem empty_start (ht : 0 ≤ t) (r : List ℝ) (hs : ∀ s ∈ r, t * noisePr
     (hn : ∀ i, 2*D.m < dilate k n i)
     (h0 : window (periods n (schedule k r)) = ∅)
     (U : Field (Box (periods n (schedule k r))) SU2) :
-    D.track test rank window t n r (D.finalMark (window n) t) U ≤ 1 := by
+    D.track test window t n r (D.finalMark (window n) t) U ≤ 1 := by
   have hh (V) : D.finalMark (window n) t V ≤ Real.exp (t * budget k D.q V (window n)) := by
     apply Real.exp_le_exp.mpr
     rw [mul_assoc]
     exact mul_le_mul_of_nonneg_left (budget_lower D.q _ _ D.base_le k) ht
-  refine le_trans (D.track_bound _ test rank window ht r hs hn hh U) ?_
+  refine le_trans (D.track_bound _ test window ht r hs hn hh U) ?_
   rw [h0,Real.exp_le_one_iff]
   apply mul_nonpos_of_nonneg_of_nonpos ht
   exact (budget_upper D.q U ∅ k).trans (by simp [faces])

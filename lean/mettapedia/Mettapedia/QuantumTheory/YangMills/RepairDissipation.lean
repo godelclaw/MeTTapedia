@@ -20,6 +20,7 @@ namespace Mettapedia.QuantumTheory.YangMills.PuncturedGauge
 open CenteredConnectors CenteredWords SU2CenteredBlock CenteredTileBound
 open CenteredTileBound.Exchange
 open SU2WilsonBlockPilot (SU2)
+open V14HypercubicFDCensus (Hypercubic4)
 open Mettapedia.Combinatorics.PolymerGas
 open CoverBox (box crowded)
 open CoverBox.Packing (Budget)
@@ -80,13 +81,13 @@ theorem strong_site (ht : 16*15^4*θ^2 < q.base)
 
 namespace Test
 
-variable {T : Test} {A : Box n → Bool} {rank : Box n ↪ ℕ}
+variable {T : Test} {A : Box n → Bool} {rank : Box n ↪ ℕ} {p : Box n → Hypercubic4}
 
-theorem witness (hp : T.prob U A ≠ 0) (hn : ∀ i, 2*m < n i)
+theorem witness (hp : T.prob U A ≠ 0)
     (hinner : 16 ≤ T.inner) (hl : T.outer+R+20 ≤ l)
     (ht : 16*15^4*T.θ^2 < q.base)
     (he : budget k q W H = q.expense (2*k+1) 7 H (Exchange.density k W) Z)
-    (hW : W = replaceAt m R (T.chosen rank A) U)
+    (hW : W = LocalAxes.assemble m R (T.chosen rank A) p U)
     (hH : box l z ⊆ H) (hz : z ∈ Z) (hc : z ∉ crowded l Z)
     (hfar : z ∉ (T.chosen rank A).biUnion (box l)) :
     z ∈ (peaks W (CoverBox.outside 7 H Z) (T.ε/2)).biUnion (box l) := by
@@ -94,7 +95,7 @@ theorem witness (hp : T.prob U A ≠ 0) (hn : ∀ i, 2*m < n i)
   have hg (y : Box n) (hy : y ∈ box (7+T.outer+2) z) (a b : Axis) :
       front W y a b = front U y a b := by
     rw [hW]
-    exact front_off hn a b (far_boxes (by omega) hy hfar)
+    exact front_off a b (far_boxes (by omega) hy hfar)
   have he' := hg x (CoverBox.mono (by omega) _ hx) i j
   have hp' : T.θ ≤ peak U x := (hij.trans_eq he').trans
     (curve_le_peak U x (i,false) (j,false))
@@ -149,15 +150,15 @@ theorem cubic_cover (I : Finset (Box n)) (U W : Field (Box n) SU2) (G : Finset (
 
 namespace Test
 
-variable {T : Test} {A : Box n → Bool} {rank : Box n ↪ ℕ}
+variable {T : Test} {A : Box n → Bool} {rank : Box n ↪ ℕ} {p : Box n → Hypercubic4}
 
 /-- The core needs a fixed collar, whether or not its boundary has
 small curvature. Only representatives touching the larger region count. -/
-theorem covered_power (hp : T.prob U A ≠ 0) (hn : ∀ i, 2*m < n i)
+theorem covered_power (hp : T.prob U A ≠ 0)
     (hinner : 16 ≤ T.inner) (hl : T.outer+R+20 ≤ l)
     (ht : 16*15^4*T.θ^2 < q.base)
     (he : budget k q W H = q.expense (2*k+1) 7 H (Exchange.density k W) Z)
-    (hW : W = replaceAt m R (T.chosen rank A) U)
+    (hW : W = LocalAxes.assemble m R (T.chosen rank A) p U)
     (hI : ∀ x ∈ I, box (l+7) x ⊆ H)
     (hnear : ∀ x ∈ H, ∀ o ∈ T.chosen rank A, o ∈ box (R+2) x → o ∈ S) :
     faces U I 3 ≤ faces W (CoverBox.outside 7 H Z) 3 +
@@ -193,12 +194,12 @@ theorem covered_power (hp : T.prob U A ≠ 0) (hn : ∀ i, 2*m < n i)
       have hyh := hh (CoverBox.symm hy')
       have hys := hnear y hyh y hy (CoverBox.center _ _)
       exact mem_biUnion.mpr ⟨y,mem_union_left _ (mem_union_left _ hys),hy'⟩
-    obtain ⟨y,hy,hy'⟩ := mem_biUnion.mp (witness hp hn hinner hl ht he hW hh hz hc hf)
+    obtain ⟨y,hy,hy'⟩ := mem_biUnion.mp (witness hp hinner hl ht he hW hh hz hc hf)
     exact mem_biUnion.mpr ⟨y,mem_union_right _ hy,hy'⟩
   · intro i j
     rw [hW]
     symm
-    apply front_off hn
+    apply front_off
     intro hv
     obtain ⟨o,ho,hxo⟩ := mem_biUnion.mp hv
     have hos := hnear x hxh o ho (CoverBox.symm hxo)
@@ -244,7 +245,7 @@ theorem local_cost (hp : T.prob U A ≠ 0) (hr : T.inner ≤ R)
     (hinner : 16 ≤ T.inner) (hl : T.outer+R+20 ≤ l)
     (ht : 16*15^4*T.θ^2 < q.base)
     (hq : q.base ≤ 1) (hcut : shellCostSq m * T.ε^2 ≤ T.payment q)
-    (hW : W = replaceAt m R (T.chosen rank A) U)
+    (hW : W = LocalAxes.assemble m R (T.chosen rank A) p U)
     (hI : ∀ x ∈ I, box (l+7) x ⊆ H)
     (hH : H ⊆ P) (hs : S.biUnion (box 2) ⊆ P)
     (hC : S ⊆ T.chosen rank A)
@@ -252,14 +253,14 @@ theorem local_cost (hp : T.prob U A ≠ 0) (hr : T.inner ≤ R)
     budget k q W H + T.rate q l * (faces U I 3 + #S) ≤
       budget k q U P + saving k l q W H := by
   obtain ⟨Z,hz⟩ := q.optimal (2*k+1) 7 H (Exchange.density k W)
-  have hc := covered_power hp hn hinner hl ht hz hW hI hnear
+  have hc := covered_power hp hinner hl ht hz hW hI hnear
   have hh := saving_ge q W H (l := l) hz
   have hbp : 0 < q.base := lt_of_le_of_lt (by positivity) ht
   have he := scale_cost (faces_nn _ _ 3) (Nat.cast_nonneg _) (Nat.cast_nonneg _)
     (Nat.cast_nonneg _) (T.payment_pos hbp).le (div_nonneg q.unit_nonneg (by norm_num : (0:ℝ) ≤ 2))
     (by have := T.pos; positivity) (cubeCost_pos (l+7)) hc
     (peak_count _ W (div_nonneg T.pos.le (by norm_num : (0:ℝ) ≤ 2)) 3)
-  have h := drop_on k hp hr hm hw hn hq hcut hH hs hC hnear
+  have h := drop_on (p := p) k hp hr hm hw hn hq hcut hH hs hC hnear
   rw [← hW] at h
   unfold rate
   linarith only [h,hh,he]

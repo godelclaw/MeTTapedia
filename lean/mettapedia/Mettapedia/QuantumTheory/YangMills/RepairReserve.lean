@@ -1,5 +1,6 @@
 import Mettapedia.ProbabilityTheory.FiniteWitnesses
 import Mettapedia.Combinatorics.PolymerGas.CoverSeparation
+import Mettapedia.QuantumTheory.YangMills.RepairAssembly
 import Mettapedia.QuantumTheory.YangMills.RepairPropagation
 
 /-!
@@ -22,6 +23,8 @@ namespace Mettapedia.QuantumTheory.YangMills.PuncturedGauge
 open CenteredConnectors CenteredWords SU2CenteredBlock CenteredTileBound
 open CenteredTileBound.Exchange
 open SU2WilsonBlockPilot (SU2)
+open V14HypercubicFDCensus (Hypercubic4)
+open LocalAxes
 open WilsonPathDispersion (Letter back)
 open SU2WilsonCoordinates (quaternion_one norm_quaternion_sub_one_sq)
 open Mettapedia.Combinatorics.PolymerGas
@@ -67,17 +70,20 @@ theorem positive_peak (U : Field (Box n) SU2) (x : Box n) :
 
 /-- All four links of a square whose base misses the enlarged holes
 are original links. -/
-theorem front_off (hn : ∀ i, 2*m < n i) (i j : Axis)
+theorem front_off {p : Box n → Hypercubic4} (i j : Axis)
     (hx : x ∉ S.biUnion (box (R+2))) :
-    front (replaceAt m R S U) x i j = front U x i j := by
+    front (assemble m R S p U) x i j = front U x i j := by
   have he (z : Box n) (a : Axis) (hz : z ∈ box 1 x) :
-      replaceAt m R S U (z,a) = U (z,a) := by
+      assemble m R S p U (z,a) = U (z,a) := by
     have ha (v : Box n) (hv : v ∈ box 2 x) (o) (ho : o ∈ S) : v ∉ box R o :=
       fun h => hx (mem_biUnion.mpr ⟨o,ho,CoverBox.add h (CoverBox.symm hv)⟩)
     have hb := CoverBox.add hz (positive_neighbor z a).1
     rw [show (1:ℕ)+1=2 by decide] at hb
-    exact replaceAt_eq hn U (z,a) fun o ho =>
-      ⟨ha z (CoverBox.mono (by decide : 1 ≤ 2) x hz) o ho,ha _ hb o ho⟩
+    unfold assemble LocalAxes.edge
+    apply dite_eq_right
+    rintro ⟨o,ho⟩
+    obtain ⟨hos,_,_,hv⟩ := mem_filter.mp ho
+    exact hv.elim (ha z (CoverBox.mono (by decide : 1 ≤ 2) x hz) o hos) (ha _ hb o hos)
   simp only [front,← unit_rect, rect,run,CenteredWords.read,delta,lengthVec,
     Bool.false_eq_true,↓reduceIte,List.map_cons,List.map_nil,List.sum_cons,List.sum_nil,add_zero]
   rw [he x i (CoverBox.center _ _),he _ j (positive_neighbor x i).1,
@@ -166,19 +172,19 @@ namespace Test
 
 open Mettapedia.ProbabilityTheory.FiniteWitnesses (sum_biUnion_le_of_nonneg)
 
-variable {T : Test} {A : Box n → Bool} {rank : Box n ↪ ℕ}
+variable {T : Test} {A : Box n → Bool} {rank : Box n ↪ ℕ} {p : Box n → Hypercubic4}
 
 theorem changed_cost (k : ℕ) (hp : T.prob U A ≠ 0) (hr : T.inner ≤ R)
     (hm : R + 18 ≤ m) (hw : 2*m ≤ T.outer) (hn : ∀ i, 2*m < n i)
     (hc : S ⊆ T.chosen rank A) :
-    energy k (replaceAt m R (T.chosen rank A) U) (S.biUnion (box (R+16))) ≤
+    energy k (assemble m R (T.chosen rank A) p U) (S.biUnion (box (R+16))) ≤
       #S * (shellCostSq m * T.ε^2) := by
-  let W := replaceAt m R (T.chosen rank A) U
+  let W := assemble m R (T.chosen rank A) p U
   refine (sum_biUnion_le_of_nonneg S (box (R+16)) _ (density_nn k W)).trans ?_
   rw [← nsmul_eq_mul,← sum_const]
   refine sum_le_sum fun o ho => ?_
   exact (energy_sandwich W _ k).2.trans
-    (small_box (selected_control hp (hc ho) hr (by omega) hw hn)
+    (small_box (assembled_control hp (hc ho) hr (by omega) hw hn p)
       (show R+16+2 ≤ m by omega) (Subset.refl _))
 
 def payment (T : Test) (q : Budget) := ratio q * (T.θ/2)^2 / (4*5^4)
@@ -197,18 +203,18 @@ theorem drop_on (k : ℕ) (hp : T.prob U A ≠ 0) (hr : T.inner ≤ R)
     {H P : Finset (Box n)} (hH : H ⊆ P) (hs : S.biUnion (box 2) ⊆ P)
     (hC : S ⊆ T.chosen rank A)
     (hnear : ∀ x ∈ H, ∀ o ∈ T.chosen rank A, o ∈ box (R+2) x → o ∈ S) :
-    budget k q (replaceAt m R (T.chosen rank A) U) H +
+    budget k q (assemble m R (T.chosen rank A) p U) H +
       T.payment q * #S ≤ budget k q U P := by
-  let W := replaceAt m R (T.chosen rank A) U
+  let W := assemble m R (T.chosen rank A) p U
   have he (x) (hx : x ∈ H) (ho : x ∉ S.biUnion (box (R+16)))
       (i j : Axis) : front W x i j = front U x i j := by
-    apply front_off hn
+    apply front_off
     intro hh
     obtain ⟨o,ht,hxo⟩ := mem_biUnion.mp hh
     exact ho (mem_biUnion.mpr ⟨o,hnear x hx o ht (CoverBox.symm hxo),
       CoverBox.mono (by omega) _ hxo⟩)
   have hh := patch_comparison k R q hq hH hs he
-  have hc := (changed_cost k hp hr hm hw hn hC).trans
+  have hc := (changed_cost (p := p) k hp hr hm hw hn hC).trans
     (mul_le_mul_of_nonneg_left hcut (Nat.cast_nonneg _))
   have hl := mul_le_mul_of_nonneg_left (triggered_on T hp hC)
     (show 0 ≤ ratio q from div_nonneg q.nonneg (by norm_num))

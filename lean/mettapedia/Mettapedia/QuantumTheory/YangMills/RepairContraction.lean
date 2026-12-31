@@ -87,21 +87,21 @@ theorem noise_square_le (U : Field (Box (dilate k n)) SU2)
   exact mul_le_mul_of_nonneg_right hn (Real.sqrt_nonneg _)
 
 variable (G : Finset (Box n)) (hn : ∀ i, 2*D.m < dilate k n i)
-    (rank : Box (dilate k n) ↪ ℕ) (A : Box (dilate k n) → Bool)
+    (choice : Test.Draw (dilate k n)) (A : Box (dilate k n) → Bool)
     (U : Field (Box (dilate k n)) SU2) (V : Field (Box n) SU2)
     (hp : D.T.prob U A ≠ 0)
 
-include hn hp in
+include hp in
 theorem chord_comparison :
     faces V G 1 ≤ faces U (D.incoming G true) 1 / 2 +
       D.cubicLoss * faces U (D.incoming G true) 3 +
-      16 * chordNoise k n (D.replaced rank A U) V G := by
-  let W := D.replaced rank A U
+      16 * chordNoise k n (D.replaced choice A U) V G := by
+  let W := D.replaced choice A U
   let P := D.incoming G true
   have he : faces W (parents k G) 1 ≤ faces U P 1 + D.editFactor * faces U P 3 :=
-    D.edit_cost G hn rank A U hp (fun x => x^1) (fun x hx hu =>
+    D.edit_cost G choice A U hp (fun x => x^1) (fun x hx hu =>
       by rw [pow_one]; exact ⟨hx,by linarith⟩)
-  have hc := (D.edits G hn rank A U hp (le_refl 0)).2
+  have hc := (D.edits G choice A U hp (le_refl 0)).2
   have hu := chord_cubic W V (parents k G) G D.odd (parents_include _ _)
   have hf := faces_nn U P 3
   have he' := mul_nonneg D.editFactor_pos.le hf
@@ -123,10 +123,10 @@ include hn hp in
 the sum of discrepancies of its own modified predictions. -/
 theorem chord_contraction :
     D.chordCost V G ≤ D.chordRatio * D.chordCost U (D.incoming G true) +
-      D.drawCost * chordNoise k n (D.replaced rank A U) V G := by
-  let W := D.replaced rank A U
+      D.drawCost * chordNoise k n (D.replaced choice A U) V G := by
+  let W := D.replaced choice A U
   let P := D.incoming G true
-  have h := D.repair_flux P G hn rank A U V hp
+  have h := D.repair_flux P G hn choice A U V hp
   rw [flux,ite_eq_left rfl,show D.incoming G true \ P = ∅ by simp [P],
     show faces U ∅ 2 = 0 by simp [faces],sub_zero] at h
   have hq : budget k D.q V G + D.localRate * faces U P 3 ≤
@@ -137,7 +137,7 @@ theorem chord_contraction :
   rw [mul_add,← mul_assoc D.weight D.localRate,
     show D.weight * D.localRate = D.cubicLoss from div_mul_cancel₀ _ D.localRate_pos.ne'] at ht
   have hs := D.ratio_loss (D.charge_bounds U P).2
-  have hc := D.chord_comparison G hn rank A U V hp
+  have hc := D.chord_comparison G choice A U V hp
   dsimp only [P,W,chordCost,drawCost] at *
   linarith only [hc,ht,hs]
 
@@ -152,19 +152,19 @@ A step includes the test even when no center is replaced. -/
 inductive ChordMove : Layer → Layer → ℝ → Prop where
   | apply {a : Axis → ℕ} (ha : ∀ i, NeZero (a i)) (hb : ∀ i, NeZero (dilate k a i))
       (hs : ∀ i, 2*D.m < dilate k a i)
-      (rank : Box (dilate k a) ↪ ℕ) (A : Box (dilate k a) → Bool)
+      (choice : Test.Draw (dilate k a)) (A : Box (dilate k a) → Bool)
       (U : Field (Box (dilate k a)) SU2) (V : Field (Box a) SU2)
       (H : Finset (Box a)) (hp : D.T.prob U A ≠ 0) :
       ChordMove ⟨_,hb,U,D.incoming H true⟩ ⟨_,ha,V,H⟩
-        (chordNoise k a (D.replaced rank A U) V H)
+        (chordNoise k a (D.replaced choice A U) V H)
 
 theorem ChordMove.bound {D : Scheme k} {x y : Layer} {u : ℝ} (h : D.ChordMove x y u) :
     0 ≤ u ∧ D.layerChord y ≤ D.chordRatio * D.layerChord x + D.drawCost * u := by
   cases h with
-  | apply ha hb hs rank A U V H hp =>
+  | apply ha hb hs choice A U V H hp =>
     let := ha
     let := hb
-    exact ⟨chordNoise_nn _ _ _,D.chord_contraction H hs rank A U V hp⟩
+    exact ⟨chordNoise_nn _ _ _,D.chord_contraction H hs choice A U V hp⟩
 
 variable {X : ℕ → Layer} {N : ℕ → ℝ} {m : ℕ}
 

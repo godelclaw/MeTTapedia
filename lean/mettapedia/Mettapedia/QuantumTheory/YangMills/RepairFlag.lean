@@ -113,12 +113,12 @@ inductive FlagTransport (t w : ℝ) : ℕ → Layer → Layer → ℝ → Prop w
   | start {n : Axis → ℕ} (a : ∀ i, NeZero (n i)) (b : ∀ i, NeZero (dilate k n i))
       (I : Finset (Box (dilate k n))) (G : Finset (Box n))
       (hn : ∀ i, 2*D.m < dilate k n i)
-      (rank : Box (dilate k n) ↪ ℕ) (A : Box (dilate k n) → Bool)
+      (choice : Test.Draw (dilate k n)) (A : Box (dilate k n) → Bool)
       (U : Field (Box (dilate k n)) SU2) (V : Field (Box n) SU2)
       (hp : D.T.prob U A ≠ 0)
       (hu : ∀ x ∈ D.incoming G true \ I, ∀ i j, front U x i j ≤ t) :
       FlagTransport t w 0 ⟨_,b,U,I⟩ ⟨_,a,V,G⟩
-        (largeNoise k n (w*t) (D.replaced rank A U) V G)
+        (largeNoise k n (w*t) (D.replaced choice A U) V G)
   | next {n : Axis → ℕ} (a : ∀ i, NeZero (n i)) (b : ∀ i, NeZero (dilate k n i))
       {m : ℕ} {x : Layer} {N : ℝ}
       (G : Finset (Box n)) (U : Field (Box (dilate k n)) SU2) (V : Field (Box n) SU2)
@@ -157,13 +157,13 @@ theorem FlagTransport.pay (h : D.FlagTransport t w m x y N) :
     layerCost k D.q y + D.localRate * faces x.U x.sites 3 ≤
       layerCost k D.q x + noisePrice k * N + D.priceAt m w * t^2 * #y.sites := by
   induction h with
-  | start a b I G hn rank A U V hp hu =>
+  | start a b I G hn choice A U V hp hu =>
     let := a
     let := b
-    have hh := D.repair_flux I G hn rank A U V hp
+    have hh := D.repair_flux I G hn choice A U V hp
     have ha := D.recovered_ge I G U
     have hb := D.unmarked_cost I G U hu
-    have hc := small_noise_cost k (w*t) (D.replaced rank A U) V G
+    have hc := small_noise_cost k (w*t) (D.replaced choice A U) V G
     simp only [flux,ite_true] at hh
     simp only [layerCost,priceAt,pow_zero,mul_one]
     linarith only [ha,hb,hh,mul_le_mul_of_nonneg_left hc (price_pos k).le]

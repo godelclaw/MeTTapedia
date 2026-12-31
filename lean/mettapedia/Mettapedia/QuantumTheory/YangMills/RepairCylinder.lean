@@ -70,29 +70,29 @@ theorem complete (h : T.marginal U S A ≠ 0) :
   · exact ⟨B,he,hb⟩
   · exact False.elim (hb rfl)
 
-theorem agree_chosen {x : Box n} (rank : Box n ↪ ℕ)
+theorem agree_chosen {x : Box n} (choice : Test.Draw n)
     (h : ∀ y ∈ box T.inner x, B y = A y) :
-    x ∈ T.chosen rank A ↔ x ∈ T.chosen rank B := by
+    x ∈ T.chosen (Test.priority choice) A ↔ x ∈ T.chosen (Test.priority choice) B := by
   rw [mem_chosen,mem_chosen,h x (CoverBox.center ..)]
   exact and_congr_right fun _ => forall_congr' fun y =>
     forall_congr' fun hy => by rw [h y hy]
 
-/-- At a locally admissible link even an arbitrary completion of the
-other bits gives the value from the positive branch. -/
-theorem agree_repair {m R : ℕ} {rank : Box n ↪ ℕ} (hm : 2*m ≤ T.outer)
-    (hp : T.prob U B ≠ 0) (l : Box n × Axis)
+/-- The two owner sets coincide on the read stencil, even if the
+completed activation patterns have probability zero. -/
+theorem agree_repair {m R : ℕ} {choice : Test.Draw n} (l : Box n × Axis)
     (h : ∀ y ∈ box (m+T.inner) l.1, B y = A y) :
-    replaceAt m R (T.chosen rank A) U l = replaceAt m R (T.chosen rank B) U l := by
-  have hi {o} (ho : l.1 ∈ box m o) : o ∈ T.chosen rank A ↔ o ∈ T.chosen rank B :=
-    agree_chosen rank fun y hy => h y (CoverBox.add (CoverBox.symm ho) hy)
-  by_cases he : ∃ o ∈ T.chosen rank A, l.1 ∈ box m o
-  · obtain ⟨ho,hl⟩ := he.choose_spec
-    rw [replaceAt, dite_eq_left he]
-    exact (agrees hp ((hi hl).mp ho) hm hl).symm
-  · have hb : ¬∃ o ∈ T.chosen rank B, l.1 ∈ box m o := by
-      rintro ⟨o,ho,hl⟩
-      exact he ⟨o,(hi hl).mpr ho,hl⟩
-    simp only [replaceAt,dite_eq_right he,dite_eq_right hb]
+    LocalAxes.assemble m R (T.chosen (Test.priority choice) A) choice.2 U l =
+      LocalAxes.assemble m R (T.chosen (Test.priority choice) B) choice.2 U l := by
+  have he (z : Box n) :
+      LocalAxes.owners m R (T.chosen (Test.priority choice) A) l.1 z =
+      LocalAxes.owners m R (T.chosen (Test.priority choice) B) l.1 z := by
+    ext o
+    rw [LocalAxes.owners,LocalAxes.owners,mem_filter,mem_filter]
+    refine and_congr_left ?_
+    intro ht
+    exact agree_chosen choice fun y hy => h y (CoverBox.add (CoverBox.symm ht.1) hy)
+  unfold LocalAxes.assemble LocalAxes.edge
+  rw [he]
 
 end Test
 
@@ -158,56 +158,54 @@ variable {D} [∀ i, NeZero (dilate k n i)]
   {G : Finset (Box n)}
 
 omit [∀ i, NeZero (n i)] in
-theorem center_eq (rank : Box (dilate k n) ↪ ℕ)
-    (hp : D.T.prob U B ≠ 0) (h : ∀ y ∈ D.activationReads G, B y = A y)
+theorem center_eq (choice : Test.Draw (dilate k n))
+    (h : ∀ y ∈ D.activationReads G, B y = A y)
     {x : Box n} (hx : x ∈ Excess.rim G) (i : Axis) :
-    (SU2CenteredBlock.rectangle k n).center (D.replaced rank A U) (x,i) =
-      (SU2CenteredBlock.rectangle k n).center (D.replaced rank B U) (x,i) := by
+    (SU2CenteredBlock.rectangle k n).center (D.replaced choice A U) (x,i) =
+      (SU2CenteredBlock.rectangle k n).center (D.replaced choice B U) (x,i) := by
   apply mean_on (anchor k n x) (i,false)
   intro z hz j
-  apply Test.agree_repair D.separate hp (z,j)
+  apply Test.agree_repair (z,j)
   exact fun y hy => h y (mem_biUnion.mpr ⟨z,parents_include k _ x hx hz,hy⟩)
 
 omit [∀ i, NeZero (n i)] in
-theorem largeNoise_eq (rank : Box (dilate k n) ↪ ℕ)
-    (hp : D.T.prob U B ≠ 0) (h : ∀ y ∈ D.activationReads G, B y = A y)
+theorem largeNoise_eq (choice : Test.Draw (dilate k n))
+    (h : ∀ y ∈ D.activationReads G, B y = A y)
     (V : Field (Box n) SU2) (u : ℝ) :
-    largeNoise k n u (D.replaced rank A U) V G =
-      largeNoise k n u (D.replaced rank B U) V G := by
+    largeNoise k n u (D.replaced choice A U) V G =
+      largeNoise k n u (D.replaced choice B U) V G := by
   unfold largeNoise
   refine sum_congr rfl fun i _ => sum_congr rfl fun x hx => ?_
   dsimp only [noise]
-  rw [center_eq rank hp h hx i]
+  rw [center_eq choice h hx i]
 
 omit [∀ i, NeZero (n i)] in
 /-- Exact cylinder sum of a mark on the measured large noise, also
 when the local event itself has probability zero. -/
-theorem noise_mark (rank : Box (dilate k n) ↪ ℕ) {S : Finset (Box (dilate k n))}
+theorem noise_mark (choice : Test.Draw (dilate k n)) {S : Finset (Box (dilate k n))}
     (hs : D.activationReads G ⊆ S) (A : Box (dilate k n) → Bool)
     (U : Field (Box (dilate k n)) SU2) (V : Field (Box n) SU2) (u : ℝ) (f : ℝ → ℝ) :
     (∑ B : Box (dilate k n) → Bool, if ∀ y ∈ S, B y = A y then D.T.prob U B *
-        f (largeNoise k n u (D.replaced rank B U) V G) else 0) =
-      D.T.marginal U S A * f (largeNoise k n u (D.replaced rank A U) V G) := by
+        f (largeNoise k n u (D.replaced choice B U) V G) else 0) =
+      D.T.marginal U S A * f (largeNoise k n u (D.replaced choice A U) V G) := by
   rw [Test.marginal_eq,sum_mul]
   refine sum_congr rfl fun B _ => ?_
   split_ifs with h
-  · by_cases hb : D.T.prob U B = 0
-    · simp [hb]
-    · rw [largeNoise_eq rank hb (fun y hy => h y (hs hy))]
+  · rw [largeNoise_eq choice (fun y hy => h y (hs hy))]
   · rw [zero_mul]
 
 /-- The localized activation hypothesis suffices for the entire
 multi-step price argument. It can be imposed on any larger stencil. -/
 theorem local_transport {t w : ℝ} (I : Finset (Box (dilate k n)))
-    (hn : ∀ i, 2*D.m < dilate k n i) (rank : Box (dilate k n) ↪ ℕ)
+    (hn : ∀ i, 2*D.m < dilate k n i) (choice : Test.Draw (dilate k n))
     (V : Field (Box n) SU2) {S : Finset (Box (dilate k n))}
     (hs : D.activationReads G ⊆ S) (hp : D.T.marginal U S A ≠ 0)
     (hu : ∀ x ∈ D.incoming G true \ I, ∀ i j, front U x i j ≤ t) :
     D.FlagTransport t w 0 ⟨_,inferInstance,U,I⟩ ⟨_,inferInstance,V,G⟩
-      (largeNoise k n (w*t) (D.replaced rank A U) V G) := by
+      (largeNoise k n (w*t) (D.replaced choice A U) V G) := by
   obtain ⟨B,h,hb⟩ := Test.complete hp
-  rw [largeNoise_eq rank hb (fun y hy => h y (hs hy))]
-  exact FlagTransport.start _ _ I G hn rank B U V hb hu
+  rw [largeNoise_eq choice (fun y hy => h y (hs hy))]
+  exact FlagTransport.start _ _ I G hn choice B U V hb hu
 
 end Scheme
 

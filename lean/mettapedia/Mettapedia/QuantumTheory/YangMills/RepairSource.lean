@@ -73,24 +73,24 @@ theorem charged (ht : 0 ≤ t) (hs : t * noisePrice k ≤ s/4)
   linarith only [mul_le_mul_of_nonneg_left (h V) ht, mul_le_mul_of_nonneg_right hs
     (noise_nn V univ W)]
 
-def transfer (test : Bool) (rank : Box (dilate k n) ↪ ℕ) (s t : ℝ) :
+def transfer (test : Bool) (choice : Test.Draw (dilate k n)) (s t : ℝ) :
     C(Field (Box (dilate k n)) SU2,ℝ) :=
   if test then
-    ⟨fun U => ∑ A, D.T.prob U A * (Real.exp (t * D.coefficient * D.charge rank A U) *
-      (SU2CenteredBlock.rectangle k n).forward s F (D.replaced rank A U)), by
+    ⟨fun U => ∑ A, D.T.prob U A * (Real.exp (t * D.coefficient * D.charge choice A U) *
+      (SU2CenteredBlock.rectangle k n).forward s F (D.replaced choice A U)), by
       apply continuous_finsetSum
       intro A _
       refine (D.T.prob_continuous A).mul (Continuous.mul ?_
-        (((SU2CenteredBlock.rectangle k n).forward s F).continuous.comp (replaceAt_continuous D.m D.R _)))
+        (((SU2CenteredBlock.rectangle k n).forward s F).continuous.comp (LocalAxes.assemble_continuous D.m D.R _ _)))
       unfold charge faces
       fun_prop⟩
   else (SU2CenteredBlock.rectangle k n).forward s F
 
 theorem transfer_bound (ht : 0 ≤ t) (hs : t * noisePrice k ≤ s/4)
-    (test : Bool) (rank : Box (dilate k n) ↪ ℕ) (hn : ∀ i, 2*D.m < dilate k n i)
+    (test : Bool) (choice : Test.Draw (dilate k n)) (hn : ∀ i, 2*D.m < dilate k n i)
     (hF : ∀ V, F V ≤ Real.exp (z + t * budget k D.q V univ))
     (U : Field (Box (dilate k n)) SU2) :
-    D.transfer F test rank s t U ≤
+    D.transfer F test choice s t U ≤
       Real.exp (z + logPrice (univ : Finset (Box n)) + t * budget k D.q U univ) := by
   cases test with
   | false =>
@@ -110,10 +110,10 @@ theorem transfer_bound (ht : 0 ≤ t) (hs : t * noisePrice k ≤ s/4)
     by_cases hp : D.T.prob U A = 0
     · simp [hp]
     exact mul_le_mul_of_nonneg_left (D.charged F ht hs hF U _ _
-      (fun V => D.one hn rank A U V hp)) (D.T.prob_nonneg U A)
+      (fun V => D.one hn choice A U V hp)) (D.T.prob_nonneg U A)
 
-theorem transfer_unit (test : Bool) (rank : Box (dilate k n) ↪ ℕ) (s : ℝ) :
-    D.transfer 1 test rank s 0 = 1 := by
+theorem transfer_unit (test : Bool) (choice : Test.Draw (dilate k n)) (s : ℝ) :
+    D.transfer 1 test choice s 0 = 1 := by
   let B := SU2CenteredBlock.rectangle k n
   have he (W) : B.forward s 1 W = 1 := by
     change (∫ V, B.density s (V,W) * (1:ℝ)) = 1
@@ -125,32 +125,52 @@ theorem transfer_unit (test : Bool) (rank : Box (dilate k n) ↪ ℕ) (s : ℝ) 
   · simp only [transfer,↓reduceIte,ContinuousMap.coe_mk,zero_mul,Real.exp_zero,one_mul]
     simp only [← show B = SU2CenteredBlock.rectangle k n from rfl,he,mul_one,D.T.total]
 
-variable (test : ℕ → Bool) (rank : ∀ (a : Axis → ℕ) [∀ i, NeZero (a i)], Box a ↪ ℕ)
+def drawAverage {a : Axis → ℕ} [∀ i, NeZero (a i)]
+    (G : Test.Draw a → C(Field (Box a) SU2,ℝ)) : C(Field (Box a) SU2,ℝ) :=
+  ⟨fun U => (Fintype.card (Test.Draw a) : ℝ)⁻¹ * ∑ c, G c U,
+    continuous_const.mul (continuous_finsetSum _ fun c _ => (G c).continuous)⟩
 
-/-- At each input size choose the priority and whether to run the test.
+theorem drawAverage_const {a : Axis → ℕ} [∀ i, NeZero (a i)]
+    (G : C(Field (Box a) SU2,ℝ)) : drawAverage (fun _ => G) = G := by
+  ext U
+  have hc : (Fintype.card (Test.Draw a) : ℝ) ≠ 0 := by positivity
+  simp only [drawAverage,ContinuousMap.coe_mk,sum_const,card_univ,nsmul_eq_mul,← mul_assoc,
+    inv_mul_cancel₀ hc,one_mul]
+
+theorem drawAverage_le {a : Axis → ℕ} [∀ i, NeZero (a i)]
+    {G : Test.Draw a → C(Field (Box a) SU2,ℝ)} {U : Field (Box a) SU2} {b : ℝ}
+    (h : ∀ c, G c U ≤ b) : drawAverage G U ≤ b := by
+  have hc : (Fintype.card (Test.Draw a) : ℝ) ≠ 0 := by positivity
+  refine (mul_le_mul_of_nonneg_left (sum_le_sum (s := univ) (fun c _ => h c))
+    (inv_nonneg.mpr (Nat.cast_nonneg (α := ℝ) (Fintype.card (Test.Draw a))))).trans ?_
+  rw [sum_const,card_univ,nsmul_eq_mul,← mul_assoc,inv_mul_cancel₀ hc,one_mul]
+
+variable (test : ℕ → Bool)
+
+/-- At each test average over the priorities and independent frames.
 As for the Wilson evolution, the final precision is listed first. -/
 def chain (t : ℝ) : (n : Axis → ℕ) → [∀ i, NeZero (n i)] → (r : List ℝ) →
     C(Field (Box n) SU2,ℝ) → C(Field (Box (periods n (schedule k r))) SU2,ℝ)
   | _, _, [], F => F
   | n, _, s::r, F => chain t (dilate k n) r
-      (D.transfer F (test r.length) (rank (dilate k n)) s t)
+      (drawAverage fun c => D.transfer F (test r.length) c s t)
 
 def toll (k : ℕ) : (n : Axis → ℕ) → [∀ i, NeZero (n i)] → List ℝ → ℝ
   | _, _, [] => 0
   | n, _, _::r => logPrice (univ : Finset (Box n)) + toll k (dilate k n) r
 
-theorem chain_unit (r : List ℝ) : D.chain test rank 0 n r 1 = 1 := by
+theorem chain_unit (r : List ℝ) : D.chain test 0 n r 1 = 1 := by
   induction r generalizing n with
   | nil => rfl
   | cons s r ih =>
-    rw [chain,D.transfer_unit]
+    simp only [chain,D.transfer_unit,drawAverage_const]
     exact ih
 
 theorem chain_bound (ht : 0 ≤ t) (r : List ℝ) (hs : ∀ s ∈ r, t * noisePrice k ≤ s/4)
     (hn : ∀ i, 2*D.m < dilate k n i)
     (hF : ∀ V, F V ≤ Real.exp (z + t * budget k D.q V univ))
     (U : Field (Box (periods n (schedule k r))) SU2) :
-    D.chain test rank t n r F U ≤ Real.exp (z + toll k n r + t * budget k D.q U univ) := by
+    D.chain test t n r F U ≤ Real.exp (z + toll k n r + t * budget k D.q U univ) := by
   induction r generalizing n z with
   | nil =>
     rw [chain,toll,add_zero]
@@ -160,7 +180,7 @@ theorem chain_bound (ht : 0 ≤ t) (r : List ℝ) (hs : ∀ s ∈ r, t * noisePr
     have hn' (i) := lt_of_lt_of_le (hn i) (Nat.le_mul_of_pos_left (dilate k n i)
       (Nat.succ_pos (2*k)))
     exact ih _ (fun u hu => hs u (List.mem_cons_of_mem _ hu)) hn'
-      (D.transfer_bound F ht (hs s List.mem_cons_self) _ _ hn hF) U
+      (fun W => drawAverage_le fun c => D.transfer_bound F ht (hs s List.mem_cons_self) _ c hn hF W) U
 
 theorem logPrice_all (n : Axis → ℕ) [∀ i, NeZero (n i)] :
     logPrice (univ : Finset (Box n)) = 6 * Real.log 2 * Fintype.card (Box n) := by
@@ -196,20 +216,20 @@ theorem wilson_bound (β : ℝ) (ht : 0 ≤ t) (r : List ℝ) (hs : ∀ s ∈ r,
     (hn : ∀ i, 2*D.m < dilate k n i)
     (hF : ∀ V, F V ≤ Real.exp (z + t * budget k D.q V univ)) :
     let a := periods n (schedule k r)
-    expectation volume (wilson (unit a) β) (D.chain test rank t n r F) ≤
+    expectation volume (wilson (unit a) β) (D.chain test t n r F) ≤
       Real.exp (z + toll k n r) * (∫ U, wilson (unit a) (β-4*t) U) /
         (∫ U, wilson (unit a) β U) := by
   intro a
   let W := wilson (unit a) β
   let G := wilson (unit a) (β-4*t)
-  let J := D.chain test rank t n r F
+  let J := D.chain test t n r F
   have hw : ∀ U, 0 < W U := fun _ => Real.exp_pos _
   refine div_le_div_of_nonneg_right ?_ (partition_pos volume W hw).le
   rw [← integral_const_mul]
   refine integral_mono (integrable_continuous_fun _ (W.continuous.mul J.continuous))
     (integrable_continuous_fun _ (continuous_const.mul G.continuous)) ?_
   intro U
-  refine le_trans (mul_le_mul_of_nonneg_left (D.chain_bound F test rank ht r hs hn hF U)
+  refine le_trans (mul_le_mul_of_nonneg_left (D.chain_bound F test ht r hs hn hF U)
     (hw U).le) ?_
   change Real.exp (-β * action (unit a) U) * _ ≤ _ *
     Real.exp (-(β-4*t) * action (unit a) U)

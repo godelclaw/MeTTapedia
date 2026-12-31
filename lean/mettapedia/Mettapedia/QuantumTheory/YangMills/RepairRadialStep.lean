@@ -101,25 +101,25 @@ include hD hf hg T hr hr' hcost hs
 
 theorem compare {U W : Field (Box (dilate k n)) SU2} {V : Field (Box n) SU2}
     {I H P S : Finset (Box (dilate k n))} {G : Finset (Box n)}
-    {A : Box (dilate k n) → Bool} {rank : Box (dilate k n) ↪ ℕ}
+    {A : Box (dilate k n) → Bool} {choice : Test.Draw (dilate k n)}
     (hn : ∀ i, 2*D.m < dilate k n i) (hp : D.T.prob U A ≠ 0)
-    (hW : W = D.replaced rank A U) (hI : ∀ x ∈ I, box (D.l+7) x ⊆ H)
+    (hW : W = D.replaced choice A U) (hI : ∀ x ∈ I, box (D.l+7) x ⊆ H)
     (hin : ∀ x ∈ G, box (patchRadius k) (anchor k n x) ⊆ I)
-    (hH : H ⊆ P) (hS : S.biUnion (box 2) ⊆ P) (hc : S ⊆ D.T.chosen rank A)
-    (hnear : ∀ x ∈ H, ∀ o ∈ D.T.chosen rank A, o ∈ box (D.R+2) x → o ∈ S) :
+    (hH : H ⊆ P) (hS : S.biUnion (box 2) ⊆ P) (hc : S ⊆ D.T.chosen (Test.priority choice) A)
+    (hnear : ∀ x ∈ H, ∀ o ∈ D.T.chosen (Test.priority choice) A, o ∈ box (D.R+2) x → o ∈ S) :
     price f k D.q V G + savingRate D * Radial.faceSum (charge f g k r) U I ≤
       r * price g k D.q U P + 2 * Radial.majorant k * Radial.paid f k n W V G := by
   obtain ⟨Z,hz⟩ := D.q.optimal (2*k+1) 7 H (site g k W)
   let E := CoverBox.outside 7 H Z
   let m := g.val 1 * population D W H Z S
   let p := g.val 1 * (D.T.payment D.q/4 * #S + saved D H Z / 2)
-  have h₀ := center_witness hD hg hp hn hz hW hnear
+  have h₀ := center_witness hD hg hp hz hW hnear
   have ha := count h₀
   have he := project hD hf hg T hr hcost (allowance_pos D).le hs hI hin hz V
   have hd := reduction hg hD hp hn hH hS hc hnear
   rw [← hW] at hd
   have hv := mul_le_mul_of_nonneg_left hd (show 0 ≤ r by linarith)
-  have hb := spill (charge_nn T) (charge_le hr') (fun x => preserved hn hW hnear h₀ hI (x := x))
+  have hb := spill (charge_nn T) (charge_le hr') (fun x => preserved hW hnear h₀ hI (x := x))
   have ht := D.T.payment_pos D.base_pos
   have hn' := saved_nn D H Z
   have hne := Radial.faceSum_nn W (Radial.surplus_nn T) E
@@ -145,15 +145,15 @@ theorem compare {U W : Field (Box (dilate k n)) SU2} {V : Field (Box n) SU2}
 can be any enlargement of its ordinary parent set. -/
 theorem step (I : Finset (Box (dilate k n))) (G : Finset (Box n))
     (hI : parents k G ⊆ I) (hn : ∀ i, 2*D.m < dilate k n i)
-    (rank : Box (dilate k n) ↪ ℕ) (A : Box (dilate k n) → Bool)
+    (choice : Test.Draw (dilate k n)) (A : Box (dilate k n) → Bool)
     (U : Field (Box (dilate k n)) SU2) (V : Field (Box n) SU2)
     (hp : D.T.prob U A ≠ 0) :
     price f k D.q V G + savingRate D * Radial.faceSum (charge f g k r) U I ≤
       r * price g k D.q U (D.guard I G) +
-        2 * Radial.majorant k * Radial.paid f k n (D.replaced rank A U) V G := by
+        2 * Radial.majorant k * Radial.paid f k n (D.replaced choice A U) V G := by
   let H := D.buffer I G
   let P := D.guard I G
-  let S := D.T.chosen rank A ∩ H.biUnion (box (D.R+2))
+  let S := D.T.chosen (Test.priority choice) A ∩ H.biUnion (box (D.R+2))
   have hi (x) (hx : x ∈ I) : box (D.l+7) x ⊆ H :=
     fun _ hy => mem_union_left _ (mem_biUnion.mpr ⟨x,hx,hy⟩)
   have ht : H ⊆ P := fun x hx => mem_biUnion.mpr ⟨x,hx,CoverBox.center _ _⟩

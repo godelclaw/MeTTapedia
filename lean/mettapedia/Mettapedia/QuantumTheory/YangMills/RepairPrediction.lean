@@ -82,29 +82,32 @@ variable {n : Axis → ℕ} [∀ i, NeZero (n i)] {k} (S : Scheme k)
 
 def witnessRadius (S : Scheme k) := patchRadius k + S.m + 2
 
-theorem changed_witness (rank : Box n ↪ ℕ) (hp : S.T.prob F A ≠ 0)
+theorem changed_witness (choice : Test.Draw n) (hp : S.T.prob F A ≠ 0)
     (x : Box n) (l : Letter)
-    (hc : mean (unit n) k (S.replaced rank A F) x l ≠ mean (unit n) k F x l) :
+    (hc : mean (unit n) k (S.replaced choice A F) x l ≠ mean (unit n) k F x l) :
     ∃ y ∈ box (witnessRadius S) x, ∃ i j, S.T.θ/2 < front F y i j := by
   by_contra he
   apply hc
   refine mean_on _ _ fun z hz i => ?_
-  have h : ¬∃ o ∈ S.T.chosen rank A, z ∈ box S.m o := by
+  have h : ¬∃ o ∈ S.T.chosen (Test.priority choice) A, z ∈ box S.m o := by
     rintro ⟨o,ho,hzo⟩
     obtain ⟨y,hy,i,j,hf⟩ := positive_peak F o
     have hh := (Test.checked hp (Test.mem_chosen.mp ho).1).1
     rw [hf] at hh
     exact he ⟨y,CoverBox.add (CoverBox.add hz (CoverBox.symm hzo)) hy,i,j,hh⟩
-  unfold replaced replaceAt
-  exact dite_eq_right h
+  unfold replaced LocalAxes.assemble LocalAxes.edge
+  apply dite_eq_right
+  rintro ⟨o,ho⟩
+  obtain ⟨ho,hz',_⟩ := mem_filter.mp ho
+  exact h ⟨o,ho,hz'⟩
 
 /-- The measured draw uses the replacement, while both the additive
 path average and the chord sum use the original links. -/
-theorem prediction (rank : Box n ↪ ℕ) (hp : S.T.prob F A ≠ 0)
+theorem prediction (choice : Test.Draw n) (hp : S.T.prob F A ≠ 0)
     (x : Box n) (l : Letter) (v : SU2) (hd : 0 ≤ D) (hr : 0 ≤ r)
     (hw : ∀ y ∈ box (witnessRadius S) x, ∀ i j, front F y i j ≤ r)
     (hu : ∀ p ∈ paths k, costPath (unit n) k F x l p ≤ D) :
-    let q := mean (unit n) k (S.replaced rank A F) x l
+    let q := mean (unit n) k (S.replaced choice A F) x l
     let B := draw q v + 3*D + 4*r/S.T.θ
     gap v 1 ≤ B ∧
       Sample B (force q v)
@@ -113,7 +116,7 @@ theorem prediction (rank : Box n ↪ ℕ) (hp : S.T.prob F A ≠ 0)
   refine changed_draw (unit n) k F v (norm_mean_le _ _ _ _ _) (by positivity) hd hu ?_
   apply or_iff_not_imp_right.mpr
   intro hc
-  obtain ⟨y,hy,i,j,h⟩ := changed_witness S rank hp x l hc
+  obtain ⟨y,hy,i,j,h⟩ := changed_witness S choice hp x l hc
   exact (le_div_iff₀ ht).mpr (by linarith only [h,hw y hy i j])
 
 end Mettapedia.QuantumTheory.YangMills.PuncturedGauge.Scheme.Action

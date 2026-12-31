@@ -100,12 +100,12 @@ theorem window (hD : D.Prepared) (hf : 0 < f.val 1) (hg : 0 < g.val 1)
     (hcost : ∀ {x}, 0 ≤ x → f.val x ≤ 2*g.val x)
     (hs : f.val 1 ≤ (r + allowance D)*g.val 1)
     (G : Finset (Box n)) (hn : ∀ i, 2*D.m < dilate k n i)
-    (rank : Box (dilate k n) ↪ ℕ) (A : Box (dilate k n) → Bool)
+    (choice : Test.Draw (dilate k n)) (A : Box (dilate k n) → Bool)
     (U : Field (Box (dilate k n)) SU2) (V : Field (Box n) SU2)
     (hp : D.T.prob U A ≠ 0) :
     price f k D.q V G + rate D * Radial.faceSum (charge f g k r) U (incoming D G) ≤
       r * price g k D.q U (incoming D G) +
-        2 * Radial.majorant k * Radial.paid f k n (D.replaced rank A U) V G := by
+        2 * Radial.majorant k * Radial.paid f k n (D.replaced choice A U) V G := by
   let L := inner D G
   let J := middle D G
   let P := incoming D G
@@ -117,8 +117,8 @@ theorem window (hD : D.Prepared) (hf : 0 < f.val 1) (hg : 0 < g.val 1)
     rw [mul_div_assoc,← mul_add]
     exact mul_le_mul_of_nonneg_left hh hg.le
   have hq := lower hg k U (P \ J) D.q D.base_le
-  have ha := step hD hf hg T hr hr' hcost hs (parents k G) G (Subset.refl _) hn rank A U V hp
-  have hb := step hD hf hg T hr hr' hcost hs J G (parents_le D G) hn rank A U V hp
+  have ha := step hD hf hg T hr hr' hcost hs (parents k G) G (Subset.refl _) hn choice A U V hp
+  have hb := step hD hf hg T hr hr' hcost hs J G (parents_le D G) hn choice A U V hp
   have hd := recover_all D T hr' U P J
   have hn' := mul_nonneg (saving_pos D).le (Radial.faceSum_nn U (charge_nn T) (parents k G))
   have hm := mul_le_mul_of_nonneg_left hc (show 0 ≤ r by linarith)

@@ -112,12 +112,12 @@ def firstCost (S : Scheme k) (r : ℕ) :=
 /-- One frame works for every crossing whose possible witnesses
 fit in the box. Its cost involves the original face bound d and
 the actual draw in the original frame. -/
-theorem axial_prediction (rank : Box n ↪ ℕ) (hp : S.T.prob U A ≠ 0)
+theorem axial_prediction (choice : Test.Draw n) (hp : S.T.prob U A ≠ 0)
     (hn : ∀ i, 2*(r+1) < n i) (hd : 0 ≤ d)
     (hu : ∀ x ∈ box (r+1) o, ∀ i j, front U x i j ≤ d) :
     ∃ g : Box n → SU2, ∀ x, box (witnessRadius S) x ⊆ box r o → ∀ (l : Letter) (v : SU2),
       let G := gauge (unit n) g U
-      let F := S.replaced rank A U
+      let F := S.replaced choice A U
       let q := mean (unit n) k (gauge (unit n) g F) x l
       let w := g x * v * (g (x+vector (unit n) k l))⁻¹
       let B := draw (mean (unit n) k F x l) v + firstCost S r * d
@@ -127,7 +127,7 @@ theorem axial_prediction (rank : Box n ↪ ℕ) (hp : S.T.prob U A ≠ 0)
   obtain ⟨g,hg⟩ := torus_axial hn hd hu
   refine ⟨g,fun x hx l v => ?_⟩
   let G := gauge (unit n) g U
-  let F := S.replaced rank A U
+  let F := S.replaced choice A U
   let w := g x * v * (g (x+vector (unit n) k l))⁻¹
   let q := mean (unit n) k (gauge (unit n) g F) x l
   let D := (10*(k:ℝ)+1)*(8*((r:ℝ)+1)*d)
@@ -139,7 +139,7 @@ theorem axial_prediction (rank : Box n ↪ ℕ) (hp : S.T.prob U A ≠ 0)
     · right
       unfold q G
       rw [mean_gauge,mean_gauge,hm]
-    obtain ⟨y,hy,i,j,h⟩ := changed_witness S rank hp x l hm
+    obtain ⟨y,hy,i,j,h⟩ := changed_witness S choice hp x l hm
     have hh := hu _ (CoverBox.mono (Nat.le_succ _) o (hx hy)) i j
     exact Or.inl ((le_div_iff₀ S.T.θ_pos).mpr (by linarith only [h,hh]))
   have hpath (p) (hp : p ∈ paths k) : costPath (unit n) k G x l p ≤ D := by

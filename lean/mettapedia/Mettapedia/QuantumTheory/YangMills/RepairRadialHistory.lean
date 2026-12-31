@@ -34,11 +34,11 @@ def layer (f : RadialCost) (x : Layer) :=
 inductive Move (f : RadialCost) : Layer → Layer → ℝ → Prop where
   | apply {a : Axis → ℕ} (ha : ∀ i, NeZero (a i)) (hb : ∀ i, NeZero (dilate k a i))
       (hs : ∀ i, 2*D.m < dilate k a i)
-      (rank : Box (dilate k a) ↪ ℕ) (A : Box (dilate k a) → Bool)
+      (choice : Test.Draw (dilate k a)) (A : Box (dilate k a) → Bool)
       (U : Field (Box (dilate k a)) SU2) (V : Field (Box a) SU2)
       (H : Finset (Box a)) (hp : D.T.prob U A ≠ 0) :
       Move f ⟨_,hb,U,incoming D H⟩ ⟨_,ha,V,H⟩
-        (Radial.paid f k a (D.replaced rank A U) V H)
+        (Radial.paid f k a (D.replaced choice A U) V H)
 
 structure Admissible (f g : RadialCost) (r : ℝ) : Prop where
   compare : f.Comparison g (area k) r
@@ -59,10 +59,10 @@ theorem Move.bound {x y : Layer} {u : ℝ} (h : Move D f x y u)
       sum_le_sum fun _ _ => sum_le_sum fun _ _ => sum_le_sum fun _ _ => hc (front_nn _ _ _ _))
     (rate_pos D).le)) ?_
   cases h with
-  | apply ha hb hs rank A U V H hp =>
+  | apply ha hb hs choice A U V H hp =>
     let := ha
     let := hb
-    exact window hD hf hg T.compare T.low T.high T.cost T.mass H hs rank A U V hp
+    exact window hD hf hg T.compare T.low T.high T.cost T.mass H hs choice A U V hp
 
 variable {m : ℕ}
 

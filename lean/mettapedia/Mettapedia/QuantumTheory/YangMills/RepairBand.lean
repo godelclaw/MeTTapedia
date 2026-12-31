@@ -102,12 +102,12 @@ theorem editFactor_pos : 0 < D.editFactor := by
   unfold editFactor
   positivity
 
-theorem edit_cost (hn : ∀ i, 2*D.m < dilate k n i)
-    (rank : Box (dilate k n) ↪ ℕ) (A : Box (dilate k n) → Bool)
+theorem edit_cost
+    (choice : Test.Draw (dilate k n)) (A : Box (dilate k n) → Bool)
     (U : Field (Box (dilate k n)) SU2)
     (hp : D.T.prob U A ≠ 0)
     (g : ℝ → ℝ) (hg : ∀ x : ℝ, 0 ≤ x → x ≤ 2 → 0 ≤ g x ∧ g x ≤ 16) :
-    let W := D.replaced rank A U
+    let W := D.replaced choice A U
     let P := D.incoming G true
     let cost := D.editFactor * faces U P 3
     (∑ i, ∑ j, ∑ x ∈ parents k G, g (front W x i j)) ≤
@@ -118,7 +118,7 @@ theorem edit_cost (hn : ∀ i, 2*D.m < dilate k n i)
       x ∈ P ∧ ∀ i j, front W x i j = front U x i j := by
     refine ⟨D.guard_contains G hx (CoverBox.center _ _),?_⟩
     intro i j
-    apply front_off hn
+    apply front_off
     intro h'
     obtain ⟨o,ho,hxo⟩ := mem_biUnion.mp h'
     have hl := (Test.checked hp (Test.mem_chosen.mp ho).1).1
@@ -135,17 +135,17 @@ theorem edit_cost (hn : ∀ i, 2*D.m < dilate k n i)
     rw [editFactor,← mul_assoc,div_mul_cancel₀ _ (pow_pos ht' _).ne']
   exact (observable_cover g hg _ W U _ hh).trans (add_le_add le_rfl hm)
 
-theorem edits (hn : ∀ i, 2*D.m < dilate k n i)
-    (rank : Box (dilate k n) ↪ ℕ) (A : Box (dilate k n) → Bool)
+theorem edits
+    (choice : Test.Draw (dilate k n)) (A : Box (dilate k n) → Bool)
     (U : Field (Box (dilate k n)) SU2)
     (hp : D.T.prob U A ≠ 0) (ht : 0 ≤ t) :
-    let W := D.replaced rank A U
+    let W := D.replaced choice A U
     let P := D.incoming G true
     let cost := D.editFactor * faces U P 3
     potential t W (parents k G) ≤ potential t U P + cost ∧
     faces W (parents k G) 3 ≤ faces U P 3 + cost := by
-  exact ⟨D.edit_cost G hn rank A U hp (bandEnergy t) (bounded_band ht),
-    D.edit_cost G hn rank A U hp (fun x => x^3) (fun x hx hu =>
+  exact ⟨D.edit_cost G choice A U hp (bandEnergy t) (bounded_band ht),
+    D.edit_cost G choice A U hp (fun x => x^3) (fun x hx hu =>
       ⟨pow_nonneg hx _, (pow_le_pow_left₀ hx hu 3).trans (by norm_num)⟩)⟩
 
 def noiseFactor (k : ℕ) (c : ℝ) :=
@@ -291,17 +291,17 @@ theorem ordinary_band (hj : j ≤ m) (ht : 0 ≤ t)
 /-- The extra cubic term has paid for the whole following ordinary run
 at the instant of the repair test. The test can have no replacements. -/
 theorem repaired_band (hj : j ≤ m) (ht : 0 ≤ t)
-    (hn : ∀ i, 2*D.m < dilate k n i) (rank : Box (dilate k n) ↪ ℕ)
+    (hn : ∀ i, 2*D.m < dilate k n i) (choice : Test.Draw (dilate k n))
     (A : Box (dilate k n) → Bool) (U : Field (Box (dilate k n)) SU2)
     (V : Field (Box n) SU2) (hp : D.T.prob U A ≠ 0) :
     D.level m j t V G + occupation (4*t) V G ≤ D.level m 0 t U I +
       D.scalePrice m * faces U (D.incoming G true \ I) 2 +
-      D.drawPrice m * patchNoise k n (D.replaced rank A U) V G := by
+      D.drawPrice m * patchNoise k n (D.replaced choice A U) V G := by
   let P := D.incoming G true
-  let W := D.replaced rank A U
-  obtain ⟨hl,hr⟩ := D.edits G hn rank A U hp ht
+  let W := D.replaced choice A U
+  obtain ⟨hl,hr⟩ := D.edits G choice A U hp ht
   have hh := D.import_band I G U W V P ht (D.carry_nn j) hl hr
-  have hb := D.repair_flux I G hn rank A U V hp
+  have hb := D.repair_flux I G hn choice A U V hp
   change budget k D.q V G + (D.recovered I G U - faces U (P \ I) 2) ≤ _ at hb
   have hc : D.back (D.carry j) ≤ D.carry (m+1) := D.carry_mono (Nat.succ_le_succ hj)
   have hs := mul_le_mul_of_nonneg_right hc (faces_nn U (P \ I) 2)

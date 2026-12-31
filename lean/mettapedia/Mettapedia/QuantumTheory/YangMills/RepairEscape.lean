@@ -57,14 +57,14 @@ theorem small_energy (U : Field (Box n) SU2)
   have he := mul_le_mul_of_nonneg_right hc (show 0 ≤ 16*D.T.θ^2 by positivity)
   linarith only [hh,he,D.paid]
 
-theorem untouched (hn : ∀ i, 2*D.m < dilate k n i)
-    (rank : Box (dilate k n) ↪ ℕ) (A : Box (dilate k n) → Bool)
+theorem untouched
+    (choice : Test.Draw (dilate k n)) (A : Box (dilate k n) → Bool)
     (U : Field (Box (dilate k n)) SU2)
     (hp : D.T.prob U A ≠ 0)
     (hu : ∀ x ∈ D.incoming G true, ∀ i j, front U x i j ≤ D.cutoff)
     {x} (hx : x ∈ parents k G) (i j : Axis) :
-    front (D.replaced rank A U) x i j = front U x i j := by
-  apply front_off hn
+    front (D.replaced choice A U) x i j = front U x i j := by
+  apply front_off
   intro hh
   obtain ⟨o,ho,hxo⟩ := mem_biUnion.mp hh
   have hl := (Test.checked hp (Test.mem_chosen.mp ho).1).1
@@ -74,20 +74,20 @@ theorem untouched (hn : ∀ i, 2*D.m < dilate k n i)
   rw [h] at hl
   exact hl.not_ge ((hu y (D.guard_contains G hx hyx) a b).trans (min_le_left _ _))
 
-theorem regular_gain (hn : ∀ i, 2*D.m < dilate k n i)
-    (rank : Box (dilate k n) ↪ ℕ) (A : Box (dilate k n) → Bool)
+theorem regular_gain
+    (choice : Test.Draw (dilate k n)) (A : Box (dilate k n) → Bool)
     (U : Field (Box (dilate k n)) SU2) (V : Field (Box n) SU2)
     (hp : D.T.prob U A ≠ 0)
     (hu : ∀ x ∈ D.incoming G true, ∀ i j, front U x i j ≤ D.cutoff)
     {z : Box n} (hr : ∀ i, 2*r+1 < n i) (hg : G ⊆ box r z) :
     budget k D.q V G ≤ retention k r * budget k D.q U (D.incoming G true) +
-      discrepancyCost k * patchNoise k n (D.replaced rank A U) V G := by
-  let W := D.replaced rank A U
+      discrepancyCost k * patchNoise k n (D.replaced choice A U) V G := by
+  let W := D.replaced choice A U
   let P := parents k G
   have hh : P ⊆ D.incoming G true :=
     fun x hx => D.guard_contains G hx (CoverBox.center _ _)
   have hf (x) (hx : x ∈ P) (i j) : front W x i j = front U x i j :=
-    D.untouched G hn rank A U hp hu hx i j
+    D.untouched G choice A U hp hu hx i j
   have hsmall (x) (hx : x ∈ P) (i j) : front W x i j ≤ Exchange.radius k := by
     rw [hf x hx]
     exact (hu x (hh hx) i j).trans (min_le_right _ _)
@@ -160,16 +160,16 @@ theorem fraction_bounds (r : ℕ) : 0 < D.fraction r ∧ D.fraction r < 1 := by
 /-- No hypothesis on the incoming field. The positive fraction is
 chosen before the volume, the ordered priorities and both fields. -/
 theorem contraction (hn : ∀ i, 2*D.m < dilate k n i)
-    (rank : Box (dilate k n) ↪ ℕ) (A : Box (dilate k n) → Bool)
+    (choice : Test.Draw (dilate k n)) (A : Box (dilate k n) → Bool)
     (U : Field (Box (dilate k n)) SU2) (V : Field (Box n) SU2)
     (hp : D.T.prob U A ≠ 0)
     {z : Box n} (hr : ∀ i, 2*r+1 < n i) (hg : G ⊆ box r z) :
     budget k D.q V G ≤ (1-D.fraction r) * budget k D.q U (D.incoming G true) +
-      discrepancyCost k * patchNoise k n (D.replaced rank A U) V G := by
+      discrepancyCost k * patchNoise k n (D.replaced choice A U) V G := by
   let P := D.incoming G true
   by_cases hu : ∀ x ∈ P, ∀ i j, front U x i j ≤ D.cutoff
   · have hm : D.fraction r ≤ 1 - retention k r := min_le_left _ _
-    exact (D.regular_gain G hn rank A U V hp hu hr hg).trans
+    exact (D.regular_gain G choice A U V hp hu hr hg).trans
       (add_le_add (mul_le_mul_of_nonneg_right (by linarith only [hm]) (budget_nn _ _ _ _)) le_rfl)
   push Not at hu
   obtain ⟨x,hx,i,j,hij⟩ := hu
@@ -185,27 +185,27 @@ theorem contraction (hn : ∀ i, 2*D.m < dilate k n i)
     exact hl.trans ((mul_le_mul_of_nonneg_left hf D.localRate_pos.le).trans
       (D.recovered_ge P G U))
   have hd : noisePrice k ≤ discrepancyCost k := by unfold noisePrice discrepancyCost; linarith
-  have hh := D.repair_flux P G hn rank A U V hp
+  have hh := D.repair_flux P G hn choice A U V hp
   have hflux : D.flux P G true U = D.recovered P G U := by
     change D.recovered P G U - faces U (P \ P) 2 = _
     simp [faces]
   rw [hflux] at hh
   change _ ≤ (1-D.fraction r) * budget k D.q U P + _
-  linarith only [he,hh,mul_le_mul_of_nonneg_right hd (noise_nn V G (D.replaced rank A U))]
+  linarith only [he,hh,mul_le_mul_of_nonneg_right hd (noise_nn V G (D.replaced choice A U))]
 
 /-- A bounded output earns a strictly positive multiple of its own
 squared curvature. The input coefficient is still exactly one. -/
 theorem output_gain (hn : ∀ i, 2*D.m < dilate k n i)
-    (rank : Box (dilate k n) ↪ ℕ) (A : Box (dilate k n) → Bool)
+    (choice : Test.Draw (dilate k n)) (A : Box (dilate k n) → Bool)
     (U : Field (Box (dilate k n)) SU2) (V : Field (Box n) SU2)
     (hp : D.T.prob U A ≠ 0)
     {z : Box n} (hr : ∀ i, 2*r+1 < n i) (hg : G ⊆ box r z) :
     budget k D.q V G + D.fraction r * (ratio D.q * faces V G 2) ≤
       budget k D.q U (D.incoming G true) +
-        2*discrepancyCost k * patchNoise k n (D.replaced rank A U) V G := by
-  let N := patchNoise k n (D.replaced rank A U) V G
+        2*discrepancyCost k * patchNoise k n (D.replaced choice A U) V G := by
+  let N := patchNoise k n (D.replaced choice A U) V G
   let P := D.incoming G true
-  have hh := D.contraction G hn rank A U V hp hr hg
+  have hh := D.contraction G hn choice A U V hp hr hg
   have hn' : 0 ≤ discrepancyCost k * N := mul_nonneg
     (by unfold discrepancyCost; linarith only [local_pos k]) (noise_nn _ _ _)
   have he : ratio D.q * faces V G 2 ≤ budget k D.q U P + discrepancyCost k * N :=
@@ -222,7 +222,7 @@ components can have arbitrary shape and size. The input footprints
 are separated at the largest packing distance including both collars. -/
 theorem simultaneous {ι : Type*} (T J : Finset ι) (G : ι → Finset (Box n))
     (hj : J ⊆ T) (hn : ∀ i, 2*D.m < dilate k n i)
-    (rank : Box (dilate k n) ↪ ℕ) (A : Box (dilate k n) → Bool)
+    (choice : Test.Draw (dilate k n)) (A : Box (dilate k n) → Bool)
     (U : Field (Box (dilate k n)) SU2) (V : Field (Box n) SU2)
     (hp : D.T.prob U A ≠ 0)
     (hr : ∀ i, 2*r+1 < n i) (hg : ∀ i ∈ J, ∃ z, G i ⊆ box r z)
@@ -232,9 +232,9 @@ theorem simultaneous {ι : Type*} (T J : Finset ι) (G : ι → Finset (Box n))
     budget k D.q V (T.biUnion G) +
       (D.fraction r * ratio D.q) * ∑ i ∈ J, faces V (G i) 2 ≤
       budget k D.q U (T.biUnion (fun i => D.incoming (G i) true)) +
-        2*discrepancyCost k * ∑ i ∈ T, patchNoise k n (D.replaced rank A U) V (G i) := by
+        2*discrepancyCost k * ∑ i ∈ T, patchNoise k n (D.replaced choice A U) V (G i) := by
   let P := fun i => D.incoming (G i) true
-  let W := D.replaced rank A U
+  let W := D.replaced choice A U
   let a := fun i => D.fraction r * ratio D.q * faces V (G i) 2
   have hh (i) (hi : i ∈ T) :
       budget k D.q V (G i) + (if i ∈ J then a i else 0) ≤
@@ -242,9 +242,9 @@ theorem simultaneous {ι : Type*} (T J : Finset ι) (G : ι → Finset (Box n))
     by_cases h : i ∈ J
     · obtain ⟨z,hz⟩ := hg i h
       rw [ite_eq_left h,show a i = D.fraction r * (ratio D.q * faces V (G i) 2) from mul_assoc _ _ _]
-      exact D.output_gain (G i) hn rank A U V hp hr hz
+      exact D.output_gain (G i) hn choice A U V hp hr hz
     · rw [ite_eq_right h,add_zero]
-      have he := D.repair_flux (P i) (G i) hn rank A U V hp
+      have he := D.repair_flux (P i) (G i) hn choice A U V hp
       have hv : 0 ≤ D.flux (P i) (G i) true U := by
         have h1 := mul_nonneg (half_pos D.coefficient_pos).le
           (faces_nn U (D.near (G i)) 3)
