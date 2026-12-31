@@ -113,7 +113,7 @@ theorem source_compare (hF : DependsOn E F) (hFp : 0 ≤ F)
   exact h₁.trans (mul_le_mul_of_nonneg_left h₂ (Real.exp_pos _).le)
 
 open SU2WilsonAssembly.ScaleTwo (fineDensity) in
-private lemma fine_exponent (l : ℕ) (β : ℝ) (U : Field (doubleIndex l)) :
+theorem fine_exponent (l : ℕ) (β : ℝ) (U : Field (doubleIndex l)) :
     fineDensity l β U = Real.exp (source (n := doubleIndex l) (fun _ => β) U +
       -(β * Fintype.card (Plaquette 4 (doubleIndex l)))) := by
   have he : Real.exp (source (fun _ : Plaquette 4 (doubleIndex l) => β) U) =
