@@ -22772,3 +22772,68 @@ of an extendible pattern are established in Lean. The exclusion
 [uses both cases](../MettapediaFourColor/TwinEarExclude.lean).
 A map can still have no such narrow six-cycle. Universal escape and
 the classical ledger of 633 / 473 / 32 remain separate questions.
+
+## Forty degrees on a separating hexagon
+
+Suppose an induced six-cycle in the facial dual of a reference
+minimal counterexample separates two sets of at least four vertices
+each, with no edges from one set to the other. Then
+
+* each rim vertex has degree at least six,
+* **any three consecutive rim vertices have degree sum at least 20**,
+* the six degrees sum to at least 40.
+
+Here is the counting argument behind [the bounds](../MettapediaFourColor/HexLayerTwenty.lean).
+On each side, every vertex on the rim has at least two neighbours
+by the preceding slide theorem. If three successive sites all have
+just two neighbours on one side, their six contacts form a strip.
+
+```text
+        Y0----Y1----Y2----Y3
+       /  \  /  \  /  \  /  \
+      X5---X0----X1----X2---X3
+        \                  /
+         --------X4--------
+```
+
+The [strip proof](../MettapediaFourColor/HexLayerFind.lean) finds
+these four distinct vertices as the tips of the triangles along the
+rim. Consecutive tips touch because the two neighbours occupy the
+whole sector in the cyclic order. The short-cycle restrictions
+[rule out chords](../MettapediaFourColor/HexLayerSeven.lean).
+Move the boundary past X0, X1, X2 to get the seven-cycle
+Y0, Y1, Y2, Y3, X3, X4, X5.
+
+Record the sets F and G of extendible six-ring words on the two
+sides, F on the side with the strip. Let H be the set for the
+remaining interior on the seven-cycle. A word remembers the colours
+of all positions up to one permutation. Three facts connect the sets.
+
+1. For each of F and G, both arcs from X0 to X3 can be served by
+   two adjacent contracted regions, one per arc, on the opposite
+   side. Repeat after rotating the rim. [Smaller maps](../MettapediaFourColor/HexLayerQuery.lean)
+   supply at least one word for every chosen contraction.
+2. H contains a word with Y1 and X5 equal. Contract the path
+   Y1, X0, X5, leaving the rest of the inner disk intact.
+   A [joint restoration](../MettapediaFourColor/HexLayerLift.lean)
+   of X0, X1, X2 sends the whole word to F. Each restored site
+   must avoid its two tips and both neighbours on the old rim.
+3. On every disk a directed crossing has an opposite return for
+   the chosen colour exchange. Switching whole components gives
+   another word in the same set. The proof leaves the choice of
+   return open.
+
+The [finite implication](../MettapediaFourColor/HexLayerLogic.lean)
+forces F and G to share a word. The [gluing theorem](../MettapediaFourColor/ShoreMerge.lean)
+aligns two actual colourings by one palette permutation. This
+contradicts minimality and [excludes the strip](../MettapediaFourColor/HexLayerExclude.lean).
+Thus any three successive sites have at least seven contacts
+on each side. Their degrees total at least 7 + 7 + 6 = 20.
+Take two disjoint triples to get 40.
+
+**Computer-assisted step.** Lean checks the finite sets of answers
+and the 528-clause implication. [Micromath](../../../tools/fourcolor/micromath/embedded#three-steps-through-a-hexagon)
+checks the latter as a Boolean theorem. Exposing just two sites
+allows disjoint abstract supports even with all the directed
+return tests. The argument applies when the specified separating
+cycle exists. It supplies no such cycle in a general obstruction.

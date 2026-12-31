@@ -185,6 +185,7 @@ import MettapediaFourColor.ShoreLinks
 import MettapediaFourColor.HexBeltExclude
 import MettapediaFourColor.HexBeltReplies
 import MettapediaFourColor.HexEarCoverage
+import MettapediaFourColor.HexLayerTwenty
 import MettapediaFourColor.StraightEdgeTurn
 import MettapediaFourColor.EdgeTurnPacking
 import MettapediaFourColor.EdgeTurnVacancy
@@ -16020,6 +16021,149 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing hexagon dependency {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
+run_cmd do
+  checkRepairRoots "Exposing a path behind three consecutive sites"
+    [``Port.Dual.Moment.RingCut.Fence.glue,
+     ``Port.Dual.Moment.RingCut.Fence.iff_common,
+     ``Port.Dual.Moment.HexLayer.Strip.left,
+     ``Port.Dual.Moment.HexLayer.Strip.right,
+     ``Port.Dual.Moment.HexLayer.Strip.across,
+     ``Port.Dual.Moment.HexLayer.Strip.dist,
+     ``Port.Dual.Moment.HexLayer.Strip.only,
+     ``Port.Dual.Moment.HexLayer.Strip.join,
+     ``Port.Dual.Moment.HexLayer.find,
+     ``Port.Dual.Moment.HexLayer.Strip.shortcut,
+     ``Port.Dual.Moment.HexLayer.Strip.longcut,
+     ``Port.Dual.Moment.HexLayer.Strip.inj,
+     ``Port.Dual.Moment.HexLayer.Strip.rim,
+     ``Port.Dual.Moment.HexLayer.Strip.cross,
+     ``Port.Dual.Moment.HexLayer.Strip.chord,
+     ``Port.Dual.Moment.HexLayer.Strip.base_out,
+     ``Port.Dual.Moment.HexLayer.Strip.base_near,
+     ``Port.Dual.Moment.HexLayer.Strip.remainder,
+     ``Port.Dual.Moment.HexLayer.Strip.fence,
+     ``Port.Dual.Moment.HexLayer.tie,
+     ``Port.Dual.Moment.HexLayer.Strip.tie,
+     ``Port.Dual.Moment.HexLayer.Strip.lift,
+     ``Port.Dual.Moment.HexLayer.next,
+     ``Port.Dual.Moment.HexLayer.ring_at,
+     ``Port.Dual.Moment.HexLayer.classes,
+     ``Port.Dual.Moment.HexLayer.exposed,
+     ``Port.Dual.Moment.HexLayer.branch_pair,
+     ``Port.Dual.Moment.HexLayer.contacts,
+     ``Port.Dual.Moment.HexLayer.model,
+     ``Port.Dual.Moment.HexLayer.pieces,
+     ``Port.Dual.Moment.HexLayer.poles,
+     ``Port.Dual.Moment.HexLayer.supplies,
+     ``Port.Dual.Moment.HexLayer.check,
+     ``Port.Dual.Moment.HexLayer.correct_jobs,
+     ``Port.Dual.Moment.HexLayer.Supplies.reply,
+     ``Port.Dual.Moment.HexLayer.labels,
+     ``Port.Dual.Moment.HexLayer.Strip.seed,
+     ``Port.Dual.Moment.HexLayer.inside_good,
+     ``Port.Dual.Moment.HexLayer.outside_good,
+     ``Port.Dual.Moment.HexLayer.return7,
+     ``Port.Dual.Moment.HexLayer.fits_all,
+     ``Port.Dual.Moment.HexLayer.Strip.project,
+     ``Port.Dual.Moment.HexLayer.consistent,
+     ``Port.Dual.Moment.HexLayer.read7,
+     ``Port.Dual.Moment.HexLayer.common,
+     ``Port.Dual.Moment.HexLayer.regular,
+     ``Port.Dual.Moment.HexLayer.Strip.expanded,
+     ``Port.Dual.Moment.HexLayer.colour,
+     ``Port.Dual.Moment.HexLayer.wide_two,
+     ``Port.Dual.Moment.HexLayer.thin_two,
+     ``Port.Dual.Moment.HexLayer.weight,
+     ``Port.Dual.Moment.HexLayer.degree]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Port.Dual.Moment.RingCut.Fence.iff_common,
+      [``Port.Dual.Moment.RingCut.Fence.glue]),
+    (``Port.Dual.Moment.HexLayer.Strip.fence,
+      [``Port.Dual.Moment.HexLayer.Strip.chord,
+       ``Port.Dual.Moment.HexLayer.Strip.shortcut,
+       ``Port.Dual.Moment.HexLayer.Strip.longcut,
+       ``Port.Dual.Moment.HexLayer.Strip.join]),
+    (``Port.Dual.Moment.HexLayer.Strip.seed,
+      [``Port.Dual.Moment.HexLayer.tie,
+       ``Port.Region.Supply.quotient,
+       ``Port.Dual.Moment.HexLayer.labels]),
+    (``Port.Dual.Moment.HexLayer.Strip.project,
+      [``Port.Dual.Moment.HexLayer.fits_all,
+       ``Port.Dual.Moment.HexLayer.Strip.lift,
+       ``Port.Dual.Moment.RingCut.Visits.shape]),
+    (``Port.Dual.Moment.HexLayer.supplies,
+      [``Port.Region.Model.query,
+       ``Port.Dual.Moment.HexLayer.model,
+       ``Port.Dual.Moment.HexEar.obtainPoles,
+       ``Port.Dual.Moment.HexLayer.poles]),
+    (``Port.Dual.Moment.HexLayer.Strip.expanded,
+      [``Port.Dual.Moment.HexLayer.Strip.seed,
+       ``Port.Dual.Moment.HexLayer.return7,
+       ``Port.Dual.Moment.HexLayer.outside_good,
+       ``Port.Dual.Moment.RingCut.echo,
+       ``Port.Dual.Moment.HexLayer.Strip.project]),
+    (``Port.Dual.Moment.HexLayer.colour,
+      [``Port.Dual.Moment.HexLayer.consistent,
+       ``Port.Dual.Moment.HexLayer.Strip.expanded,
+       ``Port.Dual.Moment.HexLayer.Strip.fence,
+       ``Port.Dual.Moment.HexLayer.supplies,
+       ``Port.Dual.Moment.HexLayer.inside_good,
+       ``Port.Dual.Moment.HexLayer.correct_jobs,
+       ``Port.Dual.Moment.HexLayer.Supplies.reply,
+       ``Port.Dual.Moment.RingCut.Fence.glue,
+       ``Port.Dual.Moment.HexLayer.find]),
+    (``Port.Dual.Moment.HexLayer.no_three,
+      [``Port.Dual.Moment.HexLayer.colour,
+       ``Port.Dual.Moment.HexLayer.disks,
+       ``Port.Dual.Moment.RingCut.disk_or_back,
+       ``Port.Dual.Moment.HexEar.wide_of_large,
+       ``Port.Dual.Moment.Shores.refuses,
+       ``Port.Region.supply]),
+    (``Port.Dual.Moment.HexLayer.six,
+      [``Port.Dual.Moment.HexLayer.degree,
+       ``Port.Dual.Moment.HexEar.wide_of_large]),
+    (``Port.Dual.Moment.HexLayer.forty,
+      [``Port.Dual.Moment.HexLayer.twenty,
+       ``Port.Dual.Moment.HexLayer.degree,
+       ``Port.Dual.Moment.HexLayer.weight,
+       ``Port.Dual.Moment.HexLayer.no_three])]
+  let blocked := [`FourColor.fourColorTheorem, `FourColor.BasicFourColor,
+    `FourColor.CompositionalComplete, `FourColor.Bulk, `FourColor.Discharge,
+    `FourColor.Present, `FourColor.Configurations, `FourColor.Reduce,
+    `FourColor.ClassicalAssembly, `FourColor.TriangleChainComplete,
+    `FourColor.theConfigs, `FourColor.theDrules, `FourColor.reducible_all,
+    `FourColor.theRedpart, `FourColor.redpartSound_theRedpart, `FourColor.P2Replay62,
+    `FourColor.P2Conditional, `FourColor.WheelRepairData, `FourColor.ExceptionalRepairData]
+  for (root,required) in checks do
+    for ax in (← liftCoreM <| collectAxioms root) do
+      unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
+        throwError m!"Unexpected axiom in {root}: {ax}"
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if blocked.any (·.isPrefixOf (privateToUserName n)) then
+          throwError m!"Unexpected dependency in {root}: {n}"
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing layer dependency {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in

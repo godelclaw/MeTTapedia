@@ -68,11 +68,11 @@ def requested(code):
         for t in product(COLOURS, repeat=3) for v in [word(n) + t])}
 
 
-def returns(n, digit, start):
+def returns(n, digit, start, domain=NAMES):
     w, shift = word(n), digit-1
-    require(shift in (1, 2, 3) and start in SITES, "turn parameters")
+    require(shift in (1, 2, 3) and 0 <= start < len(w), "turn parameters")
     b = [v not in (0, shift) for v in w]
-    turns = [i for i, j in RIM if b[i] != b[j]]
+    turns = [i for i in range(len(w)) if b[i] != b[(i+1) % len(w)]]
     require(start in turns, "directed crossing")
     answers = set()
     for j in turns:
@@ -80,7 +80,7 @@ def returns(n, digit, start):
             lo, hi = sorted((start, j))
             answers.add(canonical([v ^ shift if lo < k <= hi else v
                                    for k, v in enumerate(w)]))
-    require(answers and answers.issubset(NAMES), "legal returns")
+    require(answers and answers.issubset(domain), "legal returns")
     return answers
 
 
@@ -121,7 +121,7 @@ class Interface(Law):
         self.missing = terms.neg(terms.conjoin([self.sym(t) for t in self.constraints[1:]]))
 
 
-def inspect(raw, cases):
+def inspect(raw, cases, capacity=84, generate=clauses):
     """Recover signed clauses directly from the serialized challenge."""
     end = 24 + 32*unpack_from("<Q", raw, 16)[0]
     root = unpack_from("<QQQ", raw, end)[2]
@@ -150,7 +150,8 @@ def inspect(raw, cases):
             require(x == y and op in (LEFT, RIGHT), "input projection")
             path.append(op == RIGHT)
             t = x
-        width, first = 42, 2 + 42*t
+        left = (capacity+1)//2
+        width, first = (capacity-left, 2+left) if t else (left, 2)
         for right in reversed(path):
             require(width > 1, "projection below leaf")
             half = (width+1)//2
@@ -168,10 +169,10 @@ def inspect(raw, cases):
             return rows(a) + rows(b)
         return [tuple(sorted(literals(t, 1)))]
 
-    goals = split(root)
-    require(goals == tuple(c.goal for c in cases), "two distinct interfaces")
+    goals = (root,) if len(cases) == 1 else split(root)
+    require(goals == tuple(c.goal for c in cases), "interface goals")
     for twin, g in enumerate(goals):
-        require(Counter(rows(neg(g))) == Counter(tuple(sorted(r)) for r in clauses(twin)),
+        require(Counter(rows(neg(g))) == Counter(tuple(sorted(r)) for r in generate(twin)),
                 "all signed support clauses")
 
 

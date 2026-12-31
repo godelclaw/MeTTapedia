@@ -85,7 +85,7 @@ def readback(blob, cases):
 
 
 def prove_laws(um, bridge, dk, folder, capacity, make_cases, inspect, false_target):
-    """Prove related Boolean laws, check their serialization and join them in Dedukti."""
+    """Prove Boolean laws and check their serialization. Join multiple results in Dedukti."""
     check_bridge(bridge)
     folder.mkdir(parents=True)
     subprocess.run(
@@ -118,7 +118,7 @@ def prove_laws(um, bridge, dk, folder, capacity, make_cases, inspect, false_targ
     inspect(raw, cases)
     (folder / "all.umd").write_bytes(raw)
     (folder / "challenge.umd").write_bytes(raw)
-    steps = 3 + len(cases)
+    steps = 0 if len(cases) == 1 else 3 + len(cases)
     for o in cases:
         d = folder / o.n
         d.mkdir()
@@ -148,7 +148,12 @@ def prove_laws(um, bridge, dk, folder, capacity, make_cases, inspect, false_targ
         )
         verify(um, d, d / "proof.ump")
         steps += r["exported"]
-    steps += link(bridge, dk, folder, cases, root)
+    if len(cases) == 1:
+        single = folder / cases[0].n
+        require((single / "challenge.umd").read_bytes() == raw, "single goal")
+        (folder / "all.ump").write_bytes((single / "proof.ump").read_bytes())
+    else:
+        steps += link(bridge, dk, folder, cases, root)
     print(steps, "instructions", verify(um, folder, folder / "all.ump"))
     broken = folder / "broken"
     broken.mkdir()

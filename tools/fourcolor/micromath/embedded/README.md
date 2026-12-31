@@ -7982,3 +7982,49 @@ requirement or reuse one operand in the final join. Both are rejected.
 challenge.umd  ede33d5843bfef5ea47bb550a212b7aee2f8ad96e1c5053e15a8ab0f07e5bbac
 all.ump        d13902da58b31fbb82ceb7099716fd329ce02ae93141c330397695b8abcc3b80
 ```
+
+## Three steps through a hexagon
+
+[The strip calculation](hex_layer_law.py) uses 153 Boolean variables,
+one per word in two six-cycle supports and one seven-cycle support
+(31 + 31 + 91). A shared colour permutation acts on each whole
+word. The challenge asserts that the following conditions together
+with disjoint six-cycle supports are inconsistent.
+
+| Condition | Clauses |
+|---|---:|
+| Contracted two-pole diagrams on both sides | 42 |
+| Required path contraction on the new rim | 1 |
+| Opposite returns on the two original disks | 178 |
+| Opposite returns on the new disk | 153 |
+| Simultaneous restorations of three vertices | 123 |
+| No common six-cycle word | 31 |
+
+The script recomputes each requested answer set, checks all joint
+restorations and reads the signed clauses back from the emitted
+challenge. The single proof needs no join. Both checkers accept it
+and reject the altered challenge omitting the path contraction.
+[Lean](../../../../lean/fourcolor-classical/compositional#forty-degrees-on-a-separating-hexagon)
+supplies the geometry and actual witnesses.
+
+```sh
+python3 hex_layer_law.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"
+```
+
+The stream uses 459,945 instructions, 4,932,510 bytes and 3,631,931
+bytes with Zstd.
+
+```text
+challenge.umd  a07d5810cb7071b327a88fd1381f0177726616a1585587dcc80591335b496bc9
+all.ump        68b74cde53379f64d88a413dea46403138163c910eae4478306fdaee05a9e5f2
+```
+
+**Why move three sites?** In a separate Python control, expose only
+two consecutive sites with two contacts each. Start with disjoint
+supports of sizes 16 and 15 on the hexagon. Keep every seven-cycle
+word whose possible restorations lie in the first support, then
+repeatedly remove words with a missing return. The 47 survivors
+meet the path condition and project onto exactly the first support.
+The two original supports meet all 21 diagram requirements and
+all directed return tests. These are abstract sets. No claim is
+made that planar disks realize them.
