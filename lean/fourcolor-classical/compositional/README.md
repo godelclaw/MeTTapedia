@@ -22680,3 +22680,95 @@ boundary would lose this information.
 
 These local laws leave the classical ledger at 633 coverage entries,
 473 original certificates and 32 rules.
+
+## Sliding an induced six-cycle
+
+In the facial dual of a reference minimal counterexample, take an
+induced six-cycle separating two sets with no edges between them.
+If one set has at least four vertices and the other at least three,
+then **every rim vertex has at least two neighbours in the first
+set**. With four on each side this applies both ways. In particular
+each rim vertex then has degree at least six. There is no upper bound
+on either interior or on any vertex degree.
+
+[The theorem](../MettapediaFourColor/HexEarCoverage.lean) starts with
+the two vertex sets and the six-cycle. The proof derives connectivity
+and all the smaller maps used to query the two sides.
+
+### How to find the operation
+
+At a rim position with just one inward neighbour, call that neighbour
+Y and the old rim vertex X. The triangles on both adjacent edges force
+Y to touch the preceding and following positions. If Y touched another
+rim position, some pair of opposite positions would share an inward
+neighbour. The four-cycle and five-cycle laws would then put one pole
+against each half of the rim. They coincide or touch. Following the
+rotation about each pole exhausts its entire link, leaving at most two
+vertices on that side. See the [link](../MettapediaFourColor/HexEarLink.lean)
+and [size](../MettapediaFourColor/HexEarShort.lean) arguments.
+
+Consequently replacing X by Y gives another induced six-cycle. Draw
+the interface with the two versions of site zero at the top.
+
+```text
+             X
+           / | \
+          1--Y--5
+          |     |
+          2--3--4
+```
+
+The two interiors are arbitrary. Each has at least three vertices off
+its own rim. Each version of site zero has at least two neighbours in
+its own interior by the minimum degree bound.
+
+* When position 3 has two inward neighbours on both sides, the two
+  arcs through 1,2 and through 4,5 supply disjoint connected sets.
+  They can be enlarged to touch. Contract them to two poles.
+* If position 3 has just one inward neighbour on a side, slide there
+  as well. The two rims now agree at 1,2,4,5. The second pair of tips
+  are adjacent and give strict descent when folded into one branch.
+  [The double slide](../MettapediaFourColor/TwinEarExclude.lean)
+  itself needs no size assumption on the hidden interiors.
+
+### How to ask for a colouring and put it back
+
+Keep one rim and its whole exterior. Against it place the opposite tip
+and the two poles just found. These three hidden sites form a triangle.
+The tip touches 5,0,1. The poles touch 1,2,3 and 3,4,5 respectively.
+In the double slide a contact at 3 can go through the folded branch.
+Each query contracts connected sets in this nine-site diagram, retaining
+all constraints on the exterior. A spare interior vertex or a nonsingleton
+branch makes the query strictly smaller.
+
+[The minor lemma](../MettapediaFourColor/ShoreMinor.lean) supplies a
+colouring for **every** smaller graph modelled by disjoint nonempty
+connected branches in this obstruction. For a partition with a
+disconnected complement of a piece, absorb the components on either
+side in turn. Both partitions distinguish fewer pairs. A permutation
+aligning the shared colour joins the two replies. This reduces general
+connected contractions to the two-sided contractions available from
+planar minimality. [The query theorem](../MettapediaFourColor/ShoreQuery.lean)
+reads the resulting colouring on every retained vertex.
+
+A reply records the entire six-site equality pattern of a single
+extendible colouring. There are 31 such candidate patterns up to a
+permutation. For a fixed two-colour exchange, a directed crossing of
+the rim has an oppositely directed return. Exchanging whole components
+realizes the corresponding interval change. The proof allows every
+possible return. One slide needs nine queries and 57 exchange
+implications on each side. Two slides need five queries and 30
+implications. The finite argument forces two replies that agree at
+the shared positions after one palette permutation and differ at every
+split pair. Choose the two witnessing exterior colourings, apply that
+permutation and glue. Positions folded for a query are separated again
+in this last step.
+
+**Computer-assisted steps.** Lean checks the finite contraction,
+exchange and join rows, then kernel-checks a propositional refutation
+for each interface. [Micromath](../../../tools/fourcolor/micromath/embedded#two-sliding-hexagons)
+also checks the two propositional laws. The geometry and the meaning
+of an extendible pattern are established in Lean. The exclusion
+[uses both cases](../MettapediaFourColor/TwinEarExclude.lean).
+A map can still have no such narrow six-cycle. Universal escape and
+the classical ledger of 633 / 473 / 32 remain separate questions.

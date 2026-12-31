@@ -7942,3 +7942,43 @@ SHA-256 digests of the eight-permutation version
 challenge.umd  149486f812a88a42e1004b222be59b01577c3f1d4b6b46ce27bc9a0d38ec6dfb
 all.ump        35a42ba80c38416968e2887183404e99d3631af91fcfec1074d76b55b05e8525
 ```
+
+## Two sliding hexagons
+
+[The six-cycle law](ear_law.py) treats the set of extendible rim
+colourings on each side as a separate symbolic input. For each of the
+31 proper rim words up to permutation, its bit says that one complete
+colouring realizes that whole word. No assumption of independence
+between positions is used.
+
+A contraction requires at least one of its possible replies. A
+directed crossing on an admitted word requires a reply from some
+opposite return. A failed join forbids each compatible pair of words.
+The conjunction is impossible for each of the two interfaces.
+
+| Split sites | Contractions per side | Returns tested per side | Compatible pairs | Clauses |
+|---|---:|---:|---:|---:|
+| 0 | 9 | 57 | 41 | 173 |
+| 0 and 3 | 5 | 30 | 54 | 124 |
+
+The script reads the chosen contractions and crossings from the Lean
+sources and recomputes their answer sets. It recomputes the join pairs
+by all 24 permutations and reads every signed clause back from the
+serialized challenge. Micromath checks the resulting two Boolean
+theorems in a single stream. [Lean](../../../../lean/fourcolor-classical/compositional#sliding-an-induced-six-cycle)
+proves that the hypotheses hold for the actual exterior colourings in
+the reduction and supplies the geometric operation. This stream
+contains only the finite implications.
+
+```sh
+python3 ear_law.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"
+```
+
+The joined proof uses 180,591 instructions, 1,740,367 bytes and
+1,354,179 bytes with Zstd. Controls remove the first contraction
+requirement or reuse one operand in the final join. Both are rejected.
+
+```text
+challenge.umd  ede33d5843bfef5ea47bb550a212b7aee2f8ad96e1c5053e15a8ab0f07e5bbac
+all.ump        d13902da58b31fbb82ceb7099716fd329ce02ae93141c330397695b8abcc3b80
+```
