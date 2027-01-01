@@ -77,12 +77,46 @@ a controller decision. Running a tool still requires authorization.
 The [policy switch example](../UniversalAI/GodelMachine/CurrentDecision.lean)
 asks which action is best once new information has arrived.
 
+### When is a failed attempt worth remembering?
+
+Suppose the first build route needs a working cache and a compiler.
+The cache is disabled. Next time, an unrelated file has changed.
+Should the agent spend its only check trying that route again?
+
+[RecurringDecision](RecurringDecision.lean) gives an operational answer.
+Keep the reason for the failure. Before skipping the route, establish
+that it still needs that prerequisite and that the prerequisite is still
+false. If the cache returns, try the route again. If its status is
+unknown, an old report cannot settle the decision.
+
+* `within_iff` and `work_saved` show how far a fixed allowance stretches.
+  The first success or inconclusive result stays the same. `worthwhile_iff`
+  accounts for the price of consulting memory.
+* `after_visits` and `one_more` bound the number of visits needed to
+  get past a failed prefix on an unchanged job. Only checks that
+  actually ran supply new evidence.
+* `failure_bound` allows simultaneous proposals and forgetting. Five
+  workers can all rediscover the same blocker in one wave. Once they
+  share it, further waves can avoid paying for it until it is forgotten.
+
+[VerifiedTeam](VerifiedTeam.lean) compares votes, independently checked
+proposals and splitting work among specialists. For a common measured
+schedule, `deadline_iff` includes the final assembly cost. `assembled`
+requires that the component checks suffice for the whole. For example,
+two individually valid edits can disagree on a shared interface.
+The model assigns no probability of independence to different workers.
+
+These are models of verifiable prerequisites. A self-report contributing
+to [OutcomeStrength](OutcomeStrength.lean) can guide an investigation.
+It does not establish that an action will fail.
+
 Build the examples from `lean/mettapedia`.
 
 ```sh
 lake build Mettapedia.CognitiveArchitecture.AdaptiveHandoff \
     Mettapedia.CognitiveArchitecture.Hedging Mettapedia.CognitiveArchitecture.LateChoice \
     Mettapedia.CognitiveArchitecture.PriceOfRacing Mettapedia.Machines.IterStream \
+    Mettapedia.CognitiveArchitecture.RecurringDecision Mettapedia.CognitiveArchitecture.VerifiedTeam \
     Mettapedia.Machines.IterChoice Mettapedia.UniversalAI.GodelMachine.CurrentDecision
 ```
 
