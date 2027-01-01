@@ -58,12 +58,32 @@ that five states suffice for the final outcome, safety, and possible or
 forced completion of an open batch. Even retaining the outcome and a single
 safety test requires all five.
 
+### Who controls the next reply?
+
+At the same suspended request, Iter can respond to a tool call, an
+empty reply, a length limit or a failure. In [IterChoice](../Machines/IterChoice.lean)
+the replay harness can select a reply. The provider can return any of
+the four, whatever the controller requested. Hide the request and both
+systems have the **same graph of delivered replies**, including retries.
+Only replay guarantees a dispatch request in one exchange. In provider
+mode, repeated length limits can delay dispatch beyond any fixed
+number of replies.
+
+`bisimilar_forces_iff` shows how to preserve such guarantees across
+implementations. Match the available commands, the replies permitted
+after each command and the resulting states, with the same observations.
+`dispatch_at_wait` applies this test to one suspended call. Dispatch is
+a controller decision. Running a tool still requires authorization.
+The [policy switch example](../UniversalAI/GodelMachine/CurrentDecision.lean)
+asks which action is best once new information has arrived.
+
 Build the examples from `lean/mettapedia`.
 
 ```sh
 lake build Mettapedia.CognitiveArchitecture.AdaptiveHandoff \
     Mettapedia.CognitiveArchitecture.Hedging Mettapedia.CognitiveArchitecture.LateChoice \
-    Mettapedia.CognitiveArchitecture.PriceOfRacing Mettapedia.Machines.IterStream
+    Mettapedia.CognitiveArchitecture.PriceOfRacing Mettapedia.Machines.IterStream \
+    Mettapedia.Machines.IterChoice Mettapedia.UniversalAI.GodelMachine.CurrentDecision
 ```
 
 ### Attention, retrieval and memory

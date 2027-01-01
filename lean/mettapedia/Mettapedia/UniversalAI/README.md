@@ -47,7 +47,7 @@ See **Formalization status** below for the sorry/axiom/trusted-base summary.
 
 | File | Lines | Contents |
 |------|-------|----------|
-| `Intelligence/Basic.lean` | 365 | Legg-Hutter intelligence measure Υ(π); proves AIXI maximizes intelligence |
+| [`Intelligence/Basic.lean`](Intelligence/Basic.lean) | 377 | Finite-horizon variant of the Legg–Hutter measure. The Bayes-optimal policy maximizes the score for the chosen mixture. |
 
 ### Bayesian learning with a grain of truth (`GrainOfTruth/`, 22 files, ~11,800 lines)
 
@@ -123,6 +123,35 @@ extending AIXI to multi-agent settings.
 
 Optimal self-modifying policies, realistic agents, value function
 preservation under self-modification.
+
+#### Does a better starting policy help at this decision?
+
+In [CurrentDecision](GodelMachine/CurrentDecision.lean) every policy waits
+for one bit. A correct second action earns one. The two signals have
+probabilities 1/4 and 3/4. The policies share the same utility,
+environment, interpreter, discount and horizon.
+
+| Policy | At the start | After the rare signal | After the common signal |
+|---|---:|---:|---:|
+| Always go left | 1/4 | 1 | 0 |
+| Always go right | 3/4 | 0 | 1 |
+| Use the signal | 1 | 1 | 1 |
+
+[`globalSwitch`](GodelMachine/Basic.lean) compares values from the start.
+Given the first policy and the second as its only candidate, it switches.
+`accepted_reversal` shows that applying that decision after the rare
+signal loses the entire remaining reward. `local_guard` gives the exact
+test for switching in this example. `handoff_iff` and `policy_handoff`
+distinguish a receiver that sees only a message from one that can still
+read the signal.
+
+`provable_iff_holds` concerns the semantic interface in `Basic`.
+It yields no search procedure or bound on proof cost. The
+[syntactic proof system](GodelMachine/ProofSystem.lean) represents
+formulas and derivations separately.
+
+Build from `lean/mettapedia` with
+`lake build Mettapedia.UniversalAI.GodelMachine.CurrentDecision`.
 
 ### Weakness and program priors
 
