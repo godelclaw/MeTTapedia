@@ -36,6 +36,7 @@ public import Mettapedia.CognitiveArchitecture.LateChoice
 public import Mettapedia.CognitiveArchitecture.PriceOfRacing
 public import Mettapedia.CognitiveArchitecture.RecurringDecision
 public import Mettapedia.CognitiveArchitecture.VerifiedTeam
+public import Mettapedia.CognitiveArchitecture.TeamChecks
 public import Mettapedia.CognitiveArchitecture.IntentionalGoalTanks
 public import Mettapedia.CognitiveArchitecture.Memory
 public import Mettapedia.CognitiveArchitecture.ActiveInferenceActuation

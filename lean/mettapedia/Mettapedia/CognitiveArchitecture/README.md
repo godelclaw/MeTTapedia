@@ -106,6 +106,16 @@ requires that the component checks suffice for the whole. For example,
 two individually valid edits can disagree on a shared interface.
 The model assigns no probability of independence to different workers.
 
+[TeamChecks](TeamChecks.lean) asks how many **distinct** proposals to
+send to a checker when there is one correct answer. If at least `q` of
+`n` replies are correct, checking the most popular `⌊n/q⌋` proposals
+suffices, even with arbitrary tie breaking. This is sharp with enough
+possible answers. For five replies, lower bounds of three, two or one
+correct replies require one, two or five checks in the worst case.
+Without a single guaranteed correct reply there is no such finite
+bound over an unbounded answer space. The voter count alone gives no
+guarantee about model quality.
+
 These are models of verifiable prerequisites. A self-report contributing
 to [OutcomeStrength](OutcomeStrength.lean) can guide an investigation.
 It does not establish that an action will fail.
@@ -117,6 +127,7 @@ lake build Mettapedia.CognitiveArchitecture.AdaptiveHandoff \
     Mettapedia.CognitiveArchitecture.Hedging Mettapedia.CognitiveArchitecture.LateChoice \
     Mettapedia.CognitiveArchitecture.PriceOfRacing Mettapedia.Machines.IterStream \
     Mettapedia.CognitiveArchitecture.RecurringDecision Mettapedia.CognitiveArchitecture.VerifiedTeam \
+    Mettapedia.CognitiveArchitecture.TeamChecks \
     Mettapedia.Machines.IterChoice Mettapedia.UniversalAI.GodelMachine.CurrentDecision
 ```
 
