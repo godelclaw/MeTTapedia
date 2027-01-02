@@ -16,6 +16,10 @@ lake exe cache get
 lake build
 ```
 
+[Two pentagons in a decagon](#two-pentagons-in-a-decagon) gives the
+complete boundary counts in a stalled class. It offers four of five
+diameters for a double opening.
+
 [Two rounds and a stack](#two-rounds-and-a-stack) detects a changeable
 XOR on a disk by cancelling adjacent equal colours. It routes single
 conflicts through regions of stars of degrees five through eight.
@@ -24004,3 +24008,132 @@ or an exit in at most the number of vertices of the region. An exit
 can still leave a conflict. The missing global step is to force a
 strict gain even when the reachable set has a core meeting the
 thresholds.
+
+## Two pentagons in a decagon
+
+Puncture a spherical triangulation at a vertex of degree ten and
+start with a proper colouring of what remains. Keep all colourings
+reachable by switching whole two-colour components. Suppose we
+cannot put the vertex back with at most one bad edge, even after
+any number of switches. This is the **stalled** case. Every colour
+then occurs at least twice on the rim in every reachable colouring.
+
+[The spherical theorem](../MettapediaFourColor/StraightMinorityDisk.lean)
+gives two choices in this case.
+
+* There is a cut into two runs of five. We can retain the original
+  colours on the four ends and independently choose ten fillings
+  on each side. All 100 combinations have distinct complete
+  witnesses in the starting class.
+* Of the five pairs of opposite neighbours at least four are
+  available. For any one of these we can put the centre back with
+  exactly those two spokes bad. Each request can use its own
+  sequence of switches.
+
+These are two statements about the **same class**. A switch may
+go far outside the star. The independence concerns the final
+readings at fixed ends. No independence of the intermediate Kempe
+components is assumed.
+
+### Reading a class in ten numbers
+
+Write the rim clockwise, beginning at site k. The opposite cut
+interchanges the sides, so k runs modulo five.
+
+```text
+             a  .  .  .  b
+             |           |
+             d  .  .  .  c
+```
+
+A panel is a run that closes as a proper pentagon and uses all four
+colours. Let A(k) indicate a proper rim with both panels, including
+the two seam inequalities b ≠ c and d ≠ a. Let Q(k) impose a = c
+as well. If a = c, we can [slide](../MettapediaFourColor/LocalPortMinoritySlide.lean)
+the cut one step, since each panel loses and regains the same
+colour at its end. Thus Q(k−1) is precisely A(k) with b = d.
+
+Let N(w) count complete reachable fields reading the **labelled**
+word w. For each k read α(k) and β(k) on the words 0102310302
+and 0102303021 respectively, rotated right by 6k places. This
+puts the cut at k modulo five and chooses a starting side. The
+[expansion](../MettapediaFourColor/LocalPortMinorityExpansion.lean) is
+
+```text
+N = sum over k of  α(k) A(k) + (β(k) − α(k) − α(k+1)) Q(k).
+```
+
+Here is the cancellation behind this calculation. Select any
+nonzero two-bit increment. Picture the four colours on two rows
+so that adding the increment moves within each row. Fix one gap
+on the rim. At each gap j consider the word obtained by adding
+the increment on the interval between the fixed gap and j.
+Give its count a plus sign if the original word goes up a row at
+j, a minus sign if it goes down, and zero otherwise.
+
+[The sum is zero at every rim size](../MettapediaFourColor/LocalPortMinority.lean).
+Subdivide each count by the actual noncrossing return pairing.
+A rise pairs with a fall. The two candidate words differ by the
+switch on the arc between the paired gaps, with equal counts in
+that pairing. This uses the shared exterior, including its
+component choices.
+
+**Computer-assisted step.** The ten indicators satisfy those
+equations. Subtract the proposed formula from N. The difference
+vanishes on the ten sample words, on their colour permutations,
+on improper words and on words missing a second copy of any colour.
+If all but one nonzero-sign term in an equation vanish, the last
+one vanishes too. [Six parallel passes suffice](../MettapediaFourColor/LocalPortMinoritySeeds.lean).
+Lean represents sets of words by columns of bits, fixing the
+first colour to zero and varying all nine remaining letters.
+It checks both the [indicator equations](../MettapediaFourColor/LocalPortMinorityModels.lean)
+and the six passes by kernel computation. These finite checks
+remain part of the proof.
+
+### From counts to witnesses
+
+The signed coefficients of Q need care. For any run of two,
+three or four consecutive β values, their sum covers the sum
+of the intervening α values. The sum of all five β values
+covers all five α values. To see the four inequalities, read N
+on rotations of 0102301231, 0102301032, 0123101232 and 0102301023.
+These are counts, hence nonnegative.
+
+Treat each α as demand on a five-cycle, with capacity β on the
+edge to the next site. [Send the overflow](../MettapediaFourColor/LocalPortMinoritySplit.lean)
+from the preceding edge to the following one. At i use the
+largest of zero and the excesses of the last one through four
+demands over their respective preceding capacities. The run
+inequalities bound this by α(i). The full-cycle inequality
+ensures the capacities suffice at the wrap.
+
+Write l and r for the demand sent left and right, s for unused
+capacity. Then α(i) = l(i) + r(i) and β(i) = r(i) + l(i+1) + s(i).
+Substitution gives [a positive integral sum](../MettapediaFourColor/LocalPortMinorityPositive.lean).
+
+| Multiplicity | Test at cut k |
+|---|---|
+| l(k) | Both panels and a ≠ c |
+| r(k) | Both panels and b ≠ d |
+| s(k) | Both panels and a = c |
+
+There is a [bijection at each word](../MettapediaFourColor/LocalPortMinorityBundle.lean)
+between the copies that accept it and the actual fields in the
+class reading it. This is finite cardinality reasoning. It does
+not supply a fast algorithm for finding switch sequences.
+
+Select any positive copy accepting the initial field. A proper
+pentagon using all colours with two adjacent values fixed has
+[ten fillings](../MettapediaFourColor/LocalPortTen.lean).
+Changing both interiors leaves the test unchanged, giving
+[the product of choices](../MettapediaFourColor/LocalPortMinorityProduct.lean).
+Alternatively place a single zero in each panel. The only restrictions
+on the positions are the seam inequalities and the indicated
+extra constraint. [The small placement check](../MettapediaFourColor/LocalPortMinorityLanes.lean)
+first assigns the four ends, then fills each triple. For opposite
+sites only a forbidden equality across one diameter can interfere.
+Give the centre zero to obtain [the double opening](../MettapediaFourColor/LocalPortMinorityDiameter.lean).
+
+These are virtual panels in a counting formula. No physical
+separating chords have been inferred. Two bad edges at the centre
+still require a further exchange or reduction for strict progress.

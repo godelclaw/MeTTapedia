@@ -1,5 +1,8 @@
 # A colouring from ten short schedules
 
+[Sliding a pentagon seam](#sliding-a-pentagon-seam) checks all five
+cuts of a decagon using one shared proof.
+
 [Paired changes on a wheel](#paired-changes-on-a-wheel) uses the same
 parity argument for all three ways to split the four colours.
 
@@ -8752,4 +8755,40 @@ SHA-256 digests
 challenge.umd   81091592728dde4ce4cc08a34bb987725dbd7ad22c39383bf6fd0bc59a1a0bb7
 direct/all.ump  ac448aad3f22476f9e3c002ad13098d7b41ef808b2d4034a8d1480f36f703f68
 shared/all.ump  0fc6b35d12ba3bc202e108f838fe6373748a8f71ab4f20f40d1aa74d2ca85c8d
+```
+
+## Sliding a pentagon seam
+
+Cut a labelled ten-cycle at two opposite gaps and read the two
+five-site runs. Ask that the whole rim be proper and that each
+run close to a proper pentagon using all four colours. If the
+two first letters agree, advancing the cut by one position
+preserves the answer. Each panel receives the letter it lost.
+
+[The script](panel_slide.py) proves the equivalence at all five
+cuts. Each of the twenty input bits belongs to one of the ten
+sites, which each carry a pair of bits. Readback tests every labelled
+word, including improper words. At a given cut 8,400 words pass
+the panel test, of which 3,600 have the required equality.
+Both checkers reject the version that drops this equality.
+
+| Proof | Instructions | Bytes | zstd bytes |
+|---|---:|---:|---:|
+| Five direct proofs | 332,592 | 3,264,770 | 1,302,087 |
+| One proof with reindexing | 68,780 | 654,622 | 515,977 |
+
+This saves 263,812 instructions on the same local challenge.
+[Lean uses the slide in a positive decomposition of a Kempe class](../../../../lean/fourcolor-classical/compositional#two-pentagons-in-a-decagon).
+The full Micromath certificate count is unchanged by this experiment.
+
+```sh
+python3 -B panel_slide.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"
+```
+
+SHA-256 digests
+
+```text
+challenge.umd   b530f9a7aa8165644f71d3b03cd22b7f88347c50da0c959e52b082d1721b850f
+direct/all.ump  dfeef76463bdfd6a92bc3f2aaa8ba55780731a366a7354725bd03c9984002bc3
+shared/all.ump  a92fd8aafddb46d7e1886de28831ffc868a8e7096f3e2202f8b99879b1ed8117
 ```

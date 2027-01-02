@@ -213,6 +213,8 @@ import MettapediaFourColor.StraightConfluenceResidual
 import MettapediaFourColor.StraightConfluenceOrder
 import MettapediaFourColor.StraightPrismDrain
 import MettapediaFourColor.LocalPortPrismSpan
+import MettapediaFourColor.StraightMinorityDisk
+import MettapediaFourColor.LocalPortMinorityDiameter
 import MettapediaFourColor.LocalPortPrismSharp
 import MettapediaFourColor.LocalPortPrismExit
 import MettapediaFourColor.StraightEdgeTurn
@@ -18559,6 +18561,180 @@ run_cmd do
     for n in required do
       unless seen.contains n do
         throwError m!"Missing ordered lift dependency {n} in {root}"
+    logInfo m!"{root} verified in {seen.toList.length} declarations."
+
+open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
+run_cmd do
+  checkRepairRoots "Positive two-pentagon composition and double openings"
+    [``Port.Dual.Minority.interval_bit,
+     ``Port.Dual.Minority.compose,
+     ``Port.Dual.Minority.alternating,
+     ``Port.Dual.Minority.Board.fill_at,
+     ``Port.Dual.Minority.Board.input_at,
+     ``Port.Dual.Minority.Board.xor_low,
+     ``Port.Dual.Minority.Board.flip_at,
+     ``Port.Dual.Minority.Fifths.count_bundle,
+     ``Port.Dual.Minority.Fifths.supported_iff,
+     ``Port.Dual.Minority.Fifths.mem_readings,
+     ``Port.Dual.Minority.Fifths.whole,
+     ``Port.Dual.Minority.Fifths.universal_piece,
+     ``Port.Dual.Minority.Fifths.examples,
+     ``Port.Dual.Minority.Fifths.read_examples,
+     ``Port.Dual.Minority.Fifths.run_next,
+     ``Port.Dual.Minority.Fifths.enough,
+     ``Port.Dual.Minority.Board.tail_twice,
+     ``Port.Dual.Minority.Board.undo,
+     ``Port.Dual.Minority.Board.unchanged,
+     ``Port.Dual.Minority.Board.equation,
+     ``Port.Dual.Minority.Board.pull_at,
+     ``Port.Dual.Minority.Board.cut_twice,
+     ``Port.Dual.Minority.Board.cut_at,
+     ``Port.Dual.Minority.Fifths.put,
+     ``Port.Dual.Minority.Fifths.alternative,
+     ``Port.Dual.Minority.Fifths.route_pairs,
+     ``Port.Dual.Minority.Fifths.diameters,
+     ``Port.Dual.Minority.Fifths.read_first,
+     ``Port.Dual.Minority.Fifths.read_joint,
+     ``Port.Dual.Minority.Fifths.join_live,
+     ``Port.Dual.Minority.Fifths.join_name,
+     ``Port.Dual.Minority.Fifths.join_alt,
+     ``Port.Dual.Minority.Fifths.expansion,
+     ``Port.Dual.Minority.Fifths.unique,
+     ``Port.Dual.Minority.Fifths.stalled,
+     ``Port.Dual.Minority.Fifths.outline,
+     ``Port.Dual.Minority.Fifths.single_zero,
+     ``Port.Dual.Minority.Fifths.separated,
+     ``Port.Dual.Minority.Fifths.onto_sites,
+     ``Port.Dual.Minority.Fifths.place,
+     ``Port.Dual.Minority.Fifths.across,
+     ``Port.Dual.Minority.Board.onto,
+     ``Port.Dual.Minority.Board.many_rename,
+     ``Port.Dual.Minority.Board.lit_same,
+     ``Port.Dual.Minority.Board.same_perm,
+     ``Port.Dual.Minority.Fifths.signed_boards,
+     ``Port.Dual.Minority.Fifths.alternating_model,
+     ``Port.Dual.Minority.Fifths.sample_read,
+     ``Port.Dual.Minority.swap,
+     ``Port.Dual.Minority.anonymous_mass,
+     ``Port.Dual.Minority.Fifths.many,
+     ``Port.Dual.Minority.Fifths.model_live,
+     ``Port.Dual.Minority.Fifths.panel_rename,
+     ``Port.Dual.Minority.Fifths.model_name,
+     ``Port.Dual.Minority.Fifths.at_panel,
+     ``Port.Dual.Minority.Fifths.at_board,
+     ``Port.Dual.Minority.Fifths.shows,
+     ``Port.Dual.Minority.Fifths.first,
+     ``Port.Dual.Minority.Fifths.last,
+     ``Port.Dual.Minority.Fifths.tie,
+     ``Port.Dual.Minority.Fifths.Split.positive,
+     ``Port.Dual.Minority.Fifths.cost_join,
+     ``Port.Dual.Minority.Fifths.positive_sum,
+     ``Port.Dual.Minority.Fifths.match_seam,
+     ``Port.Dual.Minority.Fifths.separate,
+     ``Port.Dual.Minority.Fifths.independent,
+     ``Port.Dual.Minority.Fifths.residual,
+     ``Port.Dual.Minority.Fifths.zero,
+     ``Port.Dual.Minority.Fifths.rigid,
+     ``Port.Dual.Minority.Board.origin,
+     ``Port.Dual.Minority.Board.after,
+     ``Port.Dual.Minority.Board.bijective,
+     ``Port.Dual.Minority.Board.cover,
+     ``Port.Dual.Minority.Board.permute_at,
+     ``Port.Dual.Minority.Board.read_code,
+     ``Port.Dual.Minority.Fifths.full,
+     ``Port.Dual.Minority.Fifths.solved,
+     ``Port.Dual.Minority.Board.product,
+     ``Port.Dual.Minority.Board.origin_sum,
+     ``Port.Dual.Minority.Board.alternating_of_signed,
+     ``Port.Dual.Minority.Fifths.shift_read,
+     ``Port.Dual.Minority.Fifths.shift_panel,
+     ``Port.Dual.Minority.Fifths.slide,
+     ``Port.Dual.Minority.Fifths.far,
+     ``Port.Dual.Minority.Fifths.Enough.upper,
+     ``Port.Dual.Minority.Fifths.Enough.next,
+     ``Port.Dual.Minority.Board.nonzero,
+     ``Port.Dual.Minority.Board.lit_active,
+     ``Port.Dual.Minority.Board.Holds.other,
+     ``Port.Dual.Minority.Board.Holds.pass,
+     ``Port.Dual.Minority.Board.Holds.exhaust,
+     ``Port.Dual.Minority.Board.cost_eq,
+     ``Port.Dual.Minority.Board.lit_hits,
+     ``Port.Dual.Minority.Board.at_level,
+     ``Port.Dual.Minority.Board.limit,
+     ``Port.Dual.Minority.Board.balanced,
+     ``Port.Dual.Minority.Fifths.left_at,
+     ``Port.Dual.Minority.Fifths.right_at,
+     ``Port.Dual.Minority.Fifths.paths,
+     ``Port.Dual.Minority.Fifths.ends,
+     ``Port.Dual.Minority.Fifths.usable,
+     ``Straight.Sphere.tenth_diameters,
+     ``Straight.Sphere.tenth_pairs,
+     ``Straight.Sphere.tenth_product]
+    [``single_of_minimal,
+     ``Port.Region.supply,
+     ``Port.Dual.Moment.Native.impossible,
+     ``FourColor.ActualDualContract.not_colorable,
+     ``GraphBackedVertexMinimalTaitCounterexample]
+
+open Lean Elab Command in
+run_cmd do
+  let checks : List (Name × List Name) := [
+    (``Straight.Sphere.tenth_diameters,
+      [``Port.Dual.Minority.Fifths.route_pairs,
+       ``Port.Dual.Minority.Fifths.diameters,
+       ``Straight.Sphere.prism_disk]),
+    (``Straight.Sphere.tenth_pairs,
+      [``Port.Dual.Minority.Fifths.place,
+       ``Port.Dual.Minority.Fifths.positive_sum,
+       ``Port.Dual.Minority.Fifths.outline,
+       ``Port.Dual.Minority.Fifths.single_zero]),
+    (``Straight.Sphere.tenth_product,
+      [``Port.Dual.Minority.Fifths.independent,
+       ``Port.Dual.Minority.Fifths.positive_sum,
+       ``Port.Dual.Minority.Fifths.separate,
+       ``Port.Dual.Ten.filling]),
+    (``Port.Dual.Minority.Fifths.whole,
+      [``Port.Dual.Minority.Fifths.count_bundle,
+       ``Port.Dual.Minority.Fifths.positive_sum]),
+    (``Port.Dual.Minority.Fifths.positive_sum,
+      [``Port.Dual.Minority.Fifths.stalled,
+       ``Port.Dual.Minority.Fifths.enough,
+       ``Port.Dual.Minority.Fifths.slide,
+       ``Port.Dual.Minority.Fifths.cost_join]),
+    (``Port.Dual.Minority.Fifths.stalled,
+      [``Port.Dual.Minority.alternating,
+       ``Port.Dual.Minority.Fifths.solved,
+       ``Port.Dual.Minority.Fifths.signed_boards,
+       ``Port.Dual.Minority.Fifths.rigid,
+       ``Port.Dual.Minority.Fifths.expansion,
+       ``Port.Dual.Minority.anonymous_mass])]
+  let blocked := [`Lean.ofReduceBool, `sorryAx,
+    `FourColor.fourColorTheorem, `FourColor.BasicFourColor,
+    `FourColor.CompositionalComplete, `FourColor.Bulk, `FourColor.Discharge,
+    `FourColor.Present, `FourColor.Configurations, `FourColor.Reduce,
+    `FourColor.ClassicalAssembly, `FourColor.TriangleChainComplete,
+    `FourColor.theConfigs, `FourColor.theDrules, `FourColor.reducible_all,
+    `FourColor.theRedpart, `FourColor.redpartSound_theRedpart, `FourColor.P2Replay62,
+    `FourColor.P2Conditional, `FourColor.WheelRepairData, `FourColor.ExceptionalRepairData]
+  for (root,required) in checks do
+    for ax in (← liftCoreM <| collectAxioms root) do
+      unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
+        throwError m!"Unexpected axiom in {root}: {ax}"
+    let env ← getEnv
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        seen := seen.insert n
+        if blocked.any (·.isPrefixOf (privateToUserName n)) then
+          throwError m!"Unexpected dependency in {root}: {n}"
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing two-panel dependency {n} in {root}"
     logInfo m!"{root} verified in {seen.toList.length} declarations."
 
 open Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality in
