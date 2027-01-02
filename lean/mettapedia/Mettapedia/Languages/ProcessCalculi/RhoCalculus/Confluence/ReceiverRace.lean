@@ -1,6 +1,7 @@
 module
 
 public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelWave
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ChannelPartition
 
 /-!
 # Two receivers racing for one message: rho reduction is not confluent
@@ -38,6 +39,9 @@ side.
 * `race_nonjoinable_fork`, `race_no_common_reduct`, `not_locallyConfluent`,
   `not_confluent`: the race.
 * `separate_channels_square`, `twin_square`, `twin_joinable`: the twin.
+* `ConfluentAt.reached`, `Gate.external`, `Gate.listener`: internal reduction
+  preserves confluence at a process. Adding one outside message can
+  activate two distinguishable terminal outcomes.
 -/
 
 @[expose] public section
@@ -411,5 +415,123 @@ theorem twin_joinable : Joinable twinRunnerFirst twinDiscarderFirst := by
   obtain ⟨-, -, ⟨firstThen⟩, ⟨secondThen⟩⟩ := twin_square
   exact ⟨twinJoined, twinJoined, ⟨ReducesStar.single firstThen⟩,
     ⟨ReducesStar.single secondThen⟩, .refl _⟩
+
+/-! ## An internal race activated by one outside message
+
+Four inputs wait in parallel. On the gate channel one receiver forwards
+a pulse to the work channel and another discards it. On the work channel
+one receiver publishes a signal and another discards the pulse.
+
+The outside message carries only zero. Once it is consumed, the same
+residual can publish or stay silent. A listener distinguishes these
+outcomes. Quiescence in isolation does not test stability under inputs.
+-/
+
+/-- Any two runs from this process can still join modulo structural congruence. -/
+def ConfluentAt (source : Pattern) : Prop :=
+  ∀ {p q : Pattern}, (source ⇝* p) → (source ⇝* q) → Joinable p q
+
+/-- A reduction of an already confluent process inherits confluence. -/
+theorem ConfluentAt.reached {p q : Pattern} (stable : ConfluentAt p) (run : p ⇝* q) :
+    ConfluentAt q :=
+  fun {_ _} first second => stable (run.trans first) (run.trans second)
+
+theorem confluentAt_of_normal {p : Pattern} (terminal : NormalForm p) : ConfluentAt p := by
+  intro u v left right
+  cases left with
+  | step h _ => exact (terminal ⟨_, ⟨h⟩⟩).elim
+  | refl => exact ⟨_, _, ⟨right⟩, ⟨.refl _⟩, .refl _⟩
+
+namespace Gate
+
+def gate := quoteMessage
+def work := quoteZero
+def signal : Pattern := .apply "NQuote" [commOut quoteZero discardReceived]
+
+def send (ch : Pattern) := commOut ch discardReceived
+def ignore (ch : Pattern) := commIn ch discardReceived
+
+def inside : List Pattern :=
+  [commIn gate (send work), ignore gate, commIn work (send signal), ignore work]
+
+/-- The only external contribution is a send of the null process. -/
+def pending := bag (send gate :: inside)
+def armed := bag [send work, ignore gate, commIn work (send signal), ignore work]
+def silent := bag [discardReceived, commIn gate (send work), commIn work (send signal), ignore work]
+def published := bag [send signal, ignore gate, ignore work]
+def dropped := bag [discardReceived, ignore gate, commIn work (send signal)]
+
+private theorem onPorts :
+    outputs signal = 1 ∧ outputs gate = 0 ∧ outputs work = 0 := by decide
+
+local macro "resolve_ports" : tactic =>
+  `(tactic| simp [inside, silent, published, dropped, bag, send, ignore,
+      commIn, commOut, discardReceived, separationBy, separationHead,
+      onPorts.1, onPorts.2.1, onPorts.2.2])
+
+/-- The two alternatives at the gate and the subsequent internal fork.
+Both branches of the internal fork terminate without joining. -/
+theorem fork :
+    NormalForm (bag inside) ∧
+    Nonempty (pending ⇝ silent) ∧ NormalForm silent ∧
+    Nonempty (pending ⇝ armed) ∧
+    Nonempty (armed ⇝ published) ∧ Nonempty (armed ⇝ dropped) ∧
+    NormalForm published ∧ NormalForm dropped ∧
+    ¬ Joinable published dropped := by
+  have P : NormalForm published :=
+    normalForm_of_separationBy_zero outputs outputs_eq_of_structuralCongruence (by resolve_ports)
+  have D : NormalForm dropped :=
+    normalForm_of_separationBy_zero (fun _ => 0) (fun _ => rfl) (by resolve_ports)
+  refine ⟨normalForm_of_separationBy_zero (fun _ => 0) (fun _ => rfl) (by resolve_ports),
+    ⟨?_⟩, normalForm_of_separationBy_zero (fun _ => 0) (fun _ => rfl) (by resolve_ports),
+    ⟨?_⟩, ⟨?_⟩, ⟨?_⟩, P, D, ?_⟩
+  · exact comm_anywhere (n := gate) (q := discardReceived) (p := discardReceived)
+      (rest := [commIn gate (send work), commIn work (send signal), ignore work])
+      (bag_perm (.cons _ (.swap _ _ _)))
+  · exact comm_at_head gate discardReceived (send work)
+      [ignore gate, commIn work (send signal), ignore work]
+  · exact comm_anywhere (n := work) (q := discardReceived) (p := send signal)
+      (rest := [ignore gate, ignore work]) (bag_perm (.cons _ (.swap _ _ _)))
+  · exact comm_anywhere (n := work) (q := discardReceived) (p := discardReceived)
+      (rest := [ignore gate, commIn work (send signal)])
+      (bag_perm (.cons _ ((List.Perm.cons _ (.swap _ _ [])).trans (.swap _ _ _))))
+  · rintro ⟨p, q, ⟨left⟩, ⟨right⟩, eq⟩
+    cases left with
+    | step h _ => exact P ⟨_, ⟨h⟩⟩
+    | refl =>
+      cases right with
+      | step h _ => exact D ⟨_, ⟨h⟩⟩
+      | refl =>
+        have same := separationBy_SC (fun _ => 0) (fun _ => rfl) eq
+        exact (by resolve_ports : separationBy (fun _ => 0) published ≠
+          separationBy (fun _ => 0) dropped) same
+
+/-- The same listener distinguishes the two terminal states. -/
+def listen (p : Pattern) := bag [ignore signal, p]
+
+theorem listener :
+    CanStep (listen published) ∧ NormalForm (listen dropped) := by
+  refine ⟨?_, normalForm_of_separationBy_zero (fun _ => 0) (fun _ => rfl)
+    (by unfold listen; resolve_ports)⟩
+  have shape : StructuralCongruence (listen published)
+      (bag [send signal, ignore signal, ignore gate, ignore work]) :=
+    .trans _ _ _ (.par_flatten [ignore signal] [send signal, ignore gate, ignore work])
+      (bag_perm (.swap _ _ _))
+  exact ⟨_, ⟨comm_anywhere (n := signal) (p := discardReceived) (q := discardReceived)
+    (rest := [ignore gate, ignore work]) shape⟩⟩
+
+/-- The four receivers and the single outside send are separately
+quiescent. In parallel they can settle or reach a nonconfluent residual
+after consuming the same outside send. -/
+theorem external :
+    ConfluentAt (bag inside) ∧ ConfluentAt (send gate) ∧
+    ConfluentAt silent ∧ ¬ ConfluentAt armed ∧ ¬ ConfluentAt pending := by
+  obtain ⟨start, _, closed, ⟨fire⟩, ⟨yes⟩, ⟨no⟩, _, _, apart⟩ := fork
+  have race : ¬ ConfluentAt armed := fun h => apart (h (.single yes) (.single no))
+  exact ⟨confluentAt_of_normal start, confluentAt_of_normal
+    (normalForm_of_separationBy_zero (fun _ => 1) (fun _ => rfl) (by resolve_ports)),
+    confluentAt_of_normal closed, race, fun h => race (h.reached (.single fire))⟩
+
+end Gate
 
 end Mettapedia.Languages.ProcessCalculi.RhoCalculus.Confluence
