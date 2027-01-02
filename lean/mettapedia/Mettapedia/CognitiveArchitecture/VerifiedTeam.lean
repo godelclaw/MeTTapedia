@@ -159,6 +159,77 @@ theorem deadline_iff {deadline : Nat} (inside : deadline ≤ window) (joinCost :
 
 end Timing
 
+/-! ## When the test can be wrong
+
+Each trace is a complete ordered slate, including the potential replies
+after a test would have stopped. The score is one for a correct selection
+and zero for either a wrong selection or abstention. A separate penalty
+for false acceptance also needs data about jobs with no correct reply.
+-/
+
+/-- Audit an ordered list of proposals after the fact. Truth is supplied
+separately. A test can accept a wrong answer or miss a right one. -/
+structure Check where
+  right : Bool
+  passed : Bool
+
+namespace Check
+
+def choseRight (xs : List Check) := (xs.find? passed).any right
+def firstMiss (xs : List Check) := (xs.find? right).any (fun c => !c.passed)
+def beforeFirst (xs : List Check) := xs.takeWhile (fun c => !c.right)
+
+/-- With no correct proposal the loss of coverage is zero. On a covered
+job it takes either an early false pass or rejection of the first correct
+answer to lose that job. Later rejections and false passes need no charge. -/
+theorem loss {xs : List Check} (present : xs.any right = true)
+    (lost : choseRight xs = false) :
+    firstMiss xs = true ∨ (beforeFirst xs).any passed = true := by
+  induction xs with
+  | nil => simp at present
+  | cons c xs ih =>
+    obtain ⟨r, p⟩ := c
+    cases r <;> cases p <;> simp [choseRight, firstMiss, beforeFirst, -List.any_eq_true] at *
+    tauto
+
+/-- Count a wrong pass only on a job with a correct proposal, and only
+ahead of that proposal. Weights can include common causes of test errors. -/
+def exposure (w : Job → ℚ) [Fintype Job] (trace : Job → List Check)
+    (charge : Check → Bool) : ℚ :=
+  ∑ j, if (trace j).any right then w j * ((beforeFirst (trace j)).countP charge : ℚ) else 0
+
+/-- If the first valid answer is missed on at most a β fraction of the
+covered mass, and at most an α fraction of the preceding wrong proposals
+pass, the following coverage is guaranteed. Both rates refer to these
+specific positions under the actual ranking. No independence is needed. -/
+theorem coverage_floor [Fintype Job] (w : Job → ℚ) (nonneg : ∀ j, 0 ≤ w j)
+    (trace : Job → List Check) (α β : ℚ)
+    (bad : exposure w trace passed ≤ α * exposure w trace (fun _ => true))
+    (miss : value w (firstMiss ∘ trace) ≤ β * value w (fun j => (trace j).any right)) :
+    (1 - β) * value w (fun j => (trace j).any right) - α * exposure w trace (fun _ => true) ≤
+      value w (choseRight ∘ trace) := by
+  have bound : value w (fun j => (trace j).any right) ≤
+      value w (choseRight ∘ trace) + value w (firstMiss ∘ trace) + exposure w trace passed := by
+    unfold value exposure
+    rw [← sum_add_distrib, ← sum_add_distrib]
+    apply sum_le_sum
+    intro j _
+    have hw := nonneg j
+    simp only [Function.comp_apply]
+    have hn : 0 ≤ w j * ((beforeFirst (trace j)).countP passed : ℚ) :=
+      mul_nonneg hw (by positivity)
+    split_ifs <;> try linarith
+    rename_i available result rejected
+    have err := (loss available (Bool.eq_false_iff.mpr result)).resolve_left rejected
+    have pos : 0 < (beforeFirst (trace j)).countP passed :=
+      List.countP_pos_iff.mpr (List.any_eq_true.mp err)
+    have one : (1 : ℚ) ≤ ((beforeFirst (trace j)).countP passed : ℚ) :=
+      by exact_mod_cast show 1 ≤ (beforeFirst (trace j)).countP passed from pos
+    linarith [le_mul_of_one_le_right hw one]
+  linarith
+
+end Check
+
 namespace Controls
 
 def specialists (i j : Fin 5) : Bool := i == j
